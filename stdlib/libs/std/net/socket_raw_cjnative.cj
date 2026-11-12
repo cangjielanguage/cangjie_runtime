@@ -182,6 +182,9 @@ public class RawSocket {
         } else {
             unsafe { CJ_MRT_SockAcceptTimeout(this.sockFd, addrPtr, UInt64(val)) }
         }
+        if (sockFd >= 0) {
+            copyOutAddr(addrPtr, remoteAddr)
+        }
         releaseAddrPointer(handle, addrPtr)
         if (sockFd < 0) {
             socketProcessErrno(ErrnoLabel.Accept)
@@ -451,6 +454,9 @@ class RawSocketImpl {
                 let bufCp = acquireArrayRawData(buffer)
                 recvSize = CJ_MRT_SockRecvfromNonBlock(sockFd, bufCp.pointer, UInt32(buffer.size), flags, addrPtr)
                 releaseArrayRawData(bufCp)
+                if (recvSize >= 0) {
+                    copyOutAddr(addrPtr, addrArr)
+                }
                 releaseAddrPointer(handle, addrPtr)
                 if (recvSize > 0) {
                     break
