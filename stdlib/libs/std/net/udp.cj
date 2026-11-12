@@ -24,6 +24,13 @@ package std.net
  * @see DatagramSocket for more details on how do datagram sockets work.
  */
 public class UdpSocket <: DatagramSocket {
+    // 65507 = 65535 (IPv4 total length field, RFC 791) - 20 (minimal IPv4 header) - 8 (UDP header, RFC 768);
+    // 65527 = 65535 (IPv6 payload length field, RFC 2460) - 8 (UDP header, RFC 768). An IPv4-mapped
+    // IPv6 recipient (INET6 family) is allowed the IPv6 limit here; the kernel enforces the real
+    // per-family limit with EMSGSIZE if it is actually sent over IPv4.
+    private static const MAX_PAYLOAD_INET: Int64 = 65507
+    private static const MAX_PAYLOAD_INET6: Int64 = 65527
+
     private let impl: SocketCommon<ActualPlatformSocket>
 
     /**
@@ -202,9 +209,8 @@ public class UdpSocket <: DatagramSocket {
                 "recipient address kind (${recipient.family}) should have " +
                     "the same address family as local (${localAddress.family})"))
 
-        if (payload.size > 65507) {
-            throw SocketException("Cannot send datagram larger than 65507 bytes.")
-        }
+        checkDatagramSingleSendSize(payload.size,
+            if (recipient.family == AddressFamily.INET6) { MAX_PAYLOAD_INET6 } else { MAX_PAYLOAD_INET })
         if (recipient.family != impl.kind) {
             throw IllegalArgumentException(
                 "recipient address kind (${recipient.family}) should have " +
@@ -225,6 +231,9 @@ public class UdpSocket <: DatagramSocket {
      * @throws SocketException if connect was preliminary called and abnormal ICMP was received.
      */
     public func send(payload: Array<Byte>): Unit {
+        // Payload limits are chosen per address family; see MAX_PAYLOAD_INET/MAX_PAYLOAD_INET6 above.
+        checkDatagramSingleSendSize(payload.size,
+            if ((remoteAddress ?? localAddress).family == AddressFamily.INET6) { MAX_PAYLOAD_INET6 } else { MAX_PAYLOAD_INET })
         if (OS == "macOS") {
             impl.write(payload)
         } else {

@@ -9103,7 +9103,7 @@ public class UnixDatagramSocket <: DatagramSocket {
 功能：提供基于数据包的主机通讯能力。
 
 [UnixDatagramSocket](net_package_classes.md#class-unixdatagramsocket) 实例创建后，应当显式调用 `bind()` 接口绑定。`Unix` 数据包套接字不需要连接，不需要与远端握手多次。不过用户也可以通过 `connect/disconnect` 接口与远端建连和断连。
-不同于 UDP，UDS 没有数据包大小限制，限制来源于操作系统和接口实现。
+不同于 UDP，UDS 没有数据包大小限制，限制来源于操作系统和接口实现。当前实现的内部发送缓冲为 65536 字节，单个数据包（一次 `send`/`sendTo` 调用）的载荷超过该限制时将抛出 `SocketException`。
 套接字资源需要用 `close` 接口显式回收。可参阅 [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) 获取更多信息。
 
 > **注意：**
