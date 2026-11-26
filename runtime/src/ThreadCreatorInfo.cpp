@@ -6,10 +6,16 @@
 
 #include "ThreadCreatorInfo.h"
 
+#include "Base/Macros.h"
 #include "Common/StackType.h"
 #include "Mutator/Mutator.h"
+#include "ObjectModel/MFuncdesc.inline.h"
 #include "UnwindStack/PrintStackInfo.h"
 #include "UnwindStack/StackMetadataHelper.h"
+#ifdef _WIN64
+#include "Common/Runtime.h"
+#include "UnwindWin.h"
+#endif
 
 namespace MapleRuntime {
 
@@ -22,17 +28,19 @@ namespace {
 // constructor's usual 32-entry reserve is the only allocation on this path.
 class BoundedStackInfo : public PrintStackInfo {
 public:
-    BoundedStackInfo() : PrintStackInfo() {}
+    explicit BoundedStackInfo(FrameAddress* dispatcherFA) : PrintStackInfo(), dispatcherFA(dispatcherFA) {}
 
     void FillInStackTrace() override
     {
-        constexpr uint32_t kMaxUnwindSteps = 16; // defensive bound; MCC entry is 1-2 frames away
+        constexpr uint32_t kMaxUnwindSteps = 16; // Preserve the original unwind budget.
         uint32_t steps = 0;
         UnwindContext uwContext;
         // Top unwind context can only be runtime or Cangjie context.
         CheckTopUnwindContextAndInit(uwContext);
         while (!uwContext.frameInfo.mFrame.IsAnchorFrame(anchorFA)) {
-            if (steps++ >= kMaxUnwindSteps) {
+            // The fast-path dispatcher adds one runtime frame to the old path.
+            // Do not charge that implementation frame to the original budget.
+            if (uwContext.frameInfo.mFrame.GetFA() != dispatcherFA && steps++ >= kMaxUnwindSteps) {
                 return; // give up
             }
             AnalyseAndSetFrameType(uwContext);
@@ -49,9 +57,9 @@ public:
             UnwindContext caller;
             lastFrameType = uwContext.frameInfo.GetFrameType();
 #ifndef _WIN64
-            if (!uwContext.UnwindToCallerContext(caller)) {
+            if (uwContext.UnwindToCallerContext(caller) == false) {
 #else
-            if (!uwContext.UnwindToCallerContext(caller, uwCtxStatus)) {
+            if (uwContext.UnwindToCallerContext(caller, uwCtxStatus) == false) {
 #endif
                 return; // give up
             }
@@ -64,10 +72,11 @@ public:
         auto& frames = GetStack();
         return frames.empty() ? nullptr : &frames.front();
     }
+private:
+    FrameAddress* dispatcherFA;
 };
-} // namespace
 
-CreatorFrameInfo CaptureCreator()
+ATTR_NO_INLINE CreatorFrameInfo CaptureCreatorWithUnwind(FrameAddress* dispatcherFA)
 {
     // The parent thread's unwind context must be RELIABLE, otherwise give up (thread
     // creation itself is unchanged).
@@ -77,7 +86,7 @@ CreatorFrameInfo CaptureCreator()
         return CreatorFrameInfo{};
     }
 
-    BoundedStackInfo stackInfo;
+    BoundedStackInfo stackInfo(dispatcherFA);
     stackInfo.FillInStackTrace();
     FrameInfo* frame = stackInfo.FirstManagedFrame();
     if (frame == nullptr) {
@@ -93,6 +102,78 @@ CreatorFrameInfo CaptureCreator()
         return CreatorFrameInfo{}; // cannot resolve the descriptor: give up
     }
     return info;
+}
+} // namespace
+
+#ifdef _WIN64
+CreatorFrameInfo CaptureCreator(uintptr_t entryPC, uintptr_t entrySP)
+#else
+CreatorFrameInfo CaptureCreator(FrameAddress* entryFA)
+#endif
+{
+    Mutator* mutator = Mutator::GetMutator();
+    if (mutator == nullptr ||
+        mutator->GetUnwindContext().GetUnwindContextStatus() != UnwindContextStatus::RELIABLE) {
+        return {};
+    }
+#ifdef _WIN64
+    // The Windows builtin frame address need not point to the saved RBP slot.
+    const FrameInfo entryFrame = GetCurFrameInfo(Runtime::Current().GetWinModuleManager(), entryPC, entrySP);
+    const auto* entryFA = entryFrame.mFrame.GetFA();
+    if (entryFA == nullptr) {
+        return {};
+    }
+    const MachineFrame caller(entryFA->callerFrameAddress, entryFA->returnAddress);
+    if (caller.GetFA() == nullptr || caller.GetIP() == nullptr) {
+        return {};
+    }
+    if (caller.IsUnsupportedFrameForCreatorCapture()) {
+        Uptr dispatcherPC = 0;
+        Uptr dispatcherSP = 0;
+        GetContextWin64(&dispatcherPC, &dispatcherSP);
+        const FrameInfo dispatcher =
+            GetCurFrameInfo(Runtime::Current().GetWinModuleManager(), dispatcherPC, dispatcherSP);
+        return CaptureCreatorWithUnwind(dispatcher.mFrame.GetFA());
+    }
+    FrameInfo frame(caller, FrameType::MANAGED);
+    // The direct caller has passed the special-frame checks above. Reuse the
+    // existing Windows resolver to populate startProc and the managed FA.
+    UnwindContextStatus status = UnwindContextStatus::RELIABLE;
+    if (!entryFrame.mFrame.UnwindToCallerMachineFrame(frame, status)) {
+        return {};
+    }
+    frame.SetFrameType(FrameType::MANAGED);
+#else
+    if (entryFA == nullptr) {
+        return {};
+    }
+    // Use the existing single-frame extraction. In particular,
+    // preserve its saved-return-PC representation and platform PAC handling.
+    const MachineFrame entry(entryFA, nullptr);
+    MachineFrame caller;
+    if (!entry.UnwindToCallerMachineFrame(caller)) {
+        return {};
+    }
+    if (caller.GetFA() == nullptr || caller.GetIP() == nullptr) {
+        return {};
+    }
+    if (caller.IsUnsupportedFrameForCreatorCapture()) {
+        return CaptureCreatorWithUnwind(static_cast<FrameAddress*>(__builtin_frame_address(0)));
+    }
+    FrameInfo frame(caller, FrameType::MANAGED);
+#endif
+    if (frame.mFrame.IsAnchorFrame(mutator->GetUnwindContext().anchorFA)) {
+        return {};
+    }
+    auto* funcDesc = StackMetadataHelper::ResolveFuncDesc(frame);
+    if (funcDesc == nullptr) {
+        return {};
+    }
+    CreatorFrameInfo result;
+    result.ip = reinterpret_cast<uintptr_t>(frame.mFrame.GetIP());
+    result.funcStart = reinterpret_cast<uintptr_t>(frame.GetFuncStartPC());
+    result.funcDesc = reinterpret_cast<uint64_t>(funcDesc);
+    return result;
 }
 
 } // namespace MapleRuntime

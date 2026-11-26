@@ -31,6 +31,9 @@
 #include "ExceptionManager.inline.h"
 #include "Mutator/Mutator.inline.h"
 #include "ThreadCreatorInfo.h"
+#ifdef _WIN64
+#include "UnwindWin.h"
+#endif
 #if defined(CANGJIE_SANITIZER_SUPPORT)
 #include "Sanitizer/SanitizerInterface.h"
 #endif
@@ -374,13 +377,20 @@ void* MCC_NewCJThread(void* execute, void* future, void* scheduler)
     RefField<>* runtimeRootField = reinterpret_cast<RefField<>*>(&data.obj);
     // Write the root before capturing the creator so the future argument is rooted during capture.
     Heap::GetBarrier().WriteStaticRef(*runtimeRootField, reinterpret_cast<BaseObject*>(future));
-    MapleRuntime::CreatorFrameInfo creatorFrame = MapleRuntime::CaptureCreator();
+#ifdef _WIN64
+    Uptr entryPC = 0;
+    Uptr entrySP = 0;
+    GetContextWin64(&entryPC, &entrySP);
+    const auto creatorFrame = CaptureCreator(entryPC, entrySP);
+#else
+    const auto creatorFrame = CaptureCreator(static_cast<FrameAddress*>(__builtin_frame_address(0)));
+#endif
     if (!scheduler) {
         scheduler = MapleRuntime::Runtime::Current().GetConcurrencyModel().GetThreadScheduler();
     }
     CJThreadHandle handle =
-        CJThreadNewWithCreator(scheduler, nullptr, WrapperTask, &data, sizeof(LWTData),
-                               CJTHREAD_CREATE_SOURCE_DEFAULT, &creatorFrame);
+        CJThreadNewWithCreatorFrameInfo(scheduler, nullptr, WrapperTask, &data, sizeof(LWTData),
+            CJTHREAD_CREATE_SOURCE_DEFAULT, &creatorFrame);
     if (handle == nullptr) {
 #if defined(CANGJIE_TSAN_SUPPORT)
         MapleRuntime::Sanitizer::TsanFuncExit();
@@ -594,7 +604,14 @@ void* MCC_NewCJThreadNoReturn(void* executeClosure, void* closurePtr, void* sche
     RefField<>* runtimeRootField = reinterpret_cast<RefField<>*>(&data.obj);
     // Write the root before capturing the creator so the closure argument is rooted during capture.
     Heap::GetBarrier().WriteStaticRef(*runtimeRootField, reinterpret_cast<BaseObject*>(closurePtr));
-    MapleRuntime::CreatorFrameInfo creatorFrame = MapleRuntime::CaptureCreator();
+#ifdef _WIN64
+    Uptr entryPC = 0;
+    Uptr entrySP = 0;
+    GetContextWin64(&entryPC, &entrySP);
+    const auto creatorFrame = CaptureCreator(entryPC, entrySP);
+#else
+    const auto creatorFrame = CaptureCreator(static_cast<FrameAddress*>(__builtin_frame_address(0)));
+#endif
     if (!scheduler) {
         scheduler = MapleRuntime::Runtime::Current().GetConcurrencyModel().GetThreadScheduler();
     }
@@ -603,8 +620,8 @@ void* MCC_NewCJThreadNoReturn(void* executeClosure, void* closurePtr, void* sche
         return nullptr;
     }
     CJThreadHandle handle =
-        CJThreadNewWithCreator(scheduler, nullptr, WrapperOfExecuteClosure, &data, sizeof(LWTData),
-                               CJTHREAD_CREATE_SOURCE_DEFAULT, &creatorFrame);
+        CJThreadNewWithCreatorFrameInfo(scheduler, nullptr, WrapperOfExecuteClosure, &data, sizeof(LWTData),
+            CJTHREAD_CREATE_SOURCE_DEFAULT, &creatorFrame);
     return handle;
 }
 

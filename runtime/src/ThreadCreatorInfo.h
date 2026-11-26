@@ -13,6 +13,10 @@
 
 namespace MapleRuntime {
 
+#ifndef _WIN64
+struct FrameAddress;
+#endif
+
 // Identity of the creator frame: the same three values an ordinary frame's pcArray
 // triple carries (ip / funcStart / funcDesc; see StackInfo.cpp
 // ExtractLiteFrameInfoFromStack for how ordinary frames store them), captured verbatim
@@ -27,12 +31,16 @@ struct CreatorFrameInfo {
     uint64_t funcDesc;    // creator frame FuncDesc pointer value
 };
 
-// Captures the creator frame on the parent thread at the MCC entries: bounded unwind
-// to the first MANAGED frame, then a verbatim copy of its identity triple. No decoding
-// and no lookup happen here - the values are decoded at print time, like every other
-// frame. Returns ip == 0 when capture is given up (interpreter caller, unreliable
-// unwind context, no valid frame, or unresolved FuncDesc); the next spawn retries.
-CreatorFrameInfo CaptureCreator();
+// Captures the first managed creator frame, using the direct caller when possible.
+// The entry context must be sampled in the MCC entry itself.
+// Returns an empty triple for unsupported frames, an unreliable context, the
+// unwind boundary or an unresolved FuncDesc. Special callers use bounded unwind
+// with the original frame classification and interpreter stop rules.
+#ifdef _WIN64
+CreatorFrameInfo CaptureCreator(uintptr_t entryPC, uintptr_t entrySP);
+#else
+CreatorFrameInfo CaptureCreator(FrameAddress* entryFA);
+#endif
 
 // Returns the current cjthread's creator frame; ip == 0 when absent
 // (main/CFFI threads, capture given up, or non-spawn creation paths).
@@ -49,9 +57,9 @@ extern "C" {
 // the three values are copied into the child's tail fields inside this synchronous call
 // before publish; the pointer itself is never stored (the parent stack object dies on
 // return). Defined in cjthread.cpp where struct CJThread is visible.
-CJThreadHandle CJThreadNewWithCreator(ScheduleHandle schedule, const struct CJThreadAttr *attrUser,
-                                      CJThreadFunc func, const void *argStart, unsigned int argSize,
-                                      CJThreadCreateSource createSource, const void *creatorFrame);
+CJThreadHandle CJThreadNewWithCreatorFrameInfo(ScheduleHandle schedule, const struct CJThreadAttr *attrUser,
+                                               CJThreadFunc func, const void *argStart, unsigned int argSize,
+                                               CJThreadCreateSource createSource, const void *creatorFrame);
 
 #ifdef __cplusplus
 }

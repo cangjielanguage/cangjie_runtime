@@ -127,6 +127,19 @@ bool MachineFrame::IsSafepointHandlerStubFrame() const
 #endif
 }
 
+bool MachineFrame::IsUnsupportedFrameForCreatorCapture() const
+{
+    if (IsN2CStubFrame() || IsSafepointHandlerStubFrame() || IsC2RStubFrame() ||
+        IsC2NStubFrame() || IsStackGrowStubFrame() || IsExclusiveBridgeFrame() || IsRuntimeFrame()) {
+        return true;
+    }
+#ifdef INTERPRETER_ENABLED
+    return IsInterpreterFrame();
+#else
+    return false;
+#endif
+}
+
 bool MachineFrame::IsAnchorFrame(const uint32_t* anchorFA) const
 {
     return reinterpret_cast<uintptr_t>(anchorFA) == reinterpret_cast<uintptr_t>(fa) || ip == nullptr;
