@@ -109,7 +109,7 @@ extend Rune {
      *         there is no valid utf8 code among `arr[0] ~ arr[index - 1]`.
      */
     public static func utf8Size(arr: Array<UInt8>, index: Int64): Int64 {
-        if (index >= arr.size) {
+        if (index < 0 || index >= arr.size) {
             throw IllegalArgumentException("Invalid UTF-8 byte sequence: index '${index}' is out of bounds, size is '${arr.size}'.")
         }
         let byte = arr[index]
@@ -160,7 +160,7 @@ extend Rune {
      */
     @OverflowWrapping
     public static func fromUtf8(arr: Array<UInt8>, index: Int64): (Rune, Int64) {
-        if (index >= arr.size) {
+        if (index < 0 || index >= arr.size) {
             throw IllegalArgumentException("Invalid UTF-8 byte sequence: index '${index}' is out of bounds, size is '${arr.size}'.")
         }
         return fromUtf8(arr.rawptr, arr.start + index, arr.start + arr.len)
