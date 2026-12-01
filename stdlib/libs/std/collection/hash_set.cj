@@ -232,6 +232,13 @@ public class HashSet<T> <: Set<T> where T <: Hashable & Equatable<T> {
      */
     @Frozen
     public func remove(all!: Collection<T>): Unit {
+        if (let set: HashSet<T> <- all && refEq(this, set)) {
+            if (!isEmpty()) {
+                clear()
+            }
+            return
+        }
+
         myMap.remove(all: all)
     }
 
