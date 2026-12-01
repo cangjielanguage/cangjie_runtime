@@ -330,7 +330,7 @@ Unspecified != Unspecified: false
 ### operator func ==(TransactionAccessMode)
 
 ```cangjie
-public operator func == (other: TransactionAccessMode): Bool
+public operator func ==(other: TransactionAccessMode): Bool
 ```
 
 功能：判断两个 [TransactionAccessMode](database_sql_package_enums.md#enum-transactionaccessmode) 是否相等。
@@ -564,7 +564,7 @@ Unspecified != Unspecified: false
 ### operator func ==(TransactionDeferrableMode)
 
 ```cangjie
-public operator func == (other: TransactionDeferrableMode): Bool
+public operator func ==(other: TransactionDeferrableMode): Bool
 ```
 
 功能：判断两个 [TransactionDeferrableMode](database_sql_package_enums.md#enum-transactiondeferrablemode) 是否相等。
@@ -852,7 +852,7 @@ Unspecified != Unspecified: false
 ### operator func ==(TransactionIsoLevel)
 
 ```cangjie
-public operator func == (other: TransactionIsoLevel): Bool
+public operator func ==(other: TransactionIsoLevel): Bool
 ```
 
 功能：判断两个 [TransactionIsoLevel](database_sql_package_enums.md#enum-transactionisolevel) 是否相等。

@@ -109,7 +109,7 @@ Exceptions:
 ## func getChildMessages(String)
 
 ```cangjie
-public func getChildMessages(children:String): ArrayList<MacroMessage>
+public func getChildMessages(children: String): ArrayList<MacroMessage>
 ```
 
 Function: Retrieves messages sent by specific nested macros.

@@ -252,7 +252,7 @@ main(): Int64 {
 ## func getChildMessages(String)
 
 ```cangjie
-public func getChildMessages(children:String): ArrayList<MacroMessage>
+public func getChildMessages(children: String): ArrayList<MacroMessage>
 ```
 
 功能：获取特定内层宏发送的信息。

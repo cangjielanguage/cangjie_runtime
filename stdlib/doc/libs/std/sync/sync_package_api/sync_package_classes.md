@@ -10747,7 +10747,7 @@ public class Timer <: Equatable<Timer> & Hashable {}
 - [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet)\<[Timer](#class-timer)>
 - [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable)
 
-### static func after(Duration, ()->Option\<Duration>)
+### static func after(Duration, () -> Option\<Duration>)
 
 ```cangjie
 public static func after(delay: Duration, task: () -> Option<Duration>): Timer
@@ -10811,10 +10811,10 @@ main(): Int64 {
 定时器已取消
 ```
 
-### static func once(Duration, ()->Unit)
+### static func once(Duration, () -> Unit)
 
 ```cangjie
-public static func once(delay: Duration, task: ()->Unit): Timer
+public static func once(delay: Duration, task: () -> Unit): Timer
 ```
 
 功能：设置并启动一次性定时任务，返回控制这个任务的 [Timer](sync_package_classes.md#class-timer) 对象实例。
@@ -10822,7 +10822,7 @@ public static func once(delay: Duration, task: ()->Unit): Timer
 参数：
 
 - delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 从现在开始到 Task 被执行的时间间隔。取值范围 [[Duration.Min](../../core/core_package_api/core_package_structs.md#static-const-min), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]，小于或等于 [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero) 时 Task 将立即被执行。
-- task: ()->Unit - 待定时执行的任务。
+- task: () -> Unit - 待定时执行的任务。
 
 返回值：
 
@@ -10853,10 +10853,10 @@ main() {
 Tick at: 1s2ms74us551ns
 ```
 
-### static func repeat(Duration, Duration, ()->Unit, CatchupStyle)
+### static func repeat(Duration, Duration, () -> Unit, CatchupStyle)
 
 ```cangjie
-public static func repeat(delay: Duration, interval: Duration, task: ()->Unit, style!: CatchupStyle = Burst): Timer
+public static func repeat(delay: Duration, interval: Duration, task: () -> Unit, style!: CatchupStyle = Burst): Timer
 ```
 
 功能：设置并启动重复性定时任务，返回控制这个任务的 [Timer](sync_package_classes.md#class-timer) 对象实例。
@@ -10865,7 +10865,7 @@ public static func repeat(delay: Duration, interval: Duration, task: ()->Unit, s
 
 - delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 从现在开始到 Task 被执行的时间间隔。取值范围 [[Duration.Min](../../core/core_package_api/core_package_structs.md#static-const-min), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]，小于或等于 [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero) 时 Task 将立即被执行。
 - interval: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 两次 Task 之间的时间间隔。取值范围 ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]。
-- task: ()->Unit - 待定时执行的任务。
+- task: () -> Unit - 待定时执行的任务。
 - style!: [CatchupStyle](./sync_package_enums.md#enum-catchupstyle) - 追平策略，默认 Burst。当 Task 执行时间过长时，后续任务执行时间点可能发生延迟，不同的追平策略适用于不同的场景，详见 [CatchupStyle](sync_package_enums.md#enum-catchupstyle) 说明。
 
 返回值：
@@ -10905,7 +10905,7 @@ Tick at: 3s6ms275us464ns
 Tick at: 4s8ms18us399ns
 ```
 
-### static func repeatDuring(Duration, Duration, Duration, ()->Unit, CatchupStyle)
+### static func repeatDuring(Duration, Duration, Duration, () -> Unit, CatchupStyle)
 
 ```cangjie
 public static func repeatDuring(period: Duration, delay: Duration, interval: Duration, task: () -> Unit, style!: CatchupStyle = Burst): Timer
@@ -10918,7 +10918,7 @@ public static func repeatDuring(period: Duration, delay: Duration, interval: Dur
 - period: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 重复周期的最大持续时间，从 delay 之后开始计时。取值范围 ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]。
 - delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 从现在开始到 Task 被执行的时间间隔。取值范围 [Duration.Min, [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]，小于或等于 [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero)时 Task 将立即被执行。
 - interval: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 两次 Task 之间的时间间隔。取值范围 ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]。
-- task: ()->Unit - 待定时执行的任务。
+- task: () -> Unit - 待定时执行的任务。
 - style!: [CatchupStyle](./sync_package_enums.md#enum-catchupstyle) - 追平策略，默认 Burst。当 Task 执行时间过长时，后续任务执行时间点可能发生延迟，不同的追平策略适用于不同的场景，详见 [CatchupStyle](sync_package_enums.md#enum-catchupstyle) 说明。
 
 返回值：
@@ -10959,7 +10959,7 @@ Tick at: 5s660us104ns
 Tick at: 6s3ms257us508ns
 ```
 
-### static func repeatTimes(Int64, Duration, Duration, ()->Unit, CatchupStyle)
+### static func repeatTimes(Int64, Duration, Duration, () -> Unit, CatchupStyle)
 
 ```cangjie
 public static func repeatTimes(count: Int64, delay: Duration, interval: Duration, task: () -> Unit, style!: CatchupStyle = Burst): Timer
@@ -10972,7 +10972,7 @@ public static func repeatTimes(count: Int64, delay: Duration, interval: Duration
 - count: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - Task 最大执行次数。取值范围 (0, [Int64](../../core/core_package_api/core_package_intrinsics.md#int64).Max]。
 - delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 从现在开始到 Task 被执行的时间间隔。取值范围 [Duration.Min, [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]，小于或等于 [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero) 时 Task 将立即被执行。
 - interval: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 两次 Task 之间的时间间隔。取值范围 ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]。
-- task: ()->Unit - 待定时执行的任务。
+- task: () -> Unit - 待定时执行的任务。
 - style!: [CatchupStyle](./sync_package_enums.md#enum-catchupstyle) - 追平策略，默认 Burst。当 Task 执行时间过长时，后续任务执行时间点可能发生延迟，不同的追平策略适用于不同的场景，详见 [CatchupStyle](sync_package_enums.md#enum-catchupstyle) 说明。
 
 返回值：

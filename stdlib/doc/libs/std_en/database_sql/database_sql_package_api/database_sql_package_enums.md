@@ -172,7 +172,7 @@ Returns:
 ### operator func ==(TransactionAccessMode)
 
 ```cangjie
-public operator func == (rhs: TransactionAccessMode): Bool
+public operator func ==(rhs: TransactionAccessMode): Bool
 ```
 
 Function: Determines whether two [TransactionAccessMode](database_sql_package_enums.md#enum-transactionaccessmode) values are equal.
@@ -280,7 +280,7 @@ Returns:
 ### operator func ==(TransactionDeferrableMode)
 
 ```cangjie
-public operator func == (rhs: TransactionDeferrableMode): Bool
+public operator func ==(rhs: TransactionDeferrableMode): Bool
 ```
 
 Function: Determines whether two [TransactionDeferrableMode](database_sql_package_enums.md#enum-transactiondeferrablemode) values are equal.
@@ -442,7 +442,7 @@ Returns:
 ### operator func ==(TransactionIsoLevel)
 
 ```cangjie
-public operator func == (rhs: TransactionIsoLevel): Bool
+public operator func ==(rhs: TransactionIsoLevel): Bool
 ```
 
 Function: Determines whether two [TransactionIsoLevel](database_sql_package_enums.md#enum-transactionisolevel) values are equal.
