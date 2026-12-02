@@ -312,7 +312,7 @@ public:
         size_t offset = GetAddressOffset(reinterpret_cast<MAddress>(obj));
         size_t regionSize = offset + GetRegionEnd() - reinterpret_cast<MAddress>(obj);
         bool marked = GetOrAllocMarkBitmap()->MarkBits(offset, objSize, regionSize);
-        CHECK(IsMarkedObject(offset));
+        checkIsMarkedObject(offset);
         return marked;
     }
 
@@ -328,7 +328,7 @@ public:
         size_t offset = GetAddressOffset(reinterpret_cast<MAddress>(obj));
         size_t regionSize = offset + GetRegionEnd() - reinterpret_cast<MAddress>(obj);
         bool marked = GetOrAllocMarkBitmap()->MarkBits(offset, objSize, regionSize);
-        CHECK(IsMarkedObject(offset));
+        checkIsMarkedObject(offset);
         return marked;
     }
 
@@ -413,6 +413,34 @@ public:
             return false;
         }
         return markBitmap->IsMarked(offset);
+    }
+
+    void checkIsMarkedObject(size_t offset)
+    {
+        if (IsLargeRegion()) {
+            CHECK_DETAIL(metadata.isMarked == 1,
+                         "marked-object check failed: region=%p offset=%zu largeRegionMarked=%u",
+                         static_cast<void*>(this), offset, static_cast<unsigned>(metadata.isMarked));
+            return;
+        }
+        RegionBitmap* markBitmap = GetMarkBitmap();
+        CHECK_DETAIL(markBitmap != nullptr,
+                     "marked-object check failed: region=%p offset=%zu bitmap=null liveInfoNow=%p",
+                     static_cast<void*>(this), offset, static_cast<void*>(GetLiveInfo()));
+        size_t wordIndex = (offset / kMarkedBytesPerBit) / kBitsPerWord;
+        size_t bitIndex = (offset / kMarkedBytesPerBit) % kBitsPerWord;
+        size_t wordCount = markBitmap->wordCnt.load();
+        CHECK_DETAIL(wordIndex < wordCount,
+                     "marked-object check failed: region=%p offset=%zu bitmap=%p wordIndex=%zu wordCnt=%zu",
+                     static_cast<void*>(this), offset, static_cast<void*>(markBitmap), wordIndex, wordCount);
+        uint64_t mask = static_cast<uint64_t>(1) << bitIndex;
+        uint64_t markedWord = markBitmap->markWords[wordIndex].load();
+        CHECK_DETAIL((markedWord & mask) != 0,
+                     "marked-object check failed: region=%p offset=%zu bitmap=%p wordIndex=%zu bitIndex=%zu "
+                     "word=%#llx mask=%#llx liveInfoNow=%p",
+                     static_cast<void*>(this), offset, static_cast<void*>(markBitmap), wordIndex, bitIndex,
+                     static_cast<unsigned long long>(markedWord), static_cast<unsigned long long>(mask),
+                     static_cast<void*>(GetLiveInfo()));
     }
 
     bool IsSurvivedObject(size_t offset)
