@@ -1385,7 +1385,7 @@ protected open func dump(indent: UInt16): String
 public func getAttrs(): Tokens
 ```
 
-功能：获取当前节点的属性（一般通过内置的 `Attribute` 来设置某个声明设置属性值）。
+功能：获取当前节点的属性（一般通过内置的 `Attribute` 来设置某个声明的属性值）。
 
 返回值：
 
@@ -2543,7 +2543,7 @@ public mut prop assign: Token
 public mut prop colon: Token
 ```
 
-功能：获取或设置置形参中的 ":"。
+功能：获取或设置形参中的 ":"。
 
 类型：[Token](ast_package_structs.md#struct-token)
 
@@ -2716,7 +2716,7 @@ public mut prop commas: Tokens
 public mut prop keyword: Token
 ```
 
-功能：获取或设置 [FuncType](ast_package_classes.md#class-functype) 节点的中的关键字 `CFunc` 的词法单元，若不是一个 `CFunc` 类型，则获取一个 [ILLEGAL](ast_package_enums.md#illegal) 的词法单元。
+功能：获取或设置 [FuncType](ast_package_classes.md#class-functype) 节点中的关键字 `CFunc` 的词法单元，若不是一个 `CFunc` 类型，则获取一个 [ILLEGAL](ast_package_enums.md#illegal) 的词法单元。
 
 类型：[Token](ast_package_structs.md#struct-token)
 
@@ -9595,7 +9595,7 @@ public class VArrayExpr <: Expr {
 public mut prop arguments: ArrayList<Argument>
 ```
 
-功能：获取或设置 [VArrayExpr](ast_package_classes.md#class-varrayexpr) 中的中的初始化参数序列。
+功能：获取或设置 [VArrayExpr](ast_package_classes.md#class-varrayexpr) 中的初始化参数序列。
 
 类型：[ArrayList](../../collection/collection_package_api/collection_package_class.md#class-arraylistt)\<[Argument](ast_package_classes.md#class-argument)>
 
@@ -10071,7 +10071,7 @@ public class VarPattern <: Pattern {
 public mut prop identifier: Token
 ```
 
-功能：获取或设置 [VarPattern](ast_package_classes.md#class-varpattern) 节点中的标识符符的词法单元。
+功能：获取或设置 [VarPattern](ast_package_classes.md#class-varpattern) 节点中的标识符的词法单元。
 
 类型：[Token](ast_package_structs.md#struct-token)
 

@@ -8060,7 +8060,9 @@ Parameters:
 
 Return Value:
 
-- [Tokens](ast_package_classes.md### class TokensIterator
+- [Tokens](ast_package_classes.md)
+
+## class TokensIterator
 
 ```cangjie
 public class TokensIterator <: Iterator<Token> {
