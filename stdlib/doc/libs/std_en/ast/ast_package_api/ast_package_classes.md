@@ -5638,109 +5638,6 @@ Parameters:
 
 - v: [Visitor](ast_package_classes.md#class-visitor) - An instance of [Visitor](ast_package_classes.md#class-visitor) type.
 
-<!--Del_sink-->
-## class ModalInfo
-
-```cangjie
-public class ModalInfo {}
-```
-
-Function: Represents a modal type node, that is, the `@ ~local`, `@ local?`, or `@ local!` annotation in source code.
-
-A [ModalInfo](ast_package_classes.md#class-modalinfo) node stores the tokens contained in the annotation (the `@` operator, the `local` identifier, and the mode marker `~`/`!`/`?`) and the corresponding mode value of [ASTMode](ast_package_enums.md#enum-astmode). A modal type can be attached to nodes such as type nodes ([TypeNode](ast_package_classes.md#class-typenode)), [CallExpr](ast_package_classes.md#class-callexpr), [PrimitiveTypeExpr](ast_package_classes.md#class-primitivetypeexpr), [FuncDecl](ast_package_classes.md#class-funcdecl), and [ThisParam](ast_package_classes.md#class-thisparam).
-
-> **Note:**
->
-> The local mode is an experimental feature and requires both the `--experimental` and `--enable-local-mode` compiler options.
-
-### prop at
-
-```cangjie
-public mut prop at: Token
-```
-
-Function: Gets or sets the `@` operator in the [ModalInfo](ast_package_classes.md#class-modalinfo) node.
-
-Type: [Token](ast_package_structs.md#struct-token)
-
-Exceptions:
-
-- [ASTException](ast_package_exceptions.md#class-astexception) - Thrown when the set [Token](ast_package_structs.md#struct-token) is not the "@" operator.
-
-### prop local
-
-```cangjie
-public mut prop local: Token
-```
-
-Function: Gets or sets the `local` identifier in the [ModalInfo](ast_package_classes.md#class-modalinfo) node.
-
-Type: [Token](ast_package_structs.md#struct-token)
-
-Exceptions:
-
-- [ASTException](ast_package_exceptions.md#class-astexception) - Thrown when the set [Token](ast_package_structs.md#struct-token) is not an identifier, or its value is not "local".
-
-### prop marker
-
-```cangjie
-public mut prop marker: Token
-```
-
-Function: Gets or sets the mode marker in the [ModalInfo](ast_package_classes.md#class-modalinfo) node, that is, `~` in `@ ~local`, `!` in `@ local!`, or `?` in `@ local?`.
-
-Type: [Token](ast_package_structs.md#struct-token)
-
-Exceptions:
-
-- [ASTException](ast_package_exceptions.md#class-astexception) - Thrown when the set [Token](ast_package_structs.md#struct-token) is not the "~", "!", or "?" operator.
-
-### prop mode
-
-```cangjie
-public mut prop mode: ASTMode
-```
-
-Function: Gets or sets the mode of the [ModalInfo](ast_package_classes.md#class-modalinfo) node.
-
-Type: [ASTMode](ast_package_enums.md#enum-astmode)
-
-### func isEmpty()
-
-```cangjie
-public func isEmpty(): Bool
-```
-
-Function: Determines whether the current [ModalInfo](ast_package_classes.md#class-modalinfo) node has no mode annotated.
-
-Return Value:
-
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - `true` if no mode is annotated (the mode is `MODAL_NONE`), otherwise `false`.
-
-### func toTokens()
-
-```cangjie
-public func toTokens(): Tokens
-```
-
-Function: Converts the current syntax tree node into the [Tokens](ast_package_classes.md#class-tokens) type. Returns empty [Tokens](ast_package_classes.md#class-tokens) when no mode is annotated.
-
-Return Value:
-
-- [Tokens](ast_package_classes.md#class-tokens) - the converted [Tokens](ast_package_classes.md#class-tokens) node.
-
-### func traverse(Visitor)
-
-```cangjie
-public func traverse(v: Visitor): Unit
-```
-
-Function: Traverses the current syntax tree node and its child nodes. This node has no child nodes. It is not visited when no mode is annotated (that is, [isEmpty](#func-isempty) returns `true`). If `breakTraverse` is called during the visit, the stop request does not affect the traversal of the owner's other child nodes.
-
-Parameters:
-
-- v: [Visitor](ast_package_classes.md#class-visitor) - An instance of [Visitor](ast_package_classes.md#class-visitor) type.
-<!--DelEnd_sink-->
 ## class MatchCase
 
 ```cangjie
@@ -6208,6 +6105,109 @@ Parameters:
 
 - v: [Visitor](ast_package_classes.md#class-visitor) - An instance of the [Visitor](ast_package_classes.md#class-visitor) type.
 
+<!--Del_sink-->
+## class ModalInfo
+
+```cangjie
+public class ModalInfo {}
+```
+
+Function: Represents a modal type node, that is, the `@ ~local`, `@ local?`, or `@ local!` annotation in source code.
+
+A [ModalInfo](ast_package_classes.md#class-modalinfo) node stores the tokens contained in the annotation (the `@` operator, the `local` identifier, and the mode marker `~`/`!`/`?`) and the corresponding mode value of [ASTMode](ast_package_enums.md#enum-astmode). A modal type can be attached to nodes such as type nodes ([TypeNode](ast_package_classes.md#class-typenode)), [CallExpr](ast_package_classes.md#class-callexpr), [PrimitiveTypeExpr](ast_package_classes.md#class-primitivetypeexpr), [FuncDecl](ast_package_classes.md#class-funcdecl), and [ThisParam](ast_package_classes.md#class-thisparam).
+
+> **Note:**
+>
+> The local mode is an experimental feature and requires both the `--experimental` and `--enable-local-mode` compiler options.
+
+### prop at
+
+```cangjie
+public mut prop at: Token
+```
+
+Function: Gets or sets the `@` operator in the [ModalInfo](ast_package_classes.md#class-modalinfo) node.
+
+Type: [Token](ast_package_structs.md#struct-token)
+
+Exceptions:
+
+- [ASTException](ast_package_exceptions.md#class-astexception) - Thrown when the set [Token](ast_package_structs.md#struct-token) is not the "@" operator.
+
+### prop local
+
+```cangjie
+public mut prop local: Token
+```
+
+Function: Gets or sets the `local` identifier in the [ModalInfo](ast_package_classes.md#class-modalinfo) node.
+
+Type: [Token](ast_package_structs.md#struct-token)
+
+Exceptions:
+
+- [ASTException](ast_package_exceptions.md#class-astexception) - Thrown when the set [Token](ast_package_structs.md#struct-token) is not an identifier, or its value is not "local".
+
+### prop marker
+
+```cangjie
+public mut prop marker: Token
+```
+
+Function: Gets or sets the mode marker in the [ModalInfo](ast_package_classes.md#class-modalinfo) node, that is, `~` in `@ ~local`, `!` in `@ local!`, or `?` in `@ local?`.
+
+Type: [Token](ast_package_structs.md#struct-token)
+
+Exceptions:
+
+- [ASTException](ast_package_exceptions.md#class-astexception) - Thrown when the set [Token](ast_package_structs.md#struct-token) is not the "~", "!", or "?" operator.
+
+### prop mode
+
+```cangjie
+public mut prop mode: ASTMode
+```
+
+Function: Gets or sets the mode of the [ModalInfo](ast_package_classes.md#class-modalinfo) node.
+
+Type: [ASTMode](ast_package_enums.md#enum-astmode)
+
+### func isEmpty()
+
+```cangjie
+public func isEmpty(): Bool
+```
+
+Function: Determines whether the current [ModalInfo](ast_package_classes.md#class-modalinfo) node has no mode annotated.
+
+Return Value:
+
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - `true` if no mode is annotated (the mode is `MODAL_NONE`), otherwise `false`.
+
+### func toTokens()
+
+```cangjie
+public func toTokens(): Tokens
+```
+
+Function: Converts the current syntax tree node into the [Tokens](ast_package_classes.md#class-tokens) type. Returns empty [Tokens](ast_package_classes.md#class-tokens) when no mode is annotated.
+
+Return Value:
+
+- [Tokens](ast_package_classes.md#class-tokens) - the converted [Tokens](ast_package_classes.md#class-tokens) node.
+
+### func traverse(Visitor)
+
+```cangjie
+public func traverse(v: Visitor): Unit
+```
+
+Function: Traverses the current syntax tree node and its child nodes. This node has no child nodes. It is not visited when no mode is annotated (that is, [isEmpty](#func-isempty) returns `true`). If `breakTraverse` is called during the visit, the stop request does not affect the traversal of the owner's other child nodes.
+
+Parameters:
+
+- v: [Visitor](ast_package_classes.md#class-visitor) - An instance of [Visitor](ast_package_classes.md#class-visitor) type.
+<!--DelEnd_sink-->
 ## class Modifier
 
 ```cangjie
@@ -9609,7 +9609,7 @@ Exceptions:
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `range.step` is not equal to 1.
 - [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the range is invalid.
 
-### class TokensIterator
+## class TokensIterator
 
 ```cangjie
 public class TokensIterator <: Iterator<Token> {

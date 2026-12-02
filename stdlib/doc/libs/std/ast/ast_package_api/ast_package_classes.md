@@ -2792,7 +2792,7 @@ decl.myDump(): FuncDecl {
 public func getAttrs(): Tokens
 ```
 
-功能：获取当前节点的属性（一般通过内置的 `Attribute` 来设置某个声明设置属性值）。
+功能：获取当前节点的属性（一般通过内置的 `Attribute` 来设置某个声明的属性值）。
 
 返回值：
 
@@ -4975,7 +4975,7 @@ public class FeaturesSet <: Node {
 
 > **注意：**
 >
-> featuresSet 必须开被 `{}` 包裹。featuresSet 包含一组 [featureId](ast_package_classes.md#class-featureid)。
+> featuresSet 必须被 `{}` 包裹。featuresSet 包含一组 [featureId](ast_package_classes.md#class-featureid)。
 
 父类型：
 
@@ -5849,7 +5849,7 @@ public mut prop assign: Token
 public mut prop colon: Token
 ```
 
-功能：获取或设置置形参中的 ":"。
+功能：获取或设置形参中的 ":"。
 
 类型：[Token](ast_package_structs.md#struct-token)
 
@@ -6206,7 +6206,7 @@ public mut prop commas: Tokens
 public mut prop keyword: Token
 ```
 
-功能：获取或设置 [FuncType](ast_package_classes.md#class-functype) 节点的中的关键字 `CFunc` 的词法单元，若不是一个 `CFunc` 类型，则获取一个 [ILLEGAL](ast_package_enums.md#illegal) 的词法单元。
+功能：获取或设置 [FuncType](ast_package_classes.md#class-functype) 节点中的关键字 `CFunc` 的词法单元，若不是一个 `CFunc` 类型，则获取一个 [ILLEGAL](ast_package_enums.md#illegal) 的词法单元。
 
 类型：[Token](ast_package_structs.md#struct-token)
 
@@ -10801,182 +10801,6 @@ main(): Unit {
 Visiting MainDecl
 ```
 
-<!--Del_sink-->
-## class ModalInfo
-
-```cangjie
-public class ModalInfo {}
-```
-
-功能：表示一个模态类型节点。
-
-> **说明：**
->
-> local 模式是实验特性，需要同时开启 `--experimental` 和 `--enable-local-mode` 编译选项。
-
-### prop at
-
-```cangjie
-public mut prop at: Token
-```
-
-功能：获取或设置 [ModalInfo](ast_package_classes.md#class-modalinfo) 节点中的 `@` 操作符。
-
-类型：[Token](ast_package_structs.md#struct-token)
-
-异常：
-
-- [ASTException](ast_package_exceptions.md#class-astexception) - 当设置的 [Token](ast_package_structs.md#struct-token) 不是 "@" 操作符时，抛出异常。
-
-### prop local
-
-```cangjie
-public mut prop local: Token
-```
-
-功能：获取或设置 [ModalInfo](ast_package_classes.md#class-modalinfo) 节点中的 `local` 标识符。
-
-类型：[Token](ast_package_structs.md#struct-token)
-
-异常：
-
-- [ASTException](ast_package_exceptions.md#class-astexception) - 当设置的 [Token](ast_package_structs.md#struct-token) 不是标识符，或标识符的值不为 "local" 时，抛出异常。
-
-### prop marker
-
-```cangjie
-public mut prop marker: Token
-```
-
-功能：获取或设置 [ModalInfo](ast_package_classes.md#class-modalinfo) 节点中的模式标记，即 `@ ~local` 中的 `~`、`@ local!` 中的 `!` 或 `@ local?` 中的 `?`。
-
-类型：[Token](ast_package_structs.md#struct-token)
-
-异常：
-
-- [ASTException](ast_package_exceptions.md#class-astexception) - 当设置的 [Token](ast_package_structs.md#struct-token) 不是 "~"、"!" 或 "?" 操作符时，抛出异常。
-
-### prop mode
-
-```cangjie
-public mut prop mode: ASTMode
-```
-
-功能：获取或设置 [ModalInfo](ast_package_classes.md#class-modalinfo) 节点的模式。
-
-类型：[ASTMode](ast_package_enums.md#enum-astmode)
-
-### func isEmpty()
-
-```cangjie
-public func isEmpty(): Bool
-```
-
-功能：判断当前 [ModalInfo](ast_package_classes.md#class-modalinfo) 节点是否未标注模式。
-
-返回值：
-
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 未标注模式（模式为 `MODAL_NONE`）返回 `true`，否则返回 `false`。
-
-示例：
-
-<!-- verify -->
-<!-- cfg="--experimental --enable-local-mode" -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    // 构造未标注模式的 ThisParam，其 modal 为空 ModalInfo
-    let thisParam1 = ThisParam()
-
-    println("modal1.isEmpty(): ${thisParam1.modal.isEmpty()}")
-
-    // 构造已标注模式的 ThisParam
-    let thisParam2 = ThisParam(quote(this @local!))
-
-    println("modal2.isEmpty(): ${thisParam2.modal.isEmpty()}")
-}
-```
-
-运行结果：
-
-```text
-modal1.isEmpty(): true
-modal2.isEmpty(): false
-```
-
-### func toTokens()
-
-```cangjie
-public func toTokens(): Tokens
-```
-
-功能：将当前语法树节点转化为 [Tokens](ast_package_classes.md#class-tokens) 类型。未标注模式时返回空的 [Tokens](ast_package_classes.md#class-tokens)。
-
-返回值：
-
-- [Tokens](ast_package_classes.md#class-tokens) - 转化后的 [Tokens](ast_package_classes.md#class-tokens) 类型节点。
-
-示例：
-
-<!-- verify -->
-<!-- cfg="--experimental --enable-local-mode" -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    let thisParam = ThisParam(quote(this @local!))
-
-    // 输出 ModalInfo 节点转化成的 Tokens
-    println("modal.toTokens(): ${thisParam.modal.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-modal.toTokens(): @local!
-```
-
-### func traverse(Visitor)
-
-```cangjie
-public func traverse(v: Visitor): Unit
-```
-
-功能：遍历当前语法树节点及其子节点。该节点没有子节点；未标注模式（[isEmpty](#func-isempty) 返回 `true`）时不会访问该节点。若在访问时调用 `breakTraverse` 请求终止遍历，该请求不会影响所属节点其余子节点的遍历。
-
-参数：
-
-- v: [Visitor](ast_package_classes.md#class-visitor) - [Visitor](ast_package_classes.md#class-visitor) 类型的实例。
-
-示例：
-
-<!-- verify -->
-<!-- cfg="--experimental --enable-local-mode" -->
-```cangjie
-import std.ast.*
-
-class MyVisitor <: Visitor {
-    public override func visit(_: ModalInfo) {
-        println("Visiting ModalInfo")
-    }
-}
-
-main(): Unit {
-    let thisParam = ThisParam(quote(this @local!))
-
-    // 对 ThisParam 节点中的 ModalInfo 进行遍历
-    thisParam.modal.traverse(MyVisitor())
-}
-```
-
-运行结果：
-
-```text
-Visiting ModalInfo
-```
-<!--DelEnd_sink-->
 ## class MatchCase
 
 ```cangjie
@@ -11755,6 +11579,182 @@ main(): Unit {
 Visiting MemberAccess
 ```
 
+<!--Del_sink-->
+## class ModalInfo
+
+```cangjie
+public class ModalInfo {}
+```
+
+功能：表示一个模态类型节点。
+
+> **说明：**
+>
+> local 模式是实验特性，需要同时开启 `--experimental` 和 `--enable-local-mode` 编译选项。
+
+### prop at
+
+```cangjie
+public mut prop at: Token
+```
+
+功能：获取或设置 [ModalInfo](ast_package_classes.md#class-modalinfo) 节点中的 `@` 操作符。
+
+类型：[Token](ast_package_structs.md#struct-token)
+
+异常：
+
+- [ASTException](ast_package_exceptions.md#class-astexception) - 当设置的 [Token](ast_package_structs.md#struct-token) 不是 "@" 操作符时，抛出异常。
+
+### prop local
+
+```cangjie
+public mut prop local: Token
+```
+
+功能：获取或设置 [ModalInfo](ast_package_classes.md#class-modalinfo) 节点中的 `local` 标识符。
+
+类型：[Token](ast_package_structs.md#struct-token)
+
+异常：
+
+- [ASTException](ast_package_exceptions.md#class-astexception) - 当设置的 [Token](ast_package_structs.md#struct-token) 不是标识符，或标识符的值不为 "local" 时，抛出异常。
+
+### prop marker
+
+```cangjie
+public mut prop marker: Token
+```
+
+功能：获取或设置 [ModalInfo](ast_package_classes.md#class-modalinfo) 节点中的模式标记，即 `@ ~local` 中的 `~`、`@ local!` 中的 `!` 或 `@ local?` 中的 `?`。
+
+类型：[Token](ast_package_structs.md#struct-token)
+
+异常：
+
+- [ASTException](ast_package_exceptions.md#class-astexception) - 当设置的 [Token](ast_package_structs.md#struct-token) 不是 "~"、"!" 或 "?" 操作符时，抛出异常。
+
+### prop mode
+
+```cangjie
+public mut prop mode: ASTMode
+```
+
+功能：获取或设置 [ModalInfo](ast_package_classes.md#class-modalinfo) 节点的模式。
+
+类型：[ASTMode](ast_package_enums.md#enum-astmode)
+
+### func isEmpty()
+
+```cangjie
+public func isEmpty(): Bool
+```
+
+功能：判断当前 [ModalInfo](ast_package_classes.md#class-modalinfo) 节点是否未标注模式。
+
+返回值：
+
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 未标注模式（模式为 `MODAL_NONE`）返回 `true`，否则返回 `false`。
+
+示例：
+
+<!-- verify -->
+<!-- cfg="--experimental --enable-local-mode" -->
+```cangjie
+import std.ast.*
+
+main(): Unit {
+    // 构造未标注模式的 ThisParam，其 modal 为空 ModalInfo
+    let thisParam1 = ThisParam()
+
+    println("modal1.isEmpty(): ${thisParam1.modal.isEmpty()}")
+
+    // 构造已标注模式的 ThisParam
+    let thisParam2 = ThisParam(quote(this @local!))
+
+    println("modal2.isEmpty(): ${thisParam2.modal.isEmpty()}")
+}
+```
+
+运行结果：
+
+```text
+modal1.isEmpty(): true
+modal2.isEmpty(): false
+```
+
+### func toTokens()
+
+```cangjie
+public func toTokens(): Tokens
+```
+
+功能：将当前语法树节点转化为 [Tokens](ast_package_classes.md#class-tokens) 类型。未标注模式时返回空的 [Tokens](ast_package_classes.md#class-tokens)。
+
+返回值：
+
+- [Tokens](ast_package_classes.md#class-tokens) - 转化后的 [Tokens](ast_package_classes.md#class-tokens) 类型节点。
+
+示例：
+
+<!-- verify -->
+<!-- cfg="--experimental --enable-local-mode" -->
+```cangjie
+import std.ast.*
+
+main(): Unit {
+    let thisParam = ThisParam(quote(this @local!))
+
+    // 输出 ModalInfo 节点转化成的 Tokens
+    println("modal.toTokens(): ${thisParam.modal.toTokens()}")
+}
+```
+
+运行结果：
+
+```text
+modal.toTokens(): @local!
+```
+
+### func traverse(Visitor)
+
+```cangjie
+public func traverse(v: Visitor): Unit
+```
+
+功能：遍历当前语法树节点及其子节点。该节点没有子节点；未标注模式（[isEmpty](#func-isempty) 返回 `true`）时不会访问该节点。若在访问时调用 `breakTraverse` 请求终止遍历，该请求不会影响所属节点其余子节点的遍历。
+
+参数：
+
+- v: [Visitor](ast_package_classes.md#class-visitor) - [Visitor](ast_package_classes.md#class-visitor) 类型的实例。
+
+示例：
+
+<!-- verify -->
+<!-- cfg="--experimental --enable-local-mode" -->
+```cangjie
+import std.ast.*
+
+class MyVisitor <: Visitor {
+    public override func visit(_: ModalInfo) {
+        println("Visiting ModalInfo")
+    }
+}
+
+main(): Unit {
+    let thisParam = ThisParam(quote(this @local!))
+
+    // 对 ThisParam 节点中的 ModalInfo 进行遍历
+    thisParam.modal.traverse(MyVisitor())
+}
+```
+
+运行结果：
+
+```text
+Visiting ModalInfo
+```
+<!--DelEnd_sink-->
 ## class Modifier
 
 ```cangjie
@@ -20960,7 +20960,7 @@ public class VarPattern <: Pattern {
 public mut prop identifier: Token
 ```
 
-功能：获取或设置 [VarPattern](ast_package_classes.md#class-varpattern) 节点中的标识符符的词法单元。
+功能：获取或设置 [VarPattern](ast_package_classes.md#class-varpattern) 节点中标识符的词法单元。
 
 类型：[Token](ast_package_structs.md#struct-token)
 
@@ -21126,7 +21126,7 @@ public class VArrayExpr <: Expr {
 public mut prop arguments: ArrayList<Argument>
 ```
 
-功能：获取或设置 [VArrayExpr](ast_package_classes.md#class-varrayexpr) 中的中的初始化参数序列。
+功能：获取或设置 [VArrayExpr](ast_package_classes.md#class-varrayexpr) 中的初始化参数序列。
 
 类型：[ArrayList](../../collection/collection_package_api/collection_package_class.md#class-arraylistt)\<[Argument](ast_package_classes.md#class-argument)>
 
@@ -21557,338 +21557,6 @@ main(): Unit {
 
 ```text
 Visiting VArrayType
-```
-
-## class VarOrEnumPattern
-
-```cangjie
-public class VarOrEnumPattern <: Pattern {
-    public init(identifier: Token)
-    public init()
-}
-```
-
-功能：表示当模式的标识符为 `Enum` 构造器时的节点。
-
-例如 `case RED` 中的 `RED` 为 `Enum` 构造器。
-
-父类型：
-
-- [Pattern](#class-pattern)
-
-### prop identifier
-
-```cangjie
-public mut prop identifier: Token
-```
-
-功能：获取或设置 [VarOrEnumPattern](ast_package_classes.md#class-varorenumpattern) 节点中的标识符的词法单元。
-
-类型：[Token](ast_package_structs.md#struct-token)
-
-### init()
-
-```cangjie
-public init()
-```
-
-功能：构造一个默认的 [VarOrEnumPattern](ast_package_classes.md#class-varorenumpattern) 对象。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    // 构造一个默认的 VarOrEnumPattern 对象
-    let varOrEnumPattern = VarOrEnumPattern()
-
-    // 设置 VarOrEnumPattern 的属性
-    varOrEnumPattern.identifier = Token(TokenKind.IDENTIFIER, "GREEN")
-
-    // 转化为 Tokens 并输出
-    println("varOrEnumPattern.toTokens(): ${varOrEnumPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varOrEnumPattern.toTokens(): GREEN
-```
-
-### init(Token)
-
-```cangjie
-public init(identifier: Token)
-```
-
-功能：构造一个 [VarOrEnumPattern](ast_package_classes.md#class-varorenumpattern) 对象。
-
-参数：
-
-- identifier: [Token](ast_package_structs.md#struct-token) - 将要构造 [VarOrEnumPattern](ast_package_classes.md#class-varorenumpattern) 类型的词法单元。
-
-异常：
-
-- [ASTException](ast_package_exceptions.md#class-astexception) - 当输入的 [Tokens](ast_package_classes.md#class-tokens) 类型无法构造为 [VarOrEnumPattern](ast_package_classes.md#class-varorenumpattern) 节点时，抛出异常。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    // 从 Token 创建 VarOrEnumPattern 对象
-    let varOrEnumPattern = VarOrEnumPattern(Token(TokenKind.IDENTIFIER, "BLUE"))
-
-    // 转化为 Tokens 并输出
-    println("varOrEnumPattern.toTokens(): ${varOrEnumPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varOrEnumPattern.toTokens(): BLUE
-```
-
-### func toTokens()
-
-```cangjie
-public func toTokens(): Tokens
-```
-
-功能：将当前语法树节点转化为 [Tokens](ast_package_classes.md#class-tokens) 类型。
-
-返回值：
-
-- [Tokens](ast_package_classes.md#class-tokens) - 转化后的 [Tokens](ast_package_classes.md#class-tokens) 类型节点。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    let varOrEnumPattern = VarOrEnumPattern(Token(TokenKind.IDENTIFIER, "YELLOW"))
-
-    // 转化为 Tokens 并输出
-    println("varOrEnumPattern.toTokens(): ${varOrEnumPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varOrEnumPattern.toTokens(): YELLOW
-```
-
-### func traverse(Visitor)
-
-```cangjie
-public func traverse(v: Visitor): Unit
-```
-
-功能：遍历当前语法树节点及其子节点。若要提前终止子节点遍历，可重写 `visit` 函数并调用 `breakTraverse` 函数。请参见[自定义访问函数遍历 AST 对象示例](../ast_samples/traverse.md)。
-
-参数：
-
-- v: [Visitor](ast_package_classes.md#class-visitor) - [Visitor](ast_package_classes.md#class-visitor) 类型的实例。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-class MyVisitor <: Visitor {
-    public override func visit(_: VarOrEnumPattern) {
-        println("Visiting VarOrEnumPattern")
-    }
-}
-
-main(): Unit {
-    let varOrEnumPattern = VarOrEnumPattern(Token(TokenKind.IDENTIFIER, "PURPLE"))
-
-    // 使用自定义访问器遍历 VarOrEnumPattern 节点
-    varOrEnumPattern.traverse(MyVisitor())
-}
-```
-
-运行结果：
-
-```text
-Visiting VarOrEnumPattern
-```
-
-## class VarPattern
-
-```cangjie
-public class VarPattern <: Pattern {
-    public init(identifier: Token)
-    public init()
-}
-```
-
-功能：表示绑定模式节点。
-
-使用一个合法的标识符表示，如 `for (i in 1..10)` 中的 `i`。
-
-父类型：
-
-- [Pattern](#class-pattern)
-
-### prop identifier
-
-```cangjie
-public mut prop identifier: Token
-```
-
-功能：获取或设置 [VarPattern](ast_package_classes.md#class-varpattern) 节点中的标识符符的词法单元。
-
-类型：[Token](ast_package_structs.md#struct-token)
-
-### init()
-
-```cangjie
-public init()
-```
-
-功能：构造一个默认的 [VarPattern](ast_package_classes.md#class-varpattern) 对象。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    // 构造一个默认的 VarPattern 对象
-    let varPattern = VarPattern()
-
-    // 设置 VarPattern 的属性
-    varPattern.identifier = Token(TokenKind.IDENTIFIER, "index")
-
-    // 转化为 Tokens 并输出
-    println("varPattern.toTokens(): ${varPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varPattern.toTokens(): index
-```
-
-### init(Token)
-
-```cangjie
-public init(identifier: Token)
-```
-
-功能：构造一个 [VarPattern](ast_package_classes.md#class-varpattern) 对象。
-
-参数：
-
-- identifier: [Token](ast_package_structs.md#struct-token) - 将要构造 [VarPattern](ast_package_classes.md#class-varpattern) 类型的词法单元。
-
-异常：
-
-- [ASTException](ast_package_exceptions.md#class-astexception) - 当输入的 [Tokens](ast_package_classes.md#class-tokens) 类型无法构造为 [VarPattern](ast_package_classes.md#class-varpattern) 节点时，抛出异常。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    // 从 Token 创建 VarPattern 对象
-    let varPattern = VarPattern(Token(TokenKind.IDENTIFIER, "item"))
-
-    // 转化为 Tokens 并输出
-    println("varPattern.toTokens(): ${varPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varPattern.toTokens(): item
-```
-
-### func toTokens()
-
-```cangjie
-public func toTokens(): Tokens
-```
-
-功能：将当前语法树节点转化为 [Tokens](ast_package_classes.md#class-tokens) 类型。
-
-返回值：
-
-- [Tokens](ast_package_classes.md#class-tokens) - 转化后的 [Tokens](ast_package_classes.md#class-tokens) 类型节点。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    let varPattern = VarPattern(Token(TokenKind.IDENTIFIER, "value"))
-
-    // 转化为 Tokens 并输出
-    println("varPattern.toTokens(): ${varPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varPattern.toTokens(): value
-```
-
-### func traverse(Visitor)
-
-```cangjie
-public func traverse(v: Visitor): Unit
-```
-
-功能：遍历当前语法树节点及其子节点。若要提前终止子节点遍历，可重写 `visit` 函数并调用 `breakTraverse` 函数。请参见[自定义访问函数遍历 AST 对象示例](../ast_samples/traverse.md)。
-
-参数：
-
-- v: [Visitor](ast_package_classes.md#class-visitor) - [Visitor](ast_package_classes.md#class-visitor) 类型的实例。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-class MyVisitor <: Visitor {
-    public override func visit(_: VarPattern) {
-        println("Visiting VarPattern")
-    }
-}
-
-main(): Unit {
-    let varPattern = VarPattern(Token(TokenKind.IDENTIFIER, "name"))
-
-    // 使用自定义访问器遍历 VarPattern 节点
-    varPattern.traverse(MyVisitor())
-}
-```
-
-运行结果：
-
-```text
-Visiting VarPattern
 ```
 
 ## class Visitor
