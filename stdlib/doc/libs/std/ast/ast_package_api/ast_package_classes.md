@@ -2781,7 +2781,7 @@ decl.myDump(): FuncDecl {
 public func getAttrs(): Tokens
 ```
 
-功能：获取当前节点的属性（一般通过内置的 `Attribute` 来设置某个声明设置属性值）。
+功能：获取当前节点的属性（一般通过内置的 `Attribute` 来设置某个声明的属性值）。
 
 返回值：
 
@@ -4753,7 +4753,7 @@ public class FeaturesSet <: Node {
 
 > **注意：**
 >
-> featuresSet 必须开被 `{}` 包裹。featuresSet 包含一组 [featureId](ast_package_classes.md#class-featureid)。
+> featuresSet 必须被 `{}` 包裹。featuresSet 包含一组 [featureId](ast_package_classes.md#class-featureid)。
 
 父类型：
 
@@ -5605,7 +5605,7 @@ public mut prop assign: Token
 public mut prop colon: Token
 ```
 
-功能：获取或设置置形参中的 ":"。
+功能：获取或设置形参中的 ":"。
 
 类型：[Token](ast_package_structs.md#struct-token)
 
@@ -5951,7 +5951,7 @@ public mut prop commas: Tokens
 public mut prop keyword: Token
 ```
 
-功能：获取或设置 [FuncType](ast_package_classes.md#class-functype) 节点的中的关键字 `CFunc` 的词法单元，若不是一个 `CFunc` 类型，则获取一个 [ILLEGAL](ast_package_enums.md#illegal) 的词法单元。
+功能：获取或设置 [FuncType](ast_package_classes.md#class-functype) 节点中的关键字 `CFunc` 的词法单元，若不是一个 `CFunc` 类型，则获取一个 [ILLEGAL](ast_package_enums.md#illegal) 的词法单元。
 
 类型：[Token](ast_package_structs.md#struct-token)
 
@@ -20242,7 +20242,7 @@ public class VarPattern <: Pattern {
 public mut prop identifier: Token
 ```
 
-功能：获取或设置 [VarPattern](ast_package_classes.md#class-varpattern) 节点中的标识符符的词法单元。
+功能：获取或设置 [VarPattern](ast_package_classes.md#class-varpattern) 节点中的标识符的词法单元。
 
 类型：[Token](ast_package_structs.md#struct-token)
 
@@ -20408,7 +20408,7 @@ public class VArrayExpr <: Expr {
 public mut prop arguments: ArrayList<Argument>
 ```
 
-功能：获取或设置 [VArrayExpr](ast_package_classes.md#class-varrayexpr) 中的中的初始化参数序列。
+功能：获取或设置 [VArrayExpr](ast_package_classes.md#class-varrayexpr) 中的初始化参数序列。
 
 类型：[ArrayList](../../collection/collection_package_api/collection_package_class.md#class-arraylistt)\<[Argument](ast_package_classes.md#class-argument)>
 
@@ -20828,338 +20828,6 @@ main(): Unit {
 
 ```text
 Visiting VArrayType
-```
-
-## class VarOrEnumPattern
-
-```cangjie
-public class VarOrEnumPattern <: Pattern {
-    public init(identifier: Token)
-    public init()
-}
-```
-
-功能：表示当模式的标识符为 `Enum` 构造器时的节点。
-
-例如 `case RED` 中的 `RED` 为 `Enum` 构造器。
-
-父类型：
-
-- [Pattern](#class-pattern)
-
-### prop identifier
-
-```cangjie
-public mut prop identifier: Token
-```
-
-功能：获取或设置 [VarOrEnumPattern](ast_package_classes.md#class-varorenumpattern) 节点中的标识符的词法单元。
-
-类型：[Token](ast_package_structs.md#struct-token)
-
-### init()
-
-```cangjie
-public init()
-```
-
-功能：构造一个默认的 [VarOrEnumPattern](ast_package_classes.md#class-varorenumpattern) 对象。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    // 构造一个默认的 VarOrEnumPattern 对象
-    let varOrEnumPattern = VarOrEnumPattern()
-
-    // 设置 VarOrEnumPattern 的属性
-    varOrEnumPattern.identifier = Token(TokenKind.IDENTIFIER, "GREEN")
-
-    // 转化为 Tokens 并输出
-    println("varOrEnumPattern.toTokens(): ${varOrEnumPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varOrEnumPattern.toTokens(): GREEN
-```
-
-### init(Token)
-
-```cangjie
-public init(identifier: Token)
-```
-
-功能：构造一个 [VarOrEnumPattern](ast_package_classes.md#class-varorenumpattern) 对象。
-
-参数：
-
-- identifier: [Token](ast_package_structs.md#struct-token) - 将要构造 [VarOrEnumPattern](ast_package_classes.md#class-varorenumpattern) 类型的词法单元。
-
-异常：
-
-- [ASTException](ast_package_exceptions.md#class-astexception) - 当输入的 [Tokens](ast_package_classes.md#class-tokens) 类型无法构造为 [VarOrEnumPattern](ast_package_classes.md#class-varorenumpattern) 节点时，抛出异常。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    // 从 Token 创建 VarOrEnumPattern 对象
-    let varOrEnumPattern = VarOrEnumPattern(Token(TokenKind.IDENTIFIER, "BLUE"))
-
-    // 转化为 Tokens 并输出
-    println("varOrEnumPattern.toTokens(): ${varOrEnumPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varOrEnumPattern.toTokens(): BLUE
-```
-
-### func toTokens()
-
-```cangjie
-public func toTokens(): Tokens
-```
-
-功能：将当前语法树节点转化为 [Tokens](ast_package_classes.md#class-tokens) 类型。
-
-返回值：
-
-- [Tokens](ast_package_classes.md#class-tokens) - 转化后的 [Tokens](ast_package_classes.md#class-tokens) 类型节点。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    let varOrEnumPattern = VarOrEnumPattern(Token(TokenKind.IDENTIFIER, "YELLOW"))
-
-    // 转化为 Tokens 并输出
-    println("varOrEnumPattern.toTokens(): ${varOrEnumPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varOrEnumPattern.toTokens(): YELLOW
-```
-
-### func traverse(Visitor)
-
-```cangjie
-public func traverse(v: Visitor): Unit
-```
-
-功能：遍历当前语法树节点及其子节点。若要提前终止子节点遍历，可重写 `visit` 函数并调用 `breakTraverse` 函数。请参见[自定义访问函数遍历 AST 对象示例](../ast_samples/traverse.md)。
-
-参数：
-
-- v: [Visitor](ast_package_classes.md#class-visitor) - [Visitor](ast_package_classes.md#class-visitor) 类型的实例。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-class MyVisitor <: Visitor {
-    public override func visit(_: VarOrEnumPattern) {
-        println("Visiting VarOrEnumPattern")
-    }
-}
-
-main(): Unit {
-    let varOrEnumPattern = VarOrEnumPattern(Token(TokenKind.IDENTIFIER, "PURPLE"))
-
-    // 使用自定义访问器遍历 VarOrEnumPattern 节点
-    varOrEnumPattern.traverse(MyVisitor())
-}
-```
-
-运行结果：
-
-```text
-Visiting VarOrEnumPattern
-```
-
-## class VarPattern
-
-```cangjie
-public class VarPattern <: Pattern {
-    public init(identifier: Token)
-    public init()
-}
-```
-
-功能：表示绑定模式节点。
-
-使用一个合法的标识符表示，如 `for (i in 1..10)` 中的 `i`。
-
-父类型：
-
-- [Pattern](#class-pattern)
-
-### prop identifier
-
-```cangjie
-public mut prop identifier: Token
-```
-
-功能：获取或设置 [VarPattern](ast_package_classes.md#class-varpattern) 节点中的标识符符的词法单元。
-
-类型：[Token](ast_package_structs.md#struct-token)
-
-### init()
-
-```cangjie
-public init()
-```
-
-功能：构造一个默认的 [VarPattern](ast_package_classes.md#class-varpattern) 对象。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    // 构造一个默认的 VarPattern 对象
-    let varPattern = VarPattern()
-
-    // 设置 VarPattern 的属性
-    varPattern.identifier = Token(TokenKind.IDENTIFIER, "index")
-
-    // 转化为 Tokens 并输出
-    println("varPattern.toTokens(): ${varPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varPattern.toTokens(): index
-```
-
-### init(Token)
-
-```cangjie
-public init(identifier: Token)
-```
-
-功能：构造一个 [VarPattern](ast_package_classes.md#class-varpattern) 对象。
-
-参数：
-
-- identifier: [Token](ast_package_structs.md#struct-token) - 将要构造 [VarPattern](ast_package_classes.md#class-varpattern) 类型的词法单元。
-
-异常：
-
-- [ASTException](ast_package_exceptions.md#class-astexception) - 当输入的 [Tokens](ast_package_classes.md#class-tokens) 类型无法构造为 [VarPattern](ast_package_classes.md#class-varpattern) 节点时，抛出异常。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    // 从 Token 创建 VarPattern 对象
-    let varPattern = VarPattern(Token(TokenKind.IDENTIFIER, "item"))
-
-    // 转化为 Tokens 并输出
-    println("varPattern.toTokens(): ${varPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varPattern.toTokens(): item
-```
-
-### func toTokens()
-
-```cangjie
-public func toTokens(): Tokens
-```
-
-功能：将当前语法树节点转化为 [Tokens](ast_package_classes.md#class-tokens) 类型。
-
-返回值：
-
-- [Tokens](ast_package_classes.md#class-tokens) - 转化后的 [Tokens](ast_package_classes.md#class-tokens) 类型节点。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-main(): Unit {
-    let varPattern = VarPattern(Token(TokenKind.IDENTIFIER, "value"))
-
-    // 转化为 Tokens 并输出
-    println("varPattern.toTokens(): ${varPattern.toTokens()}")
-}
-```
-
-运行结果：
-
-```text
-varPattern.toTokens(): value
-```
-
-### func traverse(Visitor)
-
-```cangjie
-public func traverse(v: Visitor): Unit
-```
-
-功能：遍历当前语法树节点及其子节点。若要提前终止子节点遍历，可重写 `visit` 函数并调用 `breakTraverse` 函数。请参见[自定义访问函数遍历 AST 对象示例](../ast_samples/traverse.md)。
-
-参数：
-
-- v: [Visitor](ast_package_classes.md#class-visitor) - [Visitor](ast_package_classes.md#class-visitor) 类型的实例。
-
-示例：
-
-<!-- verify -->
-```cangjie
-import std.ast.*
-
-class MyVisitor <: Visitor {
-    public override func visit(_: VarPattern) {
-        println("Visiting VarPattern")
-    }
-}
-
-main(): Unit {
-    let varPattern = VarPattern(Token(TokenKind.IDENTIFIER, "name"))
-
-    // 使用自定义访问器遍历 VarPattern 节点
-    varPattern.traverse(MyVisitor())
-}
-```
-
-运行结果：
-
-```text
-Visiting VarPattern
 ```
 
 ## class Visitor

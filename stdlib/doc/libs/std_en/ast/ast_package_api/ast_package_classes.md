@@ -9179,7 +9179,7 @@ Exceptions:
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `range.step` is not equal to 1.
 - [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the range is invalid.
 
-### class TokensIterator
+## class TokensIterator
 
 ```cangjie
 public class TokensIterator <: Iterator<Token> {
