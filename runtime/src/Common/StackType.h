@@ -193,6 +193,9 @@ public:
 
     bool IsAnchorFrame(const uint32_t* anchorFA) const;
 
+    // Frames that cannot be used as the immediate spawn creator.
+    bool IsUnsupportedFrameForCreatorCapture() const;
+
     void Reset()
     {
         fa = nullptr;

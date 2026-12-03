@@ -928,9 +928,9 @@ static int CJThreadEnqueue(struct CJThread *newCJThread, struct Schedule *target
 
 /* Create a cjthread, copying the creatorFrame's three values into the child's tail
  * fields before publish (the parent-stack pointer is never stored). */
-CJThreadHandle CJThreadNewWithCreator(ScheduleHandle schedule, const struct CJThreadAttr *attrUser,
-                                      CJThreadFunc func, const void *argStart, unsigned int argSize,
-                                      CJThreadCreateSource createSource, const void *creatorFrame)
+CJThreadHandle CJThreadNewWithCreatorFrameInfo(ScheduleHandle schedule, const struct CJThreadAttr *attrUser,
+                                               CJThreadFunc func, const void *argStart, unsigned int argSize,
+                                               CJThreadCreateSource createSource, const void *creatorFrame)
 {
     unsigned long long cjthreadId = CJThreadNewId();
 #ifdef __OHOS__
@@ -984,7 +984,7 @@ CJThreadHandle CJThreadNewWithCreator(ScheduleHandle schedule, const struct CJTh
 CJThreadHandle CJThreadNew(ScheduleHandle schedule, const struct CJThreadAttr *attrUser, CJThreadFunc func,
                            const void *argStart, unsigned int argSize, CJThreadCreateSource createSource)
 {
-    return CJThreadNewWithCreator(schedule, attrUser, func, argStart, argSize, createSource, nullptr);
+    return CJThreadNewWithCreatorFrameInfo(schedule, attrUser, func, argStart, argSize, createSource, nullptr);
 }
 
 /* Submit tasks from an external thread to the scheduling framework. */
