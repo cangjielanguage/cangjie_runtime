@@ -2712,7 +2712,7 @@ Parent Types:
 - [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet)\<[Timer](#class-timer)>
 - [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable)
 
-### static func after(Duration, ()->Option\<Duration>)
+### static func after(Duration, () -> Option\<Duration>)
 
 ```cangjie
 public static func after(delay: Duration, task: () -> Option<Duration>): Timer
@@ -2729,10 +2729,10 @@ Returns:
 
 - [Timer](sync_package_classes.md#class-timer) - A [Timer](sync_package_classes.md#class-timer) instance.
 
-### static func once(Duration, ()->Unit)
+### static func once(Duration, () -> Unit)
 
 ```cangjie
-public static func once(delay: Duration, task: ()->Unit): Timer
+public static func once(delay: Duration, task: () -> Unit): Timer
 ```
 
 Function: Sets and starts a one-shot timer task, returning the [Timer](sync_package_classes.md#class-timer) instance controlling this task.
@@ -2740,7 +2740,7 @@ Function: Sets and starts a one-shot timer task, returning the [Timer](sync_pack
 Parameters:
 
 - delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The time interval from now until the Task is executed. Valid range: [[Duration.Min](../../core/core_package_api/core_package_structs.md#static-const-min), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]. If less than or equal to [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), the Task will be executed immediately.
-- task: ()->Unit - The task to be executed.
+- task: () -> Unit - The task to be executed.
 
 Returns:
 
@@ -2771,10 +2771,10 @@ Possible output:
 Tick at: 1s2ms74us551ns
 ```
 
-### static func repeat(Duration, Duration, ()->Unit, CatchupStyle)
+### static func repeat(Duration, Duration, () -> Unit, CatchupStyle)
 
 ```cangjie
-public static func repeat(delay: Duration, interval: Duration, task: ()->Unit, style!: CatchupStyle = Burst): Timer
+public static func repeat(delay: Duration, interval: Duration, task: () -> Unit, style!: CatchupStyle = Burst): Timer
 ```
 
 Function: Sets and starts a recurring timer task, returning the [Timer](sync_package_classes.md#class-timer) instance controlling this task.
@@ -2783,7 +2783,7 @@ Parameters:
 
 - delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The time interval from now until the first execution of the Task. Valid range: [[Duration.Min](../../core/core_package_api/core_package_structs.md#static-const-min), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]. If less than or equal to [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), the Task will be executed immediately.
 - interval: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The interval between two Task executions. Valid range: ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)].
-- task: ()->Unit - The task to be executed.
+- task: () -> Unit - The task to be executed.
 - style!: [CatchupStyle](./sync_package_enums.md#enum-catchupstyle) - The catch-up strategy, defaulting to Burst. If the Task execution time is too long, subsequent executions may be delayed. Different strategies suit different scenarios. See [CatchupStyle](sync_package_enums.md#enum-catchupstyle) for details.
 
 Returns:
@@ -2823,7 +2823,7 @@ Tick at: 3s6ms275us464ns
 Tick at: 4s8ms18us399ns
 ```
 
-### static func repeatDuring(Duration, Duration, Duration, ()->Unit, CatchupStyle)
+### static func repeatDuring(Duration, Duration, Duration, () -> Unit, CatchupStyle)
 
 ```cangjie
 public static func repeatDuring(period: Duration, delay: Duration, interval: Duration, task: () -> Unit, style!: CatchupStyle = Burst): Timer
@@ -2836,7 +2836,7 @@ Parameters:
 - period: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The maximum duration for the repetition period, starting after the delay. Valid range: ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)].
 - delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The time interval from now until the first execution of the Task. Valid range: [Duration.Min, [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]. If less than or equal to [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), the Task will be executed immediately.
 - interval: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The interval between two Task executions. Valid range: ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)].
-- task: ()->Unit - The task to be executed.
+- task: () -> Unit - The task to be executed.
 - style!: [CatchupStyle](./sync_package_enums.md#enum-catchupstyle) - The catch-up strategy, defaulting to Burst. If the Task execution time is too long, subsequent executions may be delayed. Different strategies suit different scenarios. See [CatchupStyle](sync_package_enums.md#enum-catchupstyle) for details.
 
 Returns:
@@ -2845,7 +2845,7 @@ Returns:
 
 Exceptions:
 
-- [Illegal### static func repeatTimes(Int64, Duration, Duration, ()->Unit, CatchupStyle)
+- [Illegal### static func repeatTimes(Int64, Duration, Duration, () -> Unit, CatchupStyle)
 
 ```cangjie
 public static func repeatTimes(count: Int64, delay: Duration, interval: Duration, task: () -> Unit, style!: CatchupStyle = Burst): Timer
@@ -2858,7 +2858,7 @@ Parameters:
 - count: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The maximum number of times the Task will be executed. Valid range: (0, [Int64](../../core/core_package_api/core_package_intrinsics.md#int64).Max].
 - delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The time interval from now until the Task is first executed. Valid range: [Duration.Min, [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]. If less than or equal to [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), the Task will be executed immediately.
 - interval: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The time interval between two consecutive Task executions. Valid range: ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)].
-- task: ()->Unit - The task to be executed on schedule.
+- task: () -> Unit - The task to be executed on schedule.
 - style!: [CatchupStyle](./sync_package_enums.md#enum-catchupstyle) - The catch-up strategy, defaulting to Burst. When Task execution takes too long, subsequent execution time points may be delayed. Different catch-up strategies suit different scenarios. For details, see [CatchupStyle](sync_package_enums.md#enum-catchupstyle) description.
 
 Returns:
