@@ -668,6 +668,15 @@ TypeInfo* TypeInfo::GetMethodOuterTI(TypeInfo* itf, U64 index)
     return this;
 }
 
+static bool IsVariantSubType(TypeInfo* source, TypeInfo* target)
+{
+    // Tuple elements and function signatures cannot rely on boxing a value as an interface.
+    if (target->IsInterface() && !source->IsClass() && !source->IsInterface()) {
+        return false;
+    }
+    return source->IsSubType(target);
+}
+
 bool TypeInfo::IsSubType(TypeInfo* typeInfo)
 {
     if (GetUUID() == typeInfo->GetUUID()) {
@@ -678,7 +687,7 @@ bool TypeInfo::IsSubType(TypeInfo* typeInfo)
     }
     if ((IsTuple() && typeInfo->IsTuple()) && (GetFieldNum() == typeInfo->GetFieldNum())) {
         for (U16 idx = 0; idx < GetFieldNum(); ++idx) {
-            if (!GetFieldType(idx)->IsSubType(typeInfo->GetFieldType(idx))) {
+            if (!IsVariantSubType(GetFieldType(idx), typeInfo->GetFieldType(idx))) {
                 return false;
             }
         }
@@ -705,11 +714,11 @@ bool TypeInfo::IsSubType(TypeInfo* typeInfo)
         // The parameter type of a function is contra-variant, and the return type of a function is covariant.
         // Assume that the type of the f1 function is S1 -> T1 and the type of the f2 function is S2 -> T2,
         // f1 is a subtype of f2 if S2 <: S1 and T1 <: T2.
-        if (!thisFuncType->GetTypeArgs()[returnTypeIdx]->IsSubType(thatFuncType->GetTypeArgs()[returnTypeIdx])) {
+        if (!IsVariantSubType(thisFuncType->GetTypeArgs()[returnTypeIdx], thatFuncType->GetTypeArgs()[returnTypeIdx])) {
             return false;
         }
         for (U16 idx = returnTypeIdx + 1; idx < typeArgNum; ++idx) {
-            if (!thatFuncType->GetTypeArgs()[idx]->IsSubType(thisFuncType->GetTypeArgs()[idx])) {
+            if (!IsVariantSubType(thatFuncType->GetTypeArgs()[idx], thisFuncType->GetTypeArgs()[idx])) {
                 return false;
             }
         }
