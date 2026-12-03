@@ -618,7 +618,7 @@ Function: Represents an exception class for values that can't be converted betwe
 
 > **Note:**
 >
-> This exception is also available on OpenHarmony: the compiler-generated ArkTS interop conversion points throw and catch it.
+> This exception is always available outside OpenHarmony. On OpenHarmony it is available only when the standard library is built with ArkTS interop support (`arkts_interop=on`). The compiler-generated ArkTS interop conversion points throw it across the boundary.
 
 Parent Types:
 
