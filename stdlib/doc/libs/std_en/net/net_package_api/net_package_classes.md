@@ -3118,7 +3118,7 @@ public class UnixDatagramSocket <: DatagramSocket {
 Function: Provides host communication capabilities based on datagrams.
 
 After a [UnixDatagramSocket](net_package_classes.md#class-unixdatagramsocket) instance is created, the `bind()` interface should be explicitly called for binding. `Unix` datagram sockets do not require connection or multiple handshakes with remote endpoints. However, users can also establish and terminate connections with remote endpoints using the `connect/disconnect` interface.
-Unlike UDP, UDS has no packet size limitation, with restrictions coming from the operating system and interface implementation.
+Unlike UDP, UDS has no packet size limitation, with restrictions coming from the operating system and interface implementation. Under the current implementation, the internal send buffer holds 65536 bytes; the payload of a single datagram (one `send`/`sendTo` invocation) exceeding this limit is rejected with a `SocketException`.
 Socket resources need to be explicitly released using the `close` interface. Refer to [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) for more information.
 
 > **Note:**
