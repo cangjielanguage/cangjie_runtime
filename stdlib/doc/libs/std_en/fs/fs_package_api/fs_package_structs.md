@@ -711,7 +711,15 @@ Returns:
 public operator func ==(that: FileInfo): Bool
 ```
 
-Function: Determines whether the current [FileInfo](fs_package_structs.md#struct-fileinfo) and another [FileInfo](fs_package_structs.md#struct-fileinfo) correspond to the same file.
+Function: Determines whether the current [FileInfo](fs_package_structs.md#struct-fileinfo) and another [FileInfo](fs_package_structs.md#struct-fileinfo) are equal.
+
+The comparison uses their [path](fs_package_structs.md#prop-path) values: both `path` values were already resolved to absolute paths when the [FileInfo](fs_package_structs.md#struct-fileinfo) was constructed (a relative path is resolved against the current working directory), and each is then normalized before the strings are compared. See [normalize](./fs_package_structs.md#func-normalize) for the normalization rules. The comparison itself is purely string based and performs no file system access.
+
+> **Note:**
+>
+> This function compares paths, not file entities in the file system. Different paths that refer to the same file compare as unequal, including the two paths of a hard link and a symbolic link together with its target. The comparison is case-sensitive, so on Windows two paths that differ only in letter case compare as unequal even though the file system usually ignores case.
+>
+> To resolve differences in symbolic links and path components such as "..", call [canonicalize](./fs_package_funcs.md#func-canonicalizepath) on both paths before comparing. Normalization does not resolve hard links to a common path, so that case still requires a separate check.
 
 Parameters:
 
@@ -719,7 +727,7 @@ Parameters:
 
 Returns:
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true indicates the same file; false indicates different files.
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true indicates equal; false indicates not equal.
 
 ## struct Path
 
