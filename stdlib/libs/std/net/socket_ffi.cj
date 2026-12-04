@@ -290,3 +290,27 @@ func releaseAddrPointer(handle: CPointerHandle<Byte>, addrPtr: CPointer<SockAddr
         CJ_RawAddressDestroy(addrPtr)
     }
 }
+
+/**
+ * Copy the source/peer address written by the kernel into the private buffer
+ * held by `addrPtr` back into the caller's array.
+ * `CJ_RawAddressCreate` only copies the array contents into a private buffer
+ * (copy-in). Syscalls that report an address back (recvfrom/accept) write it
+ * into that private buffer, so without this copy-out step the caller would
+ * always observe all-zero bytes. Must be invoked after the syscall and before
+ * `releaseAddrPointer` destroys the buffer.
+ * Contract: `addr` must be the same array that was passed to `getAddrPointer`
+ * (the private buffer is sized to that array); passing any other array invalidates
+ * the read bound below and causes an out-of-bounds read, because the kernel may
+ * report `addrLen` greater than the buffer size under truncation semantics.
+ */
+func copyOutAddr(addrPtr: CPointer<SockAddr>, addr: Array<Byte>): Unit {
+    unsafe {
+        let sa = addrPtr.read()
+        let bytePtr = CPointer<Byte>(sa.ptr)
+        let copyLen = if (Int64(sa.len) < addr.size) { Int64(sa.len) } else { addr.size }
+        for (i in 0..copyLen) {
+            addr[i] = bytePtr.read(i)
+        }
+    }
+}
