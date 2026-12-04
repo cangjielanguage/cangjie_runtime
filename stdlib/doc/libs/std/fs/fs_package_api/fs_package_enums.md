@@ -26,6 +26,8 @@ Append
 
 功能：构造一个 [OpenMode](fs_package_enums.md#enum-openmode) 实例，指定以追加写入的方式打开文件。如果文件不存在，则将创建文件。
 
+以该模式打开的文件不支持定位操作：调用 `seek` 或访问 `position`、`remainLength` 时将抛出 [FSException](fs_package_exceptions.md#class-fsexception) 异常；`length` 属性不受影响。
+
 ### Read
 
 ```cangjie

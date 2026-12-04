@@ -42,6 +42,8 @@ Append
 
 Function: Constructs an [OpenMode](fs_package_enums.md#enum-openmode) instance specifying append mode for file opening. If the file doesn't exist, it will be created.
 
+Files opened in this mode do not support seeking: calling `seek` or accessing `position` or `remainLength` will throw an [FSException](fs_package_exceptions.md#class-fsexception); the `length` property is not affected.
+
 ### ReadWrite
 
 ```cangjie
