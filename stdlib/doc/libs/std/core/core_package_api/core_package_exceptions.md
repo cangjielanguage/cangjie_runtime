@@ -508,7 +508,7 @@ public class ExternConversionException <: Exception {
 
 > **注意：**
 >
-> OpenHarmony 上也提供该异常：编译器生成的 ArkTS 互操作转换点会抛出并捕获它。
+> 非 OpenHarmony 环境始终提供该异常。OpenHarmony 上仅在标准库启用 ArkTS 互操作（`arkts_interop=on`）时提供。编译器生成的 ArkTS 互操作转换点会抛出该异常。
 
 父类型：
 
