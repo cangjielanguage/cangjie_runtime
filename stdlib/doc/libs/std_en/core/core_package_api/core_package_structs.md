@@ -10541,7 +10541,7 @@ Parameters:
 
 Returns:
 
-- [Option](core_package_enums.md#enum-optiont)\<[Int64](core_package_intrinsics.md#int64)> - If the search is successful, returns the index of the first occurrence of `str`; otherwise, returns `None`. Specifically, if `str` is an empty string and `fromIndex` is greater than 0, returns `None`; otherwise, returns `Some(0)`. If `fromIndex` is negative, it is treated as 0. If `fromIndex` is greater than or equal to the length of the original string, returns `None`.
+- [Option](core_package_enums.md#enum-optiont)\<[Int64](core_package_intrinsics.md#int64)> - If the search is successful, returns the index of the first occurrence of `str`; otherwise, returns `None`. Specifically, if `str` is an empty string, returns `None` if `fromIndex` is greater than the length of the original string; otherwise, returns `Some(fromIndex)` (a negative `fromIndex` is treated as 0). If `str` is not an empty string and `fromIndex` is negative, it is treated as 0. If `fromIndex` is greater than or equal to the length of the original string, returns `None`.
 
 Example:
 
@@ -11111,12 +11111,12 @@ Last index of 'z' (122u8): None
 public func lastIndexOf(b: Byte, fromIndex: Int64): Option<Int64>
 ```
 
-Function: Searches backward from the specified index `fromIndex` in the original string for the last occurrence of the specified UTF-8 encoded byte `b`, and returns its index.
+Function: Searches the original string from the specified index `fromIndex` onward for the last occurrence of the specified UTF-8 encoded byte `b`, and returns its index.
 
 Parameters:
 
 - b: [Byte](core_package_types.md#type-byte) - The byte to search for.
-- fromIndex: [Int64](core_package_intrinsics.md#int64) - The index from which to start the backward search.
+- fromIndex: [Int64](core_package_intrinsics.md#int64) - The index from which to start the search.
 
 Returns:
 
@@ -11210,7 +11210,7 @@ Last index of 'World': None
 public func lastIndexOf(str: String, fromIndex: Int64): Option<Int64>
 ```
 
-Function: Searches backward from the specified index in the original string to get the starting index of the last occurrence of the specified string str.
+Function: Searches the original string from the specified index onward to get the starting index of the last occurrence of the specified string str.
 
 Parameters:
 
@@ -11219,7 +11219,7 @@ Parameters:
 
 Returns:
 
-- [Option](core_package_enums.md#enum-optiont)\<[Int64](core_package_intrinsics.md#int64)> - Returns `None` if the string does not occur at or after position fromIndex. Specifically, when str is an empty string, returns `None` if fromIndex > 0, otherwise returns `Some(0)`. If fromIndex < 0, it is treated as 0. If fromIndex ≥ the length of the original string, returns `None`.
+- [Option](core_package_enums.md#enum-optiont)\<[Int64](core_package_intrinsics.md#int64)> - Returns `None` if the string does not occur at or after position fromIndex. Specifically, when str is an empty string, returns `None` if fromIndex is greater than the length of the original string; otherwise returns `Some(length of the original string)` (fromIndex < 0 is treated as 0). When str is not an empty string and fromIndex < 0, it is treated as 0. If fromIndex ≥ the length of the original string, returns `None`.
 
 Example:
 
