@@ -2246,6 +2246,8 @@ Function: Sets and reads the `SO_LINGER` attribute. The default value is system-
 > **Note:**
 >
 > - If `SO_LINGER` is set to `Some(v)`, when the socket closes, if there are pending byte streams, we will wait for `v` duration before closing the connection. If the timeout is exceeded and the byte stream has not been sent, the connection will be abnormally terminated (closed via RST packet).
+> - If `SO_LINGER` is set to `Some(Duration.Zero)`, the connection will be aborted immediately (closed via RST packet) when the socket closes.
+> - The granularity of the linger duration is one second: positive values below one second are applied as one second.
 > - If `SO_LINGER` is set to `None`, when the socket closes, the connection will be immediately closed. If there are pending characters to send, the connection will be closed using FIN-ACK. If there are remaining characters to send, the connection will be closed using RST.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
