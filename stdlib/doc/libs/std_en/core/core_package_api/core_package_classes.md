@@ -2211,9 +2211,13 @@ Some(15)
 public func skip(count: Int64): Iterator<T>
 ```
 
-Function: Skips a specified number of elements from the current iterator in a forward direction.
+Function: Skips a specified number of elements from the current iterator in a forward direction, returning a new wrapper iterator.
 
-Throws an exception when count < 0. When count = 0, it effectively skips no elements and returns the original iterator. When count > 0 and count < the iterator's size, it skips 'count' elements and returns a new iterator containing the remaining elements. When count ≥ the iterator's size, it skips all elements and returns an empty iterator.
+> **Note:**
+>
+> - The returned wrapper iterator shares the same traversal state with the original iterator: consuming either one advances the other, so partially consuming the wrapper iterator also advances the original iterator.
+
+Throws an exception when count < 0. When count = 0, it effectively skips no elements and returns a new iterator that is consistent with the original iterator. When count > 0 and count < the iterator's size, it skips 'count' elements and returns a new iterator containing the remaining elements. When count ≥ the iterator's size, it skips all elements and returns an empty iterator.
 
 Parameters:
 
@@ -2319,7 +2323,11 @@ public func take(count: Int64): Iterator<T>
 
 Function: Takes a specified number of elements from the current iterator.
 
-Takes elements from the current iterator in a forward direction. Throws an exception when count < 0. When count = 0, takes no elements and returns an empty iterator. When 0 < count < the iterator's size, takes the first 'count' elements and returns a new iterator. When count ≥ the iterator's size, takes all elements and returns the original iterator.
+Takes elements from the current iterator in a forward direction. Throws an exception when count < 0. When count = 0, takes no elements and returns an empty iterator. When 0 < count < the iterator's size, takes the first 'count' elements and returns a new iterator. When count ≥ the iterator's size, takes all elements and returns a wrapper iterator that is consistent with the original iterator.
+
+> **Note:**
+>
+> - The returned wrapper iterator shares the same traversal state with the original iterator: consuming either one advances the other, so partially consuming the wrapper iterator also advances the original iterator.
 
 Parameters:
 
