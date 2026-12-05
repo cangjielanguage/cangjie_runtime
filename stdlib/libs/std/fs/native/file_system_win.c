@@ -39,6 +39,7 @@ static char* CJ_FS_ErrmesGet(int errnoValue);
 
 static bool IsDosDevicePath(const char* path);
 static BOOL GetFileAttr(const char* path, WIN32_FILE_ATTRIBUTE_DATA* wfad);
+static BOOL GetFileAttrW(const wchar_t* wPath, WIN32_FILE_ATTRIBUTE_DATA* wfad);
 static int32_t GetDosDevicePathLocation(char* cPath, int64_t pathLen);
 static int64_t FileTime(const char* path, enum FILE_TIME_TYPE ty);
 static int64_t FileSize(const wchar_t* path);
@@ -46,10 +47,42 @@ static int64_t GetDirectorySize(const wchar_t* path);
 static int64_t IsFileExecutable(const char* path);
 static inline bool IsSlash(char c);
 
+static BOOL GetFileAttrW(const wchar_t* wPath, WIN32_FILE_ATTRIBUTE_DATA* wfad)
+{
+    if (GetFileAttributesExW(wPath, GetFileExInfoStandard, wfad)) {
+        return TRUE;
+    }
+    // GetFileAttributesExW reports failure for some existing filesystem entries,
+    // e.g. files named with reserved device names (CON, NUL, COM1, ...) on recent
+    // Windows versions where creating such files is allowed again, so attribute
+    // queries deny files that CreateFile can open without any problem.
+    // Fall back to FindFirstFileW, which still finds real directory entries.
+    // Paths with wildcards skip the fallback because FindFirstFileW would match
+    // a pattern instead of the exact path.
+    for (size_t i = 0; wPath[i] != L'\0'; i++) {
+        if (wPath[i] == L'*' || wPath[i] == L'?') {
+            return FALSE;
+        }
+    }
+    WIN32_FIND_DATAW findData;
+    HANDLE handle = FindFirstFileW(wPath, &findData);
+    if (handle == INVALID_HANDLE_VALUE) {
+        return FALSE;
+    }
+    FindClose(handle);
+    wfad->dwFileAttributes = findData.dwFileAttributes;
+    wfad->ftCreationTime = findData.ftCreationTime;
+    wfad->ftLastAccessTime = findData.ftLastAccessTime;
+    wfad->ftLastWriteTime = findData.ftLastWriteTime;
+    wfad->nFileSizeHigh = findData.nFileSizeHigh;
+    wfad->nFileSizeLow = findData.nFileSizeLow;
+    return TRUE;
+}
+
 static int8_t IsDirectory(const wchar_t* path)
 {
     WIN32_FILE_ATTRIBUTE_DATA wfad;
-    BOOL result = GetFileAttributesExW(path, GetFileExInfoStandard, &wfad);
+    BOOL result = GetFileAttrW(path, &wfad);
     return (int8_t)result != 0 ? ((wfad.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) == 0 &&
                                      (wfad.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
                                : -1;
@@ -257,12 +290,11 @@ static int32_t GetDosDevicePathLocation(char* cPath, int64_t pathLen)
 
 static BOOL GetFileAttr(const char* path, WIN32_FILE_ATTRIBUTE_DATA* wfad)
 {
-    BOOL result;
     wchar_t* conv = GetWPath(path);
     if (conv == NULL) {
-        return -1;
+        return FALSE;
     }
-    result = GetFileAttributesExW(conv, GetFileExInfoStandard, wfad);
+    BOOL result = GetFileAttrW(conv, wfad);
     free((void*)conv);
     return result;
 }
@@ -307,7 +339,7 @@ static int64_t FileTime(const char* path, enum FILE_TIME_TYPE ty)
 static int64_t FileSize(const wchar_t* path)
 {
     WIN32_FILE_ATTRIBUTE_DATA wfad;
-    if (GetFileAttributesExW(path, GetFileExInfoStandard, &wfad)) {
+    if (GetFileAttrW(path, &wfad)) {
         // If this is a normal file, returns file's size
         if ((wfad.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) == 0 &&
             (wfad.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
