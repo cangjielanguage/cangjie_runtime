@@ -1417,6 +1417,8 @@ public prop family: AddressFamily
 
 功能：获取当前 [IPSocketAddress](net_package_classes.md#class-ipsocketaddress) 对象的地址族。
 
+注意：地址族按地址的书写形态判定：IPv4 映射的 IPv6 地址（例如 `::ffff:192.168.0.1`）属于 [IPv6Address](net_package_classes.md#class-ipv6address)，因此返回 INET6，而非其 RFC 4291 语义上等价的 IPv4。
+
 类型：[AddressFamily](net_package_structs.md#struct-addressfamily)
 
 示例：
@@ -3226,6 +3228,8 @@ public func isIPv4Mapped(): Bool
 ```
 
 功能：判断此 [IPv6Address](net_package_classes.md#class-ipv6address) 对象是不是 IPv4 映射地址。
+
+注意：该判断仅针对地址的书写形态。本包的 socket 接口不会将 IPv4 映射地址按其 IPv4 等价形式处理：此类地址属于 INET6 地址族，直接用于 socket 的构造、连接或绑定时，可能在同族校验处抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)，或产生与平台相关的结果。如需以 IPv4 方式通信，请先转换为等价的 [IPv4Address](net_package_classes.md#class-ipv4address)。
 
 返回值：
 
@@ -8155,6 +8159,8 @@ public func connect(remote: SocketAddress): Unit
 
 仅接受该远端地址的报文。必须在调用 `bind` 后执行。此操作执行后，端口将开始接收 ICMP 报文，若收到异常报文后，可能导致 `send/sendTo` 执行失败。
 
+远端地址与本地地址的地址族需一致，且地址族按地址的书写形态判定：IPv4 映射的 IPv6 地址（`::ffff:x.y.z.w`）属于 INET6。若本地地址为 IPv4（例如 `0.0.0.0`）而远端地址为 IPv4 映射形式，将抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)。请改用点分 IPv4 形式，或先转换为等价的 [IPv4Address](net_package_classes.md#class-ipv4address)。
+
 参数：
 
 - remote: [SocketAddress](net_package_classes.md#class-socketaddress) - 远端地址。
@@ -8822,6 +8828,8 @@ public override func sendTo(recipient: SocketAddress, payload: Array<Byte>): Uni
 ```
 
 功能：发送报文。当没有足够的缓冲区空间时可能会被阻塞。
+
+对端地址需要与本地地址的地址族一致，地址族按地址的书写形态判定：IPv4 映射的 IPv6 地址属于 INET6（参见 `connect`）。
 
 参数：
 
