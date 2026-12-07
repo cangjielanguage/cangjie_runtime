@@ -10,7 +10,7 @@ Function: Copies unread data from an input stream to an output stream.
 
 > **Note:**
 >
-> from and to must not be the same instance; otherwise, the program behavior is undefined.
+> If from and to are the same instance and the input stream contains unread data, the program behavior is undefined.
 
 Parameters:
 

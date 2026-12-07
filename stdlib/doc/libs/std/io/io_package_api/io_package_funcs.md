@@ -10,7 +10,7 @@ public func copy(from: InputStream, to!: OutputStream): Int64
 
 > **注意：**
 >
-> from 与 to 不得为同一实例，否则程序行为是未定义的。
+> 当 from 与 to 为同一实例且输入流中存在未被读取的数据时，程序行为是未定义的。
 
 参数：
 
