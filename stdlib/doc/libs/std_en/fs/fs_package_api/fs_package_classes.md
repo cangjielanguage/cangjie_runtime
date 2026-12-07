@@ -29,6 +29,11 @@ Function: Creates a directory.
 
 Specifies whether to create recursively. If recursive creation is required, non-existent directories in the path will be created level by level.
 
+> **Note:**
+>
+> - On Windows, with the default configuration, the Win32 path length limit is 260 characters (total path, including the drive letter and the terminating NUL); creating a directory is effectively limited to 248 characters (12 fewer than for files, reserved for the legacy short-name alias of files inside the directory). Creation beyond these limits fails with error code -2 (ENOENT, "No such file or directory").
+> - A path prefixed with `\\?\` is passed to the system unchanged and is not subject to the limits above (extended-length paths are capped at about 32767 characters; UNC paths must use the `\\?\UNC\` prefix). The prefix disables system path normalization (`.` and `..` are no longer resolved), so use it only with trusted input or validate each component up front (at most 255 characters, no illegal characters) to avoid its misuse as a path-traversal bypass.
+
 Parameters:
 
 - path: [Path](fs_package_structs.md#struct-path) - The directory path to be created.
@@ -48,6 +53,11 @@ public static func create(path: String, recursive!: Bool = false): Unit
 Function: Creates a directory.
 
 Specifies whether to create recursively. If recursive creation is required, non-existent directories in the path will be created level by level.
+
+> **Note:**
+>
+> - On Windows, with the default configuration, the Win32 path length limit is 260 characters (total path, including the drive letter and the terminating NUL); creating a directory is effectively limited to 248 characters (12 fewer than for files, reserved for the legacy short-name alias of files inside the directory). Creation beyond these limits fails with error code -2 (ENOENT, "No such file or directory").
+> - A path prefixed with `\\?\` is passed to the system unchanged and is not subject to the limits above (extended-length paths are capped at about 32767 characters; UNC paths must use the `\\?\UNC\` prefix). The prefix disables system path normalization (`.` and `..` are no longer resolved), so use it only with trusted input or validate each component up front (at most 255 characters, no illegal characters) to avoid its misuse as a path-traversal bypass.
 
 Parameters:
 
