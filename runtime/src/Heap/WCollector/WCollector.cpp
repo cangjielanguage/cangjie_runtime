@@ -146,7 +146,10 @@ void WCollector::EnumRefFieldRoot(RefField<>& field, RootSet& rootSet) const
     if (!Heap::IsHeapAddress(latest)) {
         return;
     }
-    CHECK(latest->IsValidObject());
+    CHECK_DETAIL(latest->IsValidObject(),
+                 "ENUM_ROOT_INVALID_OBJECT: field=%p rawRef=%#zx decoded=%p latest=%p phase=%u",
+                 &field, oldField.GetFieldValue(), oldField.GetTargetObject(), latest,
+                 static_cast<unsigned>(GetGCPhase()));
 
     RefField<> newField = GetAndTryTagRefField(latest);
     if (oldField.GetFieldValue() == newField.GetFieldValue()) {
@@ -173,7 +176,9 @@ void WCollector::EnumAndTagRawRoot(ObjectRef& ref, RootSet& rootSet) const
     }
     BaseObject* root = oldField.GetTargetObject();
     if (Heap::IsHeapAddress(root)) {
-        CHECK(root->IsValidObject());
+        CHECK_DETAIL(root->IsValidObject(),
+                     "ENUM_RAW_ROOT_INVALID_OBJECT: slot=%p rawRef=%#zx target=%p phase=%u",
+                     &ref, oldField.GetFieldValue(), root, static_cast<unsigned>(GetGCPhase()));
         RefField<> newField = GetAndTryTagRefField(root);
         if (oldField.GetFieldValue() == newField.GetFieldValue()) {
             DLOG(ENUM, "enum raw root @%p: %p(%zu)", &ref, root, root->GetSize());
@@ -213,7 +218,10 @@ void WCollector::TraceRefField(BaseObject* obj, RefField<>& field, WorkStack& wo
     if (!Heap::IsHeapAddress(latest)) {
         return;
     }
-    CHECK(latest->IsValidObject());
+    CHECK_DETAIL(latest->IsValidObject(),
+                 "TRACE_INVALID_OBJECT: owner=%p field=%p rawRef=%#zx decoded=%p latest=%p typeInfo=%p phase=%u",
+                 obj, &field, oldField.GetFieldValue(), oldField.GetTargetObject(), latest, latest->GetTypeInfo(),
+                 static_cast<unsigned>(GetGCPhase()));
     RefField<> newField = GetAndTryTagRefField(latest);
     if (oldField.GetFieldValue() == newField.GetFieldValue()) {
         DLOG(TRACE, "trace obj %p ref@%p: %p<%p>(%zu)", obj, &field, latest, latest->GetTypeInfo(), latest->GetSize());
@@ -253,7 +261,10 @@ BaseObject* WCollector::GetAndTryTagObj(BaseObject* obj, RefField<>& field)
     if (!Heap::IsHeapAddress(latest)) {
         return nullptr;
     }
-    CHECK(latest->IsValidObject());
+    CHECK_DETAIL(latest->IsValidObject(),
+                 "TAG_INVALID_OBJECT: owner=%p field=%p rawRef=%#zx decoded=%p latest=%p phase=%u",
+                 obj, &field, oldField.GetFieldValue(), oldField.GetTargetObject(), latest,
+                 static_cast<unsigned>(GetGCPhase()));
     RefField<> newField = GetAndTryTagRefField(latest);
     if (oldField.GetFieldValue() == newField.GetFieldValue()) {
         DLOG(TRACE, "trace obj %p ref@%p: %p<%p>(%zu)", obj, &field, latest, latest->GetTypeInfo(), latest->GetSize());
@@ -274,7 +285,9 @@ BaseObject* WCollector::ForwardUpdateRawRef(ObjectRef& root)
     if (IsCurrentPointer(oldField)) {
         if (IsGhostFromObject(oldObj)) {
             BaseObject* toVersion = TryForwardObject(oldObj);
-            CHECK(toVersion != nullptr);
+            CHECK_DETAIL(toVersion != nullptr,
+                         "FORWARD_RAW_ROOT_NO_TARGET: slot=%p rawRef=%#zx from=%p phase=%u",
+                         &root, oldField.GetFieldValue(), oldObj, static_cast<unsigned>(GetGCPhase()));
             RefField<> newField(toVersion);
             // CAS failure means some mutator or gc thread writes a new ref (must be a to-object), no need to retry.
             if (refField.CompareExchange(oldField.GetFieldValue(), newField.GetFieldValue())) {
@@ -585,7 +598,17 @@ BaseObject* WCollector::TryForwardObject(BaseObject* obj)
 
 BaseObject* WCollector::ForwardObjectImpl(BaseObject* obj, RegionInfo* ghostFromRegion)
 {
-    CHECK(GetGCPhase() == GCPhase::GC_PHASE_PREFORWARD || GetGCPhase() == GCPhase::GC_PHASE_FORWARD);
+    GCPhase phase = GetGCPhase();
+    if (UNLIKELY(phase != GCPhase::GC_PHASE_PREFORWARD && phase != GCPhase::GC_PHASE_FORWARD)) {
+        Mutator* mutator = Mutator::GetMutator();
+        LOG(RTLOG_FATAL,
+            "FORWARD_PHASE_INVALID: phase=%u obj=%p ghostRegion=%p mutator=%p mutatorPhase=%u "
+            "inSaferegion=%d suspensionFlag=%u syncTriggered=%d",
+            static_cast<unsigned>(phase), obj, ghostFromRegion, mutator,
+            mutator == nullptr ? 0 : static_cast<unsigned>(mutator->GetMutatorPhase()),
+            mutator != nullptr && mutator->InSaferegion(), mutator == nullptr ? 0 : mutator->GetSuspensionFlag(),
+            MutatorManager::Instance().SyncTriggered());
+    }
     do {
         StateWord oldWord = obj->GetStateWord();
 
@@ -615,7 +638,9 @@ BaseObject* WCollector::ForwardObjectExclusive(BaseObject* obj)
 {
     size_t size = RegionSpace::GetAllocSize(*obj);
     BaseObject* toObj = fwdTable.RouteObject(obj);
-    CHECK_DETAIL(toObj != nullptr, "invalid object route");
+    CHECK_DETAIL(toObj != nullptr,
+                 "FORWARD_OBJECT_NO_TARGET: from=%p allocSize=%zu phase=%u",
+                 obj, size, static_cast<unsigned>(GetGCPhase()));
     DLOG(FORWARD, "forward obj %p<%p>(%zu) to %p", obj, obj->GetTypeInfo(), size, toObj);
     CopyObject(*obj, *toObj, size);
     toObj->SetStateCode(ObjectState::NORMAL);

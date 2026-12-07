@@ -1155,12 +1155,18 @@ void RegionManager::ForwardRegion(RegionInfo* region)
     }
 
     int32_t rawPointerCount = region->GetRawPointerObjectCount();
-    CHECK(rawPointerCount == 0);
+    CHECK_DETAIL(rawPointerCount == 0,
+                 "FORWARD_REGION_RAW_POINTERS: region=%p rawPointerCount=%d type=%u routeState=%u",
+                 region, rawPointerCount, static_cast<unsigned>(region->GetRegionType()),
+                 static_cast<unsigned>(region->GetRouteState()));
     Collector& collector = Heap::GetHeap().GetCollector();
     bool forwarded = region->VisitLiveObjectsUntilFalse(
         [&collector](BaseObject* obj) { return collector.ForwardObject(obj); });
 
-    CHECK(forwarded);
+    CHECK_DETAIL(forwarded,
+                 "FORWARD_REGION_INCOMPLETE: region=%p allocPtr=%#zx end=%#zx type=%u routeState=%u",
+                 region, region->GetRegionAllocPtr(), region->GetRegionEnd(),
+                 static_cast<unsigned>(region->GetRegionType()), static_cast<unsigned>(region->GetRouteState()));
     {
         region->SetRouteState(RegionInfo::RouteState::FORWARDED);
         CollectRegion(region);

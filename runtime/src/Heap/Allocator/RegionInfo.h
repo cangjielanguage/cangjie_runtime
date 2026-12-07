@@ -844,15 +844,17 @@ public:
     int32_t IncRawPointerObjectCount()
     {
         int32_t oldCount = __atomic_fetch_add(&metadata.rawPointerObjectCount, 1, __ATOMIC_SEQ_CST);
-        CHECK_DETAIL(oldCount >= 0, "region %p has wrong raw pointer count %d", this);
-        CHECK_DETAIL(oldCount < MAX_RAW_POINTER_COUNT, "inc raw-pointer-count overflow");
+        CHECK_DETAIL(oldCount >= 0, "RAW_POINTER_COUNT_INVALID: region=%p oldCount=%d", this, oldCount);
+        CHECK_DETAIL(oldCount < MAX_RAW_POINTER_COUNT,
+                     "RAW_POINTER_COUNT_OVERFLOW: region=%p oldCount=%d limit=%d",
+                     this, oldCount, static_cast<int>(MAX_RAW_POINTER_COUNT));
         return oldCount;
     }
 
     int32_t DecRawPointerObjectCount()
     {
         int32_t oldCount = __atomic_fetch_sub(&metadata.rawPointerObjectCount, 1, __ATOMIC_SEQ_CST);
-        CHECK_DETAIL(oldCount > 0, "dec raw-pointer-count underflow, please check whether releaseRawData is overused.");
+        CHECK_DETAIL(oldCount > 0, "RAW_POINTER_COUNT_UNDERFLOW: region=%p oldCount=%d", this, oldCount);
         return oldCount;
     }
 
@@ -1094,7 +1096,9 @@ private:
                 return (allocAddr - heapStartAddress) / UNIT_SIZE;
             }
 
-            std::abort();
+            LOG(RTLOG_FATAL, "REF_ADDRESS_OOB: address=%#zx heapStart=%#zx unitCount=%zu unitSize=%zu",
+                allocAddr, heapStartAddress, totalUnitCount, static_cast<size_t>(UNIT_SIZE));
+            return UnitInfo::INVALID_IDX;
         }
 
         static UnitInfo* GetUnitInfoAt(uintptr_t allocAddr) { return GetUnitInfo(GetUnitIdxAt(allocAddr)); }
@@ -1102,13 +1106,17 @@ private:
         // get the unit address by index
         static MAddress GetUnitAddress(size_t idx)
         {
-            CHECK(idx < totalUnitCount);
+            CHECK_DETAIL(idx < totalUnitCount,
+                         "UNIT_ADDRESS_INDEX_OOB: index=%zu unitCount=%zu heapStart=%#zx",
+                         idx, totalUnitCount, heapStartAddress);
             return heapStartAddress + idx * UNIT_SIZE;
         }
 
         static UnitInfo* GetUnitInfo(size_t idx)
         {
-            CHECK(idx < totalUnitCount);
+            CHECK_DETAIL(idx < totalUnitCount,
+                         "UNIT_METADATA_INDEX_OOB: index=%zu unitCount=%zu heapStart=%#zx",
+                         idx, totalUnitCount, heapStartAddress);
             return reinterpret_cast<UnitInfo*>(heapStartAddress - (idx + 1) * sizeof(UnitInfo));
         }
 
