@@ -4836,7 +4836,7 @@ main(): Unit {
     /* 使用 try-with-resource 语法获取资源 */
     try (r = stringWriter) {
         println("Get the resource")
-        let data = "Hello World".toArray()
+        let data = "Hello World"
         r.write(data)
         r.flush()
         println(r.isClosed())
@@ -4853,7 +4853,7 @@ main(): Unit {
 ```text
 Get the resource
 false
-[72, 101, 108, 108, 111, 32, 87, 111, 114, 108, 100]
+Hello World
 Stream is closed
 true
 ```
@@ -4919,7 +4919,7 @@ public class A <: OutputStream & Seekable {
 main(): Unit {
     let seekableStream = A()
     let stringWriter = StringWriter(seekableStream)
-    let data = "Hello World".toArray()
+    let data = "Hello World"
     stringWriter.write(data)
     stringWriter.flush()
 
@@ -4934,7 +4934,7 @@ main(): Unit {
     }
 
     /* 将光标移动到第一个单词之后，读取后续的数据（输入流已经作为 String 进入） */
-    stringWriter.seek(SeekPosition.Begin(29))
+    stringWriter.seek(SeekPosition.Begin(6))
     println(String.fromUtf8(readToEnd(seekableStream.outputStream)))
 }
 ```
@@ -4944,5 +4944,5 @@ main(): Unit {
 ```text
 Position after seek() : 11
 Error: Failed to seek: position '-1' is before the beginning of the stream.
-87, 111, 114, 108, 100]
+World
 ```
