@@ -412,6 +412,12 @@ bool MRT_TryNewAndRunCJThread()
     mutator->InitForeignCJThread();
     // 1: state is SCHEDULE_RUNNING
     SetSchedulerState(1);
+    // A foreign mutator may have joined after GC broadcast its suspension request.
+    // N2CStub will handle this request when it leaves saferegion after we return.
+    if (UNLIKELY(MutatorManager::Instance().SyncTriggered())) {
+        mutator->SetSuspensionFlag(Mutator::SuspensionType::SUSPENSION_FOR_SYNC);
+        mutator->EnterSaferegion(false);
+    }
 #ifdef __OHOS__
     TRACE_START_ASYNC(TRACE_CJTHREAD_EXEC, CJThreadGetId(cjthread));
 #elif defined(__ANDROID__)
