@@ -107,6 +107,16 @@ struct RegionBitmap {
                 }
             }
         }
+        // Verify the head bits in this bitmap before reporting a first-time mark.
+        uint64_t markedWord = markWords[maskInfo.headWordIdx].load();
+        if (UNLIKELY(maskInfo.headMaskBits == 0 || (markedWord & maskInfo.headMaskBits) != maskInfo.headMaskBits)) {
+            LOG(RTLOG_ERROR,
+                "first mark verification failed: bitmap=%p wordIndex=%zu old=%#llx current=%#llx mask=%#llx "
+                "byteCnt=%zu regionSize=%zu wordCnt=%zu",
+                static_cast<void*>(this), maskInfo.headWordIdx, static_cast<unsigned long long>(old),
+                static_cast<unsigned long long>(markedWord), static_cast<unsigned long long>(maskInfo.headMaskBits),
+                byteCnt, regionSize, wordCnt.load());
+        }
         return isMarked;
     }
 

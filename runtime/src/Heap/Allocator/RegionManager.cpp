@@ -565,10 +565,10 @@ RegionInfo* RegionManager::TakeRegion(size_t num, RegionInfo::UnitRole type, boo
         return region;
     }
 
-    // when free regions are not enough for allocation
-    if (num <= GetInactiveUnitCount()) {
-        uintptr_t addr = inactiveZone.fetch_add(size);
-        if (addr < regionHeapEnd - size) {
+    // Reserve inactive units without rolling back over another allocation.
+    uintptr_t addr = inactiveZone.load();
+    while (addr <= regionHeapEnd && size <= regionHeapEnd - addr) {
+        if (inactiveZone.compare_exchange_weak(addr, addr + size)) {
             region = RegionInfo::InitRegionAt(addr, num, type);
             size_t idx = region->GetUnitIdx();
 #ifdef _WIN64
@@ -585,9 +585,8 @@ RegionInfo* RegionManager::TakeRegion(size_t num, RegionInfo::UnitRole type, boo
                 RegionInfo::ClearUnits(idx, num);
             }
             return region;
-        } else {
-            (void)inactiveZone.fetch_sub(size);
         }
+        // A failed CAS updates addr; recheck capacity before retrying.
     }
 
     return nullptr;
