@@ -496,6 +496,11 @@ class HNode<K, V> where K <: Hashable & Equatable<K> {
                 case _ => None<V>
             }
         }
+        // Migration may finish and detach pre after the first bucket lookup.
+        // Recheck this table before reporting that the key is absent.
+        if (let Some(entries) <- buckets[index].refList()) {
+            return entries.find(hash, key)
+        }
         return None<V>
     }
 
