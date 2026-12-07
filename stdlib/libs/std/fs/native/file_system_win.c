@@ -721,6 +721,16 @@ static FsError* DeleteTree(wchar_t* wPath)
                 return GetErrnoResult();
             }
             if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+                // A name-surrogate reparse point (junction, directory symlink, volume mount point)
+                // resolves to a directory that can lie outside the tree, so it is unlinked rather than
+                // descended into; RemoveDirectoryW drops the link and leaves its target untouched.
+                if ((fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) && IsReparseTagNameSurrogate(fd.dwReserved0)) {
+                    if (!RemoveDirectoryW(szPath)) {
+                        (void)FindClose(hFind);
+                        return GetLastErrorResult();
+                    }
+                    continue;
+                }
                 FsError* ret = DeleteTree(szPath);
                 if (ret != NULL && ret->rtnCode != 0) {
                     (void)FindClose(hFind);
