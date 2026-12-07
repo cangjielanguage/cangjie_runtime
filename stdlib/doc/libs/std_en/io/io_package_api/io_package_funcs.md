@@ -8,6 +8,10 @@ public func copy(from: InputStream, to!: OutputStream): Int64
 
 Function: Copies unread data from an input stream to an output stream.
 
+> **Note:**
+>
+> from and to must not be the same instance; otherwise, the program behavior is undefined.
+
 Parameters:
 
 - from: [InputStream](io_package_interfaces.md#interface-inputstream) - The input stream to read data from.
