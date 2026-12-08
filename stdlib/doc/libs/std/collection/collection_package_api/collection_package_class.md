@@ -3972,6 +3972,10 @@ public func removeIf(predicate: (T) -> Bool): Unit
 
 - [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `predicate` 中增删 [ArrayList](collection_package_class.md#class-arraylistt) 内元素时，抛出异常。
 
+> **注意：**
+>
+> `predicate` 抛出的异常会传播给调用方。若异常在遍历过程中抛出，列表内容未定义，元素可能丢失或重复。
+
 示例：
 
 <!-- verify -->
@@ -4014,6 +4018,7 @@ public exclave func removeIf(this @local!, predicate: ((T @local!) -> Bool) @loc
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - `predicate` 抛出的异常会传播给调用方。若异常在遍历过程中抛出，列表内容未定义，元素可能丢失或重复。
 
 参数：
 
