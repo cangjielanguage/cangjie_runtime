@@ -4124,7 +4124,8 @@ Using the provided comparator function, the array can be custom-sorted based on 
 
 > **Note:**
 >
-> This method will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
+> - This method will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
+> - The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
 
 Parameters:
 
@@ -4181,7 +4182,8 @@ Using the provided comparator function, the array can be custom-sorted based on 
 
 > **Note:**
 >
-> This method will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
+> - This method will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
+> - The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
 
 Parameters:
 

@@ -10,6 +10,10 @@ public func sort<T, K>(data: Array<T>, key!: (T) -> K, stable!: Bool = false, de
 
 用户需传入数组元素到键的映射函数。
 
+> **注意：**
+>
+> 键映射函数的调用次数不作保证。键映射函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
+
 参数：
 
 - data: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<T> - 需要排序的数组。
@@ -68,6 +72,10 @@ public func sort<T, K>(data: ArrayList<T>, key!: (T) -> K, stable!: Bool = false
 功能：对 `ArrayList` 按照指定的键（键与键之间可比较）进行排序。可根据入参指定是否要进行稳定排序，是升序还是降序。
 
 用户需传入 `ArrayList` 元素到键的映射函数。
+
+> **注意：**
+>
+> 键映射函数的调用次数不作保证。键映射函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
 
 参数：
 
@@ -128,6 +136,10 @@ public func sort<T, K>(data: List<T>, key!: (T) -> K, stable!: Bool = false, des
 功能：对 `List` 按照指定的键（键与键之间可比较）进行排序。可根据入参指定是否要进行稳定排序，是升序还是降序。
 
 用户需传入 `List` 元素到键的映射函数。
+
+> **注意：**
+>
+> 键映射函数的调用次数不作保证。键映射函数抛出的异常会传播给调用方；异常抛出时本次排序不会修改原 `List`，其中元素保持不变。
 
 参数：
 
@@ -200,6 +212,10 @@ public func sort<T>(data: Array<T>, lessThan!: (T, T) -> Bool, stable!: Bool = f
 
 违反上述要求可能导致未定义行为。
 
+> **注意：**
+>
+> 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
+
 参数：
 
 - data: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<T> - 需要排序的数组。
@@ -269,6 +285,10 @@ public func sort<T>(data: Array<T>, by!: (T, T) -> Ordering, stable!: Bool = fal
 - 一致性：多次调用 `compare(a, b)` 必须返回相同结果
 
 违反上述要求可能导致未定义行为。
+
+> **注意：**
+>
+> 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
 
 参数：
 
@@ -407,6 +427,10 @@ public func sort<T>(data: ArrayList<T>, lessThan!: (T, T) -> Bool, stable!: Bool
 
 违反上述要求可能导致未定义行为。
 
+> **注意：**
+>
+> 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
+
 参数：
 
 - data: [ArrayList](../../collection/collection_package_api/collection_package_class.md#class-arraylistt)\<T> - 需要排序的 `ArrayList`。
@@ -477,6 +501,10 @@ public func sort<T>(data: ArrayList<T>, by!: (T, T) -> Ordering, stable!: Bool =
 - 一致性：多次调用 `compare(a, b)` 必须返回相同结果
 
 违反上述要求可能导致未定义行为。
+
+> **注意：**
+>
+> 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
 
 参数：
 
@@ -617,6 +645,10 @@ public func sort<T>(data: List<T>, lessThan!: (T, T) -> Bool, stable!: Bool = fa
 
 违反上述要求可能导致未定义行为。
 
+> **注意：**
+>
+> 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；异常抛出时本次排序不会修改原 `List`，其中元素保持不变。
+
 参数：
 
 - data: [List](../../collection/collection_package_api/collection_package_interface.md#interface-listt)\<T> - 需要排序的 `List`。
@@ -690,6 +722,10 @@ public func sort<T>(data: List<T>, by!: (T, T) -> Ordering, stable!: Bool = fals
 - 一致性：多次调用 `compare(a, b)` 必须返回相同结果
 
 违反上述要求可能导致未定义行为。
+
+> **注意：**
+>
+> 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；异常抛出时本次排序不会修改原 `List`，其中元素保持不变。
 
 参数：
 
