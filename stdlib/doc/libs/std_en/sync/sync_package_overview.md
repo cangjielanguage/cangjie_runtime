@@ -49,6 +49,7 @@ Integer types include: Int8, Int16, Int32, Int64, UInt8, UInt16, UInt32, UInt64.
 Atomic operations for integer types support basic read (`load`), write (`store`), exchange (`swap`/`compareAndSwap`), and arithmetic operations (`fetchAdd`/`fetchSub`). Note the following:
 
 - The return value of exchange and arithmetic operations is the value before modification.
+- The `fetchAdd` and `fetchSub` operations of AtomicInt8, AtomicInt16, AtomicInt32, AtomicInt64, AtomicUInt8, AtomicUInt16, AtomicUInt32, and AtomicUInt64 (including the deprecated overloads with a `memoryOrder` parameter) use wrapping semantics, unlike the default checked arithmetic of ordinary integers: if the arithmetic result is outside the representable range of the corresponding integer type, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 - `compareAndSwap` checks whether the current value of the atomic variable equals the specified value. If true, it replaces the value with another; otherwise, no replacement occurs.
 
 Atomic operations for Bool and reference types only support read, write, and exchange operations. Note:

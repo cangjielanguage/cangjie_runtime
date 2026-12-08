@@ -50,6 +50,8 @@ sync 包主要提供了不同类型的原子操作，可重入互斥锁及其接
 
 - 交换操作和算术操作的返回值是修改前的值。
 
+- AtomicInt8、AtomicInt16、AtomicInt32、AtomicInt64、AtomicUInt8、AtomicUInt16、AtomicUInt32、AtomicUInt64 的 `fetchAdd` 和 `fetchSub`（包括带 `memoryOrder` 参数的弃用重载）采用回绕语义，与普通整数默认的检查式算术不同：当运算结果超出对应整数类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 - `compareAndSwap` 是判断当前原子变量的值是否等于指定值，如果等于，则使用另一值替换；否则不替换。
 
 Bool 类型和引用类型的原子操作只提供读写和交换操作，需要注意的是：

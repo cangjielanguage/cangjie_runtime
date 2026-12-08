@@ -559,6 +559,8 @@ public func fetchAdd(val: Int16): Int16
 
 功能：采用默认内存排序方式，将原子类型的值与参数 `val` 进行加操作，将结果写入当前原子类型实例，并返回加操作前的值。
 
+当运算结果超出 Int16 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [Int16](../../core/core_package_api/core_package_intrinsics.md#int16) - 与原子类型进行加操作的值。
@@ -600,6 +602,8 @@ public func fetchAdd(val: Int16, memoryOrder!: MemoryOrder): Int16
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，将原子类型的值与参数 `val` 进行加操作。将结果写入当前原子类型实例，并返回加法运算前的值。
+
+当运算结果超出 Int16 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -826,6 +830,8 @@ public func fetchSub(val: Int16): Int16
 
 功能：采用默认内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
 
+当运算结果超出 Int16 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [Int16](../../core/core_package_api/core_package_intrinsics.md#int16) - 与原子类型进行减操作的值。
@@ -867,6 +873,8 @@ public func fetchSub(val: Int16, memoryOrder!: MemoryOrder): Int16
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
+
+当运算结果超出 Int16 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -1399,6 +1407,8 @@ public func fetchAdd(val: Int32): Int32
 
 功能：采用默认内存排序方式，将原子类型的值与参数 `val` 进行加操作，将结果写入当前原子类型实例，并返回加操作前的值。
 
+当运算结果超出 Int32 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - 与原子类型进行加操作的值。
@@ -1440,6 +1450,8 @@ public func fetchAdd(val: Int32, memoryOrder!: MemoryOrder): Int32
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，将原子类型的值与参数 `val` 进行加操作。将结果写入当前原子类型实例，并返回加法运算前的值。
+
+当运算结果超出 Int32 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -1666,6 +1678,8 @@ public func fetchSub(val: Int32): Int32
 
 功能：采用默认内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
 
+当运算结果超出 Int32 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - 与原子类型进行减操作的值。
@@ -1707,6 +1721,8 @@ public func fetchSub(val: Int32, memoryOrder!: MemoryOrder): Int32
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
+
+当运算结果超出 Int32 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -2246,6 +2262,8 @@ public func fetchAdd(val: Int64): Int64
 
 功能：采用默认内存排序方式，将原子类型的值与参数 `val` 进行加操作，将结果写入当前原子类型实例，并返回加操作前的值。
 
+当运算结果超出 Int64 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 与原子类型进行加操作的值。
@@ -2287,6 +2305,8 @@ public func fetchAdd(val: Int64, memoryOrder!: MemoryOrder): Int64
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，将原子类型的值与参数 `val` 进行加操作。将结果写入当前原子类型实例，并返回加法运算前的值。
+
+当运算结果超出 Int64 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -2513,6 +2533,8 @@ public func fetchSub(val: Int64): Int64
 
 功能：采用默认内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
 
+当运算结果超出 Int64 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 与原子类型进行减操作的值。
@@ -2554,6 +2576,8 @@ public func fetchSub(val: Int64, memoryOrder!: MemoryOrder): Int64
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
+
+当运算结果超出 Int64 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -3086,6 +3110,8 @@ public func fetchAdd(val: Int8): Int8
 
 功能：采用默认内存排序方式，将原子类型的值与参数 `val` 进行加操作，将结果写入当前原子类型实例，并返回加操作前的值。
 
+当运算结果超出 Int8 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) - 与原子类型进行加操作的值。
@@ -3127,6 +3153,8 @@ public func fetchAdd(val: Int8, memoryOrder!: MemoryOrder): Int8
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，将原子类型的值与参数 `val` 进行加操作。将结果写入当前原子类型实例，并返回加法运算前的值。
+
+当运算结果超出 Int8 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -3353,6 +3381,8 @@ public func fetchSub(val: Int8): Int8
 
 功能：采用默认内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
 
+当运算结果超出 Int8 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) - 与原子类型进行减操作的值。
@@ -3394,6 +3424,8 @@ public func fetchSub(val: Int8, memoryOrder!: MemoryOrder): Int8
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
+
+当运算结果超出 Int8 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -5039,6 +5071,8 @@ public func fetchAdd(val: UInt16): UInt16
 
 功能：采用默认内存排序方式，将原子类型的值与参数 `val` 进行加操作，将结果写入当前原子类型实例，并返回加操作前的值。
 
+当运算结果超出 UInt16 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) - 与原子类型进行加操作的值。
@@ -5080,6 +5114,8 @@ public func fetchAdd(val: UInt16, memoryOrder!: MemoryOrder): UInt16
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，将原子类型的值与参数 `val` 进行加操作。将结果写入当前原子类型实例，并返回加法运算前的值。
+
+当运算结果超出 UInt16 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -5306,6 +5342,8 @@ public func fetchSub(val: UInt16): UInt16
 
 功能：采用默认内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
 
+当运算结果超出 UInt16 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) - 与原子类型进行减操作的值。
@@ -5347,6 +5385,8 @@ public func fetchSub(val: UInt16, memoryOrder!: MemoryOrder): UInt16
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
+
+当运算结果超出 UInt16 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -5879,6 +5919,8 @@ public func fetchAdd(val: UInt32): UInt32
 
 功能：采用默认内存排序方式，将原子类型的值与参数 `val` 进行加操作，将结果写入当前原子类型实例，并返回加操作前的值。
 
+当运算结果超出 UInt32 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - 与原子类型进行加操作的值。
@@ -5920,6 +5962,8 @@ public func fetchAdd(val: UInt32, memoryOrder!: MemoryOrder): UInt32
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，将原子类型的值与参数 `val` 进行加操作。将结果写入当前原子类型实例，并返回加法运算前的值。
+
+当运算结果超出 UInt32 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -6146,6 +6190,8 @@ public func fetchSub(val: UInt32): UInt32
 
 功能：采用默认内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
 
+当运算结果超出 UInt32 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - 与原子类型进行减操作的值。
@@ -6187,6 +6233,8 @@ public func fetchSub(val: UInt32, memoryOrder!: MemoryOrder): UInt32
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
+
+当运算结果超出 UInt32 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -6719,6 +6767,8 @@ public func fetchAdd(val: UInt64): UInt64
 
 功能：采用默认内存排序方式，将原子类型的值与参数 `val` 进行加操作，将结果写入当前原子类型实例，并返回加操作前的值。
 
+当运算结果超出 UInt64 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - 与原子类型进行加操作的值。
@@ -6760,6 +6810,8 @@ public func fetchAdd(val: UInt64, memoryOrder!: MemoryOrder): UInt64
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，将原子类型的值与参数 `val` 进行加操作。将结果写入当前原子类型实例，并返回加法运算前的值。
+
+当运算结果超出 UInt64 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -6986,6 +7038,8 @@ public func fetchSub(val: UInt64): UInt64
 
 功能：采用默认内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
 
+当运算结果超出 UInt64 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - 与原子类型进行减操作的值。
@@ -7027,6 +7081,8 @@ public func fetchSub(val: UInt64, memoryOrder!: MemoryOrder): UInt64
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
+
+当运算结果超出 UInt64 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -7559,6 +7615,8 @@ public func fetchAdd(val: UInt8): UInt8
 
 功能：采用默认内存排序方式，将原子类型的值与参数 `val` 进行加操作，将结果写入当前原子类型实例，并返回加操作前的值。
 
+当运算结果超出 UInt8 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) - 与原子类型进行加操作的值。
@@ -7600,6 +7658,8 @@ public func fetchAdd(val: UInt8, memoryOrder!: MemoryOrder): UInt8
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，将原子类型的值与参数 `val` 进行加操作。将结果写入当前原子类型实例，并返回加法运算前的值。
+
+当运算结果超出 UInt8 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
@@ -7826,6 +7886,8 @@ public func fetchSub(val: UInt8): UInt8
 
 功能：采用默认内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
 
+当运算结果超出 UInt8 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
+
 参数：
 
 - val: [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) - 与原子类型进行减操作的值。
@@ -7867,6 +7929,8 @@ public func fetchSub(val: UInt8, memoryOrder!: MemoryOrder): UInt8
 ```
 
 功能：采用参数 `memoryOrder` 指定的内存排序方式，以原子类型的值为被减数，参数 `val` 为减数，做减操作。将结果写入当前原子类型实例，并返回减操作前的值。
+
+当运算结果超出 UInt8 类型的表示范围时，结果按该类型的位宽回绕，不会因整数溢出抛出 OverflowException。
 
 > **注意：**
 >
