@@ -8,6 +8,10 @@ public func copy(from: InputStream, to!: OutputStream): Int64
 
 功能：将一个输入流中未被读取的数据拷贝到另一个输出流中。
 
+> **注意：**
+>
+> 当 from 与 to 为同一实例且输入流中存在未被读取的数据时，程序行为是未定义的。
+
 参数：
 
 - from: [InputStream](io_package_interfaces.md#interface-inputstream) - 待读取数据的输入流。
