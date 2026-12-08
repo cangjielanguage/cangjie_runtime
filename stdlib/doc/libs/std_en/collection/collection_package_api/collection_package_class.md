@@ -3635,6 +3635,10 @@ Exceptions:
 
 - [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when elements are added or removed within `predicate`.
 
+> **Note:**
+>
+> An exception thrown by `predicate` propagates to the caller. If it is thrown during traversal, the list contents are undefined and elements may be lost or duplicated.
+
 Example:
 
 <!-- verify -->
@@ -3681,6 +3685,7 @@ Function: Removes all elements of the current list that satisfy the given lambda
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - An exception thrown by `predicate` propagates to the caller. If it is thrown during traversal, the list contents are undefined and elements may be lost or duplicated.
 
 Parameters:
 
