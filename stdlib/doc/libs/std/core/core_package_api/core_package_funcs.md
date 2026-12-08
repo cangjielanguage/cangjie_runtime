@@ -1638,11 +1638,15 @@ width: 5, height: 10
 public func readln(): String
 ```
 
-功能：接受控制台输入，直到遇到换行或 EOF 结束。
+功能：接受控制台输入，直到遇到换行或 EOF 结束。当以 EOF 结束且已接受到内容时，返回已接受的内容；当标准输入无任何内容即遇到 EOF 时，抛出异常。
 
 返回值：
 
 - [String](core_package_structs.md#struct-string) - 接受到的字符串。
+
+异常：
+
+- [IllegalStateException](core_package_exceptions.md#class-illegalstateexception) - 当标准输入无任何内容即遇到 EOF，或读取控制台发生 I/O 错误时，抛出此异常。
 
 示例：
 

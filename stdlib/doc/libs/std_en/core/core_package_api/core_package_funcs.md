@@ -1636,11 +1636,15 @@ width: 5, height: 10
 public func readln(): String
 ```
 
-Function: Accepts console input until encountering a newline or EOF.
+Function: Accepts console input until encountering a newline or EOF. If EOF is reached and some content has been received, the received content is returned; if EOF is reached while standard input has no content at all, an exception is thrown.
 
 Returns:
 
 - [String](core_package_structs.md#struct-string) - The received string.
+
+Exceptions:
+
+- [IllegalStateException](core_package_exceptions.md#class-illegalstateexception) - Thrown when EOF is reached while standard input has no content at all, or when an I/O error occurs while reading from the console.
 
 Example:
 
