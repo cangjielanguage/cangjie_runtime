@@ -79,6 +79,10 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+> **Note:**
+>
+> The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+
 Parameters:
 
 - data: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<T> - The array to be sorted.
@@ -155,6 +159,10 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+> **Note:**
+>
+> The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+
 Parameters:
 
 - data: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<T> - The array to be sorted.
@@ -216,6 +224,10 @@ public func sort<T, K>(data: Array<T>, key!: (T) -> K, stable!: Bool = false, de
 Function: Sorts an array by specified keys (where keys are comparable). Can specify whether to perform stable sorting and whether to sort in ascending or descending order via parameters.
 
 The user needs to provide a mapping function from array elements to keys.
+
+> **Note:**
+>
+> The number of key mapping function calls is not guaranteed. An exception thrown by the key mapping function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
 
 Parameters:
 
@@ -346,6 +358,10 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+> **Note:**
+>
+> The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+
 Parameters:
 
 - data: [ArrayList](../../collection/collection_package_api/collection_package_class.md#class-arraylistt)\<T> - The `ArrayList` to be sorted.
@@ -423,6 +439,10 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+> **Note:**
+>
+> The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+
 Parameters:
 
 - data: [ArrayList](../../collection/collection_package_api/collection_package_class.md#class-arraylistt)\<T> - The `ArrayList` to be sorted.
@@ -485,6 +505,10 @@ public func sort<T, K>(data: ArrayList<T>, key!: (T) -> K, stable!: Bool = false
 Function: Sorts an `ArrayList` by specified keys (keys must be comparable). Parameters can specify whether to perform stable sorting and whether to sort in ascending or descending order.
 
 The user must provide a mapping function from elements to keys.
+
+> **Note:**
+>
+> The number of key mapping function calls is not guaranteed. An exception thrown by the key mapping function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
 
 Parameters:
 
@@ -568,6 +592,10 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+> **Note:**
+>
+> The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; when it is thrown, this sort call does not modify the original `List`, and its elements remain unchanged.
+
 Parameters:
 
 - data: [List](../../collection/collection_package_api/collection_package_interface.md#interface-Listt)\<T> - The `List` to be sorted.
@@ -593,6 +621,10 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+> **Note:**
+>
+> The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; when it is thrown, this sort call does not modify the original `List`, and its elements remain unchanged.
+
 Parameters:
 
 - data: [List](../../collection/collection_package_api/collection_package_interface.md#interface-Listt)\<T> - The `List` to be sorted.
@@ -609,6 +641,10 @@ public func sort<T, K>(data: List<T>, key!: (T) -> K, stable!: Bool = false, des
 Function: Sorts a `List` by specified keys (keys must be comparable). Parameters can specify whether to perform stable sorting and whether to sort in ascending or descending order.
 
 The user must provide a mapping function from elements to keys.
+
+> **Note:**
+>
+> The number of key mapping function calls is not guaranteed. An exception thrown by the key mapping function propagates to the caller; when it is thrown, this sort call does not modify the original `List`, and its elements remain unchanged.
 
 Parameters:
 
