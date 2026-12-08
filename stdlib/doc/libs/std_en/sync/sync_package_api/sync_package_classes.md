@@ -238,6 +238,8 @@ public func fetchAdd(val: Int16): Int16
 
 Function: Using default memory ordering, performs an addition operation between the atomic type's value and parameter `val`, writes the result to the current atomic type instance, and returns the value before the addition.
 
+If the arithmetic result is outside the representable range of Int16, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
+
 Parameters:
 
 - val: [Int16](../../core/core_package_api/core_package_intrinsics.md#int16) - The value to add to the atomic type.
@@ -253,6 +255,8 @@ public func fetchAdd(val: Int16, memoryOrder!: MemoryOrder): Int16
 ```
 
 Function: Using the memory ordering specified by parameter `memoryOrder`, performs an addition operation between the atomic type's value and parameter `val`, writes the result to the current atomic type instance, and returns the value before the addition.
+
+If the arithmetic result is outside the representable range of Int16, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 
 > **Note:**
 >
@@ -349,6 +353,8 @@ public func fetchSub(val: Int16): Int16
 
 Function: Using default memory ordering, performs a subtraction operation with the atomic type's value as the minuend and parameter `val` as the subtrahend, writes the result to the current atomic type instance, and returns the value before the subtraction.
 
+If the arithmetic result is outside the representable range of Int16, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
+
 Parameters:
 
 - val: [Int16](../../core/core_package_api/core_package_intrinsics.md#int16) - The value to subtract from the atomic type.
@@ -364,6 +370,8 @@ public func fetchSub(val: Int16, memoryOrder!: MemoryOrder): Int16
 ```
 
 Function: Using the memory ordering specified by parameter `memoryOrder`, performs a subtraction operation with the atomic type's value as the minuend and parameter `val` as the subtrahend, writes the result to the current atomic type instance, and returns the value before the subtraction.
+
+If the arithmetic result is outside the representable range of Int16, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 
 > **Note:**
 >
@@ -482,6 +490,8 @@ public func fetchAdd(val: Int32): Int32
 
 Function: Performs an atomic addition using default memory ordering. Adds the value `val` to the atomic type, stores the result, and returns the value before the addition.
 
+If the arithmetic result is outside the representable range of Int32, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
+
 Parameters:
 
 - val: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - The value to add to the atomic type.
@@ -497,6 +507,8 @@ public func fetchAdd(val: Int32, memoryOrder!: MemoryOrder): Int32
 ```
 
 Function: Performs an atomic addition using specified `memoryOrder`. Adds the value `val` to the atomic type, stores the result, and returns the value before the addition.
+
+If the arithmetic result is outside the representable range of Int32, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 
 > **Note:**
 >
@@ -593,6 +605,8 @@ public func fetchSub(val: Int32): Int32
 
 Function: Performs an atomic subtraction using default memory ordering. Subtracts the value `val` from the atomic type, stores the result, and returns the value before the operation.
 
+If the arithmetic result is outside the representable range of Int32, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
+
 Parameters:
 
 - val: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - The value to subtract from the atomic type.
@@ -608,6 +622,8 @@ public func fetchSub(val: Int32, memoryOrder!: MemoryOrder): Int32
 ```
 
 Function: Performs an atomic subtraction using specified `memoryOrder`. Subtracts the value `val` from the atomic type, stores the result, and returns the value before the operation.
+
+If the arithmetic result is outside the representable range of Int32, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 
 > **Note:**
 >
@@ -829,6 +845,8 @@ public func fetchAdd(val: Int64): Int64
 
 Function: Performs an atomic addition operation using the default memory ordering, adds the parameter `val` to the atomic type's value, writes the result back to the current atomic type instance, and returns the value before the addition.
 
+If the arithmetic result is outside the representable range of Int64, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
+
 Parameters:
 
 - val: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The value to be added to the atomic type.
@@ -844,6 +862,8 @@ public func fetchAdd(val: Int64, memoryOrder!: MemoryOrder): Int64
 ```
 
 Function: Performs an atomic addition operation using the memory ordering specified by the parameter `memoryOrder`, adds the parameter `val` to the atomic type's value, writes the result back to the current atomic type instance, and returns the value before the addition.
+
+If the arithmetic result is outside the representable range of Int64, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 
 > **Note:**
 >
@@ -940,6 +960,8 @@ public func fetchSub(val: Int64): Int64
 
 Function: Performs an atomic subtraction operation using the default memory ordering, subtracts the parameter `val` from the atomic type's value, writes the result back to the current atomic type instance, and returns the value before the subtraction.
 
+If the arithmetic result is outside the representable range of Int64, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
+
 Parameters:
 
 - val: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The value to be subtracted from the atomic type.
@@ -955,6 +977,8 @@ public func fetchSub(val: Int64, memoryOrder!: MemoryOrder): Int64
 ```
 
 Function: Performs an atomic subtraction operation using the memory ordering specified by the parameter `memoryOrder`, subtracts the parameter `val` from the atomic type's value, writes the result back to the current atomic type instance, and returns the value before the subtraction.
+
+If the arithmetic result is outside the representable range of Int64, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 
 > **Note:**
 >
@@ -1384,6 +1408,8 @@ public func fetchAdd(val: UInt16): UInt16
 
 Function: Performs an addition operation using default memory ordering between the atomic type's value and parameter `val`, stores the result in the current atomic type instance, and returns the value before the addition.
 
+If the arithmetic result is outside the representable range of UInt16, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
+
 Parameters:
 
 - val: [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) - The value to add to the atomic type.
@@ -1399,6 +1425,8 @@ public func fetchAdd(val: UInt16, memoryOrder!: MemoryOrder): UInt16
 ```
 
 Function: Performs an addition operation using the memory ordering specified by parameter `memoryOrder` between the atomic type's value and parameter `val`, stores the result in the current atomic type instance, and returns the value before the addition.
+
+If the arithmetic result is outside the representable range of UInt16, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 
 > **Note:**
 >
@@ -1503,6 +1531,8 @@ public func fetchAdd(val: UInt32): UInt32
 
 Function: Performs an atomic addition using the default memory ordering. Adds `val` to the atomic type's value, stores the result, and returns the value before the addition.
 
+If the arithmetic result is outside the representable range of UInt32, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
+
 Parameters:
 
 - val: [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - The value to add to the atomic type.
@@ -1518,6 +1548,8 @@ public func fetchAdd(val: UInt32, memoryOrder!: MemoryOrder): UInt32
 ```
 
 Function: Performs an atomic addition using the specified `memoryOrder`. Adds `val` to the atomic type's value, stores the result, and returns the value before the addition.
+
+If the arithmetic result is outside the representable range of UInt32, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 
 > **Note:**
 >
@@ -1609,6 +1641,8 @@ public func fetchAdd(val: UInt32): UInt32
 
 Function: Performs atomic addition using default memory ordering. Adds `val` to the atomic value, stores the result, and returns the pre-operation value.
 
+If the arithmetic result is outside the representable range of UInt32, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
+
 Parameters:
 - val: [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - The value to add
 
@@ -1622,6 +1656,8 @@ public func fetchAdd(val: UInt32, memoryOrder!: MemoryOrder): UInt32
 ```
 
 Function: Performs atomic addition using specified memory ordering.
+
+If the arithmetic result is outside the representable range of UInt32, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 
 > **Note:**
 > 
@@ -1708,6 +1744,8 @@ public func fetchAdd(val: UInt8): UInt8
 
 Function: Performs an addition operation on the atomic type's value with parameter `val` using the default memory ordering, writes the result to the current atomic type instance, and returns the value before the addition.
 
+If the arithmetic result is outside the representable range of UInt8, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
+
 Parameters:
 
 - val: [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) - The value to add to the atomic type.
@@ -1723,6 +1761,8 @@ public func fetchAdd(val: UInt8, memoryOrder!: MemoryOrder): UInt8
 ```
 
 Function: Performs an addition operation on the atomic type's value with parameter `val` using the memory ordering specified by `memoryOrder`, writes the result to the current atomic type instance, and returns the value before the addition.
+
+If the arithmetic result is outside the representable range of UInt8, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 
 > **Note:**
 >
@@ -1819,6 +1859,8 @@ public func fetchSub(val: UInt8): UInt8
 
 Function: Performs a subtraction operation using the atomic type's value as the minuend and parameter `val` as the subtrahend, using the default memory ordering, writes the result to the current atomic type instance, and returns the value before the operation.
 
+If the arithmetic result is outside the representable range of UInt8, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
+
 Parameters:
 
 - val: [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) - The value to subtract from the atomic type.
@@ -1834,6 +1876,8 @@ public func fetchSub(val: UInt8, memoryOrder!: MemoryOrder): UInt8
 ```
 
 Function: Performs a subtraction operation using the atomic type's value as the minuend and parameter `val` as the subtrahend, using the memory ordering specified by `memoryOrder`, writes the result to the current atomic type instance, and returns the value before the operation.
+
+If the arithmetic result is outside the representable range of UInt8, the result wraps around according to the bit width of that type, and no OverflowException is thrown due to integer overflow.
 
 > **Note:**
 >
