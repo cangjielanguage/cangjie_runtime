@@ -636,7 +636,19 @@ class DopraOtherSocketImpl <: DopraSocketImpl<DopraOtherSocketImpl> {
         return (address, Int64(readLen))
     }
 
+    /**
+     * Sends the buffer content as a datagram to the specified destination.
+     *
+     * @throws SocketException if the payload is empty, if the socket is already
+     *         closed, or if the data cannot be sent.
+     */
     public override func send(buffer: Array<Byte>, timeout: ?Duration, destination: SocketAddress): Int64 {
+        if (buffer.size == 0) {
+            // Reject an empty payload explicitly. Otherwise it reaches CJ_SOCKET_BufferWCopy,
+            // which returns 0 for an empty copy size, a value indistinguishable from a closed
+            // socket, and would be misreported as "Socket is already closed".
+            throw SocketException("Cannot send an empty payload to a datagram socket.")
+        }
         var copyLen: Int32 = 0
         unsafe {
             let bufCp = acquireArrayRawData(buffer)
