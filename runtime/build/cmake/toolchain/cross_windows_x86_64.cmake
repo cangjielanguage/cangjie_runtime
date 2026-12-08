@@ -31,10 +31,14 @@ set(CMAKE_LINKER "x86_64-w64-mingw32-ld")
 set(CMAKE_SHARED_LIBRARY_SUFFIX ".dll")
 
 # compile flags for common
+option(CANGJIE_ENABLE_WERROR "Enable -Wall -Wextra warnings" ON)
+set(CANGJIE_WARNING_FLAGS "-Wall -Wextra")
+if(NOT CANGJIE_ENABLE_WERROR)
+    set(CANGJIE_WARNING_FLAGS)
+endif()
 set(CMAKE_C_FLAGS
     "--target=x86_64-pc-windows-gnu \
-    -Wall \
-    -Wextra \
+    ${CANGJIE_WARNING_FLAGS} \
     -Wformat=2 \
     -Wpointer-arith \
     -Wdate-time \
@@ -65,8 +69,7 @@ set(CMAKE_C_FLAGS
 
 set(CMAKE_CXX_FLAGS
     "--target=x86_64-pc-windows-gnu \
-    -Wall \
-    -Wextra \
+    ${CANGJIE_WARNING_FLAGS} \
     -Wformat=2 \
     -Wpointer-arith \
     -Wdate-time \

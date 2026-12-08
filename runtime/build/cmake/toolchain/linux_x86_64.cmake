@@ -27,9 +27,13 @@ set(CMAKE_C_COMPILER "clang")
 set(CMAKE_CXX_COMPILER "clang++")
 
 # compile flags for common
+option(CANGJIE_ENABLE_WERROR "Enable -Wall -Wextra warnings" ON)
+set(CANGJIE_WARNING_FLAGS "-Wall -Wextra")
+if(NOT CANGJIE_ENABLE_WERROR)
+    set(CANGJIE_WARNING_FLAGS)
+endif()
 set(CMAKE_C_FLAGS
-    "-Wall \
-    -Wextra \
+    "${CANGJIE_WARNING_FLAGS} \
     -Wformat=2 \
     -Wpointer-arith \
     -Wdate-time \
@@ -55,8 +59,7 @@ set(CMAKE_C_FLAGS
 )
 
 set(CMAKE_CXX_FLAGS
-    "-Wall \
-    -Wextra \
+    "${CANGJIE_WARNING_FLAGS} \
     -Wformat=2 \
     -Wpointer-arith \
     -Wdate-time \

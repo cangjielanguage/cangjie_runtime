@@ -134,6 +134,7 @@ def generate_cmake_defs(args):
         "-DCANGJIE_INCLUDE=" + (";".join(args.include) if args.include else ""),
         "-DCANGJIE_BUILD_STDLIB_WITH_COVERAGE=" + bool_to_opt(args.stdlib_coverage),
         "-DCANGJIE_ENABLE_ASAN_COV=" + bool_to_opt(args.asancov),
+        "-DCANGJIE_ENABLE_WERROR=" + bool_to_opt(args.werror),
         # Always pass the chosen value so it takes precedence over the CMake cache.
         "-DCANGJIE_ENABLE_LOCAL_MODE_API=" + bool_to_opt(args.local_mode_api),
         "-DBUILD_GCC_TOOLCHAIN=" + (args.gcc_toolchain if args.gcc_toolchain and args.target is None else ""),
@@ -440,6 +441,10 @@ def main():
     )
     parser_build.add_argument(
         "--gcc-toolchain", dest="gcc_toolchain", help="Specify GCC toolchain for Clang to use"
+    )
+    parser_build.add_argument(
+        "-W", dest="werror", action="store_false",
+        help="build without -Werror -Wall, for compilers reporting more warnings than the pinned clang"
     )
     local_mode_api = parser_build.add_mutually_exclusive_group()
     local_mode_api.add_argument(
