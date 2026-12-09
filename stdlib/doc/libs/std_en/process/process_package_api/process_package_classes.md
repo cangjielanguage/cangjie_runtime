@@ -422,7 +422,8 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown for invalid parameters.
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown if memory allocation fails, command does not exist, or timeout occurs.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown if memory allocation fails or command does not exist.
+- [TimeoutException](../../core/core_package_api/core_package_exceptions.md#class-timeoutexception) - Thrown when a timeout occurs while waiting for the child process.
 
 ### static func runOutput(String, Array\<String>, ?Path, ?Map\<String, String>, ProcessRedirect, ProcessRedirect, ProcessRedirect) <sup>(deprecated)</sup>
 

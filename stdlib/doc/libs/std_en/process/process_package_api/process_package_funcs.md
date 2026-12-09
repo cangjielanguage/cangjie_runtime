@@ -46,7 +46,8 @@ Exceptions:
         - Or `value` in the `environment` map contains null characters
         - Or `stdIn`, `stdOut`, or `stdErr` is in file mode and the input file is closed or deleted.
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown when memory allocation fails, the `command` does not exist, or a timeout occurs while waiting.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown when memory allocation fails or the `command` does not exist.
+- [TimeoutException](../../core/core_package_api/core_package_exceptions.md#class-timeoutexception) - Thrown when a timeout occurs while waiting for the child process.
 
 ## func executeWithOutput(String, Array\<String>, ?Path, ?Map\<String, String>, ProcessRedirect, ProcessRedirect, ProcessRedirect)
 
