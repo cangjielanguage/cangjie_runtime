@@ -12,8 +12,10 @@
 #include "Collector.h"
 #include "CollectorResources.h"
 #include "WCollector/WCollector.h"
+#if MRT_ENABLE_GENERATIONAL_GC
 #include "GenerationalGC/YoungCollector.h"
 #include "GenerationalGC/MixedCollector.h"
+#endif
 
 namespace MapleRuntime {
 // CollectorProxy is a special kind of collector, it is derived from Base class Collector, thus behaves like a real
@@ -23,7 +25,10 @@ namespace MapleRuntime {
 class CollectorProxy : public Collector {
 public:
     explicit CollectorProxy(Allocator& allocator, CollectorResources& resources)
-        : wCollector(allocator, resources), youngCollector(allocator, resources), mixedCollector(allocator, resources)
+        : wCollector(allocator, resources)
+#if MRT_ENABLE_GENERATIONAL_GC
+        , youngCollector(allocator, resources), mixedCollector(allocator, resources)
+#endif
     {
         collectorType = CollectorType::PROXY_COLLECTOR;
     }
@@ -92,8 +97,10 @@ private:
     // supported collector set
     TracingCollector* currentCollector = nullptr;
     WCollector wCollector;
+#if MRT_ENABLE_GENERATIONAL_GC
     YoungCollector youngCollector;
     MixedCollector mixedCollector;
+#endif
 };
 } // namespace MapleRuntime
 

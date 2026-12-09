@@ -158,6 +158,7 @@ public:
         return bitmap;
     }
 
+#if MRT_ENABLE_GENERATIONAL_GC
     AgeBitmap* AllocateAgeBitmap(size_t regionSize)
     {
         uintptr_t addr = liveInfoData[currentTagID].Allocate(ForwardDataSpace::Zone::ZoneType::BIT_MAP,
@@ -170,6 +171,8 @@ public:
         }
         return bitmap;
     }
+
+#endif
 
     LiveInfo* AllocateLiveInfo()
     {

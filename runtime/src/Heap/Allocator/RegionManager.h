@@ -195,7 +195,11 @@ public:
             // If allocate pinned obj during tracing, set region to traced new region.
             // Read the phase after leaving saferegion, since it may have changed.
             GCPhase phase = Heap::GetHeap().GetCollector().GetGCPhase();
-            if (phase == GC_PHASE_GENERATION_TRACE || phase == GC_PHASE_TRACE || phase == GC_PHASE_CLEAR_SATB_BUFFER) {
+            if (phase == GC_PHASE_TRACE || phase == GC_PHASE_CLEAR_SATB_BUFFER
+#if MRT_ENABLE_GENERATIONAL_GC
+                || phase == GC_PHASE_GENERATION_TRACE
+#endif
+            ) {
                 region->SetTraceRegionFlag(1);
             }
             // To make sure the allocedSize are consistent, it must prepend region first then alloc object.
@@ -222,8 +226,10 @@ public:
         uintptr_t addr = region->Alloc(size);
 
         GCPhase phase = Heap::GetHeap().GetCollector().GetGCPhase();
-        bool shouldSetTraceRegion =
-            (phase == GC_PHASE_GENERATION_TRACE || phase == GC_PHASE_TRACE || phase == GC_PHASE_CLEAR_SATB_BUFFER);
+        bool shouldSetTraceRegion = phase == GC_PHASE_TRACE || phase == GC_PHASE_CLEAR_SATB_BUFFER;
+#if MRT_ENABLE_GENERATIONAL_GC
+        shouldSetTraceRegion = shouldSetTraceRegion || phase == GC_PHASE_GENERATION_TRACE;
+#endif
         if (largeTraceRegions.TryPrependRegion(region, RegionInfo::RegionType::RECENT_LARGE_REGION)) {
             if (shouldSetTraceRegion) {
                 region->SetTraceRegionFlag(1);
@@ -332,7 +338,11 @@ public:
                                            RegionInfo::RegionType::RAW_POINTER_PINNED_REGION)) {
             GCPhase phase = Heap::GetHeap().GetGCPhase();
             CHECK(phase != GCPhase::GC_PHASE_FORWARD && phase != GCPhase::GC_PHASE_PREFORWARD);
-            if (phase == GCPhase::GC_PHASE_POST_TRACE || phase == GCPhase::GC_PHASE_GENERATION_POST_TRACE) {
+            if (phase == GCPhase::GC_PHASE_POST_TRACE
+#if MRT_ENABLE_GENERATIONAL_GC
+                || phase == GCPhase::GC_PHASE_GENERATION_POST_TRACE
+#endif
+            ) {
                 region->ClearGhostRegionBit();
             }
             rawPointerPinnedRegionList.PrependRegion(region, RegionInfo::RegionType::RAW_POINTER_PINNED_REGION);

@@ -12,8 +12,11 @@ set(SRC_LIST
     "RegionSpace.cpp"
     "RegionManager.cpp"
     "CartesianTree.cpp"
-    "MixedRegionSpace/MixedRegionManager.cpp"
 )
+
+if (MRT_GENERATIONAL_GC_ENABLED)
+    list(APPEND SRC_LIST "MixedRegionSpace/MixedRegionManager.cpp")
+endif()
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/../)
 add_library(Allocator STATIC ${SRC_LIST})

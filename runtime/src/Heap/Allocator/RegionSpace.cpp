@@ -6,7 +6,9 @@
 
 
 #include "Allocator/RegionSpace.h"
+#if MRT_ENABLE_GENERATIONAL_GC
 #include "GenerationalGC/GenerationAllocBuffer.h"
+#endif
 
 #include "Collector/Collector.h"
 #include "Collector/CollectorResources.h"
@@ -126,9 +128,12 @@ AllocBuffer* AllocBuffer::GetOrCreateAllocBuffer()
 {
     auto* buffer = AllocBuffer::GetAllocBuffer();
     if (buffer == nullptr) {
+#if MRT_ENABLE_GENERATIONAL_GC
         if (Heap::GetGCMode() == GCMode::GENERATIONAL) {
             buffer = new (std::nothrow) GenerationAllocBuffer();
-        } else {
+        } else
+#endif
+        {
             buffer = new (std::nothrow) AllocBuffer();
         }
         CHECK_DETAIL(buffer != nullptr, "new region alloc buffer fail");

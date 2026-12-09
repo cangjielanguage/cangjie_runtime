@@ -17,12 +17,14 @@
 #include "WCollector/PostTraceBarrier.h"
 #include "WCollector/PreforwardBarrier.h"
 #include "WCollector/ForwardBarrier.h"
+#if MRT_ENABLE_GENERATIONAL_GC
 #include "GenerationalGC/GenerationIdleBarrier.h"
 #include "GenerationalGC/GenerationEnumBarrier.h"
 #include "GenerationalGC/GenerationTraceBarrier.h"
 #include "GenerationalGC/GenerationPostTraceBarrier.h"
 #include "GenerationalGC/GenerationPreforwardBarrier.h"
 #include "GenerationalGC/GenerationForwardBarrier.h"
+#endif
 #include "Mutator/MutatorManager.h"
 #if defined(_WIN64)
 #include <windows.h>
@@ -55,7 +57,12 @@ static const GCMode gcMode = [] {
         case '1':
             return GCMode::WGC;
         case '2':
+#if MRT_ENABLE_GENERATIONAL_GC
             return GCMode::GENERATIONAL;
+#else
+            LOG(RTLOG_ERROR, "Generational GC is not supported in this build; using WGC.\n");
+            return GCMode::WGC;
+#endif
         default:
 #if defined(_WIN64)
             PRINT_ERROR("Unsupported cjEnableGC, cjEnableGC should be 0, 1 or 2.\n");
@@ -82,10 +89,12 @@ public:
         : theSpace(Allocator::NewAllocator()), collectorResources(collectorProxy),
           collectorProxy(*theSpace, collectorResources), stwBarrier(collectorProxy),
         idleBarrier(collectorProxy), enumBarrier(collectorProxy), traceBarrier(collectorProxy),
-        postTraceBarrier(collectorProxy), preforwardBarrier(collectorProxy), forwardBarrier(collectorProxy),
-        generationIdleBarrier(collectorProxy), generationEnumBarrier(collectorProxy),
+        postTraceBarrier(collectorProxy), preforwardBarrier(collectorProxy), forwardBarrier(collectorProxy)
+#if MRT_ENABLE_GENERATIONAL_GC
+        , generationIdleBarrier(collectorProxy), generationEnumBarrier(collectorProxy),
         generationTraceBarrier(collectorProxy), generationPostTraceBarrier(collectorProxy),
         generationPreforwardBarrier(collectorProxy), generationForwardBarrier(collectorProxy)
+#endif
     {
         currentBarrier = &stwBarrier;
         stwBarrierPtr = &stwBarrier;
@@ -175,12 +184,14 @@ private:
     PostTraceBarrier postTraceBarrier;
     PreforwardBarrier preforwardBarrier;
     ForwardBarrier forwardBarrier;
+#if MRT_ENABLE_GENERATIONAL_GC
     GenerationIdleBarrier generationIdleBarrier;
     GenerationEnumBarrier generationEnumBarrier;
     GenerationTraceBarrier generationTraceBarrier;
     GenerationPostTraceBarrier generationPostTraceBarrier;
     GenerationPreforwardBarrier generationPreforwardBarrier;
     GenerationForwardBarrier generationForwardBarrier;
+#endif
     Barrier* currentBarrier = nullptr;
 
     // manage gc roots entry
@@ -236,6 +247,7 @@ void HeapImpl::InstallBarrier(const GCPhase phase)
         currentBarrier = &idleBarrier;
     } else if (phase == GCPhase::GC_PHASE_POST_TRACE) {
         currentBarrier = &postTraceBarrier;
+#if MRT_ENABLE_GENERATIONAL_GC
     } else if (phase == GCPhase::GC_PHASE_GENERATION_ENUM) {
         currentBarrier = &generationEnumBarrier;
     } else if (phase == GCPhase::GC_PHASE_GENERATION_TRACE) {
@@ -248,6 +260,7 @@ void HeapImpl::InstallBarrier(const GCPhase phase)
         currentBarrier = &generationPreforwardBarrier;
     } else if (phase == GCPhase::GC_PHASE_GENERATION_POST_TRACE) {
         currentBarrier = &generationPostTraceBarrier;
+#endif
     }
     DLOG(GCPHASE, "install barrier for gc phase %u", phase);
 }

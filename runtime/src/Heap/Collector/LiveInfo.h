@@ -10,7 +10,9 @@
 #include "Base/Log.h"
 #include "Base/MemUtils.h"
 #include "Base/SysCall.h"
+#if MRT_ENABLE_GENERATIONAL_GC
 #include "Heap/GenerationalGC/ObjectForwardingTable.h"
+#endif
 #include "Heap/Allocator/RegionFreeSlotList.h"
 #include "Heap/Heap.h"
 #if defined(__linux__) || defined(hongmeng) || defined(__APPLE__)
@@ -197,6 +199,7 @@ struct RegionBitmap {
         return (preLiveBits + liveBits) * kMarkedBytesPerBit;
     }
 };
+#if MRT_ENABLE_GENERATIONAL_GC
 struct AgeBitmap {
     static constexpr size_t kSlotBytes = 8;
     static constexpr size_t kAgeBits = 4;
@@ -259,6 +262,11 @@ struct AgeBitmap {
     }
 };
 
+#else
+// Keep RegionInfo metadata layout identical when generational GC is excluded.
+struct AgeBitmap;
+#endif
+
 struct LiveInfo {
     static constexpr MAddress TEMPORARY_PTR = 0x1234;
 
@@ -310,7 +318,9 @@ struct RouteInfo {
     RouteKind kind = RouteKind::COPY_ROUTE;
     union {
         CopyRouteInfo copyRoute;
+#if MRT_ENABLE_GENERATIONAL_GC
         ObjectForwardingTable* forwardingTable;
+#endif
         RegionFreeSlotList* freeSlotList;
     };
 
@@ -327,6 +337,7 @@ struct RouteInfo {
         copyRoute.SetRouteInfo(to1, to1used, to2);
     }
 
+#if MRT_ENABLE_GENERATIONAL_GC
     void SetForwardingTable(ObjectForwardingTable* table)
     {
         kind = RouteKind::FORWARDING_TABLE;
@@ -340,6 +351,8 @@ struct RouteInfo {
         }
         return nullptr;
     }
+
+#endif
 
     void SetFreeSlotList(RegionFreeSlotList* list)
     {

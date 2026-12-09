@@ -233,8 +233,10 @@ public:
     {
         ScopedEnterSaferegion enterSaferegion(false);
         uint64_t startTime;
+#if MRT_ENABLE_GENERATIONAL_GC
         checkRememberedEdges = checkpoint == HeapVerifier::Checkpoint::PRE_GC &&
             Heap::GetGCMode() == GCMode::GENERATIONAL;
+#endif
         bool reusedSTW;
         {
             std::lock_guard<std::mutex> maintenance(Heap::GetHeap().GetFinalizerProcessor().heapMaintenanceLock);
@@ -312,10 +314,12 @@ private:
     {
         // Summaries bypass the detail buffer so they survive its size limit.
         char rememberedEdges[64] = {};
+#if MRT_ENABLE_GENERATIONAL_GC
         if (checkRememberedEdges) {
             FormatMessage(rememberedEdges, sizeof(rememberedEdges),
                 " old-to-young-edges=%zu", rememberedEdgeCount);
         }
+#endif
         char summary[MAX_RECORD_SIZE];
         FormatMessage(summary, sizeof(summary),
             "checkpoint=%s %s complete=%s errors=%zu heap-objects=%zu roots=%zu stack-objects=%zu "
@@ -644,6 +648,7 @@ private:
     void CheckReferences(BaseObject* object, size_t size, Mutator* owner = nullptr)
     {
         MAddress begin = reinterpret_cast<MAddress>(object);
+#if MRT_ENABLE_GENERATIONAL_GC
         RegionInfo* rememberedRegion = nullptr;
         if (checkRememberedEdges && owner == nullptr && !object->IsWeakRef()) {
             RegionInfo* region = RegionInfo::GetRegionInfoAt(begin);
@@ -651,7 +656,12 @@ private:
                 rememberedRegion = region;
             }
         }
-        object->ForEachRefField([this, object, begin, size, owner, rememberedRegion](RefField<>& field) {
+#endif
+        object->ForEachRefField([this, object, begin, size, owner
+#if MRT_ENABLE_GENERATIONAL_GC
+                                , rememberedRegion
+#endif
+                               ](RefField<>& field) {
             if (!scanComplete) {
                 return;
             }
@@ -662,12 +672,17 @@ private:
                 return;
             }
             RefField<> reference(field);
+#if MRT_ENABLE_GENERATIONAL_GC
             if (CheckTarget(object, address, reference, owner) && rememberedRegion != nullptr) {
                 CheckRememberedEdge(object, address, reference, *rememberedRegion);
             }
+#else
+            CheckTarget(object, address, reference, owner);
+#endif
         });
     }
 
+#if MRT_ENABLE_GENERATIONAL_GC
     // CheckTarget has accepted this heap target; tagged routes are excluded
     // because the original field still contains the pre-resolution address.
     void CheckRememberedEdge(BaseObject* object, MAddress field, RefField<> reference, RegionInfo& sourceRegion)
@@ -691,6 +706,8 @@ private:
             source = previousSource;
         }
     }
+
+#endif
 
     // This checks region/allocation bounds, not membership in an object-start
     // index. In particular, aligned interior pointers can still pass.
@@ -901,8 +918,10 @@ private:
     size_t heapObjectCount { 0 };
     size_t rootCount { 0 };
     size_t uncheckedNonHeapCount { 0 };
+#if MRT_ENABLE_GENERATIONAL_GC
     size_t rememberedEdgeCount { 0 };
     bool checkRememberedEdges { false };
+#endif
     std::unique_ptr<char[]> records;
     size_t recordBytes { 0 };
     size_t omittedRecords { 0 };
