@@ -231,13 +231,15 @@ Exceptions:
 public prop command: String
 ```
 
-Function: Gets the process command.
+Function: Gets the process command. This information is collected when the `Process` instance is created and is not updated afterwards. A successfully collected command remains readable even after the process exits or is reaped.
 
 Type: [String](../../core/core_package_api/core_package_structs.md#struct-string)
 
 Exceptions:
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown if the process does not exist or is a zombie process.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown when the command collected for this instance is unavailable. For example, the process may be a zombie during information collection, or the command cannot be obtained for other reasons.
+
+If the process does not exist or exits during information collection, the operation that creates the instance may throw an exception instead of returning an instance.
 
 ### prop commandLine <sup>(deprecated)</sup>
 
@@ -281,13 +283,15 @@ Exceptions:
 public prop name: String
 ```
 
-Function: Gets the process name.
+Function: Gets the process name. This information is collected when the `Process` instance is created and is not updated afterwards. A successfully collected name remains readable even after the process exits or is reaped.
 
 Type: [String](../../core/core_package_api/core_package_structs.md#struct-string)
 
 Exceptions:
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown if the process does not exist or is a zombie process.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown when the name collected for this instance is unavailable. For example, the process may be a zombie during information collection, or the name cannot be obtained for other reasons.
+
+If the process does not exist or exits during information collection, the operation that creates the instance may throw an exception instead of returning an instance.
 
 ### prop pid
 

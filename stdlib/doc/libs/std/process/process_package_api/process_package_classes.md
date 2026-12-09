@@ -532,13 +532,15 @@ main(): Int64 {
 public prop command: String
 ```
 
-功能：获取进程命令。
+功能：获取进程命令。该信息在创建 `Process` 实例时采集，创建后不再更新；即使进程退出或被回收，已采集成功的命令仍可读取。
 
 类型：[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
 异常：
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - 当进程不存在或对应进程为僵尸进程，无法获取进程命令时，抛出异常。
+- [ProcessException](process_package_exceptions.md#class-processexception) - 当该实例采集到的进程命令不可用时，抛出异常。例如，采集信息时对应进程为僵尸进程，或因其他原因无法获取进程命令。
+
+若进程不存在或在信息采集期间退出，创建实例的操作可能直接抛出异常，不返回实例。
 
 示例：
 
@@ -668,13 +670,15 @@ main(): Int64 {
 public prop name: String
 ```
 
-功能：获取进程名。
+功能：获取进程名。该信息在创建 `Process` 实例时采集，创建后不再更新；即使进程退出或被回收，已采集成功的进程名仍可读取。
 
 类型：[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
 异常：
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - 当进程不存在或对应进程为僵尸进程，无法获取进程名时，抛出异常。
+- [ProcessException](process_package_exceptions.md#class-processexception) - 当该实例采集到的进程名不可用时，抛出异常。例如，采集信息时对应进程为僵尸进程，或因其他原因无法获取进程名。
+
+若进程不存在或在信息采集期间退出，创建实例的操作可能直接抛出异常，不返回实例。
 
 示例：
 
