@@ -117,6 +117,11 @@ Parameters:
 - address: [SocketAddress](net_package_classes.md#class-socketaddress) - The remote address to send to.
 - payload: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - The packet content to send.
 
+Exceptions:
+
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the instance is already closed, the payload is empty, or the data cannot be sent.
+- [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - Thrown when the specified write timeout has expired.
+
 ## interface ServerSocket
 
 ```cangjie

@@ -119,7 +119,7 @@ func sendTo(address: SocketAddress, payload: Array<Byte>): Unit
 
 异常：
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - 当前实例已经关闭，或发送数据失败时，抛出异常。
+- [SocketException](net_package_exceptions.md#class-socketexception) - 当前实例已经关闭、`payload` 为空数组、或发送数据失败时，抛出异常。
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - 当超过指定的写入超时时间时，抛出异常。
 
 ## interface ServerSocket

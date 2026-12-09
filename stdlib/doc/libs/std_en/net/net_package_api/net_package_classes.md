@@ -3032,7 +3032,7 @@ Parameters:
 
 Exceptions:
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the size of `payload` exceeds system limits, the system fails to send (e.g., when `connect` is called and an abnormal ICMP message is received), the remote address is a zero address on Windows, or `sendTo` is called after `connect` on macOS.
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the payload is empty, the size of `payload` exceeds system limits, the system fails to send (e.g., when `connect` is called and an abnormal ICMP message is received), the remote address is a zero address on Windows, or `sendTo` is called after `connect` on macOS.
 
 ### func setSocketOption(Int32, Int32, CPointer\<Unit>, UIntNative)
 
@@ -3462,7 +3462,7 @@ Parameters:
 
 Exceptions:
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `payload` size exceeds system limits, the system fails to send (e.g., when `connect` is called and an abnormal ICMP packet is received), or when `sendTo` is called after `connect` on macOS.
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the payload is empty, the `payload` size exceeds system limits, the system fails to send (e.g., when `connect` is called and an abnormal ICMP packet is received), or when `sendTo` is called after `connect` on macOS.
 
 ### func setSocketOption(Int32, Int32, CPointer\<Unit>, UIntNative)
 
