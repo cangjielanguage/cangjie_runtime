@@ -839,7 +839,10 @@ func buildSubProcess(command: String, arguments: Array<String>, workingDir_c: CS
     } catch (e: Exception) {
         if (!processRtnData_cp.isNull()) {
             let processRtnData: ProcessRtnData = unsafe { processRtnData_cp.read() }
-            if (processRtnData.pid != 0) {
+            // Only a positive pid identifies the child created by this call. The
+            // native layer keeps INVALID_PID (-1) until fork succeeds, and passing
+            // it to waitpid would wait for and reap an arbitrary sibling child.
+            if (processRtnData.pid > 0) {
                 unsafe { CJ_OS_WaitSubProcessExit(processRtnData.pid) }
             }
         }
