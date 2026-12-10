@@ -2237,6 +2237,11 @@ Function: Sets and reads the keep-alive attribute. `None` means keep-alive is di
 
 If not set by the user, the system default configuration will be used. Setting this configuration may be delayed or ignored by the system, depending on system capabilities.
 
+> **Note:**
+>
+> - The getter of this property returns the configuration value previously set by the user, which does not necessarily reflect the keep-alive parameters actually in effect in the operating system.
+> - The keep-alive parameters actually in effect in the operating system can be queried via `getSocketOptionIntNative(OptionLevel.TCP, OptionName.TCP_KEEPIDLE / TCP_KEEPINTVL / TCP_KEEPCNT)`, and the support for each option varies by platform.
+
 Type: ?[SocketKeepAliveConfig](net_package_structs.md#struct-socketkeepaliveconfig)
 
 ### prop linger
