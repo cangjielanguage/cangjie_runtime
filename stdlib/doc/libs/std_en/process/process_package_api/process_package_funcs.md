@@ -43,10 +43,9 @@ Exceptions:
         - Or strings in the `arguments` array contain null characters
         - Or `workingDirectory` is not an existing directory or is an empty path or contains null characters
         - Or `key` in the `environment` map contains null characters or `'='`
-        - Or `value` in the `environment` map contains null characters
-        - Or `stdIn`, `stdOut`, or `stdErr` is in file mode and the input file is closed or deleted.
+        - Or `value` in the `environment` map contains null characters.
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown when memory allocation fails or the `command` does not exist.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown when memory allocation fails, the `command` does not exist, or `stdIn`, `stdOut`, or `stdErr` is in file mode and the input file is closed or deleted.
 - [TimeoutException](../../core/core_package_api/core_package_exceptions.md#class-timeoutexception) - Thrown when a timeout occurs while waiting for the child process.
 
 ## func executeWithOutput(String, Array\<String>, ?Path, ?Map\<String, String>, ProcessRedirect, ProcessRedirect, ProcessRedirect)
@@ -85,14 +84,14 @@ Exceptions:
         - Or strings in the `arguments` array contain null characters
         - Or `workingDirectory` is not an existing directory or is an empty path or contains null characters
         - Or `key` in the `environment` map contains null characters or `'='`
-        - Or `value` in the `environment` map contains null characters
-        - Or `stdIn`, `stdOut`, or `stdErr` is in file mode and the input file is closed or deleted.
+        - Or `value` in the `environment` map contains null characters.
 
 - [ProcessException](process_package_exceptions.md#class-processexception)
     - Thrown when memory allocation fails
     - Or the `command` does not exist
     - Or the child process does not exist
-    - Or there is an exception reading the standard streams.
+    - Or there is an exception reading the standard streams
+    - Or `stdIn`, `stdOut`, or `stdErr` is in file mode and the input file is closed or deleted.
 
 ## func findProcess(Int64)
 
@@ -151,7 +150,6 @@ Exceptions:
         - Or strings in the `arguments` array contain null characters
         - Or `workingDirectory` is not an existing directory or is an empty path or contains null characters
         - Or `key` in the `environment` map contains null characters or `'='`
-        - Or `value` in the `environment` map contains null characters
-        - Or `stdIn`, `stdOut`, or `stdErr` is in file mode and the input file is closed or deleted.
+        - Or `value` in the `environment` map contains null characters.
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown when memory allocation fails or the `command` does not exist.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown when memory allocation fails, the `command` does not exist, or `stdIn`, `stdOut`, or `stdErr` is in file mode and the input file is closed or deleted.
