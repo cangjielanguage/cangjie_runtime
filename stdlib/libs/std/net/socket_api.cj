@@ -31,9 +31,6 @@ import std.io.*
  * However, the timing and the number of batches is not guaranteed to remain the same during transferring, only the total number of bytes and the content.
  * For example, a peer sends 10 bytes and then 15 more bytes. The remote peer could receive these bytes in two pieces (10 then 15 bytes) or
  * it may receive all bytes at once (25 bytes) depending on timing, network strucuture and many other reasons.
- *
- * A streaming socket is usually (but not necessarily) connected to a stream of unknown/unpredictable size
- * so the length property inherited from InputStream returns -1 for such sockets.
  */
 public interface StreamingSocket <: IOStream & Resource & ToString {
     /**

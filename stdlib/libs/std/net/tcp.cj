@@ -146,6 +146,8 @@ public class TcpSocket <: StreamingSocket & Equatable<TcpSocket> & Hashable {
      * This option is a hint for the operating system that may decide to ignore the value
      * or reject an attempt to configure it, especially when it's not
      * allowed, unsupported or we specify a wrong name.
+     * Not supported on windows: the value is stored and returned by the getter
+     * but never applied to the underlying socket.
      */
     public mut prop bindToDevice: ?String {
         get() {
@@ -325,7 +327,8 @@ public class TcpSocket <: StreamingSocket & Equatable<TcpSocket> & Hashable {
      * Therefore, successfully returning write() invocation doesn't mean that bytes were
      * deliverd. To get guaranteed delivery, use application-level acknowledges instead.
      *
-     * @throws IllegalArgumentException if the specified buffer is empty
+     * A zero-length payload is a no-op: the function returns immediately without transmitting anything.
+     *
      * @throws SocketTimeoutException if the waiting time has expired.
      * @throws SocketException when the socket is closed or the connection is broken
      */

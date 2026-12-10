@@ -1874,6 +1874,8 @@ public mut prop bindToDevice: ?String
 
 Function: Sets and reads the bound network interface.
 
+This option is a hint to the operating system; whether it takes effect depends on platform support. Windows does not support this option: the set value is only stored and never applied to the underlying socket.
+
 Type: ?[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
 ### prop localAddress
@@ -2224,6 +2226,8 @@ public mut prop bindToDevice: ?String
 ```
 
 Function: Sets and reads the bound network interface.
+
+This option is a hint to the operating system; whether it takes effect depends on platform support. Windows does not support this option: the set value is only stored and never applied to the underlying socket.
 
 Type: ?[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
@@ -2659,6 +2663,8 @@ public override func write(payload: Array<Byte>): Unit
 ```
 
 Function: Writes a message. Timeout behavior is determined by `writeTimeout`. See `writeTimeout` for details.
+
+A zero-length `payload` is a no-op: the function returns immediately without transmitting anything and does not throw.
 
 Parameters:
 
