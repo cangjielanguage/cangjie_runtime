@@ -6783,7 +6783,7 @@ public init(address: String, port: UInt16)
 
 参数：
 
-- address: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 即将要连接的地址。
+- address: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 即将要连接的地址。支持 IPv4 与 IPv6 地址字面量（IPv6 直接书写，如 `::1`，无需使用方括号包裹）。
 - port: [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) - 即将要连接的端口。
 
 异常：
