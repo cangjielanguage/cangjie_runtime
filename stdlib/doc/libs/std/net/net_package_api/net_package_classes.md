@@ -8155,7 +8155,7 @@ Is closed after close: true
 public func connect(remote: SocketAddress): Unit
 ```
 
-功能：连接特定远端地址，可通过 `disconnect` 撤销配置。
+功能：连接特定远端地址，可通过 `disconnect` 撤销配置。如果当前实例已连接，需先调用 `disconnect` 撤销连接后才能连接新的远端地址。
 
 仅接受该远端地址的报文。必须在调用 `bind` 后执行。此操作执行后，端口将开始接收 ICMP 报文，若收到异常报文后，可能导致 `send/sendTo` 执行失败。
 
@@ -8168,7 +8168,7 @@ public func connect(remote: SocketAddress): Unit
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当远端地址不合法时，抛出异常。
-- [SocketException](net_package_exceptions.md#class-socketexception) - 当端口未绑定、连接因系统原因无法建立或者 Windows 平台下远端地址为全零地址时，抛出异常。
+- [SocketException](net_package_exceptions.md#class-socketexception) - 当端口未绑定、连接因系统原因无法建立、当前实例已连接时再次调用本接口或者 Windows 平台下远端地址为全零地址时，抛出异常。
 
 示例：
 
@@ -9600,7 +9600,7 @@ Socket is closed after close(): true
 public func connect(remote: SocketAddress): Unit
 ```
 
-功能：连接特定远端地址，可通过 `disconnect` 撤销配置。
+功能：连接特定远端地址，可通过 `disconnect` 撤销配置。如果当前实例已连接，需先调用 `disconnect` 撤销连接后才能连接新的远端地址。
 
 仅接受该远端地址的报文。默认执行 `bind`，因此不需额外调用 `bind`。此操作执行后，端口将开始接收 ICMP 报文，若收到异常报文后，可能导致 `send/sendTo` 执行失败。
 
@@ -9614,7 +9614,7 @@ public func connect(remote: SocketAddress): Unit
 
 异常：
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - 当地址未绑定时，抛出异常。
+- [SocketException](net_package_exceptions.md#class-socketexception) - 当地址未绑定或当前实例已连接时，抛出异常。
 
 示例：
 
@@ -9688,7 +9688,7 @@ Server received 3 bytes: [1, 2, 3]
 public func connect(remotePath: String): Unit
 ```
 
-功能：连接特定远端地址，可通过 `disconnect` 撤销配置。
+功能：连接特定远端地址，可通过 `disconnect` 撤销配置。如果当前实例已连接，需先调用 `disconnect` 撤销连接后才能连接新的远端地址。
 
 仅接受该远端地址的报文。必须在 `bind` 后调用。此操作执行后，端口将开始接收 ICMP 报文，若收到异常报文后，可能导致 `send/sendTo` 执行失败。
 
@@ -9702,7 +9702,7 @@ public func connect(remotePath: String): Unit
 
 异常：
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - 当地址未绑定时，抛出异常。
+- [SocketException](net_package_exceptions.md#class-socketexception) - 当地址未绑定或当前实例已连接时，抛出异常。
 
 示例：
 
