@@ -14,6 +14,14 @@ endif()
 
 project(cjthread C CXX)
 
+# Use the runtime's resolved value to keep GC-dependent layouts (such as Mutator) identical.
+if (NOT DEFINED MRT_ENABLE_GENERATIONAL_GC)
+    message(FATAL_ERROR "CJThread requires -DMRT_ENABLE_GENERATIONAL_GC=0 or 1 from the runtime build")
+elseif (NOT "${MRT_ENABLE_GENERATIONAL_GC}" MATCHES "^[01]$")
+    message(FATAL_ERROR "MRT_ENABLE_GENERATIONAL_GC must be the runtime's resolved value (0 or 1)")
+endif()
+add_compile_definitions(MRT_ENABLE_GENERATIONAL_GC=${MRT_ENABLE_GENERATIONAL_GC})
+
 if (${CMAKE_BUILD_TYPE} STREQUAL "Debug")
     add_definitions(-DCJTHREAD_DEBUG=1)
     add_definitions(-DMRT_DEBUG=1)

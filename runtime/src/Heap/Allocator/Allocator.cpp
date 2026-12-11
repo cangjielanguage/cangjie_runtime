@@ -13,7 +13,9 @@
 #include "Base/ImmortalWrapper.h"
 #include "Common/BaseObject.h"
 #include "Heap/Allocator/RegionSpace.h"
+#if MRT_ENABLE_GENERATIONAL_GC
 #include "MixedRegionSpace/MixedRegionSpace.h"
+#endif
 #include "Mutator/ThreadLocal.h"
 #include "ObjectModel/MObject.h"
 
@@ -76,9 +78,12 @@ PagePool& PagePool::Instance() noexcept
 Allocator* Allocator::NewAllocator()
 {
     RegionSpace* regionSpace = nullptr;
+#if MRT_ENABLE_GENERATIONAL_GC
     if (Heap::GetGCMode() == GCMode::GENERATIONAL) {
         regionSpace = new (std::nothrow) MixedRegionSpace();
-    } else {
+    } else
+#endif
+    {
         regionSpace = new (std::nothrow) RegionSpace();
     }
     CHECK_DETAIL(regionSpace != nullptr, "New RegionSpace failed");

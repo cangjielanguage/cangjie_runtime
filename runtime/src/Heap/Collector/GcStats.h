@@ -70,6 +70,7 @@ public:
     size_t heapThreshold;
 };
 
+#if MRT_ENABLE_GENERATIONAL_GC
 class GenerationalGCStats : public GCStats {
 public:
     void Init();
@@ -90,6 +91,7 @@ private:
     std::atomic<uint64_t> allocationStartTime{ 0 };
     double allocationSpeed = 0.0;
 };
+#endif
 extern size_t g_gcCount;
 extern uint64_t g_gcTotalTimeUs;
 extern size_t g_gcCollectedTotalBytes;

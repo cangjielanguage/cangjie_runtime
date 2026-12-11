@@ -576,8 +576,10 @@ void WCollector::MarkNewObject(BaseObject* obj)
 {
     GCPhase mutatorPhase = Mutator::GetMutator()->GetMutatorPhase();
     if (UNLIKELY(mutatorPhase == GCPhase::GC_PHASE_ENUM) || UNLIKELY(mutatorPhase == GCPhase::GC_PHASE_TRACE) ||
+#if MRT_ENABLE_GENERATIONAL_GC
         UNLIKELY(mutatorPhase == GCPhase::GC_PHASE_GENERATION_ENUM) ||
         UNLIKELY(mutatorPhase == GCPhase::GC_PHASE_GENERATION_TRACE) ||
+#endif
         UNLIKELY(mutatorPhase == GCPhase::GC_PHASE_CLEAR_SATB_BUFFER)) {
         MarkObject(obj);
     }

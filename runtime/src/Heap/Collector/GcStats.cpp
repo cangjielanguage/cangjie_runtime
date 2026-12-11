@@ -8,7 +8,9 @@
 #include "GcStats.h"
 
 #include "Base/LogFile.h"
+#if MRT_ENABLE_GENERATIONAL_GC
 #include "GenerationalGC/GenerationConstants.h"
+#endif
 #include "Heap/Heap.h"
 
 namespace MapleRuntime {
@@ -49,6 +51,7 @@ void GCStats::Init()
     heapThreshold = std::min(static_cast<size_t>(Heap::GetHeap().GetMaxCapacity() * 0.2), heapThreshold);
 }
 
+#if MRT_ENABLE_GENERATIONAL_GC
 void GenerationalGCStats::Init()
 {
     GCStats::Init();
@@ -84,6 +87,7 @@ double GenerationalGCStats::GetAllocationSpeed() const
 {
     return allocationSpeed;
 }
+#endif
 
 void GCStats::Dump() const
 {
