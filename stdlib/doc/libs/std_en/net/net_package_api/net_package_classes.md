@@ -1023,11 +1023,11 @@ Type: [IPv4Address](net_package_classes.md#class-ipv4address)
 public init(bits: UInt32)
 ```
 
-Function: Constructs an [IPv4Address](net_package_classes.md#class-ipv4address) address from a native-endian [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value.
+Function: Constructs an [IPv4Address](net_package_classes.md#class-ipv4address) address from a big-endian (network byte order) [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value.
 
 Parameters:
 
-- bits: [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - Native-endian [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value.
+- bits: [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - Big-endian (network byte order) [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value.
 
 ### init(Byte, Byte, Byte, Byte)
 
@@ -2301,9 +2301,9 @@ Type: [Bool](../../core/core_package_api/core_package_intrinsics.md#bool)
 public mut prop quickAcknowledge: Bool
 ```
 
-Function: Sets and reads the `TCP_QUICKACK` attribute, defaulting to `false`.
+Function: Sets and reads the `TCP_QUICKACK` attribute. The value is maintained by the operating system, and its default is platform-dependent (typically `true` for newly created connections on Linux). The flag is not persistent and may be toggled by the kernel's quickack mode.
 
-This option is similar to `noDelay` but only affects TCP ACK and the first response. Not supported on Windows and macOS systems.
+This option is similar to `noDelay` but only affects TCP ACK and the first response. Not supported on Windows and macOS systems. Reading or setting this property on unsupported platforms throws [SocketException](net_package_exceptions.md#class-socketexception).
 
 Type: [Bool](../../core/core_package_api/core_package_intrinsics.md#bool)
 
@@ -2581,7 +2581,8 @@ Returns:
 
 Exceptions:
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `buffer` size is 0 or the read operation fails due to system reasons.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the `buffer` size is 0.
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the read operation fails due to system reasons.
 
 ### func setSocketOption(Int32, Int32, CPointer\<Unit>, UIntNative)
 
@@ -3936,7 +3937,7 @@ public override mut prop readTimeout: ?Duration
 
 Function: Sets and reads the read operation timeout duration.
 
-If the set time is too small, it will be set to the minimum clock cycle value; if too large, it will be set to `None`. Default value is `None`.
+If the set time is too small, it will be set to the minimum clock cycle value; if too large, it will be set to the maximum timeout duration (2<sup>63</sup>-1 nanoseconds). Default value is `None`.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 

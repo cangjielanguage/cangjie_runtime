@@ -79,7 +79,7 @@ main(): Int64 {
 ```text
 TCP toString: tcp
 UDP toString: udp
-UNIX toString: domain
+UNIX toString: unix
 ```
 
 ### operator func !=(SocketNet)

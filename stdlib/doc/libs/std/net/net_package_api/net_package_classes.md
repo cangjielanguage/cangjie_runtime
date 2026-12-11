@@ -2159,11 +2159,11 @@ IPv4地址: 192.168.1.2
 public init(bits: UInt32)
 ```
 
-功能：根据本机字节序 [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) 值构造 [IPv4Address](net_package_classes.md#class-ipv4address) 地址。
+功能：根据大端序（网络字节序）[UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) 值构造 [IPv4Address](net_package_classes.md#class-ipv4address) 地址。
 
 参数：
 
-- bits: [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - 本机字节序 [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) 值。
+- bits: [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - 大端序（网络字节序）[UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) 值。
 
 示例：
 
@@ -2566,11 +2566,11 @@ main() {
 public func toBits(): UInt32
 ```
 
-功能：此 [IPv4Address](net_package_classes.md#class-ipv4address) 地址转换为本机字节序的 [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) 值。
+功能：此 [IPv4Address](net_package_classes.md#class-ipv4address) 地址转换为大端序（网络字节序）的 [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) 值。
 
 返回值：
 
-- [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - 本机字节序的 [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) 值。
+- [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - 大端序（网络字节序）的 [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) 值。
 
 示例：
 
@@ -6456,13 +6456,13 @@ noDelay after setting: false
 public mut prop quickAcknowledge: Bool
 ```
 
-功能：设置和读取 `TCP_QUICKACK` 属性，连接后默认为 `false`。
+功能：设置和读取 `TCP_QUICKACK` 属性。该属性值由操作系统维护，默认值由平台决定（Linux 上新建连接通常为 `true`）；该标志并非持久，可能随内核的 quickack 模式切换而变化。
 
 这个选项类似于 `noDelay`，但仅影响 TCP ACK 和第一次响应。
 
 > **注意：**
 >
-> 不支持平台：Windows、macOS、iOS。
+> 不支持平台：Windows、macOS、iOS。在不支持的平台上读取或设置该属性会抛出 [SocketException](net_package_exceptions.md#class-socketexception)。
 
 类型：[Bool](../../core/core_package_api/core_package_intrinsics.md#bool)
 
@@ -7197,7 +7197,8 @@ public override func read(buffer: Array<Byte>): Int64
 
 异常：
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - 当 `buffer` 大小为 0 或者因系统原因读取失败时，抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `buffer` 大小为 0 时，抛出异常。
+- [SocketException](net_package_exceptions.md#class-socketexception) - 因系统原因读取失败时，抛出异常。
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - 当读取超时时，抛出异常。
 
 示例：
@@ -8579,6 +8580,7 @@ public func receive(buffer: Array<Byte>): Int64
 
 异常：
 
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `buffer` 大小为 0 时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当前实例已经关闭，或接收数据失败时，抛出异常。
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - 当超过指定的读取超时时间时，抛出异常。
 
@@ -8673,6 +8675,7 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 
 异常：
 
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `buffer` 大小为 0 时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当前实例已经关闭，或接收数据失败时，抛出异常。
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - 当超过指定的读取超时时间时，抛出异常。
 
@@ -10190,6 +10193,7 @@ public func receive(buffer: Array<Byte>): Int64
 
 异常：
 
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `buffer` 大小为 0 时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当前实例已经关闭，或接收数据失败时，抛出异常。
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - 当超过指定的读取超时时间时，抛出异常。
 
@@ -10296,6 +10300,7 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 
 异常：
 
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `buffer` 大小为 0 时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当前实例已经关闭，或接收数据失败时，抛出异常。
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - 当超过指定的读取超时时间时，抛出异常。
 
@@ -11961,7 +11966,7 @@ public override mut prop readTimeout: ?Duration
 
 功能：设置和读取读操作超时时间。
 
-如果设置的时间过小将会设置为最小时钟周期值，过大时将设置为 `None`，默认值为 `None`。
+如果设置的时间过小将会设置为最小时钟周期值，过大时将设置为最大超时时间（2<sup>63</sup>-1 纳秒），默认值为 `None`。
 
 > **注意：**
 >
@@ -12784,7 +12789,8 @@ public override func read(buffer: Array<Byte>): Int64
 
 异常：
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - 当 `buffer` 大小为 0 或者因系统原因读取失败时，抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `buffer` 大小为 0 时，抛出异常。
+- [SocketException](net_package_exceptions.md#class-socketexception) - 因系统原因读取失败时，抛出异常。
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - 当读取超时时，抛出异常。
 
 示例：

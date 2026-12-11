@@ -103,7 +103,7 @@ public class TcpSocket <: StreamingSocket & Equatable<TcpSocket> & Hashable {
      * Read operation time limit or `None` for infinite read attempts.
      * The value specified here is actually the minimal amount of time before a read operation cancelled.
      * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
-     * If the duration is too big than it can be bumped to the infinite. When it's too small then if will be bumped to the minimal clock granularity.
+     * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity.
      *
      * The default value is None.
      * @throws IllegalArgumentException if the specified timeout duration is negative.
@@ -122,7 +122,7 @@ public class TcpSocket <: StreamingSocket & Equatable<TcpSocket> & Hashable {
      *
      * The value specified here is actually the minimal amount of time before a write operation cancelled.
      * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
-     * If the duration is too big than it can be bumped to the infinite. When it's too small then if will be bumped to the minimal clock granularity.
+     * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity.
      *
      * The default value is None.
      * @throws IllegalArgumentException if the specified timeout duration is negative.
@@ -196,7 +196,7 @@ public class TcpSocket <: StreamingSocket & Equatable<TcpSocket> & Hashable {
     }
 
     /**
-     * TCP_QUICKACK, false by default
+     * TCP_QUICKACK, the default value is maintained by the OS (usually true on Linux)
      *
      * This is similar to TCP_NODELAY but affects only TCP ACK and first response bytes chunk.
      * Usually (without TCP_QUICKACK), the TCP stack implementation does defer sending TCP ACK packet
