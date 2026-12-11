@@ -1453,6 +1453,8 @@ Function: [RawSocket](net_package_classes.md#class-rawsocket) provides basic soc
 
 It allows access to sockets with specific combinations of communication domain, type, and protocol. The Socket package already supports common network protocols such as TCP and UDP, hence this type is suitable for other network programming requirements.
 
+The socket must be explicitly closed via `close`. If it is not explicitly closed, the underlying socket resources are not guaranteed to be released immediately after the instance is garbage collected, which may cause resource leaks.
+
 > **Note:**
 >
 > - Currently verified functionalities of [RawSocket](net_package_classes.md#class-rawsocket) include TCP, UDP, UDS, and ICMP protocol sockets. Other types may encounter unexpected issues.
@@ -1843,7 +1845,7 @@ Function: A server-side socket for listening to TCP connections.
 
 After socket creation, properties can be configured through attributes and the `setSocketOptionXX` interface.
 To start listening, call `bind()` to bind the socket to a local port. The `accept()` interface will accept TCP connections, blocking until a connection is established. If there are already connections in the queue, it may return immediately.
-The socket must be explicitly closed via `close`.
+The socket must be explicitly closed via `close`. If it is not explicitly closed, the underlying socket resources are not guaranteed to be released immediately after the instance is garbage collected, which may cause resource leaks.
 
 Parent Types:
 
@@ -2208,7 +2210,7 @@ public class TcpSocket <: StreamingSocket & Equatable<TcpSocket> & Hashable {
 
 Function: A client for requesting TCP connections.
 
-After the instance is created, the `connect` function can be used to establish a connection, and `close` must be explicitly called when finished.
+After the instance is created, the `connect` function can be used to establish a connection, and `close` must be explicitly called when finished. If `close` is not explicitly called, the underlying socket resources are not guaranteed to be released immediately after the instance is garbage collected, which may cause resource leaks.
 This type inherits from [StreamingSocket](net_package_interfaces.md#interface-streamingsocket). Refer to the [StreamingSocket](net_package_interfaces.md#interface-streamingsocket) section for more information.
 
 Parent Types:
@@ -2680,7 +2682,7 @@ public class UdpSocket <: DatagramSocket {
 Function: Provides UDP datagram communication.
 
 After creating an instance of `UdpSocket`, the `bind()` method must be called to bind the socket, allowing it to receive datagrams without establishing a connection to a remote endpoint. `UdpSocket` can also establish connections via the `connect()/disconnect()` interfaces. The UDP protocol requires that transmitted datagrams do not exceed 64KB in size.
-`UdpSocket` must be explicitly closed using `close()`. For more information, refer to [DatagramSocket](net_package_interfaces.md#interface-datagramsocket).
+`UdpSocket` must be explicitly closed using `close()`. If it is not explicitly closed, the underlying socket resources are not guaranteed to be released immediately after the instance is garbage collected, which may cause resource leaks. For more information, refer to [DatagramSocket](net_package_interfaces.md#interface-datagramsocket).
 
 Parent Type:
 
@@ -3127,7 +3129,7 @@ Function: Provides host communication capabilities based on datagrams.
 
 After a [UnixDatagramSocket](net_package_classes.md#class-unixdatagramsocket) instance is created, the `bind()` interface should be explicitly called for binding. `Unix` datagram sockets do not require connection or multiple handshakes with remote endpoints. However, users can also establish and terminate connections with remote endpoints using the `connect/disconnect` interface.
 Unlike UDP, UDS has no packet size limitation, with restrictions coming from the operating system and interface implementation. Under the current implementation, the internal send buffer holds 65536 bytes; the payload of a single datagram (one `send`/`sendTo` invocation) exceeding this limit is rejected with a `SocketException`.
-Socket resources need to be explicitly released using the `close` interface. Refer to [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) for more information.
+Socket resources need to be explicitly released using the `close` interface. If they are not explicitly released, the underlying socket resources are not guaranteed to be released immediately after the instance is garbage collected, which may cause resource leaks. Refer to [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) for more information.
 
 > **Note:**
 >
@@ -3891,7 +3893,7 @@ public class UnixSocket <: StreamingSocket {
 
 Function: Provides duplex stream-based host communication client-side.
 
-After creating a [UnixSocket](net_package_classes.md#class-unixsocket) instance, the `connect()` interface should be called to establish a connection, and `close()` should be explicitly called to release resources when finished. Refer to [StreamingSocket](net_package_interfaces.md#interface-streamingsocket) for more information.
+After creating a [UnixSocket](net_package_classes.md#class-unixsocket) instance, the `connect()` interface should be called to establish a connection, and `close()` should be explicitly called to release resources when finished. If it is not explicitly closed, the underlying socket resources are not guaranteed to be released immediately after the instance is garbage collected, which may cause resource leaks. Refer to [StreamingSocket](net_package_interfaces.md#interface-streamingsocket) for more information.
 
 > **Note:**
 >

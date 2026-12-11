@@ -3884,6 +3884,8 @@ public class RawSocket {
 
 可以访问特定通信域（domain）、类型（type）和协议（protocol）组合的套接字。Socket 包已经提供了 TCP、 UDP 等常用网络协议的支持，因此，该类型适用于其他类型的网络编程需求。
 
+套接字需要通过 `close` 接口显式关闭。若未显式关闭，实例在被垃圾回收后不保证立即释放底层套接字资源，可能造成资源泄漏。
+
 > **注意：**
 >
 > - 当前 [RawSocket](net_package_classes.md#class-rawsocket) 已经验证的功能包括 TCP、UDP、UDS 以及 ICMP 协议套接字，其他类型使用上可能存在预期之外的问题。
@@ -5214,7 +5216,7 @@ public class TcpServerSocket <: ServerSocket {
 
 套接字被创建后，可通过属性和 `setSocketOptionXX` 接口配置属性。
 启动监听需要调用 `bind()` 将套接字绑定到本地端口。`accept()` 接口将接受 TCP 连接，阻塞等待连接，若队列中已有连接，则可立即返回。
-套接字需要通过 close 显式关闭。
+套接字需要通过 close 显式关闭。若未显式关闭，实例在被垃圾回收后不保证立即释放底层套接字资源，可能造成资源泄漏。
 
 父类型：
 
@@ -6163,7 +6165,7 @@ public class TcpSocket <: StreamingSocket & Equatable<TcpSocket> & Hashable {
 
 功能：请求 TCP 连接的客户端。
 
-当实例对象被创建后，可使用 `connect` 函数创建连接，并在结束时显式执行 `close` 操作。
+当实例对象被创建后，可使用 `connect` 函数创建连接，并在结束时显式执行 `close` 操作。若未显式执行 `close`，实例在被垃圾回收后不保证立即释放底层套接字资源，可能造成资源泄漏。
 该类型继承自 [StreamingSocket](net_package_interfaces.md#interface-streamingsocket)， 可参阅 [StreamingSocket](net_package_interfaces.md#interface-streamingsocket) 章节获取更多信息。
 
 父类型：
@@ -7611,7 +7613,7 @@ public class UdpSocket <: DatagramSocket {
 功能：提供 udp 报文通信。
 
 `UdpSocket` 创建实例后，需要调用 `bind()` 绑定，可在不与远端建连的前提下接受报文。`UdpSocket` 也可以通过 `connect()/disconnect()` 接口进行建连。UDP 协议要求传输报文大小不可超过 64KB 。
-`UdpSocket` 需要被显式 `close()` 。可参见 [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) 获取更多信息。
+`UdpSocket` 需要被显式 `close()` 。若未显式 `close`，实例在被垃圾回收后不保证立即释放底层套接字资源，可能造成资源泄漏。可参见 [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) 获取更多信息。
 
 父类型：
 
@@ -9112,7 +9114,7 @@ public class UnixDatagramSocket <: DatagramSocket {
 
 [UnixDatagramSocket](net_package_classes.md#class-unixdatagramsocket) 实例创建后，应当显式调用 `bind()` 接口绑定。`Unix` 数据包套接字不需要连接，不需要与远端握手多次。不过用户也可以通过 `connect/disconnect` 接口与远端建连和断连。
 不同于 UDP，UDS 没有数据包大小限制，限制来源于操作系统和接口实现。当前实现的内部发送缓冲为 65536 字节，单个数据包（一次 `send`/`sendTo` 调用）的载荷超过该限制时将抛出 `SocketException`。
-套接字资源需要用 `close` 接口显式回收。可参阅 [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) 获取更多信息。
+套接字资源需要用 `close` 接口显式回收。若未显式回收，实例在被垃圾回收后不保证立即释放底层套接字资源，可能造成资源泄漏。可参阅 [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) 获取更多信息。
 
 > **注意：**
 >
@@ -11888,7 +11890,7 @@ public class UnixSocket <: StreamingSocket {
 
 功能：提供基于双工流的主机通讯客户端。
 
-[UnixSocket](net_package_classes.md#class-unixsocket) 实例创建后应调用 `connect()` 接口创建连接，并且在结束时显式调用 `close()` 回收资源。可参阅 [StreamingSocket](net_package_interfaces.md#interface-streamingsocket) 获取更多信息。
+[UnixSocket](net_package_classes.md#class-unixsocket) 实例创建后应调用 `connect()` 接口创建连接，并且在结束时显式调用 `close()` 回收资源。若未显式 `close`，实例在被垃圾回收后不保证立即释放底层套接字资源，可能造成资源泄漏。可参阅 [StreamingSocket](net_package_interfaces.md#interface-streamingsocket) 获取更多信息。
 
 > **注意：**
 >
