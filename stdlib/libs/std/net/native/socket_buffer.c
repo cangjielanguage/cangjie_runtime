@@ -228,7 +228,11 @@ extern int32_t CJ_SOCKET_BufferSendto(SocketBuffer* sockBuf, size_t bufOff, int3
 
 extern int32_t CJ_SOCKET_BufferRCopy(SocketBuffer* sockBuf, const char* arrBuf, int64_t bufLen, int32_t copyLen)
 {
-    if (CJ_SocketIncreaseRef(sockBuf) || bufLen <= 0 || copyLen <= 0) {
+    // Check lengths before taking a reference so early returns stay balanced.
+    if (bufLen <= 0 || copyLen <= 0) {
+        return 0;
+    }
+    if (CJ_SocketIncreaseRef(sockBuf)) {
         return 0;
     }
     if (copyLen > sockBuf->rBufSize || (int64_t)copyLen > bufLen) {
@@ -245,7 +249,10 @@ extern int32_t CJ_SOCKET_BufferRCopy(SocketBuffer* sockBuf, const char* arrBuf, 
 
 extern int32_t CJ_SOCKET_BufferWCopy(SocketBuffer* sockBuf, const char* arrBuf, int64_t bufLen, int32_t copyLen)
 {
-    if (CJ_SocketIncreaseRef(sockBuf) || bufLen <= 0 || copyLen <= 0) {
+    if (bufLen <= 0 || copyLen <= 0) {
+        return 0;
+    }
+    if (CJ_SocketIncreaseRef(sockBuf)) {
         return 0;
     }
     if (copyLen > sockBuf->wBufSize || (int64_t)copyLen > bufLen) {
