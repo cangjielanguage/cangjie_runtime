@@ -469,7 +469,10 @@ public:
 
     bool RouteRegion(RegionInfo* fromRegionInfo)
     {
-        CHECK(fromRegionInfo->IsGhostFromRegion());
+        CHECK_DETAIL(fromRegionInfo->IsGhostFromRegion(),
+                     "ROUTE_NOT_GHOST: region=%p type=%u routeState=%u",
+                     fromRegionInfo, static_cast<unsigned>(fromRegionInfo->GetRegionType()),
+                     static_cast<unsigned>(fromRegionInfo->GetRouteState()));
         do {
             RegionInfo::RouteState oldState = fromRegionInfo->GetRouteState();
             if (oldState == RegionInfo::RouteState::ROUTED || oldState == RegionInfo::RouteState::FORWARDED) {
@@ -483,7 +486,10 @@ public:
                 continue;
             }
 
-            CHECK(oldState == MapleRuntime::RegionInfo::FORWARDABLE);
+            CHECK_DETAIL(oldState == MapleRuntime::RegionInfo::FORWARDABLE,
+                         "ROUTE_STATE_INVALID: region=%p oldState=%u type=%u",
+                         fromRegionInfo, static_cast<unsigned>(oldState),
+                         static_cast<unsigned>(fromRegionInfo->GetRegionType()));
             if (fromRegionInfo->TryLockRouting(oldState)) {
                 if (RouteOrCompactRegionImpl(fromRegionInfo)) {
                     fromRegionInfo->SetRouteState(RegionInfo::RouteState::ROUTED);

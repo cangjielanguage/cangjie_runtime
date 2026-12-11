@@ -60,9 +60,8 @@ public:
     void UnlockRead()
     {
         int count = lockCount.fetch_sub(1);
-        if (count < 0) {
-            std::abort();
-        }
+        CHECK_DETAIL(count > 0, "REGION_READ_UNLOCK_INVALID: lock=%p oldCount=%d newCount=%lld",
+                     static_cast<void*>(this), count, static_cast<long long>(count) - 1);
     }
 
     void UnlockWrite()
