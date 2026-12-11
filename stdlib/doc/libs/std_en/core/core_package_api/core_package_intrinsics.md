@@ -634,6 +634,37 @@ Execution result:
 1
 ```
 
+## CFunc\<T>
+
+Function: Represents a C function pointer type, used in scenarios requiring interoperability with C language, corresponding to a function pointer in C.
+
+Here `T` is a function type in the form `(paramType1, paramType2, ...) -> returnType`, where all parameter types and the return type must satisfy the [CType](core_package_interfaces.md#interface-ctype) constraint.
+
+The [CFunc](core_package_intrinsics.md#cfunct) type must satisfy:
+
+- A C function declared with `foreign func` is presented as a [CFunc](core_package_intrinsics.md#cfunct) instance on the Cangjie side, and the declared function name can be used directly as a [CFunc](core_package_intrinsics.md#cfunct) instance.
+- Calling a [CFunc](core_package_intrinsics.md#cfunct) instance must be performed in an `unsafe` context.
+- A [CFunc](core_package_intrinsics.md#cfunct) instance can be passed as a function parameter or return value, enabling passing and invoking C function pointers on the Cangjie side.
+
+Example:
+
+<!-- verify -->
+```cangjie
+foreign func abs(n: Int32): Int32
+
+main() {
+    let f: CFunc<(Int32) -> Int32> = abs
+    let r = unsafe { f(-5) }
+    println(r)
+}
+```
+
+Execution result:
+
+```text
+5
+```
+
 ## CString
 
 Function: Represents C-style strings, used in scenarios requiring interoperability with C language.

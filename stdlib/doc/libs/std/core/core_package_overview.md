@@ -95,6 +95,7 @@ core 包是标准库的核心包，提供了适用仓颉语言编程最基本的
 | [Unit](./core_package_api/core_package_intrinsics.md#unit) | 表示仓颉语言中只关心副作用而不关心值的表达式的类型。 |
 | [CPointer\<T>](./core_package_api/core_package_intrinsics.md#cpointert) | 表示 `T` 类型实例的指针，在与 C 语言互操作的场景下使用，对应 C 语言的 `T*`。 |
 | [CString](./core_package_api/core_package_intrinsics.md#cstring) | 表示 C 风格字符串，在与 C 语言互操作的场景下使用。 |
+| [CFunc\<T>](./core_package_api/core_package_intrinsics.md#cfunct) | 表示 C 语言函数指针类型，在与 C 语言互操作的场景下使用。 |
 
 ### 接口
 
