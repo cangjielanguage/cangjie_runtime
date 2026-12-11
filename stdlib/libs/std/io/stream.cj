@@ -30,9 +30,15 @@ public interface InputStream {
      * or may only read bytes that are already available.
      * It is not guaranteed that this function reads exact buffer size bytes but it may do.
      *
+     * The returned value never exceeds `buffer.size` and must equal the number of
+     * bytes actually written into `buffer`. A custom implementation that reports
+     * more bytes than it actually wrote violates this contract, and the behavior
+     * of streams that rely on the reported count (such as `BufferedInputStream`,
+     * `StringReader` and `ChainedInputStream`) is undefined in that case.
+     *
      * @params buffer where write bytes to
      *
-     * @return number of bytes read and copied to the buffer (never zero) or 0 when end of stream reached
+     * @return number of bytes read and copied to the buffer, at most `buffer.size` (never zero) or 0 when end of stream reached
      */
     func read(buffer: Array<Byte>): Int64
     @When[local_mode_api == "on"]
