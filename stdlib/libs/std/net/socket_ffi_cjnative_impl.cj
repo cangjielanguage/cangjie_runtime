@@ -337,8 +337,14 @@ abstract class DopraSocketImpl<Self> <: PlatformSocket<Self> where Self <: Platf
             case kind == AddressFamily.UNIX => SocketDomain.UNIX
             case _ => throw SocketException("Unsupported kind: '${kind}'.")
         }
+        // Runtime socket registry uses fixed keys ("tcp"/"udp"/"domain"), decoupled from toString().
+        let netKey = match (net) { // cjlint-ignore !G.VAR.02
+            case TCP => "tcp"
+            case UDP => "udp"
+            case UNIX => "domain"
+        }
         unsafe {
-            try (netName = LibC.mallocCString(net.toString()).asResource()) {
+            try (netName = LibC.mallocCString(netKey).asResource()) { // cjlint-ignore !G.VAR.02
                 if (netName.value.isNull()) {
                     throw SocketException("MallocCString failed.")
                 }

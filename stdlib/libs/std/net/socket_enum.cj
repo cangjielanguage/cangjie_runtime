@@ -23,7 +23,7 @@ public enum SocketNet <: ToString & Equatable<SocketNet> {
         match (this) {
             case TCP => return "tcp"
             case UDP => return "udp"
-            case UNIX => return "domain"
+            case UNIX => return "unix"
         }
     }
 

@@ -75,7 +75,7 @@ public class UnixDatagramSocket <: DatagramSocket {
      * Receive/ReceiveFrom operation time limit or `None` for infinite read attempts.
      * The value specified here is actually the minimal amount of time before a read operation cancelled.
      * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
-     * If the duration is too big than it can be bumped to the infinite. When it's too small then if will be bumped to the minimal clock granularity.
+     * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity.
      *
      * The default value is None.
      * @throws IllegalArgumentException if the specified timeout duration is negative.
@@ -94,7 +94,7 @@ public class UnixDatagramSocket <: DatagramSocket {
      *
      * The value specified here is actually the minimal amount of time before a write operation cancelled.
      * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
-     * If the duration is too big than it can be bumped to the infinite. When it's too small then if will be bumped to the minimal clock granularity.
+     * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity.
      *
      * The default value is None.
      * @throws IllegalArgumentException if the specified timeout duration is negative.
@@ -382,7 +382,7 @@ public class UnixDatagramSocket <: DatagramSocket {
      * Receive/ReceiveFrom operation time limit or `None` for infinite read attempts.
      * The value specified here is actually the minimal amount of time before a read operation cancelled.
      * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
-     * If the duration is too big than it can be bumped to the infinite. When it's too small then if will be bumped to the minimal clock granularity.
+     * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity.
      *
      * The default value is None.
      * @throws IllegalArgumentException if the specified timeout duration is negative.
@@ -401,7 +401,7 @@ public class UnixDatagramSocket <: DatagramSocket {
      *
      * The value specified here is actually the minimal amount of time before a write operation cancelled.
      * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
-     * If the duration is too big than it can be bumped to the infinite. When it's too small then if will be bumped to the minimal clock granularity.
+     * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity.
      *
      * The default value is None.
      * @throws IllegalArgumentException if the specified timeout duration is negative.
