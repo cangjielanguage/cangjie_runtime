@@ -2855,7 +2855,7 @@ Function: Closes the socket. All operations except `close/isClosed` are no longe
 public func connect(remote: SocketAddress): Unit
 ```
 
-Function: Connects to a specific remote address. The configuration can be undone via `disconnect`.
+Function: Connects to a specific remote address. The configuration can be undone via `disconnect`. If the current instance is already connected, call `disconnect` to undo the current connection before connecting to a new remote address.
 
 Only datagrams from this remote address will be accepted. Must be called after `bind`. After this operation, the port will start receiving ICMP messages. If an abnormal message is received, `send/sendTo` may fail.
 
@@ -2868,7 +2868,7 @@ Parameters:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the remote address is invalid.
-- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the port is unbound, the connection cannot be established due to system reasons, or the remote address is a zero address on Windows.
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the port is unbound, the connection cannot be established due to system reasons, this method is called again while the current instance is already connected, or the remote address is a zero address on Windows.
 
 ### func disconnect()
 
@@ -3292,7 +3292,7 @@ Function: Closes the socket. All operations except `close/isClosed` are no longe
 public func connect(remote: SocketAddress): Unit
 ```
 
-Function: Connects to a specific remote address, which can be undone using `disconnect`.
+Function: Connects to a specific remote address, which can be undone using `disconnect`. If the current instance is already connected, call `disconnect` to undo the current connection before connecting to a new remote address.
 
 Only accepts packets from this remote address. By default, `bind` is executed, so no additional `bind` call is needed. After this operation, the port will start receiving ICMP packets. If an abnormal packet is received, `send/sendTo` may fail.
 
@@ -3302,7 +3302,7 @@ Parameters:
 
 Exceptions:
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the address is not bound.
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the address is not bound or the current instance is already connected.
 
 ### func connect(String)
 
@@ -3310,7 +3310,7 @@ Exceptions:
 public func connect(remotePath: String): Unit
 ```
 
-Function: Connects to a specific remote address, which can be undone using `disconnect`.
+Function: Connects to a specific remote address, which can be undone using `disconnect`. If the current instance is already connected, call `disconnect` to undo the current connection before connecting to a new remote address.
 
 Only accepts packets from this remote address. Must be called after `bind`. After this operation, the port will start receiving ICMP packets. If an abnormal packet is received, `send/sendTo` may fail.
 
@@ -3320,7 +3320,7 @@ Parameters:
 
 Exceptions:
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the address is not bound.
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the address is not bound or the current instance is already connected.
 
 ### func disconnect()
 
