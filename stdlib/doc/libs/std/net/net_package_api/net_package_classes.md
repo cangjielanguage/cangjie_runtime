@@ -6216,6 +6216,11 @@ public mut prop keepAlive: ?SocketKeepAliveConfig
 
 用户未设置时将使用系统默认配置。设置此配置可能会被延迟或被系统忽略，取决于系统的处理能力。
 
+> **说明：**
+>
+> - 该属性读取返回的是此前用户设置的配置值，并不代表操作系统实际生效的保活参数。
+> - 操作系统实际生效的保活参数可通过 `getSocketOptionIntNative(OptionLevel.TCP, OptionName.TCP_KEEPIDLE / TCP_KEEPINTVL / TCP_KEEPCNT)` 查询，各选项是否支持因平台而异。
+
 类型：?[SocketKeepAliveConfig](net_package_structs.md#struct-socketkeepaliveconfig)
 
 示例：
