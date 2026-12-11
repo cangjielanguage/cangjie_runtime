@@ -5269,6 +5269,8 @@ public mut prop bindToDevice: ?String
 
 功能：设置和读取绑定网卡。
 
+该选项为操作系统提示，是否生效取决于平台支持情况；Windows 平台不支持该选项，设置的值仅被保存，不会应用到底层套接字。
+
 类型：?[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
 示例：
@@ -6181,6 +6183,8 @@ public mut prop bindToDevice: ?String
 ```
 
 功能：设置和读取绑定网卡。
+
+该选项为操作系统提示，是否生效取决于平台支持情况；Windows 平台不支持该选项，设置的值仅被保存，不会应用到底层套接字。
 
 类型：?[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
@@ -7455,13 +7459,15 @@ public override func write(payload: Array<Byte>): Unit
 
 功能：写入报文。超时情况按 `writeTimeout` 决定，详见 `writeTimeout`。
 
+空 `payload` 写入为空操作（no-op），函数立即返回，不发送任何数据，也不抛出异常。
+
 参数：
 
 - payload: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - 存储写入数据的缓冲区。
 
 异常：
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - 当 `buffer` 大小为 0 或者当因系统原因写入失败时，抛出异常。
+- [SocketException](net_package_exceptions.md#class-socketexception) - 当因系统原因写入失败时，抛出异常。
 
 示例：
 
@@ -13134,7 +13140,7 @@ public override func write(buffer: Array<Byte>): Unit
 
 异常：
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - 当 `buffer` 大小为 0 时抛出异常，当因系统原因写入失败时，抛出异常。
+- [SocketException](net_package_exceptions.md#class-socketexception) - 当因系统原因写入失败时，抛出异常。空 `buffer` 写入为空操作（no-op），不抛出异常。
 
 示例：
 
