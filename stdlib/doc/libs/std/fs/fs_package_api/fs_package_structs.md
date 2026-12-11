@@ -1395,7 +1395,19 @@ Set writable permission result: true
 public operator func ==(other: FileInfo): Bool
 ```
 
-功能：判断当前 [FileInfo](fs_package_structs.md#struct-fileinfo) 和另一个 [FileInfo](fs_package_structs.md#struct-fileinfo) 是否对应同一文件。
+功能：判断当前 [FileInfo](fs_package_structs.md#struct-fileinfo) 和另一个 [FileInfo](fs_package_structs.md#struct-fileinfo) 是否相等。
+
+判等时比较两者的 [path](fs_package_structs.md#prop-path)：两个 `path` 都已在构造时转为绝对路径（相对路径按当前工作目录解析），随后对它们分别规范化并比较字符串，规范化规则详见函数 [normalize](./fs_package_structs.md#func-normalize)。判等本身只做字符串处理，不访问文件系统。
+
+> **注意：**
+>
+> - 该函数比较的是路径，不是文件系统中的文件实体，指向同一文件的不同路径会被
+>   判为不相等，包括硬链接的两个路径，以及同一个文件的符号链接与其目标。路径比较
+>   区分大小写，Windows 平台上即使文件系统不区分大小写，仅大小写不同的两个路径
+>   也会被判为不相等。
+> - 需要消解符号链接和 ".." 等路径差异时，可以先对两个路径调用
+>   [canonicalize](./fs_package_funcs.md#func-canonicalizepath) 再比较；
+>   但规范化不会将硬链接解析为同一路径，硬链接场景仍需另行判断。
 
 参数：
 
@@ -1403,7 +1415,7 @@ public operator func ==(other: FileInfo): Bool
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true，是同一文件；false，不是同一文件。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true，相等；false，不相等。
 
 示例：
 
