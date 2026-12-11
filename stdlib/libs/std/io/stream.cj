@@ -36,6 +36,10 @@ public interface InputStream {
      * of streams that rely on the reported count (such as `BufferedInputStream`,
      * `StringReader` and `ChainedInputStream`) is undefined in that case.
      *
+     * A custom implementation should report an error by throwing an exception
+     * instead of returning a negative value; the behavior of a caller receiving
+     * a negative value is undefined.
+     *
      * @params buffer where write bytes to
      *
      * @return number of bytes read and copied to the buffer, at most `buffer.size` (never zero) or 0 when end of stream reached

@@ -41,6 +41,20 @@ public unsafe func readStringUnchecked<T>(from: T): String where T <: InputStrea
     String.fromUtf8Unchecked(data)
 }
 
+/**
+ * Reads all remaining bytes of `from` and returns them as an array.
+ *
+ * Reading stops when `read` of `from` returns 0, which means the end of the
+ * stream has been reached. If `length` of `from` is not positive or exceeds
+ * 1 GB, the data is accumulated through a fixed-size buffer instead of a
+ * single allocation.
+ *
+ * Note: this function trusts the return value of `read` of `from`. If `from`
+ * violates the read contract (returns a negative value, or a value greater
+ * than the number of bytes actually copied), the behavior is undefined:
+ * bytes may be lost silently, or an exception may be thrown. See the
+ * contract of `InputStream.read`.
+ */
 public func readToEnd<T>(from: T): Array<Byte> where T <: InputStream & Seekable {
     let sum = from.length
     const MAX_DIRECT_ALLOC_SIZE: Int64 = 1 << 30  // 1 GB
@@ -87,6 +101,10 @@ public func readToEnd<T>(from: T): Array<Byte> where T <: InputStream & Seekable
     arr.slice(0, readSize)
 }
 
+/**
+ * Reads all remaining bytes of `from` and returns them as an array, in local
+ * mode. Semantics are the same as `readToEnd`.
+ */
 @When[local_mode_api == "on"]
 public exclave func readToEnd<T>(from: T @local!): Array<Byte> @local! where T <: InputStream & Seekable {
     let sum = from.length
