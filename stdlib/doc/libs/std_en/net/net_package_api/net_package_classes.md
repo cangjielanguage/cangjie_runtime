@@ -2428,7 +2428,7 @@ Function: Creates an unconnected socket.
 
 Parameters:
 
-- address: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The address to which the socket will connect.
+- address: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The address to which the socket will connect. Supports IPv4 and IPv6 address literals (write IPv6 addresses directly, such as `::1`, without enclosing them in square brackets).
 - port: [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) - The port to which the socket will connect.
 
 Exceptions:
