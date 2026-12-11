@@ -498,7 +498,7 @@ public class Regex {
     /**
      * Split the input sequence by all subsequence that matches the pattern as the delimiters
      *
-     * if limit n is greater than zero then it will separate the string at most n times
+     * if limit n is greater than zero then the string will be separated into at most n substrings
      * if limit n is non-positive, it will separate the string as many times as possible
      *
      * @param input The the input sequence.
@@ -510,7 +510,12 @@ public class Regex {
         if (limit <= 0) {
             return split(input)
         }
-        let list = ArrayList<String>(limit)
+        // `limit` is the maximum number of substrings, not a capacity hint. The actual
+        // number of substrings is bounded by the number of matches, so the list starts
+        // with the default capacity and grows on demand; eagerly preallocating by
+        // `limit` would attempt an Array of `limit` slots and abort with
+        // "Out of memory" when a huge limit (e.g. Int64.Max) comes from untrusted input.
+        let list = ArrayList<String>()
         var offset = 0
         var count = 0
         for (md in lazyFindAll(input, group: false)) {
