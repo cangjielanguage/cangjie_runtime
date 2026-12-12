@@ -12,6 +12,10 @@ public class BufferedInputStream<T> <: InputStream where T <: InputStream {
 
 功能：提供带缓冲区的输入流。
 
+> **注意：**
+>
+> 本类非线程安全。多个线程并发调用同一实例的方法可能产生数据竞争（如数据丢失、状态不一致或异常），并发共享时需要外部同步保护。
+
 可将其他 [InputStream](io_package_interfaces.md#interface-inputstream) 类型的输入流（如 [ByteBuffer](io_package_classes.md#class-bytebuffer)）绑定到 [BufferedInputStream](io_package_classes.md#class-bufferedinputstreamt-where-t--inputstream) 实例，从该实例读取数据时，先把数据从被绑定的流读入缓冲区暂存，再从缓冲区读取用户需要的数据。
 
 父类型：
@@ -756,6 +760,10 @@ public class BufferedOutputStream<T> <: OutputStream where T <: OutputStream {
 ```
 
 功能：提供带缓冲区的输出流。
+
+> **注意：**
+>
+> 本类非线程安全。多个线程并发调用同一实例的方法可能产生数据竞争（如数据丢失、状态不一致或异常），并发共享时需要外部同步保护。
 
 可将其他 [OutputStream](io_package_interfaces.md#interface-outputstream) 类型的输出流（如 [ByteBuffer](io_package_classes.md#class-bytebuffer)）绑定到 [BufferedOutputStream](io_package_classes.md#class-bufferedoutputstreamt-where-t--outputstream) 实例，从该实例写入数据时，先把数据写入缓冲区暂存，再从缓冲区写入数据到流中。
 
@@ -1513,6 +1521,10 @@ public class ByteBuffer <: IOStream & Seekable {
 ```
 
 功能：基于 [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> 数据类型，提供对字节流的写入、读取等操作。
+
+> **注意：**
+>
+> 本类非线程安全。多个线程并发调用同一实例的方法可能产生数据竞争（如数据丢失、状态不一致或异常），并发共享时需要外部同步保护。
 
 父类型：
 
@@ -2547,6 +2559,10 @@ public class ChainedInputStream<T> <: InputStream where T <: InputStream {
 
 功能：提供顺序从 [InputStream](io_package_interfaces.md#interface-inputstream) 数组中读取数据的能力。
 
+> **注意：**
+>
+> 本类非线程安全。多个线程并发调用同一实例的方法可能产生数据竞争（如数据丢失、状态不一致或异常），并发共享时需要外部同步保护。
+
 父类型：
 
 - [InputStream](io_package_interfaces.md#interface-inputstream)
@@ -2669,6 +2685,10 @@ public class MultiOutputStream<T> <: OutputStream where T <: OutputStream {
 ```
 
 功能：提供将数据同时写入到 [OutputStream](io_package_interfaces.md#interface-outputstream) 数组中每个输出流中的能力。
+
+> **注意：**
+>
+> 本类非线程安全。多个线程并发调用同一实例的方法可能产生数据竞争（如数据丢失、状态不一致或异常），并发共享时需要外部同步保护。
 
 父类型：
 
@@ -2823,6 +2843,10 @@ public class StringReader<T> where T <: InputStream {
 ```
 
 功能：提供从 [InputStream](io_package_interfaces.md#interface-inputstream) 输入流中读出数据并转换成字符或字符串的能力。
+
+> **注意：**
+>
+> 本类非线程安全。多个线程并发调用同一实例的方法可能产生数据竞争（如数据丢失、状态不一致或异常），并发共享时需要外部同步保护。
 
 > **说明：**
 >
@@ -3479,6 +3503,10 @@ public class StringWriter<T> where T <: OutputStream {
 ```
 
 功能：提供将 [String](../../core/core_package_api/core_package_structs.md#struct-string) 以及一些 [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) 类型转换成指定编码格式和字节序配置的字符串并写入到输出流的能力。
+
+> **注意：**
+>
+> 本类非线程安全。多个线程并发调用同一实例的方法可能产生数据竞争（如数据丢失、状态不一致或异常），并发共享时需要外部同步保护。
 
 > **说明：**
 >
