@@ -10,6 +10,13 @@ public func canonicalize(path: Path): Path
 
 所有的中间引用和软链接都会处理（UNC 路径下的软链接无法被规范化），例如，对于路径 "/foo/test/../test/bar.txt"，该函数会返回 "/foo/test/bar.txt"。
 
+> **注意：**
+>
+> - 本函数要求路径实际存在：先做存在性预检，预检失败时直接抛出 [FSException](fs_package_exceptions.md#class-fsexception)（path does not exist or permission denied），不再执行规范化。
+> - Windows 上，带 `\\?\` 或 `\\?\UNC\` 前缀的路径会被原样交给文件系统，".." 不会被折叠，含 ".." 的此类路径可能按字面预检失败而抛出 FSException。
+> - `\\.\PhysicalDrive0` 等设备命名空间路径不受支持：[exists](#func-existsstring) 返回 false，canonicalize 抛出 FSException，打开此类路径还可能误报“父路径不存在”。
+> - 本函数与 [Path.normalize](./fs_package_structs.md#func-normalize) 语义不同：normalize 仅做字符串规范化、不访问文件系统，具体差异见 normalize 的说明。
+
 参数：
 
 - path: [Path](./fs_package_structs.md#struct-path) - 待规范化的 [Path](fs_package_structs.md#struct-path) 实例。

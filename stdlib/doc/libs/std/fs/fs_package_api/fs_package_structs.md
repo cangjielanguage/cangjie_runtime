@@ -2417,6 +2417,13 @@ public func normalize(): Path
 
 特别地，Windows 文件系统中，卷名部分仅做分隔符转换，即 "/" 转换为 "\\"。
 
+> **注意：**
+>
+> - 本方法仅做字符串规范化：不访问文件系统、不解析符号链接、不识别设备路径，".." 按字面折叠。
+> - Windows 上，带 `\\?\` 前缀（含 `\\?\UNC\`）的路径同样会按字面折叠 ".."，但 Win32 会将此类路径原样交给文件系统、不做规范化，因此折叠结果可能与实际文件系统语义不符。
+> - 结果与 [func canonicalize](./fs_package_funcs.md#func-canonicalizepath) 不保证一致：本方法只做字符串折叠，canonicalize 会访问文件系统，含 ".." 的 `\\?\` 路径可能使 canonicalize 抛出 FSException，而 normalize 正常返回折叠后的路径。
+> - Linux 上反斜杠为普通字符，上述设备前缀行为不适用。
+
 返回值：
 
 - [Path](./fs_package_structs.md#struct-path) - 规范化后的 [Path](./fs_package_structs.md#struct-path) 实例。
