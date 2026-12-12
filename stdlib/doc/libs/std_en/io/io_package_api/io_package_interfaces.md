@@ -39,6 +39,13 @@ Returns:
 
 - [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - Number of bytes read.
 
+> **Note:**
+>
+> - A return value of 0 indicates that the stream has ended (EOF); implementations must not return 0 before the data is exhausted.
+> - The return value should be non-negative: returning a negative value violates the implementation contract, and how consumers handle it is not guaranteed.
+> - Byte-oriented read methods (such as readByte on the implementation classes) use None to indicate the end of the stream; the value 0 is a legitimate data byte.
+> - This contract differs from Java: Java's InputStream.read uses -1 to indicate the end of the stream, and 0 occurs only when len is 0; Cangjie uses 0 to indicate the end of the stream.
+
 <!--Del_sink-->
 ### func read(Array\<Byte>)
 
