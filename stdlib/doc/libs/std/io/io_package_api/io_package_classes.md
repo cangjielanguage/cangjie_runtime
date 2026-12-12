@@ -2559,6 +2559,8 @@ public class ChainedInputStream<T> <: InputStream where T <: InputStream {
 
 功能：提供顺序从 [InputStream](io_package_interfaces.md#interface-inputstream) 数组中读取数据的能力。
 
+ChainedInputStream 按元素顺序逐个消费输入流：单次 read 调用至多消费一个元素流的数据（返回第一个非空数据块即返回，不会跨元素填满缓冲区）；当前元素返回 0（即该元素流结束，见 InputStream 契约）时推进到下一个元素；跨元素边界的异常在下一次 read 调用时抛出。单次调用的行为与 Java SequenceInputStream 的实现一致。
+
 > **注意：**
 >
 > 本类非线程安全。多个线程并发调用同一实例的方法可能产生数据竞争（如数据丢失、状态不一致或异常），并发共享时需要外部同步保护。
@@ -2623,6 +2625,12 @@ public func read(buffer: Array<Byte>): Int64
 ```
 
 功能：依次从绑定 [InputStream](io_package_interfaces.md#interface-inputstream) 数组中读出数据到 buffer 中。
+
+> **注意：**
+>
+> - 单次调用至多消费一个元素流的数据：当前元素返回大于 0 的字节数时立即返回，不会继续从后续元素填充缓冲区。
+> - 当前元素返回 0 即视为该元素流结束并推进到下一个元素；若元素在数据未结束时返回 0，属于该元素实现违约（见 InputStream 契约），其剩余数据将被跳过。
+> - 当前元素耗尽后，下一元素的读取异常将在下一次 read 调用时抛出（当前调用正常返回已读到的数据）。
 
 参数：
 
