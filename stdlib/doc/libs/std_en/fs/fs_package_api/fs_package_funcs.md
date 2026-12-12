@@ -390,6 +390,10 @@ Function: Deletes a file or directory.
 
 When the target is a directory, you can choose whether to recursively delete the directory.
 
+> **Note:**
+>
+> Recursive deletion (`recursive: true`) deletes the directory contents item by item and is not atomic. If deleting a child item fails, the operation throws an exception and stops, but items already deleted are not restored. The exception message describes the failure of the root path only and does not guarantee that the specific failed child item is identified.
+
 Parameters:
 
 - path: [Path](./fs_package_structs.md#struct-path) - The target path.
@@ -410,6 +414,10 @@ Function: Deletes a file or directory.
 
 When the target is a directory, you can choose whether to recursively delete the directory.
 
+> **Note:**
+>
+> Recursive deletion (`recursive: true`) deletes the directory contents item by item and is not atomic. If deleting a child item fails, the operation throws an exception and stops, but items already deleted are not restored. The exception message describes the failure of the root path only and does not guarantee that the specific failed child item is identified.
+
 Parameters:
 
 - path: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The target path.
@@ -427,6 +435,12 @@ public func removeIfExists(path: Path, recursive!: Bool = false): Bool
 ```
 
 Function: Checks if the target exists, and if it does, executes the [remove](#func-removepath-bool) method and returns `true`.
+
+When `recursive` is `true`, the deletion process is the same as [remove](#func-removepath-bool) and is also not atomic.
+
+> **Note:**
+>
+> This function consists of two steps, an existence check followed by deletion, and is not atomic. If the same path is concurrently deleted or recreated by another thread or process, an [FSException](fs_package_exceptions.md#class-fsexception) may be thrown: on Windows, error code `-2` (the file no longer exists) or `-5` (access denied, which may be caused by concurrent recreation, the file being in use, read-only status, or insufficient permissions) is common; on Linux, error code `-2` (`ENOENT`) or `-13` (`EACCES`) is common. That is, the `Bool` return contract may fail under concurrent races. In single-threaded scenarios, deleting a non-existent path still returns `false` without throwing an exception. For concurrent cleanup, callers should serialize operations on the same path; when catching exceptions, treat only `-2` (`ENOENT`) as "already deleted", and for `-5` or `-13` (`EACCES`) retry or re-check whether the target exists before deciding.
 
 Parameters:
 
@@ -449,6 +463,12 @@ public func removeIfExists(path: String, recursive!: Bool = false): Bool
 ```
 
 Function: Checks if the target exists, and if it does, executes the [remove](#func-removestring-bool) method and returns `true`.
+
+When `recursive` is `true`, the deletion process is the same as [remove](#func-removestring-bool) and is also not atomic.
+
+> **Note:**
+>
+> This function consists of two steps, an existence check followed by deletion, and is not atomic. If the same path is concurrently deleted or recreated by another thread or process, an [FSException](fs_package_exceptions.md#class-fsexception) may be thrown: on Windows, error code `-2` (the file no longer exists) or `-5` (access denied, which may be caused by concurrent recreation, the file being in use, read-only status, or insufficient permissions) is common; on Linux, error code `-2` (`ENOENT`) or `-13` (`EACCES`) is common. That is, the `Bool` return contract may fail under concurrent races. In single-threaded scenarios, deleting a non-existent path still returns `false` without throwing an exception. For concurrent cleanup, callers should serialize operations on the same path; when catching exceptions, treat only `-2` (`ENOENT`) as "already deleted", and for `-5` or `-13` (`EACCES`) retry or re-check whether the target exists before deciding.
 
 Parameters:
 

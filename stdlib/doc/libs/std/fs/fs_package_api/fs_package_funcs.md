@@ -613,6 +613,10 @@ public func remove(path: Path, recursive!: Bool = false): Unit
 
 当目标是文件夹时，可选择是否递归删除文件夹。
 
+> **注意：**
+>
+> 递归删除（`recursive: true`）会逐项删除目录内容，不是原子操作。若删除某个子项失败，操作会抛出异常并终止，但此前已删除的子项不会恢复；异常信息只描述根路径的失败，不保证能定位到具体失败的子项。
+
 参数：
 
 - path: [Path](./fs_package_structs.md#struct-path) - 目标路径。
@@ -667,6 +671,10 @@ public func remove(path: String, recursive!: Bool = false): Unit
 
 当目标是文件夹时，可选择是否递归删除文件夹。
 
+> **注意：**
+>
+> 递归删除（`recursive: true`）会逐项删除目录内容，不是原子操作。若删除某个子项失败，操作会抛出异常并终止，但此前已删除的子项不会恢复；异常信息只描述根路径的失败，不保证能定位到具体失败的子项。
+
 参数：
 
 - path: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 目标路径。
@@ -718,6 +726,12 @@ public func removeIfExists(path: Path, recursive!: Bool = false): Bool
 ```
 
 功能：判断目标是否存在，如果存在则执行 [remove](#func-removepath-bool) 方法，并返回 `true`。
+
+当 `recursive` 为 `true` 时，删除过程与 [remove](#func-removepath-bool) 相同，同样不是原子操作。
+
+> **注意：**
+>
+> 本函数由“存在性检查 + 删除”两步组成，不是原子操作。若同一路径同时被其他线程或进程删除、重建，可能抛出 [FSException](fs_package_exceptions.md#class-fsexception)：Windows 常见错误码 `-2`（文件已不存在）、`-5`（访问拒绝，可能由并发重建、文件被占用、只读或权限不足引起），Linux 常见错误码 `-2`（`ENOENT`）、`-13`（`EACCES`），即 `Bool` 返回值契约在并发竞态下可能失效。单线程删除不存在的路径仍返回 `false`、不抛异常。需要并发清理时，调用方应对同一路径的操作串行化；捕获异常时，仅可将 `-2`（`ENOENT`）视为“已删除”，对 `-5` 或 `-13`（`EACCES`）应重试或重新检查目标是否存在后再决定。
 
 参数：
 
@@ -776,6 +790,12 @@ public func removeIfExists(path: String, recursive!: Bool = false): Bool
 ```
 
 功能：判断目标是否存在，如果存在则执行 [remove](#func-removestring-bool) 方法，并返回 `true`。
+
+当 `recursive` 为 `true` 时，删除过程与 [remove](#func-removestring-bool) 相同，同样不是原子操作。
+
+> **注意：**
+>
+> 本函数由“存在性检查 + 删除”两步组成，不是原子操作。若同一路径同时被其他线程或进程删除、重建，可能抛出 [FSException](fs_package_exceptions.md#class-fsexception)：Windows 常见错误码 `-2`（文件已不存在）、`-5`（访问拒绝，可能由并发重建、文件被占用、只读或权限不足引起），Linux 常见错误码 `-2`（`ENOENT`）、`-13`（`EACCES`），即 `Bool` 返回值契约在并发竞态下可能失效。单线程删除不存在的路径仍返回 `false`、不抛异常。需要并发清理时，调用方应对同一路径的操作串行化；捕获异常时，仅可将 `-2`（`ENOENT`）视为“已删除”，对 `-5` 或 `-13`（`EACCES`）应重试或重新检查目标是否存在后再决定。
 
 参数：
 
