@@ -1007,6 +1007,11 @@ public init(rawPath: String)
 
 Function: Creates a [Path](fs_package_structs.md#struct-path) instance without validating path string legality. Supports both absolute and relative paths.
 
+> **Note:**
+>
+> - The constructor does not validate empty strings: `Path("")` is a valid instance, and `isEmpty()` returns true.
+> - On an empty Path, `isEmpty`/`toString`/`normalize`/`==`/`hashCode` return normally (`normalize()` returns `.`); `parent`/`fileName`/`extensionName`/`fileNameWithoutExtension`/`isAbsolute`/`isRelative`/`join` throw [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) with the message `Invalid argument 'path': cannot be empty.`.
+
 Parameters:
 
 - rawPath: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The path string.
@@ -1024,6 +1029,7 @@ Function: Creates a [Path](fs_package_structs.md#struct-path) instance; the path
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - The constructor does not validate empty strings: `Path("")` is a valid instance; on an empty Path, some accessors (such as `parent` and `fileName`) throw `IllegalArgumentException`. See the note in `init(String)` for details.
 
 Parameters:
 
@@ -1134,6 +1140,11 @@ public func isEmpty(): Bool
 
 Function: Determines whether the current instance is an empty path.
 
+> **Note:**
+>
+> - `Path("")` is a valid instance, and this method returns true for it; `toString`/`normalize`/`==`/`hashCode` also return normally on an empty Path (`normalize()` returns `.`).
+> - On an empty Path, `parent`/`fileName`/`extensionName`/`fileNameWithoutExtension`/`isAbsolute`/`isRelative`/`join` throw [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) with the message `Invalid argument 'path': cannot be empty.`.
+
 Returns:
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Returns true if the current instance is an empty path; otherwise, false.
@@ -1151,6 +1162,7 @@ Function: Determines whether the current instance is an empty path.
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - `Path("")` is a valid instance, and this method returns true for it; on an empty Path, accessors such as `parent` and `fileName` throw `IllegalArgumentException`. Check `isEmpty()` before traversing upward.
 
 Parameters:
 
