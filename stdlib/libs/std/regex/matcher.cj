@@ -249,7 +249,7 @@ public class Matcher {
     /**
      * Split the input sequence by all subsequence that matches the pattern as the delimiters
      *
-     * if limit n is greater than zero then it will separate the string at most n times
+     * if limit n is greater than zero then the string will be separated into at most n substrings
      * if limit n is non-positive, it will separate the string as many times as possible
      *
      * @param input The the input sequence.
