@@ -748,7 +748,18 @@ public struct Path <: Equatable<Path> & Hashable & ToString {
 
 Function: Provides path-related functions.
 
-Path is used to represent local paths (DOS device paths and UNC paths are supported on Windows, with length limits following the system). The maximum supported string length is 4096 bytes (including the terminator `\0`).
+Path is used to represent local paths (DOS device paths and UNC paths are supported on Windows). The usable path length is determined by the platform and file system:
+
+- On Linux and other UNIX platforms that use a 4096-byte `PATH_MAX`, the limit is typically 4096 bytes (including the terminator `\0`); on macOS, the limit is 1024 bytes (including the terminator `\0`).
+- On Windows with the default configuration and without the `\\?\` prefix, the Win32 `MAX_PATH` limit applies: the total file path length (including the drive letter, separators, and trailing NUL) must not exceed 260 characters, so the path text can contain at most 259 UTF-16 code units; the effective limit for directory creation is 248 characters.
+- On Windows, an extended-length path prefixed with `\\?\` (or `\\?\UNC\` for UNC paths) is not subject to the Win32 `MAX_PATH` limit, and the actual limit is determined by the system (typically about 32767 characters). However, some std.fs interfaces (such as `Directory.walk`, `Directory.isEmpty`, `FileInfo.size` for directories, and `remove(recursive: true)`) still use fixed 260-wide-character buffers in the native layer and may still fail for extended paths that approach or exceed 255 characters. The prefix also disables normalization of `.` and `..`, so use it only with trusted input or validate each component before concatenation (at most 255 characters and no illegal characters) to avoid its use as a path-traversal bypass.
+
+> **Note:**
+>
+> - Constructing a `Path` does not validate the path length.
+> - When a path exceeds the platform limit, the behavior differs across interfaces: `exists` does not throw but treats the path as nonexistent and returns `false`; `Directory.isEmpty`, the `FileInfo(path)` constructor, `canonicalize`, and file opening may throw [FSException](fs_package_exceptions.md#class-fsexception), and the message may contain the full overlong path.
+> - On Windows, an overlong path may report `ERROR_PATH_NOT_FOUND` ("The system cannot find the path specified"), which cannot be distinguished from a missing parent directory, so do not conclude that the parent directory is missing based only on "path not found".
+> - Different APIs may report different errors and error codes, so callers should not rely on a single error code; check the length before concatenating long paths, or handle failures according to the exception documentation of the specific API.
 
 > **Note:**
 >
