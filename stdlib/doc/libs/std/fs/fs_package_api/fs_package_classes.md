@@ -637,6 +637,12 @@ public prop info: FileInfo
 
 功能：获取文件元数据信息。
 
+> **注意：**
+>
+> - `info` 返回的是打开文件时路径的快照（构造时缓存的 [FileInfo](fs_package_structs.md#struct-fileinfo) 对象），不是句柄的实时元数据。其 `size`、时间戳等属性仍按该路径现场查询，但路径本身不会随文件变化更新。
+> - 文件在打开期间被 [rename](./fs_package_funcs.md#func-renamestring-string-bool) 或 [remove](./fs_package_funcs.md#func-removestring-bool) 后，句柄仍然有效，`read`/`write`/`length` 可正常操作；但 `info.size` 等路径化属性按旧路径查询，可能抛出 [FSException](fs_package_exceptions.md#class-fsexception)。异常消息中的 `error code '-1'` 是底层 native 接口的失败返回值，不是系统错误码。`info.path` 仍返回打开时的旧路径拼写，不跟随 rename 更新。
+> - 需要打开文件的实时大小请使用 [length](#prop-length)（基于句柄）；需要新路径的元数据请按新路径重新构造 `FileInfo`。同一 `File` 对象上，数据通道（`read`/`write`/`length`）与元数据通道（`info`）在 rename/remove 后不保证结论一致。
+
 类型：[FileInfo](fs_package_structs.md#struct-fileinfo)
 
 示例：

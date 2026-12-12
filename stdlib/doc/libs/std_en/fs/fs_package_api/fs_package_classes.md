@@ -289,6 +289,12 @@ public prop info: FileInfo
 
 Function: Retrieves file metadata information.
 
+> **Note:**
+>
+> - `info` returns a snapshot of the path at the time the file was opened (a [FileInfo](fs_package_structs.md#struct-fileinfo) object cached at construction), not live metadata of the handle. Its `size`, timestamps, and other properties are still queried on the fly via that path, but the path itself is not updated as the file changes.
+> - If the file is renamed via [rename](./fs_package_funcs.md#func-renamestring-string-bool) or deleted via [remove](./fs_package_funcs.md#func-removestring-bool) while it is open, the handle remains valid and `read`/`write`/`length` still work; however, path-based properties such as `info.size` are queried via the old path and may throw [FSException](fs_package_exceptions.md#class-fsexception). The `error code '-1'` in the exception message is the failure return value of the underlying native interface, not a system error code. `info.path` still returns the old path spelling used at open time and does not follow renames.
+> - For the live size of an open file, use [length](#prop-length) (handle-based); for metadata of the new path, construct a new `FileInfo` with the new path. On the same `File` object, the data channel (`read`/`write`/`length`) and the metadata channel (`info`) are not guaranteed to agree after a rename or remove under the open handle.
+
 Type: [FileInfo](fs_package_structs.md#struct-fileinfo)
 
 ### prop length
