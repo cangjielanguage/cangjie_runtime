@@ -68,7 +68,7 @@ public init(input: T, buffer: Array<Byte>)
 
 Function: Creates a [BufferedInputStream](io_package_classes.md#class-bufferedinputstreamt-where-t--inputstream) instance.
 
-The internal buffer used is determined by the input parameter. In performance-critical scenarios, reusing the passed `buffer` can reduce memory allocation frequency and improve performance.
+The internal buffer used is determined by the input parameter. In performance-critical scenarios, reusing the passed `buffer` can reduce memory allocation frequency and improve performance. The buffer is used exclusively by the instance: the implementation holds a reference to the passed array directly without copying it. After construction, callers must not read or write the contents of this array; otherwise the buffered data may be unexpectedly modified and the behavior is undefined. To use the same data in multiple locations, pass separate copies.
 
 Parameters:
 
@@ -602,7 +602,7 @@ public init(output: T, buffer: Array<Byte>)
 
 Function: Creates a [BufferedOutputStream](io_package_classes.md#class-bufferedoutputstreamt-where-t--outputstream) instance.
 
-The internal buffer is determined by the input parameter. In performance-critical scenarios, reusing the input `buffer` can reduce memory allocation frequency and improve performance.
+The internal buffer is determined by the input parameter. In performance-critical scenarios, reusing the input `buffer` can reduce memory allocation frequency and improve performance. The buffer is used exclusively by the instance: the implementation holds a reference to the passed array directly without copying it. After construction, callers must not read or write the contents of this array; otherwise the buffered data may be unexpectedly modified and the behavior is undefined. To use the same data in multiple locations, pass separate copies.
 
 Parameters:
 

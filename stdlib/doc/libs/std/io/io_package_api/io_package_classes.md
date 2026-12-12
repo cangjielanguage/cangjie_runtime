@@ -68,7 +68,7 @@ public init(input: T, buffer: Array<Byte>)
 
 功能：创建 [BufferedInputStream](io_package_classes.md#class-bufferedinputstreamt-where-t--inputstream) 实例。
 
-其内部使用的缓冲区由入参决定，在注重性能的场景下，通过复用传入的 `buffer`，可以减少内存分配次数，提高性能。
+其内部使用的缓冲区由入参决定，在注重性能的场景下，通过复用传入的 `buffer`，可以减少内存分配次数，提高性能。该缓冲区由实例独占使用：内部直接持有传入数组的引用，不会拷贝。构造完成后，调用者不得再读写该数组的内容，否则可能破坏缓冲数据，行为未定义。如需多处使用同一份数据，请传入各自的副本。
 
 参数：
 
@@ -818,7 +818,7 @@ public init(output: T, buffer: Array<Byte>)
 
 功能：创建 [BufferedOutputStream](io_package_classes.md#class-bufferedoutputstreamt-where-t--outputstream) 实例。
 
-其内部使用的缓冲区由入参决定，在注重性能的场景下，通过复用传入的 `buffer`，可以减少内存分配次数，提高性能。
+其内部使用的缓冲区由入参决定，在注重性能的场景下，通过复用传入的 `buffer`，可以减少内存分配次数，提高性能。该缓冲区由实例独占使用：内部直接持有传入数组的引用，不会拷贝。构造完成后，调用者不得再读写该数组的内容，否则可能破坏缓冲数据，行为未定义。如需多处使用同一份数据，请传入各自的副本。
 
 参数：
 
