@@ -190,6 +190,7 @@ When the target location exists and `overwrite` is `true`, this function require
 > - `copy` is not an atomic operation. When the copy fails, for example because the destination lies inside the source directory's subtree, the destination directory may already have been created before the exception is thrown (e.g. `FSException: Cannot copy: destination '...' is a subdirectory of source '...'.`). After such a failure, empty directories or partially copied files created by this call may be left behind; the source directory itself is unaffected. Callers must clean up these leftovers themselves on the exception path; retrying with `overwrite: false` will first fail because the leftover destination already exists.
 > - When `overwrite` is `true` and the destination already exists as a read-only file, the overwrite copy fails and throws an [FSException](fs_package_exceptions.md#class-fsexception), and the destination file remains unchanged (the underlying Windows `CopyFileW` returns `ERROR_ACCESS_DENIED`; the underlying Linux `open` returns `EACCES`). To overwrite a read-only file, first clear the read-only bit of the destination via [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool), then copy.
 > - std.fs provides no public API to set the modification, creation, or access time; to preserve the source timestamps, set them explicitly after copying via native system interfaces (e.g. Windows `SetFileTime`, POSIX `utimensat`). The read-only attribute can be adjusted via [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool). Timestamps have second-level precision; the sub-second part is truncated (see the property notes such as [FileInfo.creationTime](./fs_package_structs.md#prop-creationtime)).
+> - `copy` never follows symbolic links: when `sourcePath` or `to` refers to a symbolic link (including paths with a trailing `/` or `/.`), only the link itself is copied, never the content it points to; a trailing `/` or `/.` in the path does not change the behavior of `copy` (for example, `copy("dir/", to: "out")` still copies the directory recursively, while `copy("link/", to: "out")` copies only the link itself). The never-follow-links semantics above apply on Unix-like platforms (such as Linux).
 
 When the source is a regular file, the metadata semantics of the copy (modification time and the read-only attribute) depend on the `overwrite` parameter and the platform (regardless of whether the destination already exists); the two paths of the same API are not guaranteed to be consistent:
 
@@ -224,6 +225,8 @@ When the target location exists and `overwrite` is `true`, this function require
 > **Note:**
 >
 > A failed copy may leave behind empty directories or partially copied files created by this call; see the note in [copy(Path, Path, Bool)](#func-copypath-path-bool) for details. Metadata semantics (modification time and the read-only attribute) are also described there.
+>
+> `copy` never follows symbolic links: when `sourcePath` or `to` refers to a symbolic link (including paths with a trailing `/` or `/.`), only the link itself is copied, never the content it points to; a trailing `/` or `/.` in the path does not change the behavior of `copy` (for example, `copy("dir/", to: "out")` still copies the directory recursively, while `copy("link/", to: "out")` copies only the link itself). The never-follow-links semantics above apply on Unix-like platforms (such as Linux).
 
 Parameters:
 
@@ -427,6 +430,8 @@ When the target is a directory, you can choose whether to recursively delete the
 > **Note:**
 >
 > Recursive deletion (`recursive: true`) deletes the directory contents item by item and is not atomic. If deleting a child item fails, the operation throws an exception and stops, but items already deleted are not restored. The exception message describes the failure of the root path only and does not guarantee that the specific failed child item is identified.
+>
+> When the target is a symbolic link, only the link itself is removed; the link is never followed and the content it points to is not deleted, and a trailing `/` or `/.` in the path does not change this behavior. If an entry inside a recursively deleted directory is concurrently replaced with a symbolic link pointing outside the tree, the operation either fails with an exception or removes only that link itself, but in neither case is the content pointed to by the link deleted.
 
 Parameters:
 
@@ -451,6 +456,8 @@ When the target is a directory, you can choose whether to recursively delete the
 > **Note:**
 >
 > Recursive deletion (`recursive: true`) deletes the directory contents item by item and is not atomic. If deleting a child item fails, the operation throws an exception and stops, but items already deleted are not restored. The exception message describes the failure of the root path only and does not guarantee that the specific failed child item is identified.
+>
+> When the target is a symbolic link, only the link itself is removed; the link is never followed and the content it points to is not deleted, and a trailing `/` or `/.` in the path does not change this behavior. If an entry inside a recursively deleted directory is concurrently replaced with a symbolic link pointing outside the tree, the operation either fails with an exception or removes only that link itself, but in neither case is the content pointed to by the link deleted.
 
 Parameters:
 
@@ -532,11 +539,11 @@ Exceptions:
 public func rename(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit
 ```
 
-Function: Renames the file or directory specified by `sourcePath` to the name given by `to`. `sourcePath` must be an existing file or directory path. When `to` is an existing file or directory path, the specific behavior is determined by `overwrite`. If `overwrite` is `true`, the existing file or directory will be deleted before performing the rename operation; otherwise, an exception will be thrown.
+Function: Renames the file or directory specified by `sourcePath` to the name given by `to`. `sourcePath` must be an existing file or directory path. When `to` is an existing file or directory path, the specific behavior is determined by `overwrite`: if `overwrite` is `true`, the existing file or directory is deleted first, and then the rename is performed; if `to` refers to a symbolic link (including paths with a trailing `/` or `/.`), the deletion affects only the link itself and does not affect the content it points to; if the target location is a directory, all content inside the directory is recursively deleted, so use this with caution. If `overwrite` is `false` and the target location exists, an exception is thrown.
 
 > **Note:**
 >
-> When `overwrite` is `true`, an implicit behavior of `rename` is to delete the original file or directory at the target location. If the target location is a directory, all contents within the directory will be recursively deleted. Use with caution.
+> `rename` never follows symbolic links: when `to` refers to a symbolic link (including paths with a trailing `/` or `/.`), the deletion of the target affects only the link itself, not the content it points to; likewise, a trailing `/` or `/.` in `sourcePath` affects only the link itself. The never-follow-links semantics above applies on Unix-like platforms (such as Linux); the current Windows implementation still deletes existing content at the target location before performing the rename.
 
 Parameters:
 
@@ -555,11 +562,11 @@ Exceptions:
 public func rename(sourcePath: String, to!: String, overwrite!: Bool = false): Unit
 ```
 
-Function: Renames the file or directory specified by `sourcePath` to the name given by `to`. `sourcePath` must be an existing file or directory path. When `to` is an existing file or directory path, the specific behavior is determined by `overwrite`. If `overwrite` is `true`, the existing file or directory will be deleted before performing the rename operation; if `overwrite` is `false`, an exception will be thrown.
+Function: Renames the file or directory specified by `sourcePath` to the name given by `to`. `sourcePath` must be an existing file or directory path. When `to` is an existing file or directory path, the specific behavior is determined by `overwrite`: if `overwrite` is `true`, the existing file or directory is deleted first, and then the rename is performed; if `to` refers to a symbolic link (including paths with a trailing `/` or `/.`), the deletion affects only the link itself and does not affect the content it points to; if the target location is a directory, all content inside the directory is recursively deleted, so use this with caution. If `overwrite` is `false` and the target location exists, an exception is thrown.
 
 > **Note:**
 >
-> When `overwrite` is `true`, an implicit behavior of `rename` is to delete the original file or directory at the target location. If the target location is a directory, all contents within the directory will be recursively deleted. Use with caution.
+> `rename` never follows symbolic links: when `to` refers to a symbolic link (including paths with a trailing `/` or `/.`), the deletion of the target affects only the link itself, not the content it points to; likewise, a trailing `/` or `/.` in `sourcePath` affects only the link itself. The never-follow-links semantics above applies on Unix-like platforms (such as Linux); the current Windows implementation still deletes existing content at the target location before performing the rename.
 
 Parameters:
 

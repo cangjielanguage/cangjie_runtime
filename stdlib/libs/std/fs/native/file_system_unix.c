@@ -11,49 +11,18 @@
 #include "file_system.h"
 #include <string.h>
 
+/* glibc hides O_PATH behind __USE_GNU, but its numeric constant __O_PATH is
+ * visible unconditionally once <fcntl.h> has been included above (via
+ * file_system.h), so the mapping must sit after the includes. _GNU_SOURCE is
+ * deliberately NOT used: it would select the GNU strerror_r (returning char*)
+ * and silently break CJ_FS_ErrmesGet, which expects the XSI variant
+ * (returning int). */
+#if !defined(O_PATH) && defined(__O_PATH)
+#define O_PATH __O_PATH
+#endif
+
 static int64_t BuildSubPath(char* dirPath, const int64_t pathLen, const char* subName);
 static FsError* GetErrnoResult(void);
-
-struct FolderNode {
-    char* path;
-    struct FolderNode* next;
-    struct FolderNode* prior;
-};
-
-static struct FolderNode* FolderNodeInit(const char* dirPath)
-{
-    struct FolderNode* newnode;
-    if (dirPath == NULL) {
-        return NULL;
-    }
-    size_t pathLen = strlen(dirPath);
-    if (pathLen > MAX_PATH_LEN) {
-        return NULL;
-    }
-    newnode = (struct FolderNode*)malloc(sizeof(struct FolderNode));
-    if (newnode == NULL) {
-        return NULL;
-    }
-
-    newnode->path = (char*)malloc(pathLen + 1);
-    if (newnode->path == NULL) {
-        free(newnode);
-        return NULL;
-    }
-    (void)memset_s(newnode->path, pathLen + 1, 0, pathLen + 1);
-
-    newnode->next = NULL;
-    newnode->prior = NULL;
-
-    int err = strncpy_s(newnode->path, pathLen + 1, dirPath, pathLen);
-    if (err != 0) {
-        free(newnode->path);
-        newnode->path = NULL;
-        free(newnode);
-        newnode = NULL;
-    }
-    return newnode;
-}
 
 /*
  * FileInfo
@@ -66,11 +35,6 @@ static inline bool IsSlash(char c)
 static inline int SysMkdir(const char* path, mode_t mode)
 {
     return mkdir(path, mode);
-}
-
-static inline int SysRmdir(const char* path)
-{
-    return remove(path);
 }
 
 /* If get get directory size faied, return 0. */
@@ -465,95 +429,321 @@ extern FsError* CJ_FS_DirCreate(const char* path)
     return result;
 }
 
-static int DeleteFileOrAppendDir(
-    const struct FolderNode* folderfirst, struct FolderNode** folderlast, struct dirent* dirInfo)
+/*
+ * Path normalization for no-follow semantics. POSIX resolves a trailing slash
+ * as an appended '.' (e.g. "link/" is "link/.") , which makes lstat/opendir
+ * follow the symlink. Strip trailing slashes (except for the root) and
+ * trailing "/." pairs so the final component is always handled as the link
+ * itself. Returns a malloc'ed copy on success (caller frees), NULL with errno
+ * set on failure.
+ */
+static char* NormalizeNoFollowPath(const char* path)
 {
-    if (strncmp(dirInfo->d_name, ".", sizeof(".")) == 0 || strncmp(dirInfo->d_name, "..", sizeof("..")) == 0) {
-        return 0;
+    if (path == NULL) {
+        errno = EINVAL;
+        return NULL;
     }
-
-    char folderpath[MAX_PATH_LEN] = {0};
-    int err =
-        snprintf_s(folderpath, MAX_PATH_LEN, MAX_PATH_LEN - 1, "%s%c%s", folderfirst->path, SLASH, dirInfo->d_name);
-    if (err < 0) {
-        return -1;
+    size_t len = strlen(path);
+    if (len == 0 || len > MAX_PATH_LEN) {
+        errno = (len == 0) ? EINVAL : ENAMETOOLONG;
+        return NULL;
     }
-
-    struct stat statbuf;
-    if (lstat(folderpath, &statbuf) != 0) {
-        return -1;
+    char* norm = (char*)malloc(len + 1);
+    if (norm == NULL) {
+        return NULL;
     }
-
-    if (S_ISDIR(statbuf.st_mode) && !S_ISLNK(statbuf.st_mode)) {
-        struct FolderNode* foldernew = NULL;
-        foldernew = FolderNodeInit(folderpath);
-        if (foldernew == NULL) {
-            return -1;
+    errno_t rc = memcpy_s(norm, len + 1, path, len + 1);
+    if (rc != 0) {
+        free(norm);
+        errno = EINVAL;
+        return NULL;
+    }
+    for (;;) {
+        len = strlen(norm);
+        if (len == 1 && norm[0] == SLASH) {
+            break; // keep the root as-is
         }
-        foldernew->prior = *folderlast;
-        (*folderlast)->next = foldernew;
-        *folderlast = foldernew;
-    } else if (remove(folderpath) != 0) {
-        return -1;
+        // Strip trailing slashes, keeping at least one character.
+        size_t end = len;
+        while (end > 1 && norm[end - 1] == SLASH) {
+            end--;
+        }
+        if (end != len) {
+            norm[end] = '\0';
+            continue;
+        }
+        // Strip a trailing "/." ("/." itself collapses to the root "/").
+        if (end >= 2 && norm[end - 1] == '.' && norm[end - 2] == SLASH) {
+            if (end == 2) {
+                norm[0] = SLASH;
+                norm[1] = '\0';
+            } else {
+                norm[end - 2] = '\0';
+            }
+            continue;
+        }
+        break; // stable
     }
-    return 0;
+    return norm;
 }
 
-static FsError* DeleteTree(const char* dirPath)
+/*
+ * Open a directory relative to parentFd, refusing to follow a symlink for the
+ * final component. Leaf names obtained via readdir never end with a slash,
+ * so O_NOFOLLOW is effective here.
+ */
+static int OpenDirNoFollow(int parentFd, const char* name)
 {
-    int ret = 0;
-    DIR* dirPtr;
-    struct dirent* dirInfo;
+    return openat(parentFd, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC);
+}
 
-    struct FolderNode* folderstart;
-    folderstart = FolderNodeInit(dirPath);
-    if (folderstart == NULL) {
-        return GetErrnoResult();
+/*
+ * Recursively remove the entry named `base` under `parentFd`. All operations
+ * are relative to file descriptors (openat/fdopendir/unlinkat), so a symlink
+ * swapped into place between the check and the use cannot redirect the
+ * deletion outside the tree. unlinkat never follows symlinks: symlinks are
+ * removed as links themselves. Returns 0 on success (entry gone), otherwise
+ * the errno of the first failure.
+ */
+/*
+ * Upper bound on directory rescans inside RemoveTreeAt when rmdir keeps
+ * reporting ENOTEMPTY because entries are concurrently re-created.
+ */
+#define REMOVE_TREE_MAX_RESCANS 32
+
+static int RemoveTreeAt(int parentFd, const char* base)
+{
+    // Try to unlink first: this covers regular files, symlinks and other
+    // non-directory entries, and never follows symlinks.
+    if (unlinkat(parentFd, base, 0) == 0) {
+        return 0;
+    }
+    int unlinkErr = errno;
+    if (unlinkErr == ENOENT) {
+        return 0; // removed concurrently: idempotent success
+    }
+    // The entry is (probably) a directory: Linux reports EISDIR when unlinking
+    // a directory, while macOS may report EPERM or EACCES.
+    if (unlinkErr != EISDIR && unlinkErr != EPERM && unlinkErr != EACCES) {
+        return unlinkErr;
     }
 
-    struct FolderNode* folderfirst = folderstart;
-    struct FolderNode* folderlast = folderstart;
-    struct FolderNode* oldfirst = NULL;
+    // Re-open the entry as a directory relative to parentFd, refusing to
+    // follow symlinks: if the entry was swapped for a symlink or a plain file
+    // meanwhile, openat fails with ELOOP or ENOTDIR and the original unlink
+    // error is reported without deleting anything outside the tree.
+    int dirFd = OpenDirNoFollow(parentFd, base);
+    if (dirFd < 0) {
+        int openErr = errno;
+        if (openErr == ENOENT) {
+            return 0; // removed concurrently
+        }
+        if (openErr == ELOOP || openErr == ENOTDIR) {
+            return unlinkErr; // swapped to a symlink/file: fail, do not delete
+        }
+        return openErr;
+    }
 
-    while (folderfirst != NULL) {
-        dirPtr = opendir(folderfirst->path);
-        if (dirPtr == NULL) {
-            ret = -1;
+    // Remove all children relative to dirFd, then remove the directory itself.
+    // If rmdir reports ENOTEMPTY (entries were created concurrently or readdir
+    // ordering changed), scan again and retry, bounded to avoid spinning if an
+    // attacker keeps re-populating the directory.
+    //
+    // Each pass snapshots the child names and releases the scanning DIR before
+    // recursing: recursing while this level's DIR is still open would keep two
+    // descriptors alive per depth level and exhaust the descriptor limit on
+    // deep trees (EMFILE), so the scan fd is held only while collecting names
+    // and the recursion peak is one anchor fd per level, matching Go
+    // os.RemoveAll. Opening "." relative to dirFd yields a fresh file
+    // description positioned at the start, so every rescan observes the full
+    // directory without rewinding a shared offset.
+    int firstErr = 0;
+    int rescans = 0;
+    for (;;) {
+        int scanFd = OpenDirNoFollow(dirFd, ".");
+        if (scanFd < 0) {
+            if (firstErr == 0) {
+                firstErr = errno;
+            }
+            break;
+        }
+        DIR* dir = fdopendir(scanFd); // takes ownership of the fd it wraps
+        if (dir == NULL) {
+            int dirErr = errno;
+            (void)close(scanFd);
+            if (firstErr == 0) {
+                firstErr = dirErr;
+            }
             break;
         }
 
-        while ((dirInfo = readdir(dirPtr)) != NULL) {
-            ret = DeleteFileOrAppendDir(folderfirst, &folderlast, dirInfo);
-            if (ret == -1) {
-                break;
+        // Collect the child names, then close the DIR before any recursion.
+        size_t nameCap = 16;
+        size_t nameCount = 0;
+        char** names = (char**)malloc(nameCap * sizeof(char*));
+        int scanErr = 0;
+        if (names == NULL) {
+            scanErr = ENOMEM;
+        } else {
+            struct dirent* entry = NULL;
+            errno = 0;
+            while ((entry = readdir(dir)) != NULL) {
+                if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+                    continue;
+                }
+                if (nameCount == nameCap) {
+                    size_t newCap = nameCap * 2;
+                    char** grown = (char**)realloc(names, newCap * sizeof(char*));
+                    if (grown == NULL) {
+                        scanErr = ENOMEM;
+                        break;
+                    }
+                    names = grown;
+                    nameCap = newCap;
+                }
+                names[nameCount] = strdup(entry->d_name);
+                if (names[nameCount] == NULL) {
+                    scanErr = ENOMEM;
+                    break;
+                }
+                nameCount++;
+                errno = 0; // readdir reports errors via errno when returning NULL
+            }
+            if (scanErr == 0 && errno != 0) {
+                scanErr = errno; // readdir failed
             }
         }
+        (void)closedir(dir);
 
-        folderfirst = folderfirst->next;
-        (void)closedir(dirPtr);
-        if (ret == -1) {
+        if (scanErr == 0) {
+            for (size_t i = 0; i < nameCount; i++) {
+                int childRet = RemoveTreeAt(dirFd, names[i]);
+                if (childRet != 0 && firstErr == 0) {
+                    firstErr = childRet;
+                }
+            }
+        } else if (firstErr == 0) {
+            firstErr = scanErr;
+        }
+        for (size_t i = 0; i < nameCount; i++) {
+            free(names[i]);
+        }
+        free(names);
+        if (scanErr != 0) {
+            break; // could not enumerate the directory
+        }
+
+        if (unlinkat(parentFd, base, AT_REMOVEDIR) == 0 || errno == ENOENT) {
+            break; // directory removed (or vanished)
+        }
+        int rmdirErr = errno;
+        if (rmdirErr != ENOTEMPTY || firstErr != 0) {
+            if (firstErr == 0) {
+                firstErr = rmdirErr;
+            }
+            break;
+        }
+        // ENOTEMPTY with no prior error: scan again and keep removing.
+        if (++rescans > REMOVE_TREE_MAX_RESCANS) {
+            firstErr = rmdirErr; // directory keeps being re-populated
             break;
         }
     }
+    (void)close(dirFd);
+    return firstErr;
+}
 
-    while (folderlast != NULL) {
-        if (ret == 0 && SysRmdir(folderlast->path) != 0) {
-            ret = -1;
-        }
-        oldfirst = folderlast;
-        folderlast = folderlast->prior;
-        if (oldfirst->path) {
-            free(oldfirst->path);
-            oldfirst->path = NULL;
-        }
-        free(oldfirst);
-        oldfirst = NULL;
+/*
+ * Top-level entry for recursive removal. `path` must already be normalized
+ * by NormalizeNoFollowPath (no trailing '/' or '/.'). The entry itself is
+ * first removed by name (unlink never follows the final symlink component
+ * and only needs write+search permission on the parent); only directories
+ * fall through to the fd-anchored recursion, where just the parent component
+ * is resolved by path (as in Go and Rust) and the tree itself is touched
+ * exclusively through file descriptors. Returns 0 on success, otherwise the
+ * errno to report.
+ */
+static int RemoveTree(const char* path)
+{
+    if (strcmp(path, "/") == 0) {
+        return EINVAL; // refuse to remove the root directory
     }
 
-    if (ret == -1) {
-        return GetErrnoResult();
+    // Split the path into the parent directory and the base name.
+    char parentBuf[MAX_PATH_LEN + 1] = {0};
+    const char* base = NULL;
+    const char* lastSlash = strrchr(path, SLASH);
+    if (lastSlash == NULL) {
+        base = path;
+        parentBuf[0] = '.';
+    } else if (lastSlash == path) {
+        base = path + 1;
+        parentBuf[0] = SLASH;
+    } else {
+        size_t parentLen = (size_t)(lastSlash - path);
+        errno_t rc = memcpy_s(parentBuf, sizeof(parentBuf), path, parentLen);
+        if (rc != 0) {
+            return EINVAL;
+        }
+        parentBuf[parentLen] = '\0';
+        base = lastSlash + 1;
     }
-    return GetDefaultResult();
+    if (base[0] == '\0' || strcmp(base, ".") == 0 || strcmp(base, "..") == 0) {
+        return EINVAL; // refuse '.', '..' and an empty base name
+    }
+
+    /*
+     * Fast path, mirroring Go os.RemoveAll: try removing the entry by name
+     * first. unlink() needs only write+search permission on the parent
+     * directory, which keeps the historical permission contract for regular
+     * files (a parent that is writable but not readable must still allow
+     * removing a plain file from it), and it never follows the final symlink
+     * component, so the no-follow security guarantees are unaffected. Only
+     * when the entry turns out to be a directory (EISDIR on Linux, EPERM or
+     * EACCES on macOS) does the fd-anchored recursive machinery below run.
+     */
+    if (unlink(path) == 0) {
+        return 0;
+    }
+    int unlinkErr = errno;
+    if (unlinkErr == ENOENT) {
+        return ENOENT; // keep the documented contract: a missing path is an error
+    }
+    if (unlinkErr != EISDIR && unlinkErr != EPERM && unlinkErr != EACCES) {
+        return unlinkErr;
+    }
+
+#ifdef O_PATH
+    /*
+     * Open the parent as a path-anchor only: O_PATH does not acquire read
+     * permission on the directory, so a parent that is writable and
+     * searchable but not readable (mode 0300) still allows removing a child
+     * directory tree, exactly as the path-based implementation did. The tree
+     * itself is still opened O_RDONLY while walking, unchanged. O_PATH fds
+     * are valid anchors for fstatat/unlinkat/openat, keeping all fd-anchored
+     * security guarantees. O_PATH is a Linux extension; platforms without it
+     * (macOS) keep the O_RDONLY fallback.
+     */
+    int parentFd = open(parentBuf, O_PATH | O_DIRECTORY | O_CLOEXEC);
+#else
+    int parentFd = open(parentBuf, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+#endif
+    if (parentFd < 0) {
+        return errno;
+    }
+
+    // Pre-check existence with an fd-relative lstat so that a missing path is
+    // still reported as an error, without re-introducing path-based TOCTOU.
+    struct stat st;
+    if (fstatat(parentFd, base, &st, AT_SYMLINK_NOFOLLOW) != 0) {
+        int savedErrno = errno;
+        (void)close(parentFd);
+        return savedErrno;
+    }
+
+    int rc = RemoveTreeAt(parentFd, base);
+    (void)close(parentFd);
+    return rc;
 }
 
 extern bool CJ_FS_CreateTempDir(char* path)
@@ -794,33 +984,49 @@ extern bool CJ_FS_FileWrite(intptr_t fd, const char* buffer, size_t maxLen)
 
 extern FsError* CJ_FS_Rename(const char* sourcePath, const char* destinationPath)
 {
-    // if destination is a directory, remove it first
-    struct stat buf;
-
-    if (lstat(destinationPath, &buf) == 0) {
-        if (S_ISDIR(buf.st_mode)) {
-            FsError* ret = DeleteTree(destinationPath); // need free
-            if (ret == NULL) {
-                return NULL;
-            }
-
-            if (ret->rtnCode != 0) {
-                return ret; // freed by caller
-            }
-            free(ret);
-        } else {
-            if (remove(destinationPath) != 0) {
-                return GetErrnoResult();
-            }
-        }
-    }
-
-    /* move the source file */
-    if (rename(sourcePath, destinationPath) != 0) {
+    char* srcNorm = NormalizeNoFollowPath(sourcePath);
+    char* dstNorm = NormalizeNoFollowPath(destinationPath);
+    if (srcNorm == NULL || dstNorm == NULL) {
+        free(srcNorm);
+        free(dstNorm);
         return GetErrnoResult();
     }
 
-    return GetDefaultResult();
+    FsError* result = NULL;
+    /*
+     * Same execution order as the original implementation: when the
+     * destination exists it is removed first, then the source is renamed.
+     * Only the removal itself is swapped for the fd-anchored, no-follow
+     * RemoveTree (the old DeleteTree followed symlinks on trailing-slash
+     * spellings and raced on directory replacement): trailing slashes were
+     * already stripped by NormalizeNoFollowPath, so a symlink destination
+     * can never be resolved through the final component, and the
+     * fd-anchored deletion cannot escape the destination tree. RemoveTree
+     * handles regular files and symlinks through its by-name fast path
+     * (parent write+execute only, equivalent to the old remove()) and
+     * directories through fd recursion. The public wrapper still enforces
+     * overwrite=false before this point; the same-inode hard-link case
+     * needs no compensation because dst is unlinked before the rename.
+     */
+    struct stat buf;
+    if (lstat(dstNorm, &buf) == 0) {
+        int rc = RemoveTree(dstNorm);
+        if (rc != 0) {
+            errno = rc;
+            result = GetErrnoResult();
+        }
+    }
+    if (result == NULL) {
+        if (rename(srcNorm, dstNorm) != 0) {
+            result = GetErrnoResult();
+        } else {
+            result = GetDefaultResult();
+        }
+    }
+
+    free(srcNorm);
+    free(dstNorm);
+    return result;
 }
 
 extern intptr_t CJ_FS_CreateTempFile(char* path)
@@ -833,25 +1039,33 @@ extern intptr_t CJ_FS_CreateTempFile(char* path)
  */
 extern FsError* CJ_FS_Remove(const char* path, bool recursive)
 {
-    struct stat buf;
-    int64_t ret = lstat(path, &buf);
-    if (ret < 0) {
+    /*
+     * Normalize the path first: a trailing '/' or '/.' would make the kernel
+     * resolve the final component through a symlink ("link/" is "link/."),
+     * defeating the no-follow semantics of the removal below.
+     */
+    char* normPath = NormalizeNoFollowPath(path);
+    if (normPath == NULL) {
         return GetErrnoResult();
     }
 
-    if (S_ISDIR(buf.st_mode)) {
-        if (recursive) {
-            return DeleteTree(path);
+    FsError* result = NULL;
+    if (recursive) {
+        int rc = RemoveTree(normPath);
+        if (rc == 0) {
+            result = GetDefaultResult();
+        } else {
+            errno = rc;
+            result = GetErrnoResult();
         }
-        if (SysRmdir(path) != 0) {
-            return GetErrnoResult();
-        }
+    } else if (remove(normPath) != 0) {
+        result = GetErrnoResult();
     } else {
-        if (remove(path) != 0) {
-            return GetErrnoResult();
-        }
+        result = GetDefaultResult();
     }
-    return GetDefaultResult();
+
+    free(normPath);
+    return result;
 }
 
 static FsError* GetErrnoResult(void)
