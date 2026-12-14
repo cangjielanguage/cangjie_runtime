@@ -45,6 +45,55 @@ public:
         }
     }
 
+    // Heap profiler chunks are JSON strings that contain another JSON document.
+    // Escape dynamic string contents for both the inner document and the outer
+    // protocol message before writing them to the chunk.
+    void WriteJsonStringContent(const CString &str)
+    {
+        static constexpr char HEX[] = "0123456789abcdef";
+        std::string escaped;
+        escaped.reserve(str.Length());
+        const char* cur = str.Str();
+        const char* end = cur + str.Length();
+        while (cur < end) {
+            const unsigned char ch = static_cast<unsigned char>(*cur++);
+            switch (ch) {
+                case '"':
+                    escaped.append("\\\\\\\"", 4);
+                    break;
+                case '\\':
+                    escaped.append("\\\\\\\\", 4);
+                    break;
+                case '\b':
+                    escaped.append("\\\\b", 3);
+                    break;
+                case '\f':
+                    escaped.append("\\\\f", 3);
+                    break;
+                case '\n':
+                    escaped.append("\\\\n", 3);
+                    break;
+                case '\r':
+                    escaped.append("\\\\r", 3);
+                    break;
+                case '\t':
+                    escaped.append("\\\\t", 3);
+                    break;
+                default:
+                    if (ch < 0x20) {
+                        char unicodeEscape[] = {'\\', '\\', 'u', '0', '0', HEX[ch >> 4], HEX[ch & 0x0f]};
+                        escaped.append(unicodeEscape, sizeof(unicodeEscape));
+                    } else {
+                        escaped.push_back(static_cast<char>(ch));
+                    }
+                    break;
+            }
+        }
+        CString escapedString;
+        escapedString.Append(escaped.data(), escaped.size());
+        WriteString(escapedString);
+    }
+
     void WriteChar(char c)
     {
         ASSERT(c != '\0');
