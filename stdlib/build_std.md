@@ -80,6 +80,7 @@ The build functionality of build.py provides the following additional options:
 - `--jobs(-j)`: maximum number of concurrent build tasks
 - `--hwasan`：Building the HWASAN version of std (for OHOS cross-compilation)
 - `--cjlib-sanitizer-support`： Build sanitizer version of cangjie std library. Valid values: `asan`, `tsan` or `hwasan`.
+- `-W`: Builds without `-Werror` and `-Wall`. By default these warning options are enabled.
 
 The install functionality of build.py provides the following additional options:
 

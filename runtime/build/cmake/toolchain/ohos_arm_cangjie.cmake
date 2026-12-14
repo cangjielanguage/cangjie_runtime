@@ -44,6 +44,11 @@ set(CMAKE_AR "$ENV{OHOS_ROOT}/prebuilts/clang/ohos/${cmake_host_system_name}-${c
 set(CMAKE_RANLIB "$ENV{OHOS_ROOT}/prebuilts/clang/ohos/${cmake_host_system_name}-${cmake_host_system_processor}/llvm/bin/llvm-ranlib${EXECUTABLE_EXTENSION}")
 
 # compile flags for common
+option(CANGJIE_ENABLE_WERROR "Enable -Wall -Wextra warnings" ON)
+set(CANGJIE_WARNING_FLAGS "-Wextra")
+if(NOT CANGJIE_ENABLE_WERROR)
+    set(CANGJIE_WARNING_FLAGS)
+endif()
 set(CMAKE_C_FLAGS
     "-Wdeprecated-copy -fno-strict-aliasing --param=ssp-buffer-size=4 \
      -std=c11 \
@@ -52,7 +57,7 @@ set(CMAKE_C_FLAGS
      -Wstrict-prototypes \
      -Wno-builtin-macro-redefined -D__DATE__= -D__TIME__= -D__TIMESTAMP__= -funwind-tables -fcolor-diagnostics \
      -fmerge-all-constants -Xclang -mllvm -Xclang -instcombine-lower-dbg-declare=0 -no-canonical-prefixes \
-     -ffunction-sections -fno-short-enums --target=arm-linux-ohos -Wextra -Wthread-safety \
+     -ffunction-sections -fno-short-enums --target=arm-linux-ohos ${CANGJIE_WARNING_FLAGS} -Wthread-safety \
      -fdata-sections -ffunction-sections -fno-omit-frame-pointer -g2 -ggnu-pubnames -fno-common -Wheader-hygiene \
      -Wstring-conversion -Wtautological-overlap-compare -Wframe-larger-than=10240 -fPIC -fgnu89-inline -Wfloat-equal -pipe -mfpu=neon -mfloat-abi=softfp -march=armv7-a"
 )
@@ -64,7 +69,7 @@ set(CMAKE_CXX_FLAGS
      -Wcast-qual -Woverloaded-virtual -Wnon-virtual-dtor -Wdelete-non-virtual-dtor \
      -Wno-builtin-macro-redefined -D__DATE__= -D__TIME__= -D__TIMESTAMP__= -funwind-tables -fcolor-diagnostics \
      -fmerge-all-constants -Xclang -mllvm -Xclang -instcombine-lower-dbg-declare=0 -no-canonical-prefixes \
-     -ffunction-sections -fno-short-enums --target=arm-linux-ohos -Wextra -Wthread-safety \
+     -ffunction-sections -fno-short-enums --target=arm-linux-ohos ${CANGJIE_WARNING_FLAGS} -Wthread-safety \
      -fdata-sections -ffunction-sections -fno-omit-frame-pointer -g2 -ggnu-pubnames -fno-common -Wheader-hygiene \
      -Wstring-conversion -Wtautological-overlap-compare -Wframe-larger-than=10240 -fPIC -Wfloat-equal -fno-exceptions -pipe -mfpu=neon -mfloat-abi=softfp -march=armv7-a"
 )

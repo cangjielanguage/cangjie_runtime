@@ -80,6 +80,7 @@ output
 - `--jobs(-j)` : 并发构建任务最大数量
 - `--hwasan` ：构建 hwasan 版本 std（OHOS 交叉编译使用）
 - `--cjlib-sanitizer-support`： 构建 sanitizer 版本的仓颉标准库。可选项有 `asan`, `tsan` 和 `hwasan`。
+- `-W`：构建时不加 `-Werror` 和 `-Wall`。默认会加这两个告警选项。
 
 `build.py` 的 `install` 功能提供如下额外选项：
 

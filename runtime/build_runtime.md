@@ -31,6 +31,7 @@ The `build` command is used to independently construct the Cangjie runtime envir
 - `-hwasan` enables Hardware-Assisted Address Sanitizer (HWASAN).
 - `--target-toolchain <value>` specifies the toolchain for cross-compilation. **Required for cross-compilation builds**. See [Build Preparation](#build-preparation) for toolchain configuration details.
 - `--cjlib-sanitizer-support`： Build runtime with sanitizer support, which runs sanitizer version of cangjie binary. Valid values: `asan`, `tsan` or `hwasan`.
+- `-W` builds without `-Wall` and `-Wextra`. By default these warning options are enabled.
 
 Example:
 

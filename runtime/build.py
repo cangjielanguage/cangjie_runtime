@@ -334,6 +334,8 @@ def do_build(args):
 def build_target(cmake_command, args=None):
     if args and args.gcc_toolchain and args.target == "native":
         cmake_command.append("-DBUILD_GCC_TOOLCHAIN={}".format(args.gcc_toolchain))
+    if args:
+        cmake_command.append("-DCANGJIE_ENABLE_WERROR={}".format("OFF" if not args.werror else "ON"))
     try:
         subprocess.run(cmake_command, check=True)
 
@@ -447,6 +449,11 @@ if __name__ == "__main__":
     )
     b.add_argument(
         "--gcc-toolchain", dest="gcc_toolchain", help="Specify GCC toolchain for Clang to use"
+    )
+
+    b.add_argument(
+        "-W", dest="werror", action="store_false",
+        help="build without -Wall -Wextra, for compilers reporting more warnings than the pinned clang"
     )
 
     i = sub.add_parser("install", help="install the project")

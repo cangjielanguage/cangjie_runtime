@@ -9,7 +9,12 @@ set(CMAKE_SYSTEM_NAME Linux)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(EXTRA_WARNING_SETTINGS "-Wsign-compare")
-set(WARNINGS_SETTINGS "-Wall ${EXTRA_WARNING_SETTINGS} -Werror -Wdate-time")
+option(CANGJIE_ENABLE_WERROR "Treat compiler warnings as errors (-Wall -Werror)" ON)
+if(CANGJIE_ENABLE_WERROR)
+    set(WARNINGS_SETTINGS "-Wall ${EXTRA_WARNING_SETTINGS} -Werror -Wdate-time")
+else()
+    set(WARNINGS_SETTINGS "${EXTRA_WARNING_SETTINGS} -Wdate-time")
+endif()
 set(C_OTHER_FLAGS "-fsigned-char")
 set(CXX_OTHER_FLAGS "-Weffc++")
 
