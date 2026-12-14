@@ -207,21 +207,34 @@ class TestCaseExecutor<T> <: Executor {
             }
         }
 
+        // Tracks whether the current iteration of the strategy produced at least one item.
+        // Infinite strategies are re-iterated by the caller, so an iteration that produced
+        // nothing at all is the only way for parameter generation to stop making progress.
+        var producedInIteration = false
+
         while (generationStep < configuration.generationSteps || !strategy.isInfinite) {
             generationStep += 1
             let processorResult = strategy.processNextWith(configuration, executeBody)
 
             var initialFailure = match (processorResult) {
                 case Success(stepResult) =>
+                    producedInIteration = true
                     result.addSuccessfullStep(stepResult)
                     continue
                 case NoItems =>
                     generationStep -= 1
+                    // A fresh iteration of an infinite strategy is expected to provide at least
+                    // one item. If it provided none, re-iterating it cannot make any progress,
+                    // so stop generating parameters instead of looping forever.
+                    if (!producedInIteration) {
+                        hasMoreParameters = false
+                    }
                     return
                 case StrategyError(e) =>
                     result.add(strategyErrorAsResult(e, argDescription(lastInput.value)))
                     return
                 case Failure(input, stepResult) =>
+                    producedInIteration = true
                     (input, stepResult)
             }
 
