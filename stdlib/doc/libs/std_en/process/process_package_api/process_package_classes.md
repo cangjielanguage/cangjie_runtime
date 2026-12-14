@@ -506,6 +506,7 @@ Function: This class represents a subprocess, inheriting from the [Process](proc
 > - Mechanism to obtain subprocess standard streams (`stdIn`, `stdOut`, `stdErr`).
 > - Mechanism to wait for subprocess execution and return exit status code, with configurable timeout duration.
 > - Mechanism to wait for subprocess execution and return output results (including normal and error outputs), with configurable timeout duration.
+> - Concurrent calls to `wait` and `waitOutput` on the same `SubProcess` instance are not supported. Callers must serialize such calls when multiple threads need to wait for the same subprocess.
 
 Parent Type:
 
