@@ -193,23 +193,28 @@ class TestCaseExecutor<T> <: Executor {
         ArgumentDescription(formatArguments(param), generationStep - 1, strategy.currentReduction, randomSeed)
     }
 
-    private func executeFiniteSubstrategy(
+    private func makeExecuteBody(
         result: TestCaseResult,
-        configuration: Configuration,
-        actualBody: (T) -> Unit
-    ): Unit {
-        let lastInput = Box(Array<InputParameter>())
-        let executeBody = { arg: T, input: Array<InputParameter> =>
+        actualBody: (T) -> Unit,
+        lastInput: Box<Array<InputParameter>>
+    ): (T, Array<InputParameter>) -> RunStepResult {
+        { arg: T, input: Array<InputParameter> =>
             let step = CaseStep(argDescription(input))
             lastInput.value = input
             Framework.runStepBody(step, Test(1), result.caseId.caseName) {
                 actualBody(arg)
             }
         }
+    }
 
-        // Tracks whether the current iteration of the strategy produced at least one item.
-        // Infinite strategies are re-iterated by the caller, so an iteration that produced
-        // nothing at all is the only way for parameter generation to stop making progress.
+    private func executeFiniteSubstrategy(
+        result: TestCaseResult,
+        configuration: Configuration,
+        actualBody: (T) -> Unit
+    ): Unit {
+        let lastInput = Box(Array<InputParameter>())
+        let executeBody = makeExecuteBody(result, actualBody, lastInput)
+
         var producedInIteration = false
 
         while (generationStep < configuration.generationSteps || !strategy.isInfinite) {

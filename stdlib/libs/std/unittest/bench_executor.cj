@@ -54,10 +54,6 @@ class BenchExecutor<T> <: Executor {
                     break
                 case NoItems => break
                 case StrategyError(e) =>
-                    // A strategy error means the strategy itself is broken (its iterator or the
-                    // benchmark machinery threw), so there is no way to continue iterating over
-                    // the remaining parameters: report the error and stop, just like a failure.
-                    // Results already collected for the previous parameters are kept.
                     tcase.add(strategyErrorAsResult(e, ArgumentDescription(None, step, 0, None)))
                     break
             }
