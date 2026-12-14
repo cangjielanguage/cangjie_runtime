@@ -1161,7 +1161,7 @@ public struct Array<T> {
             throw IllegalArgumentException("Invalid argument 'count': expected a non-negative value, got '${count}'.")
         }
         if (count == 0) {
-            return Array(this.toRawArray(), this.start, this.len)
+            return Array(this.toRawArray(), 0, this.len)
         }
         let newLen = this.len - count
         if (newLen <= 0) {
