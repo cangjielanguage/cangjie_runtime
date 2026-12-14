@@ -680,7 +680,10 @@ int SockKeepAliveSet(long long sock, const struct SockKeepAliveCfg *cfg)
         return -1;
     }
 
-    if (SockHandleParse(sock, SOCK_HANDLE_CONNECTION, &netType, &rawFd) != 0) {
+    // Keepalive options (SO_KEEPALIVE, TCP_KEEPIDLE, TCP_KEEPINTVL, TCP_KEEPCNT)
+    // are legal on sockets that are not connected yet (issue #1154), so accept
+    // any socket handle type here, not only established connections.
+    if (SockHandleParse(sock, SOCK_HANDLE_BUTT, &netType, &rawFd) != 0) {
         return -1;
     }
 
