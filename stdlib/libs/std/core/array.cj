@@ -754,12 +754,10 @@ public struct Array<T> {
         }
 
         let arr: Array<T> = this
-        let offset: Int64 = if (step > 0) {
-            -1
-        } else {
-            1
-        }
-        let newSize: Int64 = (end_ - start_ + step + offset) / step
+        // `rangeCloneSize` computes the element count without the
+        // wrap-around overflow the inline expression suffers for extreme
+        // steps (e.g. Int64.Min).
+        let newSize: Int64 = rangeCloneSize(start_, end_, step)
         if (step == 1 && newSize != 0) {
             var newArr: Array<T> = Array<T>(newSize, repeat: unsafe { zeroValue<T>() })
             intrinsicBuiltInCopyTo<T>(this.rawptr, newArr.rawptr, this.start + start_, 0, newSize)
