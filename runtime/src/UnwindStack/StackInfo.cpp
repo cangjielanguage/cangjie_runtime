@@ -235,7 +235,9 @@ void StackInfo::GetStackTraceByLiteFrameInfos(const std::vector<uint64_t>& liteF
                                               std::vector<StackTraceElement>& stackTrace)
 {
     constexpr int liteFrameInfoElementSize = 3;
-    for (size_t i = 0; i < liteFrameInfos.size(); i += liteFrameInfoElementSize) {
+    // Decode only complete triples; a folded stack trace has a trailing SOF flag.
+    const size_t frameInfoSize = liteFrameInfos.size() - liteFrameInfos.size() % liteFrameInfoElementSize;
+    for (size_t i = 0; i < frameInfoSize; i += liteFrameInfoElementSize) {
         // Each function stack frame is represented by a triple {ip, startPC, funcDesc}
         StackMetadataHelper stackMetadataHelper(reinterpret_cast<uint32_t*>(liteFrameInfos[i]),
                                                 reinterpret_cast<uint32_t*>(liteFrameInfos[i + 1]),
