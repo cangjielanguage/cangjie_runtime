@@ -45,53 +45,103 @@ public:
         }
     }
 
+    void WriteAtomicString(const char* data, size_t length)
+    {
+        ASSERT(length <= static_cast<size_t>(chunkSize_));
+        if (length > static_cast<size_t>(chunkSize_ - current_)) {
+            WriteChunk();
+        }
+        if (length == 0) {
+            return;
+        }
+        int available = chunkSize_ - current_;
+        if (memcpy_s(chunk_.data() + current_, available, data, length) != EOK) {
+            LOG(RTLOG_ERROR, "memcpy_s failed");
+            return;
+        }
+        current_ += static_cast<int>(length);
+        MaybeWriteChunk();
+    }
+
     // Heap profiler chunks are JSON strings that contain another JSON document.
     // Escape dynamic string contents for both the inner document and the outer
     // protocol message before writing them to the chunk.
     void WriteJsonStringContent(const CString &str)
     {
         static constexpr char HEX[] = "0123456789abcdef";
-        std::string escaped;
-        escaped.reserve(str.Length());
         const char* cur = str.Str();
         const char* end = cur + str.Length();
         while (cur < end) {
-            const unsigned char ch = static_cast<unsigned char>(*cur++);
+            const unsigned char ch = static_cast<unsigned char>(*cur);
+            if (ch >= 0x20 && ch != '"' && ch != '\\') {
+                if (ch < 0x80) {
+                    const char* segment = cur++;
+                    while (cur < end) {
+                        const unsigned char next = static_cast<unsigned char>(*cur);
+                        if (next < 0x20 || next >= 0x80 || next == '"' || next == '\\') {
+                            break;
+                        }
+                        ++cur;
+                    }
+                    CString plain;
+                    plain.Append(segment, static_cast<size_t>(cur - segment));
+                    WriteString(plain);
+                    continue;
+                }
+                size_t utf8Length = (ch & 0xE0) == 0xC0 ? 2 :
+                    ((ch & 0xF0) == 0xE0 ? 3 : ((ch & 0xF8) == 0xF0 ? 4 : 1));
+                utf8Length = std::min(utf8Length, static_cast<size_t>(end - cur));
+                WriteAtomicString(cur, utf8Length);
+                cur += utf8Length;
+                continue;
+            }
+            ++cur;
+            char escaped[7];
+            size_t escapedLength = 0;
             switch (ch) {
                 case '"':
-                    escaped.append("\\\\\\\"", 4);
+                    memcpy_s(escaped, sizeof(escaped), "\\\\\\\"", 4);
+                    escapedLength = 4;
                     break;
                 case '\\':
-                    escaped.append("\\\\\\\\", 4);
+                    memcpy_s(escaped, sizeof(escaped), "\\\\\\\\", 4);
+                    escapedLength = 4;
                     break;
                 case '\b':
-                    escaped.append("\\\\b", 3);
+                    memcpy_s(escaped, sizeof(escaped), "\\\\b", 3);
+                    escapedLength = 3;
                     break;
                 case '\f':
-                    escaped.append("\\\\f", 3);
+                    memcpy_s(escaped, sizeof(escaped), "\\\\f", 3);
+                    escapedLength = 3;
                     break;
                 case '\n':
-                    escaped.append("\\\\n", 3);
+                    memcpy_s(escaped, sizeof(escaped), "\\\\n", 3);
+                    escapedLength = 3;
                     break;
                 case '\r':
-                    escaped.append("\\\\r", 3);
+                    memcpy_s(escaped, sizeof(escaped), "\\\\r", 3);
+                    escapedLength = 3;
                     break;
                 case '\t':
-                    escaped.append("\\\\t", 3);
+                    memcpy_s(escaped, sizeof(escaped), "\\\\t", 3);
+                    escapedLength = 3;
                     break;
                 default:
                     if (ch < 0x20) {
-                        char unicodeEscape[] = {'\\', '\\', 'u', '0', '0', HEX[ch >> 4], HEX[ch & 0x0f]};
-                        escaped.append(unicodeEscape, sizeof(unicodeEscape));
-                    } else {
-                        escaped.push_back(static_cast<char>(ch));
+                        escaped[0] = '\\';
+                        escaped[1] = '\\';
+                        escaped[2] = 'u';
+                        escaped[3] = '0';
+                        escaped[4] = '0';
+                        escaped[5] = HEX[ch >> 4];
+                        escaped[6] = HEX[ch & 0x0f];
+                        escapedLength = sizeof(escaped);
                     }
                     break;
             }
+            WriteAtomicString(escaped, escapedLength);
         }
-        CString escapedString;
-        escapedString.Append(escaped.data(), escaped.size());
-        WriteString(escapedString);
     }
 
     void WriteChar(char c)
