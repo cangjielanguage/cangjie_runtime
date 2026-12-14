@@ -244,6 +244,10 @@ public class TcpSocket <: StreamingSocket & Equatable<TcpSocket> & Hashable {
      * depending on the presence of pending outgoing bytes, it will be either terminated successully (FIN-ACK)
      * or reset (RST).
      *
+     * The duration granularity is one second: positive values below one second are applied as
+     * one second, while `Some(Duration.Zero)` is applied as is and means the connection is
+     * aborted immediately (via RST) when the socket is closed.
+     *
      * @throws IllegalArgumentException if the specified timeout duration is negative.
      */
     public mut prop linger: ?Duration {

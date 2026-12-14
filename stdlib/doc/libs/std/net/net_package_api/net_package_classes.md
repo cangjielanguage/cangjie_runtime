@@ -6305,6 +6305,8 @@ public mut prop linger: ?Duration
 > **说明：**
 >
 > - 如果 `SO_LINGER` 被设置为 `Some(v)`，当套接字关闭时，如果还有等待的字节流，我们将在关闭连接前等待 `v` 时间，如果超过时间，字节流还未被发送，连接将会被异常终止（通过 RST 报文关闭）。
+> - 如果 `SO_LINGER` 被设置为 `Some(Duration.Zero)`，套接字关闭时连接将被立即异常终止（通过 RST 报文关闭）。
+> - linger 的时间粒度为秒，小于 1 秒的正值将按 1 秒生效。
 > - 如果 `SO_LINGER` 被设置为 `None`，当套接字关闭时，连接将被立即关闭，如果当前等待发送的字符，使用 FIN-ACK 关闭连接，当还有剩余待发送的字符时，使用 RST 关闭连接。
 
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)

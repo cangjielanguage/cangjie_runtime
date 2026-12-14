@@ -102,9 +102,20 @@ extend<ActualPlatformSocket> SocketCommon<ActualPlatformSocket> {
     func setLinger(newLinger: ?Duration): Unit {
         Linger.use<Unit> {
             ptr => unsafe {
+                // Zero is a functional value here: SO_LINGER on + 0 means abortive
+                // close (immediate RST) on both POSIX and Windows, so it passes
+                // through as is (issue #1156). Positive values below one second are
+                // still bumped to 1s so that Duration.toSeconds() truncation cannot
+                // silently turn a graceful-close linger into an immediate RST.
                 let lingerValue = match (newLinger) {
-                    case Some(linger) => Linger(true,
-                        linger.throwIfNegative("Linger").bumpAtLeast(Duration.second * 1).toSeconds())
+                    case Some(linger) =>
+                        let checked = linger.throwIfNegative("Linger")
+                        Linger(true,
+                            (if (checked == Duration.Zero) {
+                                checked
+                            } else {
+                                checked.bumpAtLeast(Duration.second * 1)
+                            }).toSeconds())
                     case _ => Linger(false, 0)
                 }
                 ptr.write(lingerValue)
