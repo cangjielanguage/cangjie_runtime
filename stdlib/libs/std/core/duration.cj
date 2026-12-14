@@ -770,6 +770,12 @@ func divAndMod(dividend: UInt64, dividend2: UInt32, divisor2: UInt32, divisor1: 
         if (discuss == UInt64(DUR_BASE) || discuss * divisor1 > UInt64(remainder) * UInt64(DUR_BASE) + UInt64(dividend2)) {
             discuss--
             remainder += divisor2
+        } else {
+            // The estimated quotient is no longer greater than the true quotient,
+            // so the correction is done and the loop must exit. Without this exit,
+            // the loop condition 'remainder < DUR_BASE' may stay true forever while
+            // no state changes, causing an infinite loop (see issue 1510).
+            break
         }
     }
     return (UInt32(discuss))
