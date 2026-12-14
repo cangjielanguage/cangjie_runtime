@@ -450,12 +450,15 @@ class ReadWriteLockImpl {
             //  - some thread may be pushed to the wait queue.
             // But it's still safe to notify wait queues because all waken thread
             // will try to acquire the mutex again, and they will not break the mutex constraints.
-            // Under fair mode, notify readers first
+            // Under fair mode, notify readers first.
+            // Note that a woken reader may still fail to acquire the read-lock
+            // when there are waiting writers: it will wait again according to
+            // the fairness rule. Therefore, one waiting writer must also be
+            // notified here; otherwise it would sleep forever and readers
+            // waiting for it would deadlock.
             if (isFair) {
-                // If there is no waiting readers, notify waiting writers
-                if (!readerSyncList.notifyAll()) {
-                    writerSyncList.notifyOne()
-                }
+                readerSyncList.notifyAll()
+                writerSyncList.notifyOne()
                 return
             }
             // Under unfair mode, notify writers first
