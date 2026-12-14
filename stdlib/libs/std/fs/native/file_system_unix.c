@@ -590,6 +590,7 @@ static ssize_t WriteAll(int fd, char* buf, ssize_t len)
             return -1;
         }
         if (written == 0) {
+            errno = EIO;
             return -1;
         }
         sts += written;
@@ -597,54 +598,155 @@ static ssize_t WriteAll(int fd, char* buf, ssize_t len)
     return sts;
 }
 
-extern int8_t CJ_FS_CopyREF(char* dir1, char* dir2)
+/*
+ * Copy the content of one regular file to another, applying the source
+ * permissions (including the set-user-ID, set-group-ID and sticky bits, per
+ * the documented inheritance) to the destination. For a freshly created
+ * destination this keeps the mode handed to open(2), narrowed by the process
+ * umask, with the source set-id bits restored after the copy (open(2) does
+ * not preserve them on creation). When noFollowSrc is set, a symbolic link
+ * source is rejected (O_NOFOLLOW). When exclusive is set, the destination is
+ * created atomically with O_EXCL and an existing destination fails the copy
+ * (no-overwrite guarantee). The destination is always probe-created with
+ * O_EXCL; on EEXIST (overwrite mode) it is reopened without O_CREAT,
+ * required to be a regular file, converged to the source regular permission
+ * bits before the truncate, truncated to drop the stale content, and the
+ * set-id bits are restored after the write, so neither the stale content nor
+ * the new content is exposed under the destination's previous mode.
+ * Both endpoints are required to be regular files.
+ */
+static FsError* CopyFileWithSourceMode(const char* srcPath, const char* dstPath, bool noFollowSrc,
+    bool exclusive);
+
+/*
+ * Close both descriptors (if open) and build the FsError result from the
+ * saved errno, so intermediate close() calls cannot clobber the error.
+ */
+static FsError* CopyFailResult(int fd1, int fd2, int savedErrno)
+{
+    if (fd1 >= 0) {
+        (void)close(fd1);
+    }
+    if (fd2 >= 0) {
+        (void)close(fd2);
+    }
+    errno = savedErrno;
+    return GetErrnoResult();
+}
+
+static FsError* CopyFileWithSourceMode(const char* srcPath, const char* dstPath, bool noFollowSrc,
+    bool exclusive)
 {
     char buf[BUF_SIZE];
 
-    int fd1 = open(dir1, O_RDONLY | O_NOFOLLOW);
+    // O_NONBLOCK keeps a FIFO swapped in for the source (TOCTOU) from
+    // blocking the open; the regular-file check below rejects it.
+    int fd1 = open(srcPath, O_RDONLY | O_NONBLOCK | (noFollowSrc ? O_NOFOLLOW : 0));
     if (fd1 < 0) {
-        return -1;
+        return GetErrnoResult();
     }
-    int fd2 = open(dir2, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, DEFFILEMODE);
+
+    struct stat info;
+    if (fstat(fd1, &info) != 0) {
+        return CopyFailResult(fd1, -1, errno);
+    }
+    if (!S_ISREG(info.st_mode)) {
+        // A non-regular object does not set errno; use an explicit code so
+        // the failure cannot degrade into rtnCode == 0 (fail-open).
+        return CopyFailResult(fd1, -1, EINVAL);
+    }
+    // Mask off the file type bits explicitly; the remaining permission bits
+    // (including setuid/setgid/sticky) are carried over to the destination
+    // as the documented behavior. Newly created destinations drop the
+    // set-id bits anyway (the kernel does not preserve them through
+    // open(2)'s mode argument); an overwritten destination is converged to
+    // this mode by fchmod, keeping the source set-id bits.
+    mode_t mode = info.st_mode & 07777;
+
+    // BSD-derived kernels clear the set-id bits of a file owned by the
+    // calling user whenever it is written, and open(2) does not preserve
+    // the set-id bits from its mode argument on creation. To keep the
+    // documented inheritance (the copy carries the source set-id bits), the
+    // final mode is re-applied after the content is written:
+    // - overwritten destination: converged to the full source mode (as the
+    //   pre-existing behavior did),
+    // - freshly created destination: the open(2) result OR the source
+    //   set-id bits — the umask narrowing from open(2) stays in effect and
+    //   only the special bits are restored.
+    bool overwritten = false;
+    int fd2 = open(dstPath, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, mode);
     if (fd2 < 0) {
-        (void)close(fd1);
-        return -1;
+        if (exclusive || errno != EEXIST) {
+            return CopyFailResult(fd1, -1, errno);
+        }
+        overwritten = true;
+        // Overwrite mode: reopen the pre-existing destination without
+        // O_CREAT. O_NONBLOCK keeps a FIFO destination from blocking the
+        // open; the regular-file check below rejects it either way.
+        fd2 = open(dstPath, O_WRONLY | O_NOFOLLOW | O_NONBLOCK);
+        if (fd2 < 0) {
+            return CopyFailResult(fd1, -1, errno);
+        }
+        struct stat dstInfo;
+        if (fstat(fd2, &dstInfo) != 0) {
+            return CopyFailResult(fd1, fd2, errno);
+        }
+        if (!S_ISREG(dstInfo.st_mode)) {
+            return CopyFailResult(fd1, fd2, EINVAL);
+        }
+        // Two-phase mode application: converge the destination to the
+        // regular permission bits of the source (no set-id bits) BEFORE the
+        // truncate and write, so neither the stale content nor the new
+        // content is ever exposed under the destination's previous mode;
+        // restore the set-id bits AFTER the write — BSD-derived kernels
+        // clear them on writes by the owning user, so they can only be
+        // applied once the copy is done.
+        if (fchmod(fd2, mode) != 0) {
+            return CopyFailResult(fd1, fd2, errno);
+        }
+        if (ftruncate(fd2, 0) != 0) {
+            return CopyFailResult(fd1, fd2, errno);
+        }
     }
 
     ssize_t ret = read(fd1, buf, sizeof(buf) - 1);
     while (ret > 0) {
         if (WriteAll(fd2, buf, ret) < 0) {
-            (void)close(fd1);
-            (void)close(fd2);
-            return -1;
+            return CopyFailResult(fd1, fd2, errno);
         }
         if (memset_s(buf, sizeof(buf), 0, sizeof(buf)) != EOK) {
-            ret = -1;
-            break;
+            return CopyFailResult(fd1, fd2, EINVAL);
         }
         ret = read(fd1, buf, sizeof(buf) - 1);
     }
 
-    if (ret == -1) {
-        (void)close(fd1);
-        (void)close(fd2);
-        return -1;
+    if (ret < 0) {
+        return CopyFailResult(fd1, fd2, errno);
     }
 
-    struct stat info;
-    if (fstat(fd1, &info) != 0) {
-        (void)close(fd1);
-        (void)close(fd2);
-        return -1;
+    if (overwritten) {
+        if (fchmod(fd2, mode) != 0) {
+            return CopyFailResult(fd1, fd2, errno);
+        }
+    } else {
+        struct stat finalInfo;
+        if (fstat(fd2, &finalInfo) == 0) {
+            (void)fchmod(fd2, (finalInfo.st_mode & 07777) | (mode & (S_ISUID | S_ISGID | S_ISVTX)));
+        }
     }
     (void)close(fd1);
-
-    if (fchmod(fd2, info.st_mode) != 0) {
-        (void)close(fd2);
-        return -1;
-    }
     (void)close(fd2);
-    return 0;
+    return GetDefaultResult();
+}
+
+extern FsError* CJ_FS_CopyREF(char* dir1, char* dir2)
+{
+    return CopyFileWithSourceMode(dir1, dir2, true, false);
+}
+
+extern FsError* CJ_FS_CopySTREAM(char* dir1, char* dir2)
+{
+    return CopyFileWithSourceMode(dir1, dir2, true, true);
 }
 
 /*

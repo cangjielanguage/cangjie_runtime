@@ -264,14 +264,14 @@ public func copy(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit
 > - 当 `overwrite` 为 `true` 且目标位置已存在为只读文件时，覆盖拷贝会失败并抛出 [FSException](fs_package_exceptions.md#class-fsexception)，目标文件保持不变（Windows 底层 `CopyFileW` 返回 `ERROR_ACCESS_DENIED`，Linux 底层 `open` 返回 `EACCES`）。需要覆盖只读文件时，请先通过 [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool) 清除目标文件的只读位后再拷贝。
 > - std.fs 未提供设置修改时间、创建时间或访问时间的公开 API；需要保留源时间戳时，请借助系统原生接口（如 Windows `SetFileTime`、POSIX `utimensat`）在拷贝后显式设置，只读属性可通过 [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool) 调整。时间戳精度为秒级，亚秒部分会被截断（见 [FileInfo.creationTime](./fs_package_structs.md#prop-creationtime) 等属性说明）。
 
-源为常规文件时，拷贝的元数据（修改时间、只读属性）语义取决于 `overwrite` 参数与运行平台（与目标是否已存在无关），同一 API 的两条路径不保证一致：
+源为常规文件时，拷贝的元数据（修改时间、只读属性）语义取决于 `overwrite` 参数与运行平台，Linux 上还取决于目标是否已存在；同一 API 的两条路径不保证一致：
 
 | 场景 | Windows | Linux |
 | --- | --- | --- |
-| `overwrite: false`（流式拷贝） | mtime 为当前时间，不保留源 mtime；只读属性不传播 | mtime 为当前时间，不保留源 mtime；只读属性不传播 |
-| `overwrite: true`（原生拷贝） | 保留源 mtime 与文件属性（底层调用 `CopyFileW`），只读属性传播 | mtime 为当前时间，不保留源 mtime；只读属性（权限位）传播（底层 `fchmod` 复制源权限） |
+| `overwrite: false`（流式拷贝） | mtime 为当前时间，不保留源 mtime；只读属性不传播 | mtime 为当前时间，不保留源 mtime；目标以源文件的权限位经 umask 收窄创建，只读属性随之传播；目标已存在时复制失败，不会截断既有目标 |
+| `overwrite: true`（原生拷贝） | 保留源 mtime 与文件属性（底层调用 `CopyFileW`），只读属性传播 | mtime 为当前时间，不保留源 mtime。目标不存在时以源文件的权限位经 umask 收窄创建；目标已存在时清空旧内容、写入新内容，并将权限收敛为源文件的权限位 |
 
-上表仅适用于源为常规文件的场景。源为目录时，目录本身按新建目录处理，目录内每个常规文件始终按原生拷贝处理（与顶层 `overwrite` 参数无关）：Windows 保留源 mtime 与文件属性，Linux 传播权限位、mtime 为拷贝时刻。源为符号链接时按链接自身的语义处理，上表不适用。
+源为常规文件时，Linux 上目标的权限继承源文件的权限位（含 set-user-ID、set-group-ID 与 sticky 位）：新建目标受 umask 约束，覆盖既有目标时收敛为源权限位。上表仅适用于源为常规文件的场景。源为目录时，目录本身按新建目录处理，目录内每个常规文件始终按原生拷贝处理（与顶层 `overwrite` 参数无关）：Windows 保留源 mtime 与文件属性，Linux 传播源文件的权限位（新建目标经 umask 收窄，覆盖既有目标时收敛为源权限位）、mtime 为拷贝时刻。源为符号链接时按链接自身的语义处理，上表不适用。
 
 参数：
 

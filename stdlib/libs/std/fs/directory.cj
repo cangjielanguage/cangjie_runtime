@@ -181,6 +181,32 @@ public class Directory {
         return 0
     }
 
+    /// Copy one regular file with `CJ_FS_CopyREF` and report failure through
+    /// `fail`; `false` is returned when the copy fails.
+    private static func tryCopyRegularFile(srcPath: String, destPath: String, fail: Box<Bool>): Bool {
+        unsafe {
+            try (srcString = LibC.mallocCString(srcPath).asResource(), destString = LibC.mallocCString(destPath)
+                .asResource()) {
+                let resultptr = CJ_FS_CopyREF(srcString.value, destString.value)
+                if (resultptr.isNull()) {
+                    fail.value = true
+                    return false
+                }
+                let result = resultptr.read()
+                LibC.free(resultptr)
+                try {
+                    if (result.rtnCode < 0) {
+                        fail.value = true
+                        return false
+                    }
+                } finally {
+                    LibC.free(result.msg)
+                }
+            }
+        }
+        return true
+    }
+
     private static func walkAndCopy(srcQueue: ArrayList<String>, destQueue: ArrayList<String>, index: Int64,
         fail: Box<Bool>): Unit {
         let (curSrcDir, curDestDir) = (srcQueue[index], destQueue[index])
@@ -204,19 +230,26 @@ public class Directory {
                 unsafe {
                     var srcPath = info.path.toString()
                     var destPath = Path(curDestDir).join(fName).toString()
-                    try (srcString = LibC.mallocCString(srcPath).asResource(), destString = LibC
-                        .mallocCString(destPath)
-                        .asResource()) {
-                        var ret: Int8 = -1
-                        if (info.isRegular()) {
-                            ret = CJ_FS_CopyREF(srcString.value, destString.value)
-                        } else if (info.isSymbolicLink()) {
-                            ret = CJ_FS_CopyLink(srcString.value, destString.value)
-                        }
-                        if (ret < 0) {
-                            fail.value = true
+                    if (info.isRegular()) {
+                        if (!tryCopyRegularFile(srcPath, destPath, fail)) {
                             return false
                         }
+                    } else if (info.isSymbolicLink()) {
+                        try (srcString = LibC.mallocCString(srcPath).asResource(), destString = LibC
+                            .mallocCString(destPath)
+                            .asResource()) {
+                            let ret = CJ_FS_CopyLink(srcString.value, destString.value)
+                            if (ret < 0) {
+                                fail.value = true
+                                return false
+                            }
+                        }
+                    } else {
+                        // Preserve the original semantics: unsupported entry
+                        // types (FIFOs, sockets, device nodes) fail the
+                        // directory copy instead of being silently skipped.
+                        fail.value = true
+                        return false
                     }
                 }
                 return true

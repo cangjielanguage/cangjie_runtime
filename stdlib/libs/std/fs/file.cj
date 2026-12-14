@@ -462,6 +462,7 @@ public class File <: Resource & IOStream & Seekable {
      * @throws FSException while path is empty.
      * @throws IllegalArgumentException while path contains null character.
      */
+    @When[os == "Windows"]
     static func copy(sourcePath: String, destinationPath: String, overwrite: Bool): Unit {
         if (overwrite) {
             callNativeFunc(sourcePath, destinationPath, CJ_FS_CopyREF,
@@ -469,9 +470,35 @@ public class File <: Resource & IOStream & Seekable {
             return
         }
 
+        // Windows keeps the stream implementation of File(sourcePath, Read) /
+        // File(destinationPath, Write): CopyFileW would preserve the source
+        // modification time and propagate the read-only attribute, which the
+        // documented copy contract excludes for the default (overwrite:false)
+        // path.
         try (srcFile = File(sourcePath, Read), dstFile = File(destinationPath, Write)) {
             copy(srcFile, to: dstFile)
         }
+    }
+
+    /**
+     * @throws FSException while path is empty.
+     * @throws IllegalArgumentException while path contains null character.
+     */
+    @When[os != "Windows"]
+    static func copy(sourcePath: String, destinationPath: String, overwrite: Bool): Unit {
+        if (overwrite) {
+            callNativeFunc(sourcePath, destinationPath, CJ_FS_CopyREF,
+                "Failed to copy file from '${sourcePath}' to '${destinationPath}'")
+            return
+        }
+
+        // The stream path shares the permission semantics with CopyREF: the
+        // destination is created atomically (O_EXCL: an existing destination
+        // fails the copy) with the source permissions minus the set-id bits,
+        // instead of DEFFILEMODE, so an owner-only source no longer yields a
+        // group/other-readable copy.
+        callNativeFunc(sourcePath, destinationPath, CJ_FS_CopySTREAM,
+            "Failed to copy file from '${sourcePath}' to '${destinationPath}'")
     }
 
     /**
