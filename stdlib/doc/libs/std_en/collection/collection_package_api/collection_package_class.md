@@ -1995,6 +1995,10 @@ public func all(predicate: (T) -> Bool): Bool
 
 Function: Determines whether all elements in this [ArrayList](collection_package_class.md#class-arraylistt) satisfy the given condition.
 
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `predicate` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
+
 > **Note：**
 >
 > Unsupported platform：OpenHarmony
@@ -2015,6 +2019,10 @@ public func all(this @local?, predicate: ((T @local?) -> Bool) @local?): Bool
 ```
 
 Function: Checks whether all elements in the current list satisfy the condition.
+
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `predicate` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
 
 > **Note:**
 >
@@ -2065,6 +2073,10 @@ public func any(predicate: (T) -> Bool): Bool
 
 Function: Determines whether any element in this [ArrayList](collection_package_class.md#class-arraylistt) satisfies the given condition.
 
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `predicate` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
+
 > **Note：**
 >
 > Unsupported platform：OpenHarmony
@@ -2085,6 +2097,10 @@ public func any(this @local?, predicate: ((T @local?) -> Bool) @local?): Bool
 ```
 
 Function: Checks whether any element in the current list satisfies the condition.
+
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `predicate` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
 
 > **Note:**
 >
@@ -2368,6 +2384,10 @@ public func filter(predicate: (T) -> Bool): ArrayList<T>
 
 Function: Returns a new [ArrayList](collection_package_class.md#class-arraylistt)\<T> containing elements that satisfy the given predicate.
 
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `predicate` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
+
 > **Note：**
 >
 > Unsupported platform：OpenHarmony
@@ -2388,6 +2408,10 @@ public exclave func filter(this @local!, predicate: ((T @local?) -> Bool) @local
 ```
 
 Function: Filters the elements of the current list that satisfy the condition and returns a new list. The result is bound to the same local region as the current list.
+
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `predicate` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
 
 > **Note:**
 >
@@ -2438,6 +2462,10 @@ public func filterMap<R>(transform: (T) -> ?R): ArrayList<R>
 
 Function: Performs both filtering and mapping operations, returning a new [ArrayList](collection_package_class.md#class-arraylistt).
 
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `transform` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
+
 > **Note：**
 >
 > Unsupported platform：OpenHarmony
@@ -2458,6 +2486,10 @@ public exclave func filterMap<R>(this @local!, transform: ((T @local!) -> Option
 ```
 
 Function: Performs the filter and map operations on the elements of the current list at the same time and returns a new list. The result is bound to the same local region as the current list.
+
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `transform` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
 
 > **Note:**
 >
@@ -2519,6 +2551,10 @@ public func flatMap<R>(transform: (T) -> ArrayList<R>): ArrayList<R>
 
 Function: Applies a transform closure to each element of this [ArrayList](collection_package_class.md#class-arraylistt), where the closure returns a new [ArrayList](collection_package_class.md#class-arraylistt), then flattens and concatenates all returned ArrayLists into a single result [ArrayList](collection_package_class.md#class-arraylistt).
 
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `transform` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
+
 > **Note：**
 >
 > Unsupported platform：OpenHarmony
@@ -2539,6 +2575,10 @@ public exclave func flatMap<R>(this @local!, transform: ((T @local!) -> ArrayLis
 ```
 
 Function: Applies the transform function to each element of the current list, flattens and concatenates the transform results into a new list. The result is bound to the same local region as the current list.
+
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `transform` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
 
 > **Note:**
 >
@@ -2596,6 +2636,10 @@ public func fold<R>(initial: R, operation: (R, T) -> R): R
 
 Function: Accumulates values starting from the specified initial value, processing elements from left to right.
 
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `operation` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
+
 > **Note：**
 >
 > Unsupported platform：OpenHarmony
@@ -2617,6 +2661,10 @@ public exclave func fold<R>(this @local!, initial: R @local!, operation: ((R @lo
 ```
 
 Function: Folds the elements of the current list from left to right using the specified initial value and returns the final calculated value. The value is bound to the same local region as the current list.
+
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `operation` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
 
 > **Note:**
 >
@@ -2665,6 +2713,10 @@ public func forEach(action: (T) -> Unit): Unit
 ```
 
 Function: Performs the given action on each element.
+
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `action` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
 
 > **Note：**
 >
@@ -3208,6 +3260,10 @@ public func map<R>(transform: (T) -> R): ArrayList<R>
 
 Function: Applies a transformation to this [ArrayList](collection_package_class.md#class-arraylistt) and returns a new [ArrayList](collection_package_class.md#class-arraylistt).
 
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `transform` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
+
 > **Note：**
 >
 > Unsupported platform：OpenHarmony
@@ -3228,6 +3284,10 @@ public exclave func map<R>(this @local!, transform: ((T @local!) -> R @local!) @
 ```
 
 Function: Applies the transform function to each element of the current list and returns a new list. The result is bound to the same local region as the current list.
+
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `transform` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
 
 > **Note:**
 >
@@ -3277,6 +3337,10 @@ public func none(predicate: (T) -> Bool): Bool
 
 Function: Determines whether none of the elements in the [ArrayList](collection_package_class.md#class-arraylistt) satisfy the given condition.
 
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `predicate` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
+
 > **Note：**
 >
 > Unsupported platform：OpenHarmony
@@ -3297,6 +3361,10 @@ public func none(this @local?, predicate: ((T @local?) -> Bool) @local?): Bool
 ```
 
 Function: Checks whether none of the elements in the current list satisfy the condition.
+
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `predicate` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
 
 > **Note:**
 >
@@ -3347,6 +3415,10 @@ public func reduce(operation: (T, T) -> T): Option<T>
 
 Function: Computes from left to right using the first element as the initial value.
 
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `operation` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
+
 > **Note：**
 >
 > Unsupported platform：OpenHarmony
@@ -3367,6 +3439,10 @@ public exclave func reduce(this @local!, operation: ((T @local!, T @local!) -> T
 ```
 
 Function: Uses the first element as the initial value and folds the elements of the current list from left to right, returning the final calculated value. The value is bound to the same local region as the current list.
+
+Exceptions:
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - Thrown when `operation` structurally modifies the [ArrayList](collection_package_class.md#class-arraylistt).
 
 > **Note:**
 >

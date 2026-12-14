@@ -1110,9 +1110,15 @@ public class ArrayList<T> <: List<T> {
         }
         var newData: Array<T> = Array<T>(mySize, repeat: unsafe { zeroValue<T>() })
         var j = 0;
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
-            if (predicate(myData[i])) {
-                newData[j] = myData[i]
+            let item = myData[i]
+            let keep = predicate(item)
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The predicate cannot contain a modify operation.")
+            }
+            if (keep) {
+                newData[j] = item
                 j++
             }
         }
@@ -1125,9 +1131,17 @@ public class ArrayList<T> <: List<T> {
         }
         var newData: Array<T> @local! = Array<T>(mySize, repeat: unsafe { zeroValue2<T>() })
         var j = 0;
-        for (i in 0..mySize where predicate(myData[i])) {
-            newData[j] = myData[i]
-            j++
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
+        for (i in 0..mySize) {
+            let item = myData[i]
+            let keep = predicate(item)
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The predicate cannot contain a modify operation.")
+            }
+            if (keep) {
+                newData[j] = item
+                j++
+            }
         }
         ArrayList<T>(newData.slice(0, j))
     }
@@ -1137,6 +1151,7 @@ public class ArrayList<T> <: List<T> {
      * 
      * @param transform the given mapping function.
      * @returns a new ArrayList.
+     * @throws ConcurrentModificationException if the transform makes a structural modification to this ArrayList during the iteration.
      */
     @When[env != "ohos"]
     public func map<R>(transform: (T) -> R): ArrayList<R> {
@@ -1144,8 +1159,14 @@ public class ArrayList<T> <: List<T> {
             return ArrayList<R>()
         }
         var newData: Array<R> = Array<R>(mySize, repeat: unsafe { zeroValue<R>() })
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in mySize - 1..=0 : -1) {
-            newData[i] = transform(myData[i])
+            let item = myData[i]
+            let mapped = transform(item)
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The transform cannot contain a modify operation.")
+            }
+            newData[i] = mapped
         }
         return ArrayList<R>(newData)
     }
@@ -1157,11 +1178,16 @@ public class ArrayList<T> <: List<T> {
 
         // Snapshot the length: `transform` can reach this list through an element and grow it, and
         // the adopting constructor trusts the size it is handed. Passing a post-callback `mySize`
-        // would build a list whose size exceeds its buffer.
+        // would build a list whose size exceeds its buffer. The myVersion guard below makes any
+        // such reach-through (grow or shrink) throw instead.
         let srcSize: Int64 = mySize
         var newData: Array<R> @local! = Array<R>(srcSize, repeat: unsafe { zeroValue2<R>() })
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in srcSize - 1..=0 : -1) {
             newData[i] = transform(myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The transform cannot contain a modify operation.")
+            }
         }
         ArrayList<R>(newData, srcSize)
     }
@@ -1171,12 +1197,17 @@ public class ArrayList<T> <: List<T> {
      * 
      * @param transform the given mapping function.
      * @returns a new ArrayList after filtering and mapping.
+     * @throws ConcurrentModificationException if the transform makes a structural modification to this ArrayList during the iteration.
      */
     @When[env != "ohos"]
     public func flatMap<R>(transform: (T) -> ArrayList<R>): ArrayList<R> {
         var newList: ArrayList<R> = ArrayList<R>()
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
-            var tempData = transform(myData[i])
+            let tempData = transform(myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The transform cannot contain a modify operation.")
+            }
             newList.add(all: tempData)
         }
         return newList
@@ -1191,8 +1222,12 @@ public class ArrayList<T> <: List<T> {
         // to the size of this array") at roughly 53 MB peak RSS.
         var newData: Array<R> @local! = Array<R>(0, repeat: unsafe { zeroValue2<R>() })
         var used: Int64 = 0
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
             var tempData = transform(myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The transform cannot contain a modify operation.")
+            }
             let sz: Int64 = tempData.size
             if (sz <= 0) {
                 continue
@@ -1235,6 +1270,7 @@ public class ArrayList<T> <: List<T> {
      * 
      * @param transform the given mapping function.
      * @returns the new ArrayList after being "mapped" and "flattened".
+     * @throws ConcurrentModificationException if the transform makes a structural modification to this ArrayList during the iteration.
      */
     @When[env != "ohos"]
     public func filterMap<R>(transform: (T) -> ?R): ArrayList<R> {
@@ -1243,12 +1279,18 @@ public class ArrayList<T> <: List<T> {
         }
         var newData: Array<R> = Array<R>(mySize, repeat: unsafe { zeroValue<R>() })
         var j = 0;
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
-            match (transform(myData[i])) {
+            let item = myData[i]
+            let mapped = transform(item)
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The transform cannot contain a modify operation.")
+            }
+            match (mapped) {
                 case Some(v) =>
                     newData[j] = v
                     j++
-                case None => continue
+                case None => ()
             }
         }
         return ArrayList<R>(newData.slice(0, j))
@@ -1260,12 +1302,17 @@ public class ArrayList<T> <: List<T> {
         }
         var newData: Array<R> @local! = Array<R>(mySize, repeat: unsafe { zeroValue2<R>() })
         var j = 0;
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
-            match (transform(myData[i])) {
+            let mapped = transform(myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The transform cannot contain a modify operation.")
+            }
+            match (mapped) {
                 case Some(v) =>
                     newData[j] = v
                     j++
-                case None => continue
+                case None => ()
             }
         }
         ArrayList<R>(newData.slice(0, j))
@@ -1276,6 +1323,7 @@ public class ArrayList<T> <: List<T> {
      * 
      * @param separator the given element.
      * @returns a new ArrayList.
+     * @throws ConcurrentModificationException if the action makes a structural modification to this ArrayList during the iteration.
      */
     @When[env != "ohos"]
     public func intersperse(separator: T): ArrayList<T> {
@@ -1315,8 +1363,12 @@ public class ArrayList<T> <: List<T> {
      */
     @When[env != "ohos"]
     public func forEach(action: (T) -> Unit): Unit {
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
             action(myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The action cannot contain a modify operation.")
+            }
         }
     }
     /**
@@ -1327,8 +1379,14 @@ public class ArrayList<T> <: List<T> {
      */
     @When[env != "ohos"]
     public func all(predicate: (T) -> Bool): Bool {
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
-            if (!predicate(myData[i])) {
+            let item = myData[i]
+            let ok = predicate(item)
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The predicate cannot contain a modify operation.")
+            }
+            if (!ok) {
                 return false
             }
         }
@@ -1336,8 +1394,13 @@ public class ArrayList<T> <: List<T> {
     }
     @When[local_mode_api == "on"]
     public func all(this @local?, predicate: ((T @local?) -> Bool) @local?): Bool {
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
-            if (!predicate(myData[i])) {
+            let ok = predicate(myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The predicate cannot contain a modify operation.")
+            }
+            if (!ok) {
                 return false
             }
         }
@@ -1352,8 +1415,14 @@ public class ArrayList<T> <: List<T> {
      */
     @When[env != "ohos"]
     public func any(predicate: (T) -> Bool): Bool {
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
-            if (predicate(myData[i])) {
+            let item = myData[i]
+            let hit = predicate(item)
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The predicate cannot contain a modify operation.")
+            }
+            if (hit) {
                 return true
             }
         }
@@ -1361,8 +1430,13 @@ public class ArrayList<T> <: List<T> {
     }
     @When[local_mode_api == "on"]
     public func any(this @local?, predicate: ((T @local?) -> Bool) @local?): Bool {
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
-            if (predicate(myData[i])) {
+            let hit = predicate(myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The predicate cannot contain a modify operation.")
+            }
+            if (hit) {
                 return true
             }
         }
@@ -1377,8 +1451,14 @@ public class ArrayList<T> <: List<T> {
      */
     @When[env != "ohos"]
     public func none(predicate: (T) -> Bool): Bool {
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
-            if (predicate(myData[i])) {
+            let item = myData[i]
+            let hit = predicate(item)
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The predicate cannot contain a modify operation.")
+            }
+            if (hit) {
                 return false
             }
         }
@@ -1386,8 +1466,13 @@ public class ArrayList<T> <: List<T> {
     }
     @When[local_mode_api == "on"]
     public func none(this @local?, predicate: ((T @local?) -> Bool) @local?): Bool {
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
-            if (predicate(myData[i])) {
+            let hit = predicate(myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The predicate cannot contain a modify operation.")
+            }
+            if (hit) {
                 return false
             }
         }
@@ -1400,20 +1485,29 @@ public class ArrayList<T> <: List<T> {
      * @param initial the given initial value of type R.
      * @param operation the given computation function.
      * @returns the final computed value.
+     * @throws ConcurrentModificationException if the operation makes a structural modification to this ArrayList during the iteration.
      */
     @When[env != "ohos"]
     public func fold<R>(initial: R, operation: (R, T) -> R): R {
         var result: R = initial
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
             result = operation(result, myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The operation cannot contain a modify operation.")
+            }
         }
         return result
     }
     @When[local_mode_api == "on"]
     public exclave func fold<R>(this @local!, initial: R @local!, operation: ((R @local!, T @local!) -> R @local!) @local?): R @local! {
         var result: R @local! = initial
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 0..mySize) {
             result = operation(result, myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The operation cannot contain a modify operation.")
+            }
         }
         result
     }
@@ -1423,6 +1517,7 @@ public class ArrayList<T> <: List<T> {
      * 
      * @param operation the given computation function.
      * @returns the final computed value.
+     * @throws ConcurrentModificationException if the operation makes a structural modification to this ArrayList during the iteration.
      */
     @When[env != "ohos"]
     public func reduce(operation: (T, T) -> T): Option<T> {
@@ -1430,8 +1525,12 @@ public class ArrayList<T> <: List<T> {
             return None<T>
         }
         var result: T = myData[0]
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 1..mySize) {
             result = operation(result, myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The operation cannot contain a modify operation.")
+            }
         }
         return result
     }
@@ -1441,8 +1540,12 @@ public class ArrayList<T> <: List<T> {
             return None<T>
         }
         var result: T @local! = myData[0]
+        let lockVersion = myVersion // Snapshot of myVersion: must be taken before the loop so each callback is checked against the version at iteration start; declaring it inside the loop would defeat the fail-fast guard.
         for (i in 1..mySize) {
             result = operation(result, myData[i])
+            if (myVersion != lockVersion) {
+                throw ConcurrentModificationException("The operation cannot contain a modify operation.")
+            }
         }
         Some<T>(result)
     }

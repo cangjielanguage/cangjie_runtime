@@ -1981,6 +1981,10 @@ public func all(predicate: (T) -> Bool): Bool
 
 功能：判断 [ArrayList](collection_package_class.md#class-arraylistt) 中所有元素是否都满足条件。
 
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `predicate` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
+
 > **注意：**
 >
 > 不支持平台：OpenHarmony。
@@ -2037,6 +2041,10 @@ public func all(this @local?, predicate: ((T @local?) -> Bool) @local?): Bool
 
 功能：判断当前列表中所有元素是否都满足条件。
 
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `predicate` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
+
 > **注意：**
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
@@ -2086,6 +2094,10 @@ public func any(predicate: (T) -> Bool): Bool
 ```
 
 功能：判断 [ArrayList](collection_package_class.md#class-arraylistt) 是否存在任意一个满足条件的元素。
+
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `predicate` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
 
 > **注意：**
 >
@@ -2142,6 +2154,10 @@ public func any(this @local?, predicate: ((T @local?) -> Bool) @local?): Bool
 ```
 
 功能：判断当前列表中是否存在任意一个满足条件的元素。
+
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `predicate` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
 
 > **注意：**
 >
@@ -2420,6 +2436,10 @@ public func filter(predicate: (T) -> Bool): ArrayList<T>
 
 功能： 返回一个满足筛选条件的元素的新 [ArrayList](collection_package_class.md#class-arraylistt)\<T>。
 
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `predicate` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
+
 > **注意：**
 >
 > 不支持平台：OpenHarmony。
@@ -2470,6 +2490,10 @@ public exclave func filter(this @local!, predicate: ((T @local?) -> Bool) @local
 
 功能：筛选当前列表中满足条件的元素，返回一个新的列表，结果与当前列表绑定在同一个 local region 中。
 
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `predicate` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
+
 > **注意：**
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
@@ -2519,6 +2543,10 @@ public func filterMap<R>(transform: (T) -> ?R): ArrayList<R>
 ```
 
 功能：同时进行筛选操作和映射操作，返回一个新 [ArrayList](collection_package_class.md#class-arraylistt)。
+
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `transform` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
 
 > **注意：**
 >
@@ -2576,6 +2604,10 @@ public exclave func filterMap<R>(this @local!, transform: ((T @local!) -> Option
 ```
 
 功能：对当前列表中的元素同时进行筛选和映射操作，返回一个新的列表，结果与当前列表绑定在同一个 local region 中。
+
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `transform` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
 
 > **注意：**
 >
@@ -2638,6 +2670,10 @@ public func flatMap<R>(transform: (T) -> ArrayList<R>): ArrayList<R>
 
 功能：对 [ArrayList](collection_package_class.md#class-arraylistt) 中的每个元素应用一个转换闭包（transform），该闭包返回一个新的 [ArrayList](collection_package_class.md#class-arraylistt)，然后将所有返回的 [ArrayList](collection_package_class.md#class-arraylistt)“压平”（flatten）并连接成一个单一的结果 [ArrayList](collection_package_class.md#class-arraylistt)。
 
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `transform` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
+
 > **注意：**
 >
 > 不支持平台：OpenHarmony。
@@ -2689,6 +2725,10 @@ public exclave func flatMap<R>(this @local!, transform: ((T @local!) -> ArrayLis
 ```
 
 功能：对当前列表中的每个元素应用转换函数，将各转换结果“压平”（flatten）并连接成一个新的列表，结果与当前列表绑定在同一个 local region 中。
+
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `transform` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
 
 > **注意：**
 >
@@ -2747,6 +2787,10 @@ public func fold<R>(initial: R, operation: (R, T) -> R): R
 
 功能：使用指定初始值，从左向右计算。
 
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `operation` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
+
 > **注意：**
 >
 > 不支持平台：OpenHarmony。
@@ -2798,6 +2842,10 @@ public exclave func fold<R>(this @local!, initial: R @local!, operation: ((R @lo
 
 功能：使用指定初始值，对当前列表中的元素从左向右计算，返回最终计算得到的值，该值与当前列表绑定在同一个 local region 中。
 
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `operation` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
+
 > **注意：**
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
@@ -2846,6 +2894,10 @@ public func forEach(action: (T) -> Unit): Unit
 ```
 
 功能：遍历所有元素，执行给定的操作。
+
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `action` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
 
 > **注意：**
 >
@@ -3432,6 +3484,10 @@ public func map<R>(transform: (T) -> R): ArrayList<R>
 
 功能：对此 [ArrayList](collection_package_class.md#class-arraylistt) 进行映射并返回一个新 [ArrayList](collection_package_class.md#class-arraylistt)。
 
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `transform` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
+
 > **注意：**
 >
 > 不支持平台：OpenHarmony。
@@ -3488,6 +3544,10 @@ public exclave func map<R>(this @local!, transform: ((T @local!) -> R @local!) @
 
 功能：对当前列表中的每个元素应用转换函数，返回一个新的列表，结果与当前列表绑定在同一个 local region 中。
 
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `transform` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
+
 > **注意：**
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
@@ -3536,6 +3596,10 @@ public func none(predicate: (T) -> Bool): Bool
 ```
 
 功能：判断 [ArrayList](collection_package_class.md#class-arraylistt) 中所有元素是否都不满足条件。
+
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `predicate` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
 
 > **注意：**
 >
@@ -3593,6 +3657,10 @@ public func none(this @local?, predicate: ((T @local?) -> Bool) @local?): Bool
 
 功能：判断当前列表中所有元素是否都不满足条件。
 
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `predicate` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
+
 > **注意：**
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
@@ -3642,6 +3710,10 @@ public func reduce(operation: (T, T) -> T): Option<T>
 ```
 
 功能：使用第一个元素作为初始值，从左向右计算。
+
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `operation` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
 
 > **注意：**
 >
@@ -3711,6 +3783,10 @@ public exclave func reduce(this @local!, operation: ((T @local!, T @local!) -> T
 ```
 
 功能：使用第一个元素作为初始值，对当前列表中的元素从左向右计算，返回最终计算得到的值，该值与当前列表绑定在同一个 local region 中。
+
+异常：
+
+- [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) - 当 `operation` 中对 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改时，抛出异常。
 
 > **注意：**
 >
