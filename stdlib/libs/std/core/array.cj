@@ -124,10 +124,26 @@ public struct Array<T> {
     @Frozen
     init(elements: Collection<T>) {
         this.start = 0
-        let raw = rawArrayAllocate<T>(elements.size)
-        arrayInitByCollection(raw, elements)
+        // A changing collection's size is only a capacity hint.
+        let estimate = elements.size
+        var capacity = if (estimate < 0) { 0 } else { estimate }
+        var raw = rawArrayAllocate<T>(capacity)
+        var count: Int64 = 0
+        let it = elements.iterator()
+        while (let Some(value) <- it.next()) {
+            if (count == capacity) {
+                capacity += (capacity >> 1) + 1
+                let grown = rawArrayAllocate<T>(capacity)
+                if (count != 0) {
+                    intrinsicBuiltInCopyTo(raw, grown, 0, 0, count)
+                }
+                raw = grown
+            }
+            arraySet(raw, count, value)
+            count++
+        }
         this.rawptr = raw
-        this.len = arraySize(raw)
+        this.len = count
     }
 
     // This constructor accepts only Array; other Collection implementations are rejected.
