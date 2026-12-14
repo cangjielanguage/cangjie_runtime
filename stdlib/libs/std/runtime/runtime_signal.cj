@@ -149,7 +149,12 @@ type SigHandlerCFunc = CFunc<(Int32, CPointer<Unit>, CPointer<Unit>) -> Bool>
 @C
 struct SignalAction {
     let saHandler: SigHandlerCFunc
-    let scMask = 0u64
+    // scMask mirrors the sigset_t field of the C++ SignalAction (runtime/src/Cangjie.h):
+    // exactly 128 bytes on Linux (glibc/musl), where this struct must match the C++ layout
+    // so the value copy on the C++ side never reads out of the allocation made by
+    // LibC.malloc<SignalAction>. On other supported platforms sigset_t is smaller and the
+    // C++ copy stays within the allocated size.
+    let scMask: VArray<UInt64, $16> = VArray<UInt64, $16>(repeat: 0u64)
     let scFlags = 0u64
     init(fn: SigHandlerCFunc) {
         saHandler = fn
