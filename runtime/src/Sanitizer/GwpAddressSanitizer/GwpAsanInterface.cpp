@@ -27,8 +27,15 @@ static bool g_gwpEnabled = false;
 static long int g_samplingRate = 5000;
 static atomic_uint g_counter = { 0 };
 
-// canary logger, <addr, size> pair
-static std::map<void*, uint64_t>* g_canary;
+// Tracks each active raw-array borrow epoch. Sampling is selected once when
+// the first borrow begins; nested borrows share that decision until the last
+// matching release.
+struct GwpAsanBorrowRecord {
+    uint64_t size;
+    uint64_t refCount;
+    bool sampled;
+};
+static std::map<void*, GwpAsanBorrowRecord>* g_canary;
 static SpinLock g_lock;
 
 static void PrintGwpAsanHelpMessage()
@@ -78,7 +85,7 @@ void SetupGwpAsanAsNeeded()
 void OnHeapAllocated(void*, size_t)
 {
     if (UNLIKELY(g_gwpEnabled)) {
-        g_canary = new (std::nothrow) std::map<void*, uint64_t>();
+        g_canary = new (std::nothrow) std::map<void*, GwpAsanBorrowRecord>();
         CHECK_DETAIL(g_canary != nullptr, "gwpasan metadata allocation failed.");
     }
 }
@@ -89,10 +96,17 @@ void OnHeapDeallocated(void*, size_t)
         return;
     }
 
+    bool hasUnreleasedSampledArray = false;
     if (!g_canary->empty()) {
-        for (auto array : *g_canary) {
-            Logger::GetLogger().FormatLog(RTLOG_FAIL, true, "Unreleased array: %p", array.first);
+        for (const auto& array : *g_canary) {
+            if (array.second.sampled) {
+                Logger::GetLogger().FormatLog(RTLOG_FAIL, true, "Unreleased array: %p", array.first);
+                hasUnreleasedSampledArray = true;
+            }
         }
+    }
+
+    if (hasUnreleasedSampledArray) {
         delete g_canary;
         g_canary = nullptr;
 
@@ -142,23 +156,28 @@ void* ArrayAcquireMemoryRegion(ArrayRef, void* addr, size_t size)
         return addr;
     }
 
-    // sample only on rate match
-    if (LIKELY(g_counter.fetch_add(1) % g_samplingRate != 0)) {
-        return addr;
-    }
-
     g_lock.Lock();
-    // if found, we just check out canary, rather than generate again
     auto canary = g_canary->find(addr);
     if (canary != g_canary->end()) {
-        CheckCanary(addr, size, canary->second);
+        auto& record = canary->second;
+        if (record.sampled) {
+            CheckCanary(addr, size, record.size);
+        }
+        CHECK_DETAIL(record.refCount != static_cast<uint64_t>(-1), "array raw-data borrow count overflow");
+        ++record.refCount;
         g_lock.Unlock();
         return addr;
     }
 
-    // store canary
-    (void)g_canary->emplace(addr, size);
-    LOG(RTLOG_INFO, "Gwp-Asan acquires array [%p]. Current sampled array count: %zu", addr, g_canary->size());
+    // Select sampling once per active borrow epoch, not once per handle.
+    bool sampled = g_counter.fetch_add(1) % g_samplingRate == 0;
+    (void)g_canary->emplace(addr, GwpAsanBorrowRecord { size, 1, sampled });
+    if (!sampled) {
+        g_lock.Unlock();
+        return addr;
+    }
+
+    LOG(RTLOG_INFO, "Gwp-Asan acquires array [%p]. Current tracked array count: %zu", addr, g_canary->size());
 
     // array is aligned, no for tail canary
     auto remainSize = size - AlignDown(size, Allocator::ALLOC_ALIGN);
@@ -190,9 +209,19 @@ void* ArrayReleaseMemoryRegion(ArrayRef, void* addr, size_t size)
         return addr;
     }
 
-    CheckCanary(addr, size, canary->second);
-    g_canary->erase(canary);
-    LOG(RTLOG_INFO, "Gwp-Asan releases array [%p]. Current sampled array count: %zu", addr, g_canary->size());
+    auto& record = canary->second;
+    if (record.sampled) {
+        CheckCanary(addr, size, record.size);
+    }
+    CHECK_DETAIL(record.refCount > 0, "array raw-data borrow count underflow");
+    bool sampled = record.sampled;
+    if (--record.refCount == 0) {
+        g_canary->erase(canary);
+        if (sampled) {
+            LOG(RTLOG_INFO, "Gwp-Asan releases array [%p]. Current tracked array count: %zu", addr,
+                g_canary->size());
+        }
+    }
     g_lock.Unlock();
 #if defined(MRT_DEBUG) && (MRT_DEBUG == 1)
     auto remainSize = size - AlignDown(size, Allocator::ALLOC_ALIGN);
