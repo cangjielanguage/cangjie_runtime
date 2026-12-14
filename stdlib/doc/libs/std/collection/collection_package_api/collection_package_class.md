@@ -669,6 +669,8 @@ public class ArrayList<T> <: List<T> {
 >
 > - 动态数组的优点是可以节省内存空间，并且可以根据需要自动调整大小，因此非常适合需要频繁添加或删除元素的情况。但是，动态数组的缺点是在重新分配内存空间时可能会导致性能下降，因此在使用动态数组时需要考虑这一点。
 
+[ArrayList](collection_package_class.md#class-arraylistt) 在判断元素是否相等时会调用元素实现的 [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) 接口中的 `==` 或 `!=` 运算，将元素转换为字符串时会调用元素实现的 [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) 接口中的 `toString` 函数。这些实现必须终止；循环引用可能导致栈溢出或无法结束。若对象图可能成环，应在相应实现中加入循环检测或其他终止机制。
+
 父类型：
 
 - [List](./collection_package_interface.md#interface-listt)\<T>
@@ -7268,6 +7270,8 @@ public class HashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
 
 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 使用键的 [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) 接口中 `hashCode` 函数的返回值确定桶位置，不提供对抗性哈希碰撞防护。若大量键具有相同的哈希值，或经内部转换后低位高度集中并映射到同一桶，桶内条目采用链表存储并逐项比较；此时单次查找、插入或删除操作的最坏时间复杂度为 O(n)，连续执行 n 次此类操作的最坏时间复杂度为 O(n²)。对于取值可能来自外部输入的键，例如内置数值键，其 `hashCode` 结果也是确定性的，可被预测。处理此类不可信键时，不应将可预测的哈希分布作为安全边界；可以先对键进行带随机化或密钥化的转换，或评估使用 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) / [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 等不依赖哈希碰撞链的容器。
 
+[HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 在计算键的哈希值时会调用键实现的 [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) 接口中的 `hashCode` 函数，在判断键或值是否相等时会调用键或值实现的 [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) 接口中的 `==` 或 `!=` 运算，将键或值转换为字符串时会调用键或值实现的 [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) 接口中的 `toString` 函数。这些实现必须终止；循环引用可能导致栈溢出或无法结束。若对象图可能成环，应在相应实现中加入循环检测或其他终止机制。
+
 父类型：
 
 - [Map](collection_package_interface.md#interface-mapk-v)\<K, V>
@@ -11864,6 +11868,8 @@ public class HashSet<T> <: Set<T> where T <: Hashable & Equatable<T> {
 > [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) 是基于 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 实现的，因此 [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) 的容量、内存布局、时间性能等都和 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 相同。
 
 因此，[HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) 具有与 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 相同的碰撞退化行为：当大量元素具有相同的哈希值，或经内部转换后低位高度集中并映射到同一桶时，单次操作的最坏时间复杂度为 O(n)，连续执行 n 次此类操作的最坏时间复杂度为 O(n²)。
+
+[HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) 在计算元素的哈希值时会调用元素实现的 [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) 接口中的 `hashCode` 函数，在判断元素是否相等时会调用元素实现的 [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) 接口中的 `==` 或 `!=` 运算，将元素转换为字符串时会调用元素实现的 [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) 接口中的 `toString` 函数。这些实现必须终止；循环引用可能导致栈溢出或无法结束。若对象图可能成环，应在相应实现中加入循环检测或其他终止机制。
 
 父类型：
 
