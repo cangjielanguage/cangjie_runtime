@@ -224,10 +224,15 @@ public open class Tokens <: ToString & Iterable<Token> & ToBytes {
         }
     }
 
-    /** Convert Tokens to String. */
+    /**
+     * Convert Tokens to String.
+     *
+     * @throws IllegalMemoryException when the native byte buffer or the
+     * space-flag buffer cannot be allocated.
+     */
     public func toString(): String {
         // This API is just for pretty printing. Do not use this for production code.
-        // For example, prviously if we have a MULTILINE_RAW_STRING Token:  #"hello\123"# 
+        // For example, prviously if we have a MULTILINE_RAW_STRING Token:  #"hello\123"#
         // When we toSting that Token, we get: "hello\123", which is wrong, and will cause
         // a internal compiler error when lexing. I have fixed that in tokenToString function,
         // but still, be careful when you use this API.
@@ -236,39 +241,56 @@ public open class Tokens <: ToString & Iterable<Token> & ToBytes {
         } else if (size == 1) {
             return tokenToString(this[0])
         }
-        var tokBytes: CPointer<UInt8> = unsafePointerCastFromUint8Array((this).toBytes())
-        var spaceFlag: CPointer<Bool> = unsafe { LibC.malloc<Bool>(count: size) }
-        if (spaceFlag.isNull()) {
-            unsafe { LibC.free(tokBytes) }
-            throw IllegalMemoryException("Failed to allocate memory in 'Tokens.toString()'.")
-        }
-        unsafe { CJ_CheckAddSpace(tokBytes, spaceFlag) }
-        var toStr: String = ""
-        var indentStr = "    "
-        try {
-            var indent = 0;
-            for (loop in 0..this.size) {
-                if (this[loop].kind == TokenKind.RCURL && indent > 0) {
-                    indent = indent - 1
+        // Snapshot the tokens first: `Tokens` is mutable through `append`/`remove`,
+        // and every bound below must stay consistent with the snapshot, otherwise
+        // a concurrent resize would cause native out-of-bounds access (TOCTOU
+        // between snapshot and use). If a concurrent `remove` happens during the
+        // copy itself, `this[i]` throws and no native buffer below is ever reached.
+        return renderSnapshot(Array<Token>(size, {i => this[i]}))
+    }
+
+    /**
+     * Render an immutable token snapshot with the space flags computed by
+     * CJ_CheckAddSpace. The snapshot array fixes every bound, so concurrent
+     * mutation of the source Tokens can no longer desynchronize the native
+     * buffers. Both native buffers are bound as try-with-resources and
+     * released on every exit path, matching the pattern in diag_report.cj.
+     *
+     * @throws IllegalMemoryException when the native byte buffer or the
+     * space-flag buffer cannot be allocated.
+     */
+    private func renderSnapshot(snapshot: Array<Token>): String {
+        var rendered: String = ""
+        unsafe {
+            try (tokBytes = unsafePointerCastFromUint8Array(Tokens(snapshot).toBytes()).asResource(),
+                spaceFlag = LibC.malloc<Bool>(count: snapshot.size).asResource()) {
+                if (spaceFlag.value.isNull()) {
+                    throw IllegalMemoryException("Failed to allocate memory in 'Tokens.toString()'.")
                 }
-                // add indentation string
-                if (loop != 0 && this[loop - 1].kind == TokenKind.NL) {
-                    toStr = toStr + indentStr * indent
+                CJ_CheckAddSpace(tokBytes.value, spaceFlag.value)
+                var toStr: String = ""
+                var indent = 0 // cjlint-ignore !G.VAR.02 indent is the loop-carried brace-nesting depth; it must survive across iterations and cannot be declared inside the for body
+                for (loop in 0..snapshot.size) {
+                    if (snapshot[loop].kind == TokenKind.RCURL && indent > 0) {
+                        indent = indent - 1
+                    }
+                    // add indentation string
+                    if (loop != 0 && snapshot[loop - 1].kind == TokenKind.NL) {
+                        toStr = toStr + "    " * indent
+                    }
+                    if (snapshot[loop].kind == TokenKind.LCURL) {
+                        indent = indent + 1
+                    }
+                    toStr = toStr + tokenToString(snapshot[loop])
+                    // add space
+                    if (spaceFlag.value.read(loop)) {
+                        toStr = toStr + " "
+                    }
                 }
-                if (this[loop].kind == TokenKind.LCURL) {
-                    indent = indent + 1
-                }
-                toStr = toStr + tokenToString(this[loop])
-                // add space
-                if (unsafe { spaceFlag.read(loop) }) {
-                    toStr = toStr + " "
-                }
+                rendered = toStr
             }
-        } finally {
-            unsafe { LibC.free(tokBytes) }
-            unsafe { LibC.free(spaceFlag) }
         }
-        return toStr
+        return rendered
     }
 
     public func toBytes(): Array<UInt8> {
