@@ -6,12 +6,13 @@
 
 #include "GwpAsanInterface.h"
 
+#include <array>
 #include <climits>
+#include <mutex>
 #include <random>
 #include <set>
 
 #include "Base/Log.h"
-#include "Base/SpinLock.h"
 #include "Heap/Allocator/Allocator.h"
 #include "ObjectModel/MArray.inline.h"
 #include "Sanitizer/SanitizerCompilerCalls.h"
@@ -35,8 +36,21 @@ struct GwpAsanBorrowRecord {
     uint64_t refCount;
     bool sampled;
 };
-static std::map<void*, GwpAsanBorrowRecord>* g_canary;
-static SpinLock g_lock;
+constexpr size_t CANARY_SHARD_COUNT = 64;
+struct GwpAsanCanaryShard {
+    std::mutex lock;
+    std::map<void*, GwpAsanBorrowRecord> borrows;
+};
+struct GwpAsanCanaryTable {
+    std::array<GwpAsanCanaryShard, CANARY_SHARD_COUNT> shards;
+};
+static GwpAsanCanaryTable* g_canary;
+
+static GwpAsanCanaryShard& GetCanaryShard(GwpAsanCanaryTable* table, void* addr)
+{
+    const auto address = reinterpret_cast<uintptr_t>(addr);
+    return table->shards[(address >> 4) % CANARY_SHARD_COUNT];
+}
 
 static void PrintGwpAsanHelpMessage()
 {
@@ -85,7 +99,7 @@ void SetupGwpAsanAsNeeded()
 void OnHeapAllocated(void*, size_t)
 {
     if (UNLIKELY(g_gwpEnabled)) {
-        g_canary = new (std::nothrow) std::map<void*, GwpAsanBorrowRecord>();
+        g_canary = new (std::nothrow) GwpAsanCanaryTable();
         CHECK_DETAIL(g_canary != nullptr, "gwpasan metadata allocation failed.");
     }
 }
@@ -97,24 +111,30 @@ void OnHeapDeallocated(void*, size_t)
     }
 
     bool hasUnreleasedSampledArray = false;
-    if (!g_canary->empty()) {
-        for (const auto& array : *g_canary) {
+    GwpAsanCanaryTable* table = g_canary;
+    if (table == nullptr) {
+        return;
+    }
+    for (auto& shard : table->shards) {
+        shard.lock.lock();
+        for (const auto& array : shard.borrows) {
             if (array.second.sampled) {
                 Logger::GetLogger().FormatLog(RTLOG_FAIL, true, "Unreleased array: %p", array.first);
                 hasUnreleasedSampledArray = true;
             }
         }
+        shard.lock.unlock();
     }
 
     if (hasUnreleasedSampledArray) {
-        delete g_canary;
+        delete table;
         g_canary = nullptr;
 
         Logger::GetLogger().FormatLog(RTLOG_FATAL, true, "Detect un-released array");
         BUILTIN_UNREACHABLE();
     }
 
-    delete g_canary;
+    delete table;
     g_canary = nullptr;
 }
 
@@ -156,33 +176,39 @@ void* ArrayAcquireMemoryRegion(ArrayRef, void* addr, size_t size)
         return addr;
     }
 
-    g_lock.Lock();
-    auto canary = g_canary->find(addr);
-    if (canary != g_canary->end()) {
+    GwpAsanCanaryTable* table = g_canary;
+    // Region teardown clears the table. Late sanitizer callbacks must be benign.
+    if (table == nullptr) {
+        return addr;
+    }
+    GwpAsanCanaryShard& shard = GetCanaryShard(table, addr);
+    shard.lock.lock();
+    auto canary = shard.borrows.find(addr);
+    if (canary != shard.borrows.end()) {
         auto& record = canary->second;
         if (record.sampled) {
             CheckCanary(addr, size, record.size);
         }
         CHECK_DETAIL(record.refCount != static_cast<uint64_t>(-1), "array raw-data borrow count overflow");
         ++record.refCount;
-        g_lock.Unlock();
+        shard.lock.unlock();
         return addr;
     }
 
     // Select sampling once per active borrow epoch, not once per handle.
     bool sampled = g_counter.fetch_add(1) % g_samplingRate == 0;
-    (void)g_canary->emplace(addr, GwpAsanBorrowRecord { size, 1, sampled });
+    (void)shard.borrows.emplace(addr, GwpAsanBorrowRecord { size, 1, sampled });
     if (!sampled) {
-        g_lock.Unlock();
+        shard.lock.unlock();
         return addr;
     }
 
-    LOG(RTLOG_INFO, "Gwp-Asan acquires array [%p]. Current tracked array count: %zu", addr, g_canary->size());
+    LOG(RTLOG_INFO, "Gwp-Asan acquires array [%p].", addr);
 
     // array is aligned, no for tail canary
     auto remainSize = size - AlignDown(size, Allocator::ALLOC_ALIGN);
     if (remainSize == 0) {
-        g_lock.Unlock();
+        shard.lock.unlock();
         DLOG(SANITIZER, "gwpasan acquire array(%p): head canary: 0x%lx, tail canary: 0x0", addr, size);
         return addr;
     }
@@ -191,7 +217,7 @@ void* ArrayAcquireMemoryRegion(ArrayRef, void* addr, size_t size)
     auto padSize = static_cast<uint8_t>(Allocator::ALLOC_ALIGN - remainSize);
     CHECK_DETAIL(memset_s(reinterpret_cast<uint8_t*>(addr) + AlignDown(size, Allocator::ALLOC_ALIGN) + remainSize,
         padSize, padSize, padSize) == EOK, "array padding memset failed.");
-    g_lock.Unlock();
+    shard.lock.unlock();
     DLOG(SANITIZER, "gwpasan acquire array(%p): head canary: 0x%lx, tail canary: 0x%01x", addr, size, padSize);
     return addr;
 }
@@ -202,10 +228,15 @@ void* ArrayReleaseMemoryRegion(ArrayRef, void* addr, size_t size)
         return addr;
     }
 
-    g_lock.Lock();
-    auto canary = g_canary->find(addr);
-    if (LIKELY(canary == g_canary->end())) {
-        g_lock.Unlock();
+    GwpAsanCanaryTable* table = g_canary;
+    if (table == nullptr) {
+        return addr;
+    }
+    GwpAsanCanaryShard& shard = GetCanaryShard(table, addr);
+    shard.lock.lock();
+    auto canary = shard.borrows.find(addr);
+    if (LIKELY(canary == shard.borrows.end())) {
+        shard.lock.unlock();
         return addr;
     }
 
@@ -216,13 +247,12 @@ void* ArrayReleaseMemoryRegion(ArrayRef, void* addr, size_t size)
     CHECK_DETAIL(record.refCount > 0, "array raw-data borrow count underflow");
     bool sampled = record.sampled;
     if (--record.refCount == 0) {
-        g_canary->erase(canary);
+        shard.borrows.erase(canary);
         if (sampled) {
-            LOG(RTLOG_INFO, "Gwp-Asan releases array [%p]. Current tracked array count: %zu", addr,
-                g_canary->size());
+            LOG(RTLOG_INFO, "Gwp-Asan releases array [%p].", addr);
         }
     }
-    g_lock.Unlock();
+    shard.lock.unlock();
 #if defined(MRT_DEBUG) && (MRT_DEBUG == 1)
     auto remainSize = size - AlignDown(size, Allocator::ALLOC_ALIGN);
     uint8_t padSize = remainSize == 0 ? 0 : static_cast<uint8_t>(Allocator::ALLOC_ALIGN - remainSize);
