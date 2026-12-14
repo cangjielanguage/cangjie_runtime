@@ -1189,6 +1189,7 @@ public class ConcurrentHashMap<K, V> <: ConcurrentMap<K, V> & Collection<(K, V)>
         if (!curHNodeVersion.compareAndSwap(curHT.version, newVersion)) {
             return // There exists a thread allocating new hashtable, returns
         }
+        var idleSpins = 0 // cjlint-ignore !G.VAR.02
         while (curHT.migratedIndex.load() < concurrencyLevel) {
             /* A stripe migration failed mid-transfer and its claim was
              * consumed: migratedIndex can never reach concurrencyLevel.
@@ -1219,6 +1220,17 @@ public class ConcurrentHashMap<K, V> <: ConcurrentMap<K, V> & Collection<(K, V)>
             if (curHT.migratedIndex.load() < 0) {
                 curHNodeVersion.compareAndSwap(newVersion, curHT.version)
                 return
+            }
+            idleSpins++
+            /* The elected resize publisher spins this many iterations before it
+             * parks on the timer. This is a spin COUNT, not a duration: in this
+             * runtime any positive sleep blocks for about one 10 ms scheduler
+             * tick (schmon CYCLE_TIME). */
+            const RESIZE_WAIT_SPIN_LIMIT: Int64 = 1024
+            if (idleSpins > RESIZE_WAIT_SPIN_LIMIT) {
+                /* Do not burn a core while a stripe claimant is stalled (a slow
+                 * entryView callback holds the stripe mutex): park instead. */
+                sleep(Duration.millisecond) // one scheduler tick, ~10 ms
             }
         }
         /* Publish in the original order (detach the fallback chain first,
