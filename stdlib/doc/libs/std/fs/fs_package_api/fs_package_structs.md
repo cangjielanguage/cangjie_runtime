@@ -1768,6 +1768,19 @@ public prop parent: Path
 - 对于路径 "\\\\?\\UNC\\Server\\Share\\xx\\yy"，此属性返回 Path("\\\\?\\UNC\\Server\\Share\\xx")；
 - 对于路径 "\\\\?\\c:\\xx\\yy"，此属性返回 Path("\\\\?\\c:\\xx")。
 
+> **注意：**
+>
+> - 根路径或 UNC 根可能返回自身（`parent` 与当前路径相同），逐级向上会原地踏步。
+>   Windows 上对于路径 "//a/b"，此属性仍返回 Path("//a/b")；对于路径 "\\\\a\\b"，
+>   仍返回 Path("\\\\a\\b")；Linux 上 "//a/b" 能正常收缩到 "/"。UNC 根自反为
+>   Windows 专属行为，仅以 `p != root` 等条件逐级向上遍历可能死循环。
+> - 相对路径走到顶时返回空 [Path](./fs_package_structs.md#struct-path) 实例（Path("")），
+>   如对于路径 "a/b" 连续取两次 `parent`、对于路径 "./" 取一次 `parent`；再访问该空实例的
+>   `parent`、`fileName` 等属性会抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)
+>   （`Invalid argument 'path': cannot be empty.`），两平台均如此。
+> - 向上遍历前应检测父路径是否与当前路径相同（自反），或先判 `isEmpty()`，避免死循环
+>   与异常。以上为当前实现的已知限制，尚未修复，不保证稳定的终止形态。
+
 类型：[Path](fs_package_structs.md#struct-path)
 
 异常：

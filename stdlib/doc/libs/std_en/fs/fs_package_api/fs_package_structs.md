@@ -947,6 +947,23 @@ Windows-specific examples:
 - For path "\\\\?\\UNC\\Server\\Share\\xx\\yy", returns Path("\\\\?\\UNC\\Server\\Share\\xx");
 - For path "\\\\?\\c:\\xx\\yy", returns Path("\\\\?\\c:\\xx").
 
+> **Note:**
+>
+> - A root or UNC root may return itself (`parent` equals the current path), so walking
+>   upward stalls in place. On Windows, for path "//a/b" this property still returns
+>   Path("//a/b"); for path "\\\\a\\b" it still returns Path("\\\\a\\b"). On Linux,
+>   "//a/b" shrinks normally to "/". UNC-root reflexivity is Windows-specific; traversing
+>   upward with only a condition such as `p != root` may loop forever.
+> - When a relative path reaches the top, it returns an empty [Path](./fs_package_structs.md#struct-path)
+>   instance (Path("")), e.g. taking `parent` twice on "a/b" or once on "./"; accessing
+>   `parent`, `fileName`, etc. on that empty instance throws
+>   [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)
+>   (`Invalid argument 'path': cannot be empty.`). This happens on both platforms.
+> - Before walking upward, check whether the parent equals the current path (reflexive),
+>   or test `isEmpty()` first, to avoid infinite loops and exceptions. These are known
+>   limitations of the current implementation, not yet fixed; no stable terminal form is
+>   guaranteed.
+
 Type: [Path](fs_package_structs.md#struct-path)
 
 Exceptions:
