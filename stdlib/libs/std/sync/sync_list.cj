@@ -66,10 +66,10 @@ class NotifyOnce {
         }
 
         // Measure the total wait from one monotonic start time.
-        let startTime = MonoTime.now()
+        let startTime = MonoTime.now() // cjlint-ignore !G.VAR.02 opens the timeout budget
         synchronized(m) {
             while (!notified) {
-                let restOfTimeout = timeout - (MonoTime.now() - startTime)
+                let restOfTimeout = timeout - (MonoTime.now() - startTime) // cjlint-ignore !G.VAR.02 per iteration
                 if (restOfTimeout <= Duration.Zero) {
                     abandoned = true
                     break
