@@ -677,6 +677,34 @@ static bool IsVariantSubType(TypeInfo* source, TypeInfo* target)
     return source->IsSubType(target);
 }
 
+static bool IsFunctionSubType(TypeInfo* source, TypeInfo* target)
+{
+    // A closure instance stores its function type in its super type.
+    TypeInfo* sourceFunc = source->IsFunc() ? source : source->GetSuperTypeInfo();
+    if (sourceFunc == nullptr || !sourceFunc->IsFunc()) {
+        return false;
+    }
+    // The first type argument of the function type holds the signature.
+    TypeInfo* sourceSignature = sourceFunc->GetTypeArgs()[0];
+    TypeInfo* targetSignature = target->GetTypeArgs()[0];
+    U16 typeArgNum = sourceSignature->GetTypeArgNum();
+    if (typeArgNum != targetSignature->GetTypeArgNum()) {
+        return false;
+    }
+    // The return type is covariant, and the parameters are contravariant.
+    constexpr U16 returnTypeIdx = 0;
+    if (!IsVariantSubType(sourceSignature->GetTypeArgs()[returnTypeIdx],
+                          targetSignature->GetTypeArgs()[returnTypeIdx])) {
+        return false;
+    }
+    for (U16 idx = returnTypeIdx + 1; idx < typeArgNum; ++idx) {
+        if (!IsVariantSubType(targetSignature->GetTypeArgs()[idx], sourceSignature->GetTypeArgs()[idx])) {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool TypeInfo::IsSubType(TypeInfo* typeInfo)
 {
     if (GetUUID() == typeInfo->GetUUID()) {
@@ -693,33 +721,7 @@ bool TypeInfo::IsSubType(TypeInfo* typeInfo)
         }
         return true;
     } else if (typeInfo->IsFunc()) {
-        // A closure instance stores its function type in its super type.
-        TypeInfo* sourceFunc = IsFunc() ? this : GetSuperTypeInfo();
-        if (sourceFunc == nullptr || !sourceFunc->IsFunc()) {
-            return false;
-        }
-        // The first type argument of the function type holds the signature.
-        TypeInfo* thisFuncType = sourceFunc->GetTypeArgs()[0];
-        TypeInfo* thatFuncType = typeInfo->GetTypeArgs()[0];
-        // In addition, it is necessary to have the same number of TypeArgNum.
-        U16 typeArgNum = thisFuncType->GetTypeArgNum();
-        if (typeArgNum != thatFuncType->GetTypeArgNum()) {
-            return false;
-        }
-        // Note: the first TypeArg is the return value type.
-        constexpr U16 returnTypeIdx = 0;
-        // The parameter type of a function is contra-variant, and the return type of a function is covariant.
-        // Assume that the type of the f1 function is S1 -> T1 and the type of the f2 function is S2 -> T2,
-        // f1 is a subtype of f2 if S2 <: S1 and T1 <: T2.
-        if (!IsVariantSubType(thisFuncType->GetTypeArgs()[returnTypeIdx], thatFuncType->GetTypeArgs()[returnTypeIdx])) {
-            return false;
-        }
-        for (U16 idx = returnTypeIdx + 1; idx < typeArgNum; ++idx) {
-            if (!IsVariantSubType(thatFuncType->GetTypeArgs()[idx], thisFuncType->GetTypeArgs()[idx])) {
-                return false;
-            }
-        }
-        return true;
+        return IsFunctionSubType(this, typeInfo);
     } else if (IsClass() && typeInfo->IsClass()) {
         TypeInfo* super = GetSuperTypeInfo();
         // closure instance's super class store the func type,

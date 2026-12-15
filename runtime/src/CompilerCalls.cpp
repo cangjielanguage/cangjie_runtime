@@ -1894,7 +1894,8 @@ static bool IsTupleTypeOf(ObjectPtr obj, TypeInfo* typeInfo, TypeInfo* targetTyp
         U32 offset = ti->GetFieldOffset(idx) + base;
         ObjectPtr curObj = nullptr;
         if (fieldTargetTI->IsRef()) {
-            if (!fieldTypeInfo->IsClass() && !fieldTypeInfo->IsInterface()) {
+            if (!fieldTypeInfo->IsClass() && !fieldTypeInfo->IsInterface() &&
+                !(fieldTypeInfo->IsFunc() && fieldTargetTI->IsFunc())) {
                 return false;
             }
             // obj may point to unboxed or nested tuple data, without an object
