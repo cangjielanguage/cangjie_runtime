@@ -413,9 +413,9 @@ TypeInfo* TypeInfoManager::GetOrCreateTypeInfo(TypeTemplate* tt, U32 argSize, Ty
 
 void TypeInfoManager::CreatedTypeInfoImpl(GenericTiDesc* &tiDesc, TypeTemplate* tt, U32 argSize, TypeInfo* args[])
 {
-    // These types store argSize in TypeInfo::typeArgsNum (I8); tuple, function,
+    // These types store argSize in TypeInfo::typeArgsNum (U8); tuple, function,
     // and raw array types also store it in fieldNum (U16).
-    constexpr U32 maxTypeArgNum = static_cast<U32>(std::numeric_limits<I8>::max());
+    constexpr U32 maxTypeArgNum = static_cast<U32>(std::numeric_limits<U8>::max());
     if (tt->IsCFunc() || tt->IsTuple() || tt->IsFunc() || tt->IsRawArray()) {
         CHECK_DETAIL(argSize <= maxTypeArgNum,
                      "type argument count %u exceeds TypeInfo typeArgsNum limit", argSize);
@@ -455,7 +455,7 @@ void TypeInfoManager::CreatedTypeInfoImpl(GenericTiDesc* &tiDesc, TypeTemplate* 
     newTypeInfo->SetFieldNum(fieldNum);
     CHECK_DETAIL(typeArgNum <= maxTypeArgNum,
                  "type argument count %u exceeds TypeInfo typeArgsNum limit", typeArgNum);
-    newTypeInfo->SetTypeArgNum(static_cast<I8>(typeArgNum));
+    newTypeInfo->SetTypeArgNum(static_cast<U8>(typeArgNum));
     if (tt->IsArrayType() || tt->IsCPointer()) {
         // args stores the component typeInfo of the array or cpointer.
         TypeInfo* componentTypeTi = args[0];

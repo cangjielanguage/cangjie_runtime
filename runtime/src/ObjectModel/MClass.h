@@ -674,7 +674,7 @@ public:
     void SetType(I8 kindType) { this->type = kindType; }
     void SetFlag(I8 f) { this->flag = f; }
     void SetFieldNum(U16 num) { this->fieldNum = num; }
-    void SetTypeArgNum(I8 num) { this->typeArgsNum = num; }
+    void SetTypeArgNum(U8 num) { this->typeArgsNum = num; }
     void SetUUID(U32 id) { this->uuid = id; }
     void SetMTableDesc(MTableDesc* desc);
     void SetGenericArgs(TypeInfo** args) { this->typeArgs = args; }
@@ -750,7 +750,7 @@ private:
     GCTib gctib;
     U32 uuid;
     U8 align;
-    I8 typeArgsNum;
+    U8 typeArgsNum;
     // During initialization, it indicates the number of valid classes in the virtual table. During running, it is
     // updated to calculate the start position of the interface extensiondef search.
     // INVALID_INHERIT_NUM: invalid value.

@@ -44,7 +44,7 @@ struct TYPE_INFO_ATTRS DYN_TypeInfo {
     union DYN_GCTib gctib;
     uint32_t uuid;
     uint8_t align;
-    int8_t typeArgsNum;
+    uint8_t typeArgsNum;
     uint16_t validInheritNum;
     uint32_t* fieldOffsets;
     DYN_FuncPtr finalizerMethod;
