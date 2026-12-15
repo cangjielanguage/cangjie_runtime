@@ -1636,7 +1636,7 @@ width: 5, height: 10
 public func readln(): String
 ```
 
-Function: Accepts console input until encountering a newline or EOF. If EOF is reached and some content has been received, the received content is returned; if EOF is reached while standard input has no content at all, an exception is thrown.
+Function: Accepts console input until encountering a newline or EOF. Standard input is strictly decoded as UTF-8. If EOF is reached and some content has been received, the received content is returned; if EOF is reached while standard input has no content at all, an exception is thrown.
 
 Returns:
 
@@ -1645,6 +1645,7 @@ Returns:
 Exceptions:
 
 - [IllegalStateException](core_package_exceptions.md#class-illegalstateexception) - Thrown when EOF is reached while standard input has no content at all, or when an I/O error occurs while reading from the console.
+- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - Thrown when the byte sequence in standard input is not valid UTF-8 encoding.
 
 Example:
 
