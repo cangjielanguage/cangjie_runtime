@@ -209,18 +209,18 @@ public class UnixDatagramSocket <: DatagramSocket {
      * Send a message with the specified payload to the peer with preconfigured address.
      * This only works if address has been specified using `connect() ` otherwise will fail immediately.
      *
-     * In other aspects, it works the same as regular `sendTo(recipient,payload).
+     * The payload is sent with the unaddressed write, so the kernel delivers
+     * it strictly to the peer pinned by `connect()`. Re-resolving the stored
+     * remote path on every send would silently retarget the datagram to
+     * whatever socket re-binds that path after the original peer endpoint is
+     * unlinked (peer path hijack).
      *
      * @throws SocketException if the payload size exceeds the capacity (65536 bytes) of the
      *     internal send buffer for a single datagram send.
      */
     public func send(payload: Array<Byte>): Unit {
         checkDatagramSingleSendSize(payload.size, Int64(SOCK_WRITE_BUFFER_SIZE))
-        if (OS == "macOS") {
-            impl.write(payload)
-        } else {
-            sendTo(impl.remoteAddress ?? SocketException.notYetConnected(), payload)
-        }
+        impl.write(payload)
     }
 
     /**
