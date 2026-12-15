@@ -209,11 +209,33 @@ Parameters:
 
 Returns:
 
-- [Decimal](math_numeric_package_structs.md#struct-decimal) - Returns a new [Decimal](math_numeric_package_structs.md#struct-decimal) object resulting from the rounding operation.
+- [Decimal](math_numeric_package_structs.md#struct-decimal) - Returns a new [Decimal](math_numeric_package_structs.md#struct-decimal) object resulting from the rounding operation. The value is the input rounded to the adjacent integer. When the rounding carries into an extra digit (e.g. 9.9 rounds to 10), the result may be represented in a normalized form with a negative scale (for example, value=1, scale=-1, which represents 10). Call reScale(0) on the result if a scale-0 representation is required.
 
 Exceptions:
 
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the scale value of the rounding result overflows.
+
+Example:
+<!-- verify -->
+```cangjie
+import std.math.numeric.*
+
+main() {
+    // A rounding carry may produce a negative-scale representation,
+    // e.g. round(9.9) yields value=1, scale=-1, which represents 10.
+    let d: Decimal = Decimal.parse("9.9")
+    let rounded = round(d)
+    println("val=${rounded.value}, scale=${rounded.scale}, sci=${rounded.toSciString()}")
+    println("scale-0 form: ${rounded.reScale(0)}")
+}
+```
+
+Execution Result:
+
+```text
+val=1, scale=-1, sci=1E1
+scale-0 form: 10
+```
 
 ## func sqrt(BigInt)
 
