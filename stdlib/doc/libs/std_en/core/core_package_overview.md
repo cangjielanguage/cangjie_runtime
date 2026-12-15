@@ -95,6 +95,7 @@ It includes built-in types (signed integers, unsigned integers, floating-point n
 | [Unit](./core_package_api/core_package_intrinsics.md#unit) | Represents the type of expressions in Cangjie that care only about side effects, not values. |
 | [CPointer\<T>](./core_package_api/core_package_intrinsics.md#cpointert) | Represents a pointer to a `T`-type instance, used in scenarios involving C language interoperability, corresponding to `T*` in C. |
 | [CString](./core_package_api/core_package_intrinsics.md#cstring) | Represents a C-style string, used in scenarios involving C language interoperability. |
+| [CFunc\<T>](./core_package_api/core_package_intrinsics.md#cfunct) | Represents a C function pointer type, used in scenarios involving C language interoperability. |
 
 ### Interfaces
 
