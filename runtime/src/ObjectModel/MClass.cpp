@@ -693,16 +693,13 @@ bool TypeInfo::IsSubType(TypeInfo* typeInfo)
         }
         return true;
     } else if (typeInfo->IsFunc()) {
-        // The function type information is stored in the `SuperClass` of the closure instance.
-        // Therefore, having SuperClass and SuperClass->IsFunc are prerequisites for the instance
-        // to be of the function type.
-        auto super = this->GetSuperTypeInfo();
-        if (!super || !super->IsFunc()) {
+        // A closure instance stores its function type in its super type.
+        TypeInfo* sourceFunc = IsFunc() ? this : GetSuperTypeInfo();
+        if (sourceFunc == nullptr || !sourceFunc->IsFunc()) {
             return false;
         }
-        // Now, `super` and `typeInfo` both are Closure type.
-        // Get function type from Closure type, i.e., typeArgs[0]:
-        TypeInfo* thisFuncType = super->GetTypeArgs()[0];
+        // The first type argument of the function type holds the signature.
+        TypeInfo* thisFuncType = sourceFunc->GetTypeArgs()[0];
         TypeInfo* thatFuncType = typeInfo->GetTypeArgs()[0];
         // In addition, it is necessary to have the same number of TypeArgNum.
         U16 typeArgNum = thisFuncType->GetTypeArgNum();
