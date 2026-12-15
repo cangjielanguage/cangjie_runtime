@@ -3962,6 +3962,10 @@ public mut prop readTimeout: ?Duration
 
 功能：获取或设置当前 [RawSocket](net_package_classes.md#class-rawsocket) 实例的读超时时间。
 
+> **注意：**
+>
+> 超时时间表示单次读操作允许使用的总时长上限：数据未就绪时读操作分次等待，总耗时不会超过该超时时间。超时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) 后，应关闭当前连接并重新建连，不应继续在同一连接上读取。`None` 表示无限等待。
+
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
 异常：
@@ -4143,6 +4147,12 @@ public mut prop writeTimeout: ?Duration
 ```
 
 功能：获取或设置当前 [RawSocket](net_package_classes.md#class-rawsocket) 实例的写入超时时间。
+
+> **注意：**
+>
+> 超时时间表示单次写操作允许使用的总时长上限：写操作因对端未就绪而多次等待时，每次等待只使用剩余时间，等待总耗时不会超过该超时时间；若每次非阻塞尝试均能写入数据而无需等待，操作不受该超时时间约束，实际总耗时取决于数据量与对端接收速率；Windows 平台的 `send` 为缓冲写路径，即使每次写入均无需等待，操作总耗时达到该超时时间也会中止并抛出超时异常。超时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) 时可能已发送部分数据，应关闭当前连接并重新建连，不应继续在同一连接上写入。设置为 `Duration.Zero` 表示零超时：不等待，每次执行一次非阻塞发送尝试，有进展则继续下一次尝试，无法推进时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception)，此时总发送时长不受该超时时间约束。`None` 表示无限等待。
+>
+> Windows 平台的 sendTo 暂未生效该超时时间。
 
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -6502,6 +6512,10 @@ public override mut prop readTimeout: ?Duration
 
 如果设置的时间过小将会设置为最小时钟周期值；过大时将设置为最大超时时间（2<sup>63</sup>-1 纳秒）；默认值为 `None`。
 
+> **注意：**
+>
+> 超时时间表示单次读操作允许使用的总时长上限：数据未就绪时读操作分次等待，总耗时不会超过该超时时间。超时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) 后，应关闭当前连接并重新建连，不应继续在同一连接上读取。`None` 表示无限等待。
+
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
 异常：
@@ -6684,6 +6698,10 @@ public override mut prop writeTimeout: ?Duration
 功能：设置和读取写操作超时时间。
 
 如果设置的时间过小将会设置为最小时钟周期值；过大时将设置为最大超时时间（2<sup>63</sup>-1 纳秒）；默认值为 `None`。
+
+> **注意：**
+>
+> 超时时间表示单次写操作允许使用的总时长上限：写操作因对端未就绪而多次等待时，每次等待只使用剩余时间，等待总耗时不会超过该超时时间；若每次非阻塞尝试均能写入数据而无需等待，操作不受该超时时间约束，实际总耗时取决于数据量与对端接收速率；Windows 平台的写路径为缓冲写实现，即使每次写入均无需等待，操作总耗时达到该超时时间也会中止并抛出超时异常。超时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) 时可能已发送部分数据，应关闭当前连接并重新建连，不应继续在同一连接上写入。设置为 `Duration.Zero` 表示零超时：不等待，每次执行一次非阻塞发送尝试，有进展则继续下一次尝试，无法推进时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception)，此时总发送时长不受该超时时间约束。`None` 表示无限等待。
 
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -7766,6 +7784,12 @@ public override mut prop receiveTimeout: ?Duration
 
 如果设置的时间过小将会设置为最小时钟周期值；过大时将设置为最大超时时间（2<sup>63</sup>-1 纳秒）；默认值为 `None`。
 
+> **注意：**
+>
+> 超时时间表示单次读操作每次底层等待的超时上限：数据未就绪时，底层等待复用该相对超时值，读操作总耗时可能超过该超时时间。超时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) 时本次数据未读取。`None` 表示无限等待。
+>
+> 受当前底层实现限制，读路径实际总耗时可能超过该超时时间。
+
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
 异常：
@@ -8003,6 +8027,12 @@ public override mut prop sendTimeout: ?Duration
 功能：设置和读取 `send/sendTo` 操作超时时间。
 
 如果设置的时间过小将会设置为最小时钟周期值；过大时将设置为最大超时时间（2<sup>63</sup>-1 纳秒）；默认值为 `None`。
+
+> **注意：**
+>
+> 超时时间表示单次写操作的总时长预算：对端未就绪时，写操作在剩余预算内逐次尝试底层发送，预算耗尽即中止并抛出超时异常；macOS 平台下的写路径为缓冲写实现，即使每次写入均无需等待，操作总耗时达到该超时时间也会中止并抛出超时异常。超时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) 时本次数据未发出。设置为 `Duration.Zero` 表示零超时：不等待，每次执行一次非阻塞发送尝试，有进展则继续下一次尝试，无法推进时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception)，此时总发送时长不受该超时时间约束。`None` 表示无限等待。
+>
+> 受当前底层实现限制，该超时时间按实际发送路径分别生效：`sendTo`（各平台）底层直接调用无超时参数的发送接口，该超时时间完全不生效；Linux/Windows 平台下 `send` 内部委托 `sendTo` 发送，同样完全不生效，对端未就绪时可能长时间等待而不抛出超时异常；macOS 平台下 `send` 走写路径，受底层等待循环残留影响，单次 `send` 调用实际总耗时仍可能超过该超时时间。
 
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -9233,6 +9263,10 @@ public override mut prop receiveTimeout: ?Duration
 
 如果设置的时间过小将会设置为最小时钟周期值；过大时将设置为最大超时时间（2<sup>63</sup>-1 纳秒）；默认值为 `None`。
 
+超时时间表示单次读操作每次底层等待的超时上限：数据未就绪时，底层等待复用该相对超时值，读操作总耗时可能超过该超时时间。超时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) 时本次数据未读取。`None` 表示无限等待。
+
+受当前底层实现限制，读路径实际总耗时可能超过该超时时间。
+
 > **注意：**
 >
 > 不支持平台：Windows。
@@ -9403,6 +9437,10 @@ public override mut prop sendTimeout: ?Duration
 > **注意：**
 >
 > 不支持平台：Windows。
+>
+> 超时时间表示单次写操作的总时长预算：对端未就绪时，写操作在剩余预算内逐次尝试底层发送，预算耗尽即中止并抛出超时异常；macOS 平台下的写路径为缓冲写实现，即使每次写入均无需等待，操作总耗时达到该超时时间也会中止并抛出超时异常。超时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) 时本次数据未发出。设置为 `Duration.Zero` 表示零超时：不等待，每次执行一次非阻塞发送尝试，有进展则继续下一次尝试，无法推进时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception)，此时总发送时长不受该超时时间约束。`None` 表示无限等待。
+>
+> 受当前底层实现限制，该超时时间按实际发送路径分别生效：`sendTo`（各平台）底层直接调用无超时参数的发送接口，该超时时间完全不生效；非 macOS 平台下 `send` 内部委托 `sendTo` 发送，同样完全不生效，对端未就绪时可能长时间等待而不抛出超时异常；macOS 平台下 `send` 走写路径，受底层等待循环残留影响，单次 `send` 调用实际总耗时仍可能超过该超时时间。
 
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -11975,6 +12013,10 @@ public override mut prop readTimeout: ?Duration
 > **注意：**
 >
 > 不支持平台：Windows。
+>
+> 超时时间表示单次读操作每次底层等待的超时上限：数据未就绪时，底层等待复用该相对超时值，读操作总耗时可能超过该超时时间。超时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) 后，应关闭当前连接并重新建连，不应继续在同一连接上读取。`None` 表示无限等待。
+>
+> 受当前底层实现限制，读路径实际总耗时可能超过该超时时间。
 
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -12193,6 +12235,10 @@ public override mut prop writeTimeout: ?Duration
 > **注意：**
 >
 > 不支持平台：Windows。
+>
+> 超时时间表示单次写操作的总时长预算：对端未就绪时，写操作在剩余预算内逐次尝试底层发送，预算耗尽即中止并抛出超时异常；写路径为缓冲写实现，即使每次写入均无需等待，操作总耗时达到该超时时间也会中止并抛出超时异常。超时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) 时可能已发送部分数据，应关闭当前连接并重新建连，不应继续在同一连接上写入。设置为 `Duration.Zero` 表示零超时：不等待，每次执行一次非阻塞发送尝试，有进展则继续下一次尝试，无法推进时抛出 [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception)，此时总发送时长不受该超时时间约束。`None` 表示无限等待。
+>
+> 受当前底层实现限制，写路径实际总耗时可能超过该超时时间。
 
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
