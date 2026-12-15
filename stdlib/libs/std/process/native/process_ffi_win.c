@@ -160,11 +160,50 @@ extern DWORD CJ_OS_GetCurrentPid(void)
 
 static char* GetErrMessage(int32_t errCode)
 {
+    // Two-pass formatting that preserves the legacy output exactly while preventing the
+    // legacy crash, without SEH (the MinGW GCC build does not support __try/__except):
+    //   Pass 1 (safe probe): FORMAT_MESSAGE_IGNORE_INSERTS never reads the NULL argument
+    //   list, so it cannot crash; it returns the raw message template. A template that
+    //   contains an insert sequence ('%' followed by a digit, e.g. ERROR_BAD_EXE_FORMAT's
+    //   "%1") makes the legacy call form (pass 2, no IGNORE_INSERTS, NULL arguments)
+    //   dereference NULL and crash on mainstream Windows; for those codes return NULL —
+    //   the same observable result as an ordinary formatting failure, so no new text is
+    //   ever produced. "%%" is an escaped percent and consumes no argument; a '%' not
+    //   followed by a digit cannot consume an argument either.
+    //   Pass 2: templates without insert sequences cannot crash, so making the legacy call
+    //   verbatim reproduces the legacy text byte-for-byte.
+    WCHAR* probe = (WCHAR*)calloc(BUF_LEN, sizeof(WCHAR));
+    if (probe == NULL) {
+        return NULL;
+    }
+    if (FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, errCode,
+        MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), probe, BUF_LEN, NULL) == 0) {
+        // Formatting fails for this code in the legacy call as well.
+        free(probe);
+        return NULL;
+    }
+    bool hasInsert = false;
+    for (DWORD i = 0; probe[i] != L'\0'; i++) {
+        if (probe[i] == L'%') {
+            WCHAR next = probe[i + 1];
+            if (next >= L'1' && next <= L'9') {
+                hasInsert = true;
+                break;
+            }
+            if (next == L'%') {
+                i++; // "%%" is an escaped percent, consumes no argument
+            }
+        }
+    }
+    free(probe);
+    if (hasInsert) {
+        return NULL;
+    }
+
     WCHAR* errMsg = (WCHAR*)calloc(BUF_LEN, sizeof(WCHAR));
     if (errMsg == NULL) {
         return NULL;
     }
-
     if (FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM, NULL, errCode,
         MAKELANGID(LANG_ENGLISH, SUBLANG_DEFAULT), errMsg, BUF_LEN, NULL) == 0) {
         free(errMsg);
@@ -201,42 +240,122 @@ static wchar_t* Environment2Widechar(char* environment)
     return environmentW;
 }
 
+static HANDLE StartInfoStd(ProcessStartInfo* info, int32_t stdIndex)
+{
+    switch (stdIndex) {
+        case STDIN:
+            return info->stdIn;
+        case STDOUT:
+            return info->stdOut;
+        default:
+            return info->stdErr;
+    }
+}
+
 static bool InitHandle(ProcessStartInfo* info, HANDLE stdIOE[STD_COUNT][WR_COUNT], HANDLE pipe[STD_COUNT][WR_COUNT])
 {
     if (info->stdIn == NULL) {
         if (CreatePipe(&stdIOE[STDIN][READ], &stdIOE[STDIN][WRITE], NULL, 0) == 0) {
+            stdIOE[STDIN][READ] = NULL;
+            stdIOE[STDIN][WRITE] = NULL;
             return false;
         }
         pipe[STDIN][READ] = stdIOE[STDIN][READ];
         pipe[STDIN][WRITE] = stdIOE[STDIN][WRITE];
+        // Marking these per-launch ends inheritable touches no shared handle, so the
+        // shared-flag race of the previous design cannot recur. Note: with bInheritHandles=TRUE
+        // other inheritable handles of the parent (including these fresh ends during a
+        // concurrent launch's window) can still reach children; a handle whitelist
+        // (PROC_THREAD_ATTRIBUTE_HANDLE_LIST) is tracked as a follow-up in issue #1567.
+        if (SetHandleInformation(stdIOE[STDIN][READ], HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT) == 0) {
+            return false;
+        }
+    } else {
+        // Duplicate the caller's handle into a one-shot inheritable copy instead of
+        // flipping HANDLE_FLAG_INHERIT on the shared original: the original handle is
+        // never modified, so concurrent launches cannot race over its inherit flag,
+        // and no inherit flag leaks into unrelated future child processes.
+        HANDLE src = info->stdIn;
+        // STDIN is the first stream: nothing earlier to share a duplicate with.
+        HANDLE dup = NULL;
+        if (DuplicateHandle(GetCurrentProcess(), src, GetCurrentProcess(), &dup, 0, TRUE,
+            DUPLICATE_SAME_ACCESS) == 0) {
+            stdIOE[STDIN][READ] = NULL;
+            stdIOE[STDIN][WRITE] = NULL;
+            return false;
+        }
+        stdIOE[STDIN][READ] = dup;
+        stdIOE[STDIN][WRITE] = dup;
     }
 
     if (info->stdOut == NULL) {
         if (CreatePipe(&stdIOE[STDOUT][READ], &stdIOE[STDOUT][WRITE], NULL, 0) == 0) {
+            stdIOE[STDOUT][READ] = NULL;
+            stdIOE[STDOUT][WRITE] = NULL;
             return false;
         }
         pipe[STDOUT][READ] = stdIOE[STDOUT][READ];
         pipe[STDOUT][WRITE] = stdIOE[STDOUT][WRITE];
+        if (SetHandleInformation(stdIOE[STDOUT][WRITE], HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT) == 0) {
+            return false;
+        }
+    } else {
+        HANDLE src = info->stdOut;
+        HANDLE dup = NULL;
+        // Same caller handle already duplicated for an earlier stream: share that one
+        // duplicate so every stream receives the identical handle value, matching the
+        // previous single-handle behavior (e.g. one File for both stdout and stderr).
+        for (int32_t prev = 0; prev < 1; prev++) {
+            if (StartInfoStd(info, prev) == src && stdIOE[prev][READ] != NULL) {
+                dup = stdIOE[prev][READ];
+                break;
+            }
+        }
+        if (dup == NULL) {
+            if (DuplicateHandle(GetCurrentProcess(), src, GetCurrentProcess(), &dup, 0, TRUE,
+                DUPLICATE_SAME_ACCESS) == 0) {
+                stdIOE[STDOUT][READ] = NULL;
+                stdIOE[STDOUT][WRITE] = NULL;
+                return false;
+            }
+        }
+        stdIOE[STDOUT][READ] = dup;
+        stdIOE[STDOUT][WRITE] = dup;
     }
 
     if (info->stdErr == NULL) {
         if (CreatePipe(&stdIOE[STDERR][READ], &stdIOE[STDERR][WRITE], NULL, 0) == 0) {
+            stdIOE[STDERR][READ] = NULL;
+            stdIOE[STDERR][WRITE] = NULL;
             return false;
         }
         pipe[STDERR][READ] = stdIOE[STDERR][READ];
         pipe[STDERR][WRITE] = stdIOE[STDERR][WRITE];
-    }
-
-    if (SetHandleInformation(stdIOE[STDIN][READ], HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT) == 0) {
-        return false;
-    }
-
-    if (SetHandleInformation(stdIOE[STDOUT][WRITE], HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT) == 0) {
-        return false;
-    }
-
-    if (SetHandleInformation(stdIOE[STDERR][WRITE], HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT) == 0) {
-        return false;
+        if (SetHandleInformation(stdIOE[STDERR][WRITE], HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT) == 0) {
+            return false;
+        }
+    } else {
+        HANDLE src = info->stdErr;
+        HANDLE dup = NULL;
+        // Same caller handle already duplicated for an earlier stream: share that one
+        // duplicate so every stream receives the identical handle value, matching the
+        // previous single-handle behavior (e.g. one File for both stdout and stderr).
+        for (int32_t prev = 0; prev < 2; prev++) {
+            if (StartInfoStd(info, prev) == src && stdIOE[prev][READ] != NULL) {
+                dup = stdIOE[prev][READ];
+                break;
+            }
+        }
+        if (dup == NULL) {
+            if (DuplicateHandle(GetCurrentProcess(), src, GetCurrentProcess(), &dup, 0, TRUE,
+                DUPLICATE_SAME_ACCESS) == 0) {
+                stdIOE[STDERR][READ] = NULL;
+                stdIOE[STDERR][WRITE] = NULL;
+                return false;
+            }
+        }
+        stdIOE[STDERR][READ] = dup;
+        stdIOE[STDERR][WRITE] = dup;
     }
 
     return true;
@@ -251,9 +370,41 @@ static void InitStartUpInfoW(STARTUPINFOW* si, HANDLE stdIOE[STD_COUNT][WR_COUNT
     si->hStdError = stdIOE[STDERR][WRITE];
 }
 
-static void AfterCreate(
-    ProcessStartInfo* info, ProcessRtnData* processData, HANDLE stdIOE[STD_COUNT][WR_COUNT], PROCESS_INFORMATION* pi)
+static void CloseInheritedDups(ProcessStartInfo* info, HANDLE stdIOE[STD_COUNT][WR_COUNT])
 {
+    // Close the per-launch inheritable duplicates that InitHandle created for non-pipe
+    // redirects. Slots are all-NULL before InitHandle and only ever hold per-launch pipe
+    // ends or duplicates afterwards, so this can never close a caller's original handle.
+    // The child keeps its own inherited copy, and no inheritable handle lingers in the
+    // parent. Streams sharing one duplicate (same caller handle redirected to several
+    // streams) are closed exactly once, tracked by value.
+    HANDLE closed[STD_COUNT] = {NULL, NULL, NULL};
+    int32_t closedCount = 0;
+    for (int32_t stdIndex = 0; stdIndex < STD_COUNT; stdIndex++) {
+        if (StartInfoStd(info, stdIndex) == NULL || stdIOE[stdIndex][READ] == NULL) {
+            continue;
+        }
+        HANDLE value = stdIOE[stdIndex][READ];
+        bool alreadyClosed = false;
+        for (int32_t j = 0; j < closedCount; j++) {
+            if (closed[j] == value) {
+                alreadyClosed = true;
+                break;
+            }
+        }
+        if (!alreadyClosed) {
+            (void)CloseHandle(value);
+            closed[closedCount++] = value;
+        }
+        stdIOE[stdIndex][READ] = NULL;
+        stdIOE[stdIndex][WRITE] = NULL;
+    }
+}
+
+static void AfterCreate(ProcessStartInfo* info, ProcessRtnData* processData, HANDLE stdIOE[STD_COUNT][WR_COUNT],
+    PROCESS_INFORMATION* pi)
+{
+    CloseInheritedDups(info, stdIOE);
     if (info->stdIn == NULL) {
         (void)CloseHandle(stdIOE[STDIN][READ]);
         processData->stdIn = stdIOE[STDIN][WRITE];
@@ -310,11 +461,15 @@ extern ProcessRtnData* CJ_OS_StartProcess(ProcessStartInfo* info)
         return NULL;
     }
 
+    // Start from an all-NULL table: slots are filled only by InitHandle with per-launch pipe
+    // ends or per-launch duplicates, so the cleanup paths can never touch a caller's original
+    // handle (an unprocessed slot stays NULL even when InitHandle fails midway).
     HANDLE stdIOE[STD_COUNT][WR_COUNT] = {
-        {info->stdIn, info->stdIn}, {info->stdOut, info->stdOut}, {info->stdErr, info->stdErr}};
+        {NULL, NULL}, {NULL, NULL}, {NULL, NULL}};
     HANDLE pipe[STD_COUNT][WR_COUNT] = {{NULL, NULL}, {NULL, NULL}, {NULL, NULL}};
     if (!InitHandle(info, stdIOE, pipe)) {
         HandleError(processData);
+        CloseInheritedDups(info, stdIOE);
         ClosePipe(pipe);
         return processData;
     }
@@ -325,6 +480,7 @@ extern ProcessRtnData* CJ_OS_StartProcess(ProcessStartInfo* info)
         free(environmentW);
         free(workingDirectoryW);
         HandleError(processData);
+        CloseInheritedDups(info, stdIOE);
         ClosePipe(pipe);
         return processData;
     }
@@ -332,6 +488,7 @@ extern ProcessRtnData* CJ_OS_StartProcess(ProcessStartInfo* info)
     wchar_t* programeNameW = Char2Widechar(info->programeName);
     if (programeNameW == NULL) {
         HandleError(processData);
+        CloseInheritedDups(info, stdIOE);
         ClosePipe(pipe);
         return processData;
     }
@@ -340,6 +497,7 @@ extern ProcessRtnData* CJ_OS_StartProcess(ProcessStartInfo* info)
     if (commandLineW == NULL) {
         free(programeNameW);
         HandleError(processData);
+        CloseInheritedDups(info, stdIOE);
         ClosePipe(pipe);
         return processData;
     }
@@ -359,6 +517,7 @@ extern ProcessRtnData* CJ_OS_StartProcess(ProcessStartInfo* info)
         AfterCreate(info, processData, stdIOE, &pi);
     } else {
         HandleError(processData);
+        CloseInheritedDups(info, stdIOE);
         ClosePipe(pipe);
     }
 
