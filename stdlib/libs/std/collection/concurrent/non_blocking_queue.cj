@@ -37,7 +37,7 @@ enum PushRes {
 
 const BUF_SIZE_BITS = 7 // shift for the size of Block.
 const BUF_SIZE: Int64 = 1 << BUF_SIZE_BITS // the initial size of the buffer in the block.
-const PENDING_WORD_BITS: Int64 = 64
+const PENDING_WORD_BITS: Int64 = 64 // cjlint-ignore !G.VAR.02 bit width of the pending word
 
 /**
  * Block is responsible for storing elements and contains operations such as access to elements.
@@ -100,7 +100,7 @@ class Block<E> {
             return
         }
         var owned = word.fetchAnd(UInt64.Max ^ pending) & pending
-        var index = start
+        var index = start // cjlint-ignore !G.VAR.02 walks the pending bits
         while (owned != 0) {
             if ((owned & 1) != 0) {
                 buffer[index] = unsafe { zeroValue<E>() }
@@ -235,7 +235,7 @@ class Block<E> {
                 return NoEntry
             }
 
-            let (elem, currentReserved) = readSlot(index)
+            let (elem, currentReserved) = readSlot(index) // cjlint-ignore !G.VAR.02 both checked after read
             if (let Some(e) <- elem) {
                 if (currentReserved == index) {
                     return ELEM(e)
