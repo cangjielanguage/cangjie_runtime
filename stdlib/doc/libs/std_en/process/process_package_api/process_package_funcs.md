@@ -18,6 +18,7 @@ Function: Creates and runs a child process based on input parameters, waits for 
 > **Note:**
 >
 > On the `Windows` platform, immediately deleting the executable file of the child process after execution may fail and throw an exception with the message `Access is denied`. If this issue occurs, you can retry deleting the file after a short delay. For implementation details, please refer to the example.
+> - On non-Windows platforms, when `command` does not contain `/` (for example `"date"`), the command is looked up in the directories listed by the PATH in use. The PATH in use is determined as follows: if `environment` is specified and contains `PATH`, that `PATH` is used; if `environment` is not specified, the current process `PATH` is used; if `environment` is specified but contains no `PATH`, the system default search path is used (the current process `PATH` is not inherited in this case). Empty entries (as in `":/bin"`) and relative directories (as in `"bin"`) in PATH are looked up in the current directory; the child process enters `workingDirectory` (or the current process working directory when unspecified) before executing, so that is the directory being searched. To run the command from a fixed location, specify `command` as a full path (such as `/usr/bin/date`), or remove empty and relative entries from PATH.
 
 Parameters:
 
@@ -61,6 +62,10 @@ public func executeWithOutput(command: String,
 ```
 
 Function: Creates and runs a child process based on input parameters, waits for the child process to complete, and returns the child process exit status, standard output, and standard error. This function is not suitable for scenarios where the output or error streams contain large amounts of data. It is recommended to use the standard stream properties provided by [SubProcess](process_package_classes.md#class-subprocess) in combination with the `wait` function for custom handling.
+
+> **Note:**
+>
+> - On non-Windows platforms, when `command` does not contain `/` (for example `"date"`), the command is looked up in the directories listed by the PATH in use. The PATH in use is determined as follows: if `environment` is specified and contains `PATH`, that `PATH` is used; if `environment` is not specified, the current process `PATH` is used; if `environment` is specified but contains no `PATH`, the system default search path is used (the current process `PATH` is not inherited in this case). Empty entries (as in `":/bin"`) and relative directories (as in `"bin"`) in PATH are looked up in the current directory; the child process enters `workingDirectory` (or the current process working directory when unspecified) before executing, so that is the directory being searched. To run the command from a fixed location, specify `command` as a full path (such as `/usr/bin/date`), or remove empty and relative entries from PATH.
 
 Parameters:
 
@@ -127,6 +132,10 @@ public func launch(command: String,
 ```
 
 Function: Creates and runs a child process based on input parameters and returns a child process instance. After calling this function to create a child process, you must call the `wait` or `waitOutput` function; otherwise, the resources of the zombie process created after the child process ends will not be reclaimed.
+
+> **Note:**
+>
+> - On non-Windows platforms, when `command` does not contain `/` (for example `"date"`), the command is looked up in the directories listed by the PATH in use. The PATH in use is determined as follows: if `environment` is specified and contains `PATH`, that `PATH` is used; if `environment` is not specified, the current process `PATH` is used; if `environment` is specified but contains no `PATH`, the system default search path is used (the current process `PATH` is not inherited in this case). Empty entries (as in `":/bin"`) and relative directories (as in `"bin"`) in PATH are looked up in the current directory; the child process enters `workingDirectory` (or the current process working directory when unspecified) before executing, so that is the directory being searched. To run the command from a fixed location, specify `command` as a full path (such as `/usr/bin/date`), or remove empty and relative entries from PATH.
 
 Parameters:
 
