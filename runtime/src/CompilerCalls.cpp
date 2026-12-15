@@ -1879,6 +1879,9 @@ static bool IsTupleTypeOf(ObjectPtr obj, TypeInfo* typeInfo, TypeInfo* targetTyp
     if (ti == nullptr) {
         LOG(RTLOG_FATAL, "IsTupleTypeOf: get typeInfo failed");
     }
+    if (!ti->IsTuple()) {
+        return false;
+    }
     if (ti->GetUUID() == targetTypeInfo->GetUUID()) {
         return true;
     }
