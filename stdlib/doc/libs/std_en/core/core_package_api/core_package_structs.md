@@ -14,6 +14,10 @@ Function: The Cangjie array type, used to represent an ordered sequence of eleme
 
 T represents the element type of the array, which can be any type.
 
+> **Note:**
+>
+> When an `Array` is assigned or passed as a function parameter, the copies share the same underlying data; modifications to elements in any copy are visible to all other copies. The array obtained via a range subscript (e.g., `arr[1..3]`) also shares the underlying data with the original array. To obtain a fully independent copy, call `clone()` explicitly to perform a deep copy.
+
 ### prop first
 
 ```cangjie
