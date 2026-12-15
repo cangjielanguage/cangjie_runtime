@@ -14,12 +14,6 @@
 #include "Mutator/Mutator.h"
 
 namespace MapleRuntime {
-static bool IsValidArrayView(const CJArray* view, const CJRawArray* rawArray)
-{
-    // Subtract after checking start so a forged start + length cannot wrap around.
-    return rawArray != nullptr && view->start <= rawArray->len && view->length <= rawArray->len - view->start;
-}
-
 static bool IsKnownLayoutStruct(TypeInfo* type)
 {
     // Version 0 does not describe whether a generic struct has a fixed layout.
@@ -539,6 +533,10 @@ void* MethodInfo::RetValueToAny(Value ret, void* sret, TypeInfo* retType)
         MSize typeSize = retType->GetInstanceSize();
         MSize size = MRT_ALIGN(typeSize + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MObject* obj = ObjectManager::NewObject(retType, size, AllocType::RAW_POINTER_OBJECT);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
         if (typeSize == 0) {
             return obj;
         }
@@ -557,6 +555,10 @@ void* MethodInfo::RetValueToAny(Value ret, void* sret, TypeInfo* retType)
     } else if (retType->IsPrimitiveType()) {
         MSize size = MRT_ALIGN(retType->GetInstanceSize() + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MObject* obj = ObjectManager::NewObject(retType, size, AllocType::RAW_POINTER_OBJECT);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
         if (retType->IsUnit()) {
             return obj;
         }
@@ -571,6 +573,13 @@ void* MethodInfo::RetValueToAny(Value ret, void* sret, TypeInfo* retType)
         MSize vArraySize = retType->GetFieldNum() * retType->GetComponentTypeInfo()->GetInstanceSize();
         MSize size = MRT_ALIGN(vArraySize + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MObject* obj = ObjectManager::NewObject(retType, size, AllocType::RAW_POINTER_OBJECT);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
+        if (vArraySize == 0) {
+            return obj;
+        }
         if (memcpy_s(reinterpret_cast<void*>(reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE), vArraySize,
             reinterpret_cast<void*>(ret.ref), vArraySize) != EOK) {
             LOG(RTLOG_ERROR, "RetValueToAny memcpy_s fail");

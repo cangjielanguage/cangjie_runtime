@@ -57,6 +57,12 @@ struct CJArray {
     U64 length;
 };
 
+inline bool IsValidArrayView(const CJArray* view, const CJRawArray* rawArray)
+{
+    // Subtract after checking start to avoid overflow.
+    return rawArray != nullptr && view->start <= rawArray->len && view->length <= rawArray->len - view->start;
+}
+
 class ScopedAllocBuffer {
 public:
     ScopedAllocBuffer() {}

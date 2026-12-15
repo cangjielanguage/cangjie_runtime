@@ -53,6 +53,10 @@ void* InstanceFieldInfo::GetValue(TypeInfo* declaringTi, ObjRef instanceObj)
         MSize size = MRT_ALIGN(fieldTi->GetInstanceSize() + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MSize fieldSize = fieldTi->GetInstanceSize();
         MObject* obj = ObjectManager::NewObject(fieldTi, size);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
         if (fieldSize == 0) {
             return obj;
         }
@@ -65,6 +69,13 @@ void* InstanceFieldInfo::GetValue(TypeInfo* declaringTi, ObjRef instanceObj)
     } else if (fieldTi->IsPrimitiveType()) {
         MSize size = MRT_ALIGN(fieldTi->GetInstanceSize() + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MObject* obj = ObjectManager::NewObject(fieldTi, size);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
+        if (fieldTi->GetInstanceSize() == 0) {
+            return obj;
+        }
         if (memcpy_s(reinterpret_cast<void*>(reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE),
                      fieldTi->GetInstanceSize(),
                      reinterpret_cast<void*>(fieldAddr),
@@ -78,6 +89,13 @@ void* InstanceFieldInfo::GetValue(TypeInfo* declaringTi, ObjRef instanceObj)
         MSize vArraySize = fieldTi->GetFieldNum() * fieldTi->GetComponentTypeInfo()->GetInstanceSize();
         MSize size = MRT_ALIGN(vArraySize + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MObject* obj = ObjectManager::NewObject(fieldTi, size);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
+        if (vArraySize == 0) {
+            return obj;
+        }
         if (memcpy_s(reinterpret_cast<void*>(reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE), vArraySize,
                      reinterpret_cast<void*>(fieldAddr), vArraySize) != EOK) {
             LOG(RTLOG_ERROR, "GetValue memcpy_s fail");
@@ -102,13 +120,16 @@ void InstanceFieldInfo::SetValue(TypeInfo* declaringTypeInfo, ObjRef instanceObj
             return;
         }
         void* tmp = malloc(fieldSize);
-        Heap::GetBarrier().ReadStruct(reinterpret_cast<MAddress>(tmp), instanceObj,
+        Heap::GetBarrier().ReadStruct(reinterpret_cast<MAddress>(tmp), newValue,
             reinterpret_cast<Uptr>(newValue) + TYPEINFO_PTR_SIZE, fieldSize);
         Heap::GetBarrier().WriteStruct(instanceObj, fieldAddr, fieldSize,
             reinterpret_cast<MAddress>(tmp), fieldSize);
         free(tmp);
     } else if (fieldTi->IsPrimitiveType()) {
         MSize size = fieldTi->GetInstanceSize();
+        if (size == 0) {
+            return;
+        }
         if (memcpy_s(reinterpret_cast<void*>(fieldAddr), size,
                      reinterpret_cast<void*>(reinterpret_cast<Uptr>(newValue) + TYPEINFO_PTR_SIZE), size) != EOK) {
             LOG(RTLOG_ERROR, "SetValue memcpy_s fail");
@@ -117,6 +138,9 @@ void InstanceFieldInfo::SetValue(TypeInfo* declaringTypeInfo, ObjRef instanceObj
         // VArray is only used to store value types,
         // so we can copy the memory directly
         MSize vArraySize = fieldTi->GetFieldNum() * fieldTi->GetComponentTypeInfo()->GetInstanceSize();
+        if (vArraySize == 0) {
+            return;
+        }
         if (memcpy_s(reinterpret_cast<void*>(fieldAddr), vArraySize,
                      reinterpret_cast<void*>(reinterpret_cast<Uptr>(newValue) + TYPEINFO_PTR_SIZE),
                      vArraySize) != EOK) {
@@ -169,6 +193,10 @@ void* StaticFieldInfo::GetValue()
         MSize size = MRT_ALIGN(fieldTi->GetInstanceSize() + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MSize fieldSize = fieldTi->GetInstanceSize();
         MObject* obj = ObjectManager::NewObject(fieldTi, size);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
         if (fieldSize == 0) {
             return obj;
         }
@@ -178,6 +206,13 @@ void* StaticFieldInfo::GetValue()
     } else if (fieldTi->IsPrimitiveType()) {
         MSize size = MRT_ALIGN(fieldTi->GetInstanceSize() + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MObject* obj = ObjectManager::NewObject(fieldTi, size);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
+        if (fieldTi->GetInstanceSize() == 0) {
+            return obj;
+        }
         if (memcpy_s(reinterpret_cast<void*>(reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE),
                      fieldTi->GetInstanceSize(),
                      reinterpret_cast<void*>(addr),
@@ -189,8 +224,15 @@ void* StaticFieldInfo::GetValue()
         // VArray is only used to store value types,
         // so we can copy the memory directly
         MSize vArraySize = fieldTi->GetFieldNum() * fieldTi->GetComponentTypeInfo()->GetInstanceSize();
-        MSize size = MRT_ALIGN(fieldTi->GetInstanceSize() + vArraySize, TYPEINFO_PTR_SIZE);
+        MSize size = MRT_ALIGN(vArraySize + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MObject* obj = ObjectManager::NewObject(fieldTi, size);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
+        if (vArraySize == 0) {
+            return obj;
+        }
         if (memcpy_s(reinterpret_cast<void*>(reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE), vArraySize,
                      reinterpret_cast<void*>(addr), vArraySize) != EOK) {
             LOG(RTLOG_ERROR, "GetValue memcpy_s fail");
@@ -217,6 +259,9 @@ void StaticFieldInfo::SetValue(ObjRef newValue)
             reinterpret_cast<Uptr>(newValue) + TYPEINFO_PTR_SIZE, fieldSize, fieldTypeInfo->GetGCTib());
     } else if (fieldTi->IsPrimitiveType()) {
         MSize size = fieldTi->GetInstanceSize();
+        if (size == 0) {
+            return;
+        }
         if (memcpy_s(reinterpret_cast<void*>(addr), size,
                      reinterpret_cast<void*>(reinterpret_cast<Uptr>(newValue) + TYPEINFO_PTR_SIZE), size) != EOK) {
             LOG(RTLOG_ERROR, "SetValue memcpy_s fail");
@@ -225,6 +270,9 @@ void StaticFieldInfo::SetValue(ObjRef newValue)
         // VArray is only used to store value types,
         // so we can copy the memory directly
         MSize vArraySize = fieldTi->GetFieldNum() * fieldTi->GetComponentTypeInfo()->GetInstanceSize();
+        if (vArraySize == 0) {
+            return;
+        }
         if (memcpy_s(reinterpret_cast<void*>(addr), vArraySize,
                      reinterpret_cast<void*>(reinterpret_cast<Uptr>(newValue) + TYPEINFO_PTR_SIZE),
                      vArraySize) != EOK) {
@@ -329,16 +377,18 @@ bool SetVArrayField(ObjRef obj, Uptr argAddr, TypeInfo* argType, ObjRef argObj)
 
 void SetFieldFromArgs(ObjRef obj, TypeInfo* ti, void* args)
 {
+    const auto* view = static_cast<CJArray*>(args);
     CJRawArray* cjRawArray = nullptr;
     if (!Heap::IsHeapAddress(args)) {
-        cjRawArray = static_cast<CJArray*>(args)->rawPtr;
+        cjRawArray = view->rawPtr;
     } else {
         RefField<false> oldField(reinterpret_cast<MAddress>(args));
         cjRawArray = reinterpret_cast<CJRawArray*>(Heap::GetBarrier().ReadReference(nullptr, oldField));
     }
-    U64 argCnt = cjRawArray->len;
+    CHECK_DETAIL(IsValidArrayView(view, cjRawArray), "SetFieldFromArgs: invalid argument view");
+    U64 argCnt = view->length;
     ObjRef rawArray = reinterpret_cast<ObjRef>(cjRawArray);
-    RefField<false>* refField = reinterpret_cast<RefField<false>*>(&(cjRawArray->data));
+    RefField<false>* refField = reinterpret_cast<RefField<false>*>(&(cjRawArray->data)) + view->start;
 
     for (U64 idx = 0; idx < argCnt; ++idx) {
         ObjRef argObj = static_cast<ObjRef>(Heap::GetBarrier().ReadReference(rawArray, *refField));
