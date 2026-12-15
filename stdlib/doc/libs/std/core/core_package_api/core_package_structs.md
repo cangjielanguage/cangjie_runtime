@@ -6121,6 +6121,8 @@ public struct DefaultHasher <: Hasher {
 
 可以使用一系列 write 函数传入不同数据类型实例，并计算它们的组合哈希值。
 
+`DefaultHasher` 使用固定的算法参数和默认初始值 0，不引入进程级随机种子；相同的写入序列和初始值会产生相同的哈希值。该类型面向通用哈希场景，不提供抗对抗性碰撞或密码学安全性保证。若待哈希数据可能由外部控制，不应将哈希值作为安全边界；应评估实际键类型的 `Hashable.hashCode` 分布，并在必要时对键进行带随机化或密钥化的转换，或采用不依赖哈希碰撞链的处理方式。
+
 父类型：
 
 - [Hasher](core_package_interfaces.md#interface-hasher)

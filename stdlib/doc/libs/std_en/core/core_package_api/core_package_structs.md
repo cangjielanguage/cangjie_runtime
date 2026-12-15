@@ -5669,6 +5669,8 @@ Function: This struct provides a default hash algorithm implementation.
 
 It can use a series of write functions to input instances of different data types and compute their combined hash value.
 
+`DefaultHasher` uses fixed algorithm parameters and a default initial value of 0, and does not introduce a process-level random seed; the same sequence of writes and initial value produces the same hash value. It is intended for general-purpose hashing and provides no protection against adversarial collisions or cryptographic security. If the data to be hashed may be externally controlled, do not treat the hash value as a security boundary; evaluate the `Hashable.hashCode` distribution of the actual key type and, when necessary, apply a randomized or keyed transformation to the keys, or use an approach that does not rely on hash-collision chains.
+
 Parent Types:
 
 - [Hasher](core_package_interfaces.md#interface-hasher)
