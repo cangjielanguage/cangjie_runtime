@@ -1398,6 +1398,13 @@ Normalization rules:
 
 Windows-specific: Volume names only undergo separator conversion (/ to \\).
 
+> **Note:**
+>
+> - This method only performs string normalization: it does not access the file system, resolve symbolic links, or recognize device paths; ".." is folded purely lexically.
+> - On Windows, paths with the `\\?\` prefix (including `\\?\UNC\`) also have ".." folded lexically, but Win32 passes such paths to the file system as-is without normalization, so the folded result may not match the actual file system semantics.
+> - The result is not guaranteed to match [func canonicalize](./fs_package_funcs.md#func-canonicalizepath): this method only folds strings, whereas canonicalize accesses the file system, so a `\\?\` path containing ".." may cause canonicalize to throw FSException while normalize returns the folded path normally.
+> - On Linux, the backslash is an ordinary character, and the above device-prefix behavior does not apply.
+
 Returns:
 
 - [Path](./fs_package_structs.md#struct-path) - Normalized [Path](./fs_package_structs.md#struct-path) instance.

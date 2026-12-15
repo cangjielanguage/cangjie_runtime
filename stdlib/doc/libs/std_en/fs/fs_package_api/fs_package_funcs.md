@@ -10,6 +10,13 @@ Function: Normalizes a [Path](fs_package_structs.md#struct-path) instance to obt
 
 All intermediate references and symbolic links will be resolved (symbolic links under UNC paths cannot be canonicalized). For example, for the path "/foo/test/../test/bar.txt", this function will return "/foo/test/bar.txt".
 
+> **Note:**
+>
+> - This function requires the path to actually exist: it performs an existence pre-check first, and if the pre-check fails, it throws [FSException](fs_package_exceptions.md#class-fsexception) (path does not exist or permission denied) directly without canonicalizing.
+> - On Windows, paths with the `\\?\` or `\\?\UNC\` prefix are passed to the file system as-is, and ".." is not folded; such paths containing ".." may therefore fail the literal pre-check and throw FSException.
+> - Device namespace paths such as `\\.\PhysicalDrive0` are not supported: [exists](#func-existsstring) returns false, canonicalize throws FSException, and opening such a path may falsely report that the "parent path does not exist".
+> - The semantics differ from [Path.normalize](./fs_package_structs.md#func-normalize): normalize only performs string normalization without accessing the file system; see the note in normalize for details.
+
 Parameters:
 
 - path: [Path](./fs_package_structs.md#struct-path) - The [Path](fs_package_structs.md#struct-path) instance to be canonicalized.
