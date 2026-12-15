@@ -126,10 +126,10 @@ public struct Array<T> {
         this.start = 0
         // A changing collection's size is only a capacity hint.
         let estimate = elements.size
-        var capacity = if (estimate < 0) { 0 } else { estimate }
+        var capacity = if (estimate < 0) { 0 } else { estimate } // cjlint-ignore !G.VAR.02 grown by the fill loop
         var raw = rawArrayAllocate<T>(capacity)
         var count: Int64 = 0
-        let it = elements.iterator()
+        let it = elements.iterator() // cjlint-ignore !G.VAR.02 drives the fill loop
         while (let Some(value) <- it.next()) {
             if (count == capacity) {
                 capacity += (capacity >> 1) + 1
