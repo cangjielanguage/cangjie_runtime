@@ -13879,7 +13879,7 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - Thrown when attempting to construct a string exceeding the maximum length of [UInt32](./core_package_intrinsics.md#uint32).
+- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - Thrown if count is negative, or when attempting to construct a string exceeding the maximum length of [UInt32](./core_package_intrinsics.md#uint32).
 
 Example:
 
