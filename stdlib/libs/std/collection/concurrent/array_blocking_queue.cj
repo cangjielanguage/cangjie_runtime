@@ -218,7 +218,7 @@ public class ArrayBlockingQueue<E> {
 
     public func remove(): E {
         while (true) {
-            let (found, index, lockedState) = tryClaimRemove()
+            let (found, index, lockedState) = tryClaimRemove() // cjlint-ignore !G.VAR.02 used by remove()
             if (found) {
                 let e = buffer[index]
                 buffer[index] = unsafe { zeroValue<E>() }
@@ -433,7 +433,7 @@ public class ArrayBlockingQueue<E> {
     }
 
     private func releaseRemovedSlot(index: Int64, lockedState: UInt8): Unit {
-        let roundBit = lockedState >> ROUND_BIT
+        let roundBit = lockedState >> ROUND_BIT // cjlint-ignore !G.VAR.02 reused for store and wakeup
         // The caller owns LOCK through payload clearing; release it for reuse.
         unsafe { CjStdSyncStateStore(state, index, writeableState(roundBit)) }
 
