@@ -11,6 +11,10 @@ public class SocketException <: IOException {
 
 Function: Provides socket-related exception handling.
 
+> **Note:**
+>
+> The message of a `SocketException` may echo caller-provided input verbatim (such as host names, addresses, and paths), and control characters within it (such as carriage return `\r` and line feed `\n`) are not escaped. Before writing exception messages to logs or displaying them, escape or sanitize the message content to prevent security issues such as log injection (see CWE-117).
+
 Parent Types:
 
 - [IOException](../../io/io_package_api/io_package_exceptions.md#class-ioexception)
