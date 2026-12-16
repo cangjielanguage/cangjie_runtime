@@ -591,6 +591,10 @@ Returns:
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true indicates hidden; false indicates not hidden.
 
+Exceptions:
+
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the path does not exist (for example, if it is deleted after the [FileInfo](fs_package_structs.md#struct-fileinfo) is constructed), cannot be accessed due to insufficient permissions, cannot be canonicalized (for example, due to a symbolic link loop or an overly long path), or canonicalizes to an empty file name (for example, a root directory).
+
 ### func isReadOnly()
 
 ```cangjie

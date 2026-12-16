@@ -27,7 +27,7 @@ Returns:
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when the path does not exist or cannot be canonicalized.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when the path does not exist, cannot be accessed due to insufficient permissions, disappears after the existence pre-check, or cannot be canonicalized.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path is empty or contains a string terminator.
 
 ## func canonicalize(String)
@@ -50,7 +50,7 @@ Returns:
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when the path does not exist or cannot be canonicalized.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when the path does not exist, cannot be accessed due to insufficient permissions, disappears after the existence pre-check, or cannot be canonicalized.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path is empty or contains a string terminator.
 
 <!--Del_sink-->
@@ -77,7 +77,7 @@ Returns:
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the path does not exist or cannot be canonicalized.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the path does not exist, cannot be accessed due to insufficient permissions, disappears after the existence pre-check, or cannot be canonicalized.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the path is empty or contains a string terminator.
 
 Example:
@@ -138,7 +138,7 @@ Returns:
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the path does not exist or cannot be canonicalized.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the path does not exist, cannot be accessed due to insufficient permissions, disappears after the existence pre-check, or cannot be canonicalized.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the path is empty or contains a string terminator.
 
 Example:
