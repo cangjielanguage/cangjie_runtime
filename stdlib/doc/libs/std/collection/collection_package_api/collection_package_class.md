@@ -8696,6 +8696,10 @@ public func contains(key: K): Bool
 
 功能：判断是否包含指定键的映射。
 
+> **注意：**
+>
+> 调用 `contains` 时总会调用键的 `hashCode`，即使映射为空也是如此；相等比较次数不作保证。
+
 参数：
 
 - key: K - 传递要判断的 key。
@@ -8807,6 +8811,7 @@ public func contains(this @local?, key: K @local?): Bool
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 映射为空时直接返回 `false`，不调用 `hashCode` 或相等比较；映射非空时会调用 `hashCode`，相等比较次数不作保证。
 
 参数：
 
@@ -10579,6 +10584,10 @@ public func reserve(additional: Int64): Unit
 >     - 1.原始容量的 1.5 倍（结果向下取整）
 >     - 2.已使用容量 + additional。
 
+> **注意：**
+>
+> 实际扩容后，已有迭代器失效；继续使用可能抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)。
+
 参数：
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 将要扩容的大小。
@@ -10639,6 +10648,7 @@ public exclave func reserve(this @local!, additional: Int64)
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 当 additional > 0 且 size + additional >= capacity 时，已有迭代器会失效，即使容量未发生变化；继续使用可能抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)。
 
 参数：
 
@@ -12607,6 +12617,10 @@ public func clone(): HashSet<T>
 
 功能：克隆 [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet)。
 
+> **注意：**
+>
+> `clone` 可能调用元素的 `hashCode` 或相等比较，调用次数不作保证。
+
 返回值：
 
 - [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet)\<T> - 返回克隆到的 [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet)。
@@ -13500,6 +13514,10 @@ public func reserve(additional: Int64): Unit
 > - 若当前剩余容量 < additional，则按以下两者计算最大者执行扩容：
 >     - 1.原始容量的 1.5 倍（结果向下取整）
 >     - 2.已使用容量 + additional。
+
+> **注意：**
+>
+> 实际扩容后，已有迭代器失效；继续使用可能抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)。
 
 参数：
 
