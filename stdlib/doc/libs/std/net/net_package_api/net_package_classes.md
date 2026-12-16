@@ -5342,6 +5342,7 @@ public mut prop receiveBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
@@ -5457,6 +5458,7 @@ public mut prop sendBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
@@ -6541,6 +6543,7 @@ public mut prop receiveBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
@@ -6649,6 +6652,7 @@ public mut prop sendBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
@@ -7730,6 +7734,7 @@ public mut prop receiveBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
@@ -7968,6 +7973,7 @@ public mut prop sendBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
@@ -9197,6 +9203,7 @@ public mut prop receiveBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
@@ -9364,6 +9371,7 @@ public mut prop sendBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
@@ -10942,6 +10950,7 @@ public mut prop receiveBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
@@ -10986,6 +10995,7 @@ public mut prop sendBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
@@ -12023,6 +12033,7 @@ public mut prop receiveBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
@@ -12150,6 +12161,7 @@ public mut prop sendBufferSize: Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `size` 小于等于 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `size` 大于 `Int32.Max`（2147483647）时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当 `Socket` 已关闭时，抛出异常。
 
 示例：
