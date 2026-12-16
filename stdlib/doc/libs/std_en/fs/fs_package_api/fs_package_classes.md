@@ -252,6 +252,10 @@ Function: Provides functions for file operations, including opening, creating, c
 
 > **Note:**
 >
+> On macOS and iOS, a single read or write operation on a `File` must not exceed `INT_MAX` (2147483647 bytes); larger calls throw [FSException](fs_package_exceptions.md#class-fsexception). Split larger transfers into multiple calls not exceeding this limit. The same limit applies to `File.writeTo` and `File.appendTo`: for `File.writeTo`, split larger data into multiple writes (for example, `writeTo` for the first chunk followed by `appendTo` for the rest); for `File.appendTo`, split larger data into multiple `appendTo` calls, each not exceeding this limit.
+
+> **Note:**
+>
 > An illegal path refers to any of the following cases:
 >
 > - Path contains illegal characters such as spaces, tabs, line breaks, etc.
