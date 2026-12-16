@@ -863,6 +863,7 @@ public func clone(range: Range<Int64>): Array<T>
 >    - hasStart 为 false 时，start 值取 0；否则 start 的值就是构造函数传入的值本身。
 >    - hasEnd 为 false 时，end 值不生效，且不受构造时传入的 isClosed 的值的影响，数组切片取到原数组最后一个元素。
 > 2. range 的步长允许为正数或负数；步长为负数时，按从区间高端到低端的顺序克隆元素。
+> 3. 当步长取值接近 `Int64.Max` 或 `Int64.Min`（例如 `Int64.Min`、`Int64.Min + 1`、`Int64.Max`）时，元素个数的内部计算会发生整数回绕，可能导致返回的数组元素个数少于预期（如返回空数组），或抛出 [NegativeArraySizeException](core_package_exceptions.md#class-negativearraysizeexception)。使用此类极端步长时，建议先自行校验区间与步长的合法性。
 
 参数：
 
@@ -875,6 +876,7 @@ public func clone(range: Range<Int64>): Array<T>
 异常：
 
 - [IndexOutOfBoundsException](core_package_exceptions.md#class-indexoutofboundsexception) - range 超出数组范围时，抛出异常。
+- [NegativeArraySizeException](core_package_exceptions.md#class-negativearraysizeexception) - 当 range 步长取值接近 `Int64.Max` 或 `Int64.Min`，元素个数内部计算回绕为负数时，抛出异常。
 
 示例：
 
