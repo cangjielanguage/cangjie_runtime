@@ -121,7 +121,8 @@ Type: [DateTime](../../time/time_package_api/time_package_structs.md#struct-date
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation; on Unix systems, negative values from the underlying layer (including legitimate pre-1970 timestamps and interface failures) are all treated as interface errors and throw this exception.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the timestamp exceeds the year range representable by [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) (about 999999999 years).
 
 ### prop lastAccessTime
 
@@ -135,7 +136,8 @@ Type: [DateTime](../../time/time_package_api/time_package_structs.md#struct-date
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation; on Unix systems, negative values from the underlying layer (including legitimate pre-1970 timestamps and interface failures) are all treated as interface errors and throw this exception.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the timestamp exceeds the year range representable by [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) (about 999999999 years).
 
 ### prop lastModificationTime
 
@@ -149,7 +151,8 @@ Type: [DateTime](../../time/time_package_api/time_package_structs.md#struct-date
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation; on Unix systems, negative values from the underlying layer (including legitimate pre-1970 timestamps and interface failures) are all treated as interface errors and throw this exception.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the timestamp exceeds the year range representable by [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) (about 999999999 years).
 
 ### prop name
 

@@ -149,7 +149,8 @@ public prop creationTime: DateTime
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常；在 Unix 系统上，底层返回负值（包括 1970 年之前的合法时间戳）时也会抛出此异常。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当时间戳超出 [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) 可表示的年份范围（约 999999999 年）时抛出异常。
 
 示例：
 
@@ -193,7 +194,8 @@ public prop lastAccessTime: DateTime
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常；在 Unix 系统上，底层返回负值（包括 1970 年之前的合法时间戳）时也会抛出此异常。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当时间戳超出 [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) 可表示的年份范围（约 999999999 年）时抛出异常。
 
 示例：
 
@@ -238,7 +240,8 @@ public prop lastModificationTime: DateTime
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常；在 Unix 系统上，底层返回负值（包括 1970 年之前的合法时间戳）时也会抛出此异常。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当时间戳超出 [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) 可表示的年份范围（约 999999999 年）时抛出异常。
 
 示例：
 
