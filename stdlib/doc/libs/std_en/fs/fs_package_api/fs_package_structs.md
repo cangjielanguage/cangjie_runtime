@@ -105,6 +105,12 @@ Function: Corresponds to file metadata in the file system.
 >
 > If specific file operations require avoiding such scenarios, file permissions can be set or critical file operations can be locked to ensure consistency.
 
+> **Note:**
+>
+> - The `FileInfo` constructor accepts `.`, root paths (such as `/` and `C:\`), and dangling symbolic links.
+> - For a dangling symbolic link, `isSymbolicLink()` returns `true`, while `isDirectory()` and `isRegular()` return `false`; `isHidden()` throws [FSException](fs_package_exceptions.md#class-fsexception); on Linux/macOS, the timestamp properties and `canRead()`, `canWrite()`, `canExecute()` also throw [FSException](fs_package_exceptions.md#class-fsexception), while on Windows the timestamp properties return the link's own timestamps.
+> - For a root path, `parentDirectory` returns `None`; for `.`, `path` is the absolute path formed by joining the current working directory with `.`.
+
 Parent Types:
 
 - [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet)\<[FileInfo](#struct-fileinfo)>

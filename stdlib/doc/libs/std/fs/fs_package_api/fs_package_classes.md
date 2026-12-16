@@ -40,8 +40,8 @@ public static func create(path: Path, recursive!: Bool = false): Unit
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 目录已存在、非递归创建时中间有不存在的目录、权限不足或其他原因导致无法创建目录时，则抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 目录为空、目录为工作目录、目录为根目录或目录中存在空字符时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 目录已存在（包括 `.`、已存在的根路径如 Windows 的 `C:\`、悬空符号链接）、非递归创建时中间有不存在的目录、权限不足或其他原因导致无法创建目录时，则抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空、仅由路径分隔符组成（Unix 如 `/`、`//`，Windows 如 `/`、`\`）、为当前目录写法（Unix `./`、Windows `.\`）或包含空字符时抛出异常。
 
 示例：
 
@@ -95,8 +95,8 @@ public static func create(path: String, recursive!: Bool = false): Unit
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 目录已存在、非递归创建时中间有不存在的目录、权限不足或其他原因导致无法创建目录时，则抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 目录为空、目录为工作目录、目录为根目录或目录中存在空字符时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 目录已存在（包括 `.`、已存在的根路径如 Windows 的 `C:\`、悬空符号链接）、非递归创建时中间有不存在的目录、权限不足或其他原因导致无法创建目录时，则抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空、仅由路径分隔符组成（Unix 如 `/`、`//`，Windows 如 `/`、`\`）、为当前目录写法（Unix `./`、Windows `.\`）或包含空字符时抛出异常。
 
 示例：
 
