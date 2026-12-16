@@ -506,16 +506,16 @@ File name: test_local_info_init_string.txt
 public func canExecute(): Bool
 ```
 
-Function: Determines whether the current user has permission to execute the file corresponding to this instance.
+Function: Checks the execute permission of the file or directory corresponding to this instance (on Linux and macOS, only the owner's execute permission bit is checked).
 
-- For files, checks if the user has execute permission.
-- For directories, checks if the user has permission to enter the directory.
+- For files, checks the execute permission.
+- For directories, checks the permission to enter the directory.
 - On Windows, execute permission for files is determined by the file extension; users always have execute permission for directories, and this function returns true without effect.
-- On Linux and macOS, this function works as expected.
+- On Linux and macOS, this function works as expected, but it only checks the owner's execute permission bit rather than the caller's actual permissions; a `true` return does not guarantee that the current caller can execute the file or enter the directory.
 
 Returns:
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true indicates permission; false indicates no permission.
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Indicates the check result. On Linux and macOS, `true` means the owner's execute permission bit is set and `false` means it is not; neither indicates whether the current caller can actually execute the file or enter the directory.
 
 Exceptions:
 
@@ -527,16 +527,16 @@ Exceptions:
 public func canRead(): Bool
 ```
 
-Function: Determines whether the current user has permission to read the file corresponding to this instance.
+Function: Checks the read permission of the file or directory corresponding to this instance (on Linux and macOS, only the owner's read permission bit is checked).
 
-- For files, checks if the user has read permission.
-- For directories, checks if the user has permission to browse the directory.
+- For files, checks the read permission.
+- For directories, checks the permission to browse the directory.
 - On Windows, users always have read permission for files and directories, and this function returns true without effect.
-- On Linux and macOS, this function works as expected.
+- On Linux and macOS, this function works as expected, but it only checks the owner's read permission bit rather than the caller's actual permissions; a `true` return does not guarantee that the current caller can read the file or directory.
 
 Returns:
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true indicates permission; false indicates no permission.
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Indicates the check result. On Linux and macOS, `true` means the owner's read permission bit is set and `false` means it is not; neither indicates whether the current caller can actually read the file or directory.
 
 Exceptions:
 
@@ -548,16 +548,16 @@ Exceptions:
 public func canWrite(): Bool
 ```
 
-Function: Determines whether the current user has permission to write to the file corresponding to this instance.
+Function: Checks the write permission of the file or directory corresponding to this instance (on Linux and macOS, only the owner's write permission bit is checked).
 
-- For files, checks if the user has write permission.
-- For directories, checks if the user has permission to delete, move, or create files within the directory.
+- For files, checks the write permission.
+- For directories, checks the permission to delete, move, or create files within the directory.
 - On Windows, write permission for files works as expected; users always have write permission for directories, and this function returns true without effect.
-- On Linux and macOS, this function works as expected.
+- On Linux and macOS, this function works as expected, but it only checks the owner's write permission bit rather than the caller's actual permissions; even if it returns `true`, writing the file or modifying the directory may still fail due to insufficient permissions. To determine actual access, perform the operation directly and continue using the returned handle, avoiding a check-then-reopen pattern; native system interfaces can also be used, but do not treat a single open attempt as an independent authorization check.
 
 Returns:
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true indicates permission; false indicates no permission.
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Indicates the check result. On Linux and macOS, `true` means the owner's write permission bit is set and `false` means it is not; neither indicates whether the current caller can actually write to the file or modify the directory.
 
 Exceptions:
 
