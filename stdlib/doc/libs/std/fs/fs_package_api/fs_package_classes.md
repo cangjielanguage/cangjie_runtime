@@ -238,6 +238,11 @@ public static func isEmpty(path: Path): Bool
 
 功能：判断指定目录是否为空。
 
+> **注意：**
+>
+> - 相对路径会先转换为完整路径再检查；若转换后的路径长度超过平台路径上限（Linux 通常为 4096 字节，macOS 为 1024 字节，Windows 默认 260 字符），即使原始写法（如用 `./` 填充的路径）可被访问，也会抛出 [FSException](fs_package_exceptions.md#class-fsexception)。
+> - 检查目录内容时还会将目录路径与子项名（Linux、macOS）或通配符（Windows）拼接；若拼接后超过平台上限，同样抛出 [FSException](fs_package_exceptions.md#class-fsexception)，而不是返回 `true`/`false`。应控制路径长度，避免使用超长或经 `./` 填充的路径。
+
 参数：
 
 - path: [Path](./fs_package_structs.md#struct-path) - 待判断是否为空的目录对应的路径。
@@ -287,6 +292,11 @@ public static func isEmpty(path: String): Bool
 ```
 
 功能：判断指定目录是否为空。
+
+> **注意：**
+>
+> - 相对路径会先转换为完整路径再检查；若转换后的路径长度超过平台路径上限（Linux 通常为 4096 字节，macOS 为 1024 字节，Windows 默认 260 字符），即使原始写法（如用 `./` 填充的路径）可被访问，也会抛出 [FSException](fs_package_exceptions.md#class-fsexception)。
+> - 检查目录内容时还会将目录路径与子项名（Linux、macOS）或通配符（Windows）拼接；若拼接后超过平台上限，同样抛出 [FSException](fs_package_exceptions.md#class-fsexception)，而不是返回 `true`/`false`。应控制路径长度，避免使用超长或经 `./` 填充的路径。
 
 参数：
 
