@@ -14469,6 +14469,10 @@ public func forward(mark: LinkedListNode<T>): Iterator<T>
 
 Function: Obtains an iterator for all elements starting from the mark node to the tail node of the corresponding linked list.
 
+> **Note:**
+>
+> This method does not validate whether `mark` belongs to the current [LinkedList](collection_package_class.md#class-linkedlistt). If `mark` belongs to another [LinkedList](collection_package_class.md#class-linkedlistt), the iterator starts from that node and continues along that list.
+
 Parameters:
 
 - mark: [LinkedListNode](collection_package_class.md#class-linkedlistnodet)\<T> - The starting element node.
