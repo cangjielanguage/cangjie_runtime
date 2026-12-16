@@ -9536,6 +9536,13 @@ Returns:
 
 - [String](../../core/core_package_api/core_package_structs.md#struct-string) - The converted string.
 
+> **Note:**
+>
+> - [Tokens](ast_package_classes.md#class-tokens) produced by real lexing (for example, the results of `parseTokens` or `cangjieLex`, or tokens obtained from macro expansion) are rendered byte for byte.
+> - For string-family tokens (such as `STRING_LITERAL`, `MULTILINE_STRING`, `MULTILINE_RAW_STRING`, `JSTRING_LITERAL`, and `RUNE_LITERAL`) constructed manually through the public constructors, if the value cannot re-lex to the same token inside its quotes (for example, the value carries a bare quote mark, a raw line break, an unterminated `${`, an unescaped triple-quote run, or a raw-string value whose closing-delimiter sequence appears in the value), the minimal set of breakout characters is escaped at this rendering boundary, so that the rendered text re-lexes to a single token with the same content and stays free of content injection.
+> - For tokens of kind `MULTILINE_RAW_STRING`, when `delimiterNum` is not large enough to prevent a quote-mark + `#` run inside the value from forming the closing delimiter, the number of `#` characters on both sides is increased automatically.
+> - Callers that rely on byte-for-byte comparison of the rendered text of such hand-constructed values need to adapt.
+
 ### operator func +(Token)
 
 ```cangjie
