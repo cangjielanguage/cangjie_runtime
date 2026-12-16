@@ -12089,7 +12089,7 @@ public func padStart(totalWidth: Int64, padding!: String = " "): String
 
 功能：按指定长度右对齐原字符串，如果原字符串长度小于指定长度，在其左侧添加指定字符串。
 
-当指定长度小于字符串长度时，返回字符串本身，不会发生截断；当指定长度大于字符串长度时，在左侧添加 padding 字符串，当 padding 长度大于 1 时，返回字符串的长度可能大于指定长度。
+当指定长度小于字符串长度时，返回字符串本身，不会发生截断；当指定长度大于等于字符串长度时，在左侧添加 padding 字符串，当 padding 长度大于 1 时，返回字符串的长度可能大于指定长度。
 
 参数：
 
@@ -12102,7 +12102,9 @@ public func padStart(totalWidth: Int64, padding!: String = " "): String
 
 异常：
 
-- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - 如果 totalWidth 小于 0，抛出异常。
+- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - 在以下任一情况下抛出异常：
+    - totalWidth 小于 0。
+    - 未提前返回（即 totalWidth 大于等于字符串长度且不为 0），且 padding 为空字符串。
 
 示例：
 
