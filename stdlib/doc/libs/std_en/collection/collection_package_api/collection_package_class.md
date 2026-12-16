@@ -665,6 +665,10 @@ Function: Provides the capability of a resizable array.
 
 [ArrayList](collection_package_class.md#class-arraylistt) calls the `==` or `!=` operation from an element's [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) implementation to determine whether elements are equal, and calls the `toString` function from its [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) implementation to convert the element to a string. These implementations must terminate; cyclic references may cause a stack overflow or prevent the operation from completing. If an object graph may contain cycles, add cycle detection or another termination mechanism to the corresponding implementations.
 
+> **Note:**
+>
+> Unless otherwise specified in a method's documentation, adding, removing, clearing, or expanding this collection during iteration, callback execution, or element comparison has unspecified results and may produce errors, exceptions, or crashes. Replacing an existing element or mapped value is not included.
+
 Parent Types:
 
 - [List](./collection_package_interface.md#interface-listt)\<T>
@@ -6844,6 +6848,10 @@ Hash tables are characterized by fast lookup, insertion, and deletion operations
 
 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) calls the `hashCode` function from a key's [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) implementation to compute the key hash, calls the `==` or `!=` operation from the key's or value's [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) implementation to determine whether keys or values are equal, and calls the `toString` function from the key's or value's [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) implementation to convert keys or values to strings. These implementations must terminate; cyclic references may cause a stack overflow or prevent the operation from completing. If an object graph may contain cycles, add cycle detection or another termination mechanism to the corresponding implementations.
 
+> **Note:**
+>
+> Unless otherwise specified in a method's documentation, adding, removing, clearing, or expanding this collection during iteration, callback execution, or element comparison has unspecified results and may produce errors, exceptions, or crashes. Replacing an existing element or mapped value is not included.
+
 Parent Types:
 
 - [Map](collection_package_interface.md#interface-mapk-v)\<K, V>
@@ -11145,6 +11153,10 @@ Consequently, [HashSet](collection_package_class.md#class-hashsett-where-t--hash
 
 [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) calls the `hashCode` function from an element's [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) implementation to compute the element hash, calls the `==` or `!=` operation from its [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) implementation to determine whether elements are equal, and calls the `toString` function from its [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) implementation to convert the element to a string. These implementations must terminate; cyclic references may cause a stack overflow or prevent the operation from completing. If an object graph may contain cycles, add cycle detection or another termination mechanism to the corresponding implementations.
 
+> **Note:**
+>
+> Unless otherwise specified in a method's documentation, adding, removing, clearing, or expanding this collection during iteration, callback execution, or element comparison has unspecified results and may produce errors, exceptions, or crashes. Replacing an existing element or mapped value is not included.
+
 Parent Types:
 
 - [Set](collection_package_interface.md#interface-sett)\<T>
@@ -13448,6 +13460,10 @@ Function: Implements a doubly linked list data structure.
 A doubly linked list is a common data structure consisting of a sequence of nodes, where each node contains two pointers: one pointing to the previous node and another pointing to the next node. This structure allows bidirectional traversal from any node, either forward from the head or backward from the tail.
 
 [LinkedList](collection_package_class.md#class-linkedlistt) does not support concurrent operations. Modifications to elements in the collection will not invalidate iterators, but adding or removing elements will.
+
+> **Note:**
+>
+> Unless otherwise specified in a method's documentation, adding, removing, clearing, or expanding this collection during iteration, callback execution, or element comparison has unspecified results and may produce errors, exceptions, or crashes. Replacing an existing element or mapped value is not included.
 
 Parent Types:
 
@@ -16090,6 +16106,10 @@ The primary purpose of this class is to provide an ordered key-value storage str
 
 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) uses the result of `K`'s `Comparable<K>.compare` to determine key order and uses `Ordering.EQ` to identify equal keys. The comparison must establish a total order: reflexivity (`a.compare(a)` returns `Ordering.EQ`), antisymmetry (if `a.compare(b)` returns `Ordering.LT`, then `b.compare(a)` must return `Ordering.GT`, and vice versa), transitivity, and consistency. If `K` also defines equality semantics, `Ordering.EQ` must agree with that equality. If these requirements are violated, the results of lookup, insertion, removal, and iteration on the [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) are not guaranteed. An element may be included in `size` and be reachable by iteration while being inaccessible through `get`, `contains`, or `remove`. For example, `Float64.NaN` does not satisfy the total-order requirement and should not be used as a key.
 
+> **Note:**
+>
+> Unless otherwise specified in a method's documentation, adding, removing, clearing, or expanding this collection during iteration, callback execution, or element comparison has unspecified results and may produce errors, exceptions, or crashes. Replacing an existing element or mapped value is not included.
+
 Parent Types:
 
 - [OrderedMap](collection_package_interface.md#interface-orderedmapk-v)\<K, V>
@@ -18412,6 +18432,10 @@ The primary purpose of this class is to provide an ordered element storage struc
 [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) can be used in any scenario requiring ordered element storage, such as databases, caches, lookup tables, etc.
 
 [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) uses the result of `T`'s `Comparable<T>.compare` to determine element order and uses `Ordering.EQ` to identify equal elements. The comparison must establish a total order: reflexivity (`a.compare(a)` returns `Ordering.EQ`), antisymmetry (if `a.compare(b)` returns `Ordering.LT`, then `b.compare(a)` must return `Ordering.GT`, and vice versa), transitivity, and consistency. If `T` also defines equality semantics, `Ordering.EQ` must agree with that equality. If these requirements are violated, the results of lookup, addition, removal, and iteration on the [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) are not guaranteed. An element may be included in `size` and be reachable by iteration while being inaccessible through `contains` or `remove`. For example, `Float64.NaN` does not satisfy the total-order requirement and should not be used as an element.
+
+> **Note:**
+>
+> Unless otherwise specified in a method's documentation, adding, removing, clearing, or expanding this collection during iteration, callback execution, or element comparison has unspecified results and may produce errors, exceptions, or crashes. Replacing an existing element or mapped value is not included.
 
 Parent Types:
 
