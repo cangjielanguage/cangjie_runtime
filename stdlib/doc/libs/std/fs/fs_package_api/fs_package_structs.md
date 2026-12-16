@@ -143,13 +143,17 @@ public struct FileInfo <: Equatable<FileInfo> {
 public prop creationTime: DateTime
 ```
 
-功能：获取创建时间。
+功能：获取创建时间；在 Linux、macOS 等 Unix 系统上实际返回文件状态变更时间 ctime（见注意）。
 
 类型：[DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常。
+
+> **注意：**
+>
+> 在 Linux、macOS 等 Unix 系统上，本属性实际返回的是文件状态变更时间 ctime（会随权限、所有者、重命名等元数据变更而更新），并非文件的创建时间；Windows 上返回文件创建时间。
 
 示例：
 

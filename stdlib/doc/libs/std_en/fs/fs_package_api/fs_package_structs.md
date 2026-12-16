@@ -115,13 +115,17 @@ Parent Types:
 public prop creationTime: DateTime
 ```
 
-Function: Obtains the creation time.
+Function: Obtains the creation time; on Unix systems such as Linux and macOS, it actually returns the file status change time ctime (see Note).
 
 Type: [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation.
+
+> **Note:**
+>
+> On Unix systems such as Linux and macOS, this property actually returns the file status change time (ctime), which is updated by metadata changes such as permissions, ownership, and renames; it is not the file creation time. On Windows, it returns the file creation time.
 
 ### prop lastAccessTime
 
