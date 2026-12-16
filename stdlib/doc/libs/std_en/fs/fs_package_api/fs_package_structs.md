@@ -654,6 +654,7 @@ Function: Sets whether the file owner has execute permission for the file corres
 - For directories, sets permission to enter the directory.
 - On Windows, execute permission for files is determined by the file extension; users always have execute permission for directories, and this function returns false without effect.
 - On Linux and macOS, this function works as expected. If the file entity corresponding to this [FileInfo](fs_package_structs.md#struct-fileinfo) is modified by other users or processes during this function call, race conditions may cause other modifications to fail. Processes running as a privileged user may bypass this permission setting.
+- On Linux and macOS, this function only changes the owner's execute permission bit and does not modify permissions for group or other users; on Windows, this function is a no-op.
 
 Parameters:
 
@@ -675,6 +676,7 @@ Function: Sets whether the file owner has read permission for the file correspon
 - For directories, sets permission to browse the directory.
 - On Windows, users always have read permission for files and directories, and this function returns true if `readable` is true, otherwise false.
 - On Linux and macOS, this function works as expected. If the file entity corresponding to this [FileInfo](fs_package_structs.md#struct-fileinfo) is modified by other users or processes during this function call, race conditions may cause other modifications to fail. Processes running as a privileged user may bypass this permission setting.
+- On Linux and macOS, this function only changes the owner's read permission bit and does not modify permissions for group or other users; on Windows, this function does not change permissions.
 
 Parameters:
 
@@ -696,6 +698,7 @@ Function: Sets whether the file owner has write permission for the file correspo
 - For directories, sets permission to delete, move, or create files within the directory.
 - On Windows, write permission for files works as expected; users always have write permission for directories, and this function returns false without effect.
 - On Linux and macOS, this function works as expected. If the file entity corresponding to this [FileInfo](fs_package_structs.md#struct-fileinfo) is modified by other users or processes during this function call, race conditions may cause other modifications to fail.
+- On Linux and macOS, this function only changes the owner's write permission bit and does not modify permissions for group or other users; on Windows, this function only toggles the file read-only attribute and has no effect on directories.
 
 Parameters:
 
