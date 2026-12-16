@@ -1223,7 +1223,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the parameter `path` is absolute.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the current path is empty or either path is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the current path is empty or either path is invalid; on Windows, it is also thrown when the current path or the joined result contains an NT object path special prefix such as "\\??\\".
 
 ### func join(String)
 
@@ -1247,7 +1247,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the parameter `path` is absolute.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the current path is empty or either path is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the current path is empty or either path is invalid; on Windows, it is also thrown when the current path or the joined result contains an NT object path special prefix such as "\\??\\".
 
 <!--Del_sink-->
 ### func join(String)
@@ -1279,7 +1279,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the parameter path is an absolute path.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the current path is empty or the current path or the input path is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the current path is empty or the current path or the input path is invalid; on Windows, also thrown if the current path or the joined result contains an NT object path special prefix such as "\\??\\".
 
 Example:
 
@@ -1335,7 +1335,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the parameter path is an absolute path.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the current path is empty or the current path or the input path is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the current path is empty or the current path or the input path is invalid; on Windows, also thrown if the current path or the joined result contains an NT object path special prefix such as "\\??\\".
 
 Example:
 
@@ -1379,7 +1379,11 @@ Normalization rules:
 6. Preserve leading "../" in relative paths (and "..\\" on Windows);
 7. If the result is empty, return Path(".").
 
-Windows-specific: Volume names only undergo separator conversion (/ to \\).
+Windows-specific: Volume names only undergo separator conversion (/ to \\). In addition, if the input path contains no root (a relative path) and the normalized result starts with a volume letter (e.g., "ab:cd/../C:/x" normalizes to "C:\\x"), a ".\\" prefix is prepended (".\\C:\\x") to keep the path relative, preventing a relative path from being misinterpreted as absolute.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the path contains a null character, or (on Windows) the path contains an NT object path special prefix such as "\\??\\".
 
 Returns:
 

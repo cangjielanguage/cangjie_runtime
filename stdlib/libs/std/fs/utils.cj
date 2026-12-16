@@ -345,7 +345,7 @@ func getRootLen(path: String): Int64 {
 func getRootLen(path: String @local?): Int64 {
     let raw = unsafe { path.rawData() }
     // "c:" || "c:\\"
-    if (raw.size > 1 && raw[1] == b':') {
+    if (raw.size > 1 && raw[1] == b':' && raw[0].isAsciiLetter()) {
         if (raw.size > 2 && isSlash(raw[2])) {
             return 3
         }
@@ -354,15 +354,29 @@ func getRootLen(path: String @local?): Int64 {
     // "\\\\?\\UNC\\" || "\\\\.\\UNC\\"
     if (raw.size > 7 && (raw[..8].equalsIgnoreCaseAndSlash("\\\\?\\UNC\\") ||
         raw[..8].equalsIgnoreCaseAndSlash("\\\\.\\UNC\\"))) {
-        return countSeparator(raw, idx: 8, cnt: 2)
+        // Keep legacy (non-folding) counting for the device/UNC prefixes: in
+        // "\\\\.\\UNC\\\\\\xx" the separators right after the prefix close the root,
+        // so "xx" remains a normal part (LLT test_path_windows.cj).
+        return countSeparator(raw, idx: 8, cnt: 2, fold: false)
     }
     // "\\\\?\\" || "\\\\.\\"
     if (raw.size > 3 && (raw[..4].equalsIgnoreCaseAndSlash("\\\\?\\") || raw[..4].equalsIgnoreCaseAndSlash("\\\\.\\"))) {
-        return countSeparator(raw, idx: 4, cnt: 1)
+        return countSeparator(raw, idx: 4, cnt: 1, fold: false)
     }
     if (isSlash(raw[0])) {
-        // "\\\\" UNC path
         if (raw.size > 1 && isSlash(raw[1])) {
+            if (raw.size > 2 && isSlash(raw[2])) {
+                // Three or more leading separators: collapse to a single root only when
+                // the leading run is '/' only (e.g. "///a/b", issue #1658); runs
+                // containing '\\' keep the legacy counting fixed by existing tests
+                // (e.g. "\\\\\\\\server\\\\share", "\\\\\\?\\C:").
+                if (raw[0] == b'/' && raw[1] == b'/' && raw[2] == b'/') {
+                    return 1
+                }
+                return countSeparator(raw, idx: 2, cnt: 2, fold: false)
+            }
+            // "\\\\server\\share": fold redundant separators after the server name,
+            // so that "\\\\server\\\\share\\..\\x" keeps "share" inside the root.
             return countSeparator(raw, idx: 2, cnt: 2)
         }
         // "\\"
@@ -375,7 +389,7 @@ func getRootLen(path: String @local?): Int64 {
 func getRootLen(path: String): Int64 {
     let raw = unsafe { path.rawData() }
     // "c:" || "c:\\"
-    if (raw.size > 1 && raw[1] == b':') {
+    if (raw.size > 1 && raw[1] == b':' && raw[0].isAsciiLetter()) {
         if (raw.size > 2 && isSlash(raw[2])) {
             return 3
         }
@@ -384,15 +398,29 @@ func getRootLen(path: String): Int64 {
     // "\\\\?\\UNC\\" || "\\\\.\\UNC\\"
     if (raw.size > 7 && (raw[..8].equalsIgnoreCaseAndSlash("\\\\?\\UNC\\") ||
         raw[..8].equalsIgnoreCaseAndSlash("\\\\.\\UNC\\"))) {
-        return countSeparator(raw, idx: 8, cnt: 2)
+        // Keep legacy (non-folding) counting for the device/UNC prefixes: in
+        // "\\\\.\\UNC\\\\\\xx" the separators right after the prefix close the root,
+        // so "xx" remains a normal part (LLT test_path_windows.cj).
+        return countSeparator(raw, idx: 8, cnt: 2, fold: false)
     }
     // "\\\\?\\" || "\\\\.\\"
     if (raw.size > 3 && (raw[..4].equalsIgnoreCaseAndSlash("\\\\?\\") || raw[..4].equalsIgnoreCaseAndSlash("\\\\.\\"))) {
-        return countSeparator(raw, idx: 4, cnt: 1)
+        return countSeparator(raw, idx: 4, cnt: 1, fold: false)
     }
     if (isSlash(raw[0])) {
-        // "\\\\" UNC path
         if (raw.size > 1 && isSlash(raw[1])) {
+            if (raw.size > 2 && isSlash(raw[2])) {
+                // Three or more leading separators: collapse to a single root only when
+                // the leading run is '/' only (e.g. "///a/b", issue #1658); runs
+                // containing '\\' keep the legacy counting fixed by existing tests
+                // (e.g. "\\\\\\\\server\\\\share", "\\\\\\?\\C:").
+                if (raw[0] == b'/' && raw[1] == b'/' && raw[2] == b'/') {
+                    return 1
+                }
+                return countSeparator(raw, idx: 2, cnt: 2, fold: false)
+            }
+            // "\\\\server\\share": fold redundant separators after the server name,
+            // so that "\\\\server\\\\share\\..\\x" keeps "share" inside the root.
             return countSeparator(raw, idx: 2, cnt: 2)
         }
         // "\\"
@@ -402,9 +430,21 @@ func getRootLen(path: String): Int64 {
 }
 
 @When[os == "Windows" && local_mode_api == "on"]
-func countSeparator(path: Array<Byte> @local?, idx!: Int64, cnt!: Int64): Int64 {
+func countSeparator(path: Array<Byte> @local?, idx!: Int64, cnt!: Int64, fold!: Bool = true): Int64 {
     var n = cnt
-    for (i in idx..path.size where isSlash(path[i])) {
+    var prevSlash = false
+    for (i in idx..path.size) {
+        if (!isSlash(path[i])) {
+            prevSlash = false
+            continue
+        }
+        // When folding, consecutive separators count as one, so that a root like
+        // "\\server\\share" is not cut off in the middle of the server part;
+        // with fold == false the legacy one-per-separator counting is kept.
+        if (fold && prevSlash) {
+            continue
+        }
+        prevSlash = true
         n--
         if (n == 0) {
             return i + 1
@@ -414,9 +454,21 @@ func countSeparator(path: Array<Byte> @local?, idx!: Int64, cnt!: Int64): Int64 
 }
 
 @When[os == "Windows" && local_mode_api != "on"]
-func countSeparator(path: Array<Byte>, idx!: Int64, cnt!: Int64): Int64 {
+func countSeparator(path: Array<Byte>, idx!: Int64, cnt!: Int64, fold!: Bool = true): Int64 {
     var n = cnt
-    for (i in idx..path.size where isSlash(path[i])) {
+    var prevSlash = false
+    for (i in idx..path.size) {
+        if (!isSlash(path[i])) {
+            prevSlash = false
+            continue
+        }
+        // When folding, consecutive separators count as one, so that a root like
+        // "\\server\\share" is not cut off in the middle of the server part;
+        // with fold == false the legacy one-per-separator counting is kept.
+        if (fold && prevSlash) {
+            continue
+        }
+        prevSlash = true
         n--
         if (n == 0) {
             return i + 1
@@ -481,7 +533,7 @@ func fixLongPath(path: String): String {
     }
     let raw = unsafe { path.rawData() }
     // "c:" || "c:\\"
-    if (raw.size > 1 && raw[1] == b':') {
+    if (raw.size > 1 && raw[1] == b':' && raw[0].isAsciiLetter()) {
         return concatPath("\\\\?\\", path)
     }
     // "\\\\?\\UNC\\" || "\\\\.\\UNC\\"
@@ -509,7 +561,7 @@ exclave func fixLongPath(path: String @local!): String @local! {
     }
     let raw = unsafe { path.rawData() }
     // "c:" || "c:\\"
-    if (raw.size > 1 && raw[1] == b':') {
+    if (raw.size > 1 && raw[1] == b':' && raw[0].isAsciiLetter()) {
         return concatPath("\\\\?\\", path)
     }
     // "\\\\?\\UNC\\" || "\\\\.\\UNC\\"
