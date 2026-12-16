@@ -44,6 +44,13 @@ public prop homeDirectory: Path
 
 Function: Gets the path to the home directory.
 
+> **Note:**
+>
+> - On Linux and macOS, the home directory is obtained from the current user's account information (passwd). Changing the `HOME` environment variable does not affect the return value.
+> - On Windows, the home directory is obtained from the `USERPROFILE` environment variable.
+> - On iOS, the home directory is obtained from the `HOME` environment variable.
+> - If the home directory cannot be obtained, an empty path is returned.
+
 Type: [Path](../../fs/fs_package_api/fs_package_structs.md#struct-path)
 
 ### prop stdErr
@@ -109,6 +116,11 @@ public func exit(code: Int64): Nothing
 ```
 
 Function: Terminates the current process immediately with the specified exit status code.
+
+> **Note:**
+>
+> - `code` is first clamped to the signed 32-bit range (`-2147483648` to `2147483647`) before being passed to the system exit interface. On POSIX platforms, the final exit code is the low 8 bits of the clamped value. For example, `exit(256)` produces an exit code of 0, while `exit(2147483648)` is clamped to `2147483647` and produces an exit code of 255. Pass a value in the range 0 to 255 when possible.
+> - On Windows, the valid range is platform-dependent.
 
 Parameters:
 
