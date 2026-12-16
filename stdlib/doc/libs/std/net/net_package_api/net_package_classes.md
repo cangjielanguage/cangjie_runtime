@@ -3564,6 +3564,10 @@ public func toIPv4(): ?IPv4Address
 
 功能：此 [IPv6Address](net_package_classes.md#class-ipv6address) 地址转换为 IPv4 兼容的 [IPv4Address](net_package_classes.md#class-ipv4address) 地址。比如 `::a.b.c.d` 和 `::ffff:a.b.c.d` 转成 `a.b.c.d`；  `::1` 转成 `0.0.0.1`. 所有不以全零或 `::ffff` 开头的地址将返回 `None`。
 
+> **注意：**
+>
+> 本接口同时接受 IPv4 兼容形式（`::a.b.c.d`）与 IPv4 映射形式（`::ffff:a.b.c.d`）。其中 IPv4 兼容形式已在 RFC 4291 中弃用，建议避免构造或依赖该形式的地址；如需严格匹配 IPv4 映射地址（`::ffff:a.b.c.d`），请使用 [toIPv4Mapped](net_package_classes.md#func-toipv4mapped)。
+
 返回值：
 
 - ?[IPv4Address](net_package_classes.md#class-ipv4address) - ?[IPv4Address](net_package_classes.md#class-ipv4address) 值。
