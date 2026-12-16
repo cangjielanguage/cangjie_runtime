@@ -8,21 +8,6 @@
 
 package std.core
 
-@Frozen
-@OverflowWrapping
-private func arrayInitByCollection<T>(array: RawArray<T>, elements: Collection<T>): RawArray<T> {
-    var i: Int64 = 0
-    let it: Iterator<T> = elements.iterator()
-    while (true) {
-        match (it.next()) {
-            case Some(v) => arraySet(array, i, v)
-            case None => break
-        }
-        i = i + 1
-    }
-    return array
-}
-
 /**
  * Constructs a RawArray with the specified initial size and specified initial function.
  */
@@ -37,6 +22,7 @@ private func arrayInitByFunction<T>(array: RawArray<T>, initElement: (Int64) -> 
     return array
 }
 
+// This conversion exposes every slot. Collection builders must use the yielded count instead.
 @Frozen
 func toArray<T>(raw: RawArray<T>): Array<T> {
     if (arraySize(raw) == 0) {
