@@ -55,6 +55,7 @@ class BenchExecutor<T> <: Executor {
                 case NoItems => break
                 case StrategyError(e) =>
                     tcase.add(strategyErrorAsResult(e, ArgumentDescription(None, step, 0, None)))
+                    break
             }
         }
     }
