@@ -1060,6 +1060,10 @@ Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the buffer is too small to read an [IPv4Address](net_package_classes.md#class-ipv4address) value.
 
+> **Note:**
+>
+> Most implementations of the [BigEndianOrder](../../binary/binary_package_api/binary_package_interfaces.md#interface-bigendianordert) interface (e.g., integer types such as `UInt16` and `UInt32`) throw an [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) when the buffer is too small. Unlike that convention, the [IPv4Address](net_package_classes.md#class-ipv4address) implementation throws an [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception); catch this exception type accordingly.
+
 Returns:
 
 - [IPv4Address](net_package_classes.md#class-ipv4address) - [IPv4Address](net_package_classes.md#class-ipv4address) object.
