@@ -14753,7 +14753,7 @@ public operator const func [](range: Range<Int64>): String
 > **注意：**
 >
 > 1. 如果参数 range 是使用 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 构造函数构造的 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 实例，有如下行为：
->    - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响。
+>    - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响；即当 hasStart 为 false 时，本操作不会像 [Array](core_package_structs.md#struct-arrayt) 的 `[]` 运算符那样将 start 值取 0，而是直接使用构造传入的 start 值参与区间边界校验，两者行为存在差异，使用时需特别注意。
 >    - hasEnd 为 false 时，end 值不生效，且不受构造时传入的 isClosed 的值的影响，该字符串切片取到原字符串最后一个元素。
 > 2. range 的步长只能为 1。
 
@@ -14855,7 +14855,7 @@ public operator const func [](this @local?, range: Range<Int64>): String @local?
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
 > - 如果参数 range 是使用 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 构造函数构造的 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 实例，有如下行为：
->     - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响。
+>     - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响；即当 hasStart 为 false 时，本操作不会像 [Array](core_package_structs.md#struct-arrayt) 的 `[]` 运算符那样将 start 值取 0，而是直接使用构造传入的 start 值参与区间边界校验，两者行为存在差异，使用时需特别注意。
 >     - hasEnd 为 false 时，end 值不生效，且不受构造时传入的 isClosed 的值的影响，该字符串切片取到原字符串最后一个元素。
 > - range 的步长只能为 1。
 
@@ -14906,7 +14906,7 @@ public exclave operator const func [](this @local!, range: Range<Int64>): String
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
 > - 如果参数 range 是使用 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 构造函数构造的 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 实例，有如下行为：
->     - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响。
+>     - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响；即当 hasStart 为 false 时，本操作不会像 [Array](core_package_structs.md#struct-arrayt) 的 `[]` 运算符那样将 start 值取 0，而是直接使用构造传入的 start 值参与区间边界校验，两者行为存在差异，使用时需特别注意。
 >     - hasEnd 为 false 时，end 值不生效，且不受构造时传入的 isClosed 的值的影响，该字符串切片取到原字符串最后一个元素。
 > - range 的步长只能为 1。
 
