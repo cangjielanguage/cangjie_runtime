@@ -686,6 +686,10 @@ public prop length: Int64
 
 功能：获取文件头至文件尾的数据字节数。
 
+> **注意：**
+>
+> 在 Linux、macOS 等 POSIX 平台上，目录仅在只读模式下可成功打开，此时该属性返回 `-1`；socket 等无法获取大小的类型、句柄无效或已关闭时同样返回 `-1`；在 Windows 上通常无法以文件方式打开目录，构造 [File](fs_package_classes.md#class-file) 时会抛出 [FSException](fs_package_exceptions.md#class-fsexception)。使用前应检查返回值是否为负数，不要将 `-1` 当作有效字节数（例如用于分配数组长度）。
+
 类型：[Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 
 示例：
@@ -738,6 +742,7 @@ public prop length: Int64 @local!
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 在 Linux、macOS 等 POSIX 平台上，目录仅在只读模式下可成功打开，此时该属性返回 `-1`；socket 等无法获取大小的类型、句柄无效或已关闭时同样返回 `-1`；在 Windows 上通常无法以文件方式打开目录，构造 [File](fs_package_classes.md#class-file) 时会抛出 [FSException](fs_package_exceptions.md#class-fsexception)。使用前应检查返回值是否为负数，不要将 `-1` 当作有效字节数（例如用于分配数组长度）。
 
 类型：[Int64](../../core/core_package_api/core_package_intrinsics.md#int64) @local!
 

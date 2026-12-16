@@ -299,6 +299,10 @@ public prop length: Int64
 
 Function: Retrieves the byte count of data from the file header to the file tail.
 
+> **Note:**
+>
+> On POSIX platforms such as Linux and macOS, a directory can be opened only in read-only mode, and this property returns `-1` for it; sockets and other types whose size cannot be obtained, or an invalid or closed handle, also return `-1`; on Windows, a directory usually cannot be opened as a file, and constructing a [File](fs_package_classes.md#class-file) throws [FSException](fs_package_exceptions.md#class-fsexception). Check whether the returned value is negative before using it, and do not treat `-1` as a valid byte count (for example, as an array length).
+
 Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 
 <!--Del_sink-->
@@ -314,6 +318,7 @@ Function: Obtains the number of data bytes from the beginning to the end of the 
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - On POSIX platforms such as Linux and macOS, a directory can be opened only in read-only mode, and this property returns `-1` for it; sockets and other types whose size cannot be obtained, or an invalid or closed handle, also return `-1`; on Windows, a directory usually cannot be opened as a file, and constructing a [File](fs_package_classes.md#class-file) throws [FSException](fs_package_exceptions.md#class-fsexception). Check whether the returned value is negative before using it, and do not treat `-1` as a valid byte count (for example, as an array length).
 
 Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) @local!
 
