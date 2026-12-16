@@ -7,6 +7,8 @@
 
 #include "CString.h"
 
+#include <cerrno>
+#include <cmath>
 #include <libgen.h>
 
 namespace MapleRuntime {
@@ -541,8 +543,9 @@ bool CString::IsPosDecimal(const CString& s)
         return false;
     }
     char* endptr;
+    errno = 0;
     double number = std::strtod(s.str, &endptr);
-    if (*endptr != '\0') {
+    if (*endptr != '\0' || errno == ERANGE || !std::isfinite(number)) {
         return false;
     }
     if (number > 0) {
