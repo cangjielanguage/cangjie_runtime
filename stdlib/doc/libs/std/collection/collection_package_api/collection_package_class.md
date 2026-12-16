@@ -16745,7 +16745,7 @@ public class TreeMap<K, V> <: OrderedMap<K, V> where K <: Comparable<K> {
 
 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 可以用于任何需要有序键值对存储的场景，例如数据库、缓存、查找表等。
 
-[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 使用 `K` 的 `Comparable<K>.compare` 结果确定键的顺序，并以 `Ordering.EQ` 判断两个键是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `K` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 的查找、插入、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `get`、`contains` 或 `remove` 访问。
+[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 使用 `K` 的 `Comparable<K>.compare` 结果确定键的顺序，并以 `Ordering.EQ` 判断两个键是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `K` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 的查找、插入、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `get`、`contains` 或 `remove` 访问。例如，`Float64.NaN` 不满足全序要求，不应作为键。
 
 父类型：
 
@@ -18988,7 +18988,7 @@ public class TreeSet<T> <: OrderedSet<T> where T <: Comparable<T> {
 
 [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 可以用于任何需要有序元素存储的场景，例如数据库、缓存、查找表等。
 
-[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 使用 `T` 的 `Comparable<T>.compare` 结果确定元素的顺序，并以 `Ordering.EQ` 判断两个元素是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `T` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 的查找、添加、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `contains` 或 `remove` 访问。
+[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 使用 `T` 的 `Comparable<T>.compare` 结果确定元素的顺序，并以 `Ordering.EQ` 判断两个元素是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `T` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 的查找、添加、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `contains` 或 `remove` 访问。例如，`Float64.NaN` 不满足全序要求，不应作为元素。
 
 父类型：
 
