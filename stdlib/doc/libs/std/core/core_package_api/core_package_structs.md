@@ -8442,9 +8442,14 @@ public static func malloc<T>(count!: Int64 = 1): CPointer<T> where T <: CType
 
 - [CPointer](core_package_intrinsics.md#cpointert)\<T> - 申请的 T 类型指针。
 
+> **注意：**
+>
+> 不支持零大小类型：当 `T` 为 `Unit`、`Empty`、`VArray<T, $0>` 等零大小类型时，`sizeOf<T>()` 为 0，计算申请长度时会发生除零，抛出 [ArithmeticException](core_package_exceptions.md#class-arithmeticexception)。
+
 异常：
 
 - [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - 入参为负数时，抛出异常。
+- [ArithmeticException](core_package_exceptions.md#class-arithmeticexception) - 当 `T` 为零大小类型（如 `Unit`、`Empty`、`VArray<T, $0>`），计算申请长度时除以类型大小 0，抛出异常。
 
 示例：
 
