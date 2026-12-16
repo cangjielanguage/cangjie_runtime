@@ -233,7 +233,7 @@ public func round(d: Decimal, roundingMode!: RoundingMode = RoundingMode.HalfEve
 
 返回值：
 
-- [Decimal](math_numeric_package_structs.md#struct-decimal) - 舍入操作生成的新的 [Decimal](math_numeric_package_structs.md#struct-decimal) 对象。
+- [Decimal](math_numeric_package_structs.md#struct-decimal) - 舍入操作生成的新的 [Decimal](math_numeric_package_structs.md#struct-decimal) 对象。结果数值为按舍入模式向邻近整数舍入后的整数；当舍入发生进位（如 9.9 舍入到 10）时，结果可能以负 scale 的规范形式表示（如 value=1、scale=-1 表示 10）。如需恒为 scale 0 的规范整数表示，可对结果调用 reScale(0)。
 
 异常：
 
@@ -250,6 +250,12 @@ main() {
     let d: Decimal = Decimal.parse("3.14159")
     let rounded = round(d, roundingMode: RoundingMode.HalfEven)
     println(rounded)
+
+    // 舍入发生进位时，结果以负 scale 的规范形式表示（数值仍为 10）。
+    let d2: Decimal = Decimal.parse("9.9")
+    let rounded2 = round(d2)
+    println("val=${rounded2.value}, scale=${rounded2.scale}, sci=${rounded2.toSciString()}")
+    println("scale 0 表示: ${rounded2.reScale(0)}")
 }
 ```
 
@@ -257,6 +263,8 @@ main() {
 
 ```text
 3
+val=1, scale=-1, sci=1E1
+scale 0 表示: 10
 ```
 
 ## func sqrt(BigInt)
