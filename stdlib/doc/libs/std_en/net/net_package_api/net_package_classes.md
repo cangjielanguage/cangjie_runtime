@@ -4046,7 +4046,7 @@ public class UnixSocketAddress <: SocketAddress & Equatable<UnixSocketAddress> {
 
 Function: This class implements Unix Domain Socket addresses. A UnixSocketAddress encapsulates the filesystem path to which a Unix Domain Socket is bound or connected, with the path length not exceeding 108 bytes.
 
-If the path is an empty string, it represents an `unnamed` address. If the path starts with `\0`, it represents an `abstract` address. The path must not contain `\0` in the middle.
+If the path is an empty string, it represents an `unnamed` address. If the path starts with `\0`, it represents an `abstract` address. The path of a non-`abstract` address must not contain `\0` in the middle. For `abstract` addresses, the name is length-delimited per the `unix(7)` convention: constructed via `init(Array<Byte>)`, interior `\0` bytes within the name are allowed; constructed via `init(String)`, the name must not contain `\0` in the middle.
 
 Parent Types:
 
@@ -4081,6 +4081,10 @@ public init(path: Array<Byte>)
 
 Function: Constructs a [UnixSocketAddress](net_package_classes.md#class-unixsocketaddress) from a filesystem path represented as an [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)>.
 
+> **Note:**
+>
+> For `abstract` addresses (path starts with a `\0` byte), the name is length-delimited per the `unix(7)` convention, and interior `\0` bytes within the name are allowed. For non-`abstract` paths, the path must not contain `\0` in the middle, otherwise an exception is thrown.
+
 Parameters:
 
 - path: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - Filesystem path byte array.
@@ -4096,6 +4100,10 @@ public init(path: String)
 ```
 
 Function: Constructs a [UnixSocketAddress](net_package_classes.md#class-unixsocketaddress) from a filesystem path string.
+
+> **Note:**
+>
+> The path must not contain `\0` bytes in the middle, including the name of an `abstract` address (which starts with `\0`), otherwise an exception is thrown. To construct an `abstract` address whose name contains interior `\0` bytes, use the `init(Array<Byte>)` constructor instead.
 
 Parameters:
 

@@ -13231,7 +13231,7 @@ public class UnixSocketAddress <: SocketAddress & Equatable<UnixSocketAddress> {
 
 功能：此类实现了 Unix Domain Socket 地址，Unix Domain Socket 地址封装了 Unix Domain Socket 绑定或连接到的文件系统路径，路径长度不可超过 108。
 
-如果路径是空字符串，那么表示它是 `unnamed` 地址，如果路径以 `\0` 开头，那么它是 `abstract` 地址。路径中间不可包含 `\0`。
+如果路径是空字符串，那么表示它是 `unnamed` 地址，如果路径以 `\0` 开头，那么它是 `abstract` 地址。非 `abstract` 地址的路径中间不可包含 `\0`；对于 `abstract` 地址，名称按 `unix(7)` 的约定以长度界定，通过 `init(Array<Byte>)` 构造时允许名称内部包含 `\0` 字节，通过 `init(String)` 构造时名称中间同样不可包含 `\0`。
 
 父类型：
 
@@ -13312,6 +13312,10 @@ public init(path: Array<Byte>)
 
 功能：根据 [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> 表示的文件系统路径构造 [UnixSocketAddress](net_package_classes.md#class-unixsocketaddress) 地址。
 
+> **说明：**
+>
+> 对于 `abstract` 地址（路径首字节为 `\0`），名称按 `unix(7)` 的约定以长度界定，允许名称内部包含 `\0` 字节；对于非 `abstract` 路径，路径中间不可包含 `\0`，否则抛出异常。
+
 参数：
 
 - path: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)>  - 文件系统路径字节数组。
@@ -13344,6 +13348,10 @@ public init(path: String)
 ```
 
 功能：根据字符串表示的文件系统路径构造 [UnixSocketAddress](net_package_classes.md#class-unixsocketaddress) 地址。
+
+> **说明：**
+>
+> 路径中间不可包含 `\0` 字节，`abstract` 地址名称（以 `\0` 开头）也不例外，否则抛出异常。如需构造名称内部包含 `\0` 字节的 `abstract` 地址，请使用 `init(Array<Byte>)` 构造方式。
 
 参数：
 
