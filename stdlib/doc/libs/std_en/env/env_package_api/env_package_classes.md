@@ -253,6 +253,10 @@ Function: This class provides thread-safe standard output functionality.
 Each `write` call produces complete output to the console, and results from different `write` function calls will not be interleaved.  
 This type cannot be instantiated directly; instances can only be obtained via [getStdOut()](./env_package_funcs.md#func-getStdOut) for standard output or [getStdErr()](./env_package_funcs.md#func-getStdErr) for standard error.
 
+> **Note:**
+>
+> The completeness guarantee above only covers `write` calls made through ConsoleWriter: if the same underlying stream is concurrently written by other callers that bypass ConsoleWriter (e.g., [println](../../core/core_package_api/core_package_funcs.md#func-printlnstring) from std.core writes directly to the standard output stream), records from different writers may still interleave.
+
 Parent Type:
 
 - [OutputStream](../../io/io_package_api/io_package_interfaces.md#interface-outputstream)

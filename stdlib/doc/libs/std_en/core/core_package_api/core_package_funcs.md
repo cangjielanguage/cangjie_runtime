@@ -1400,6 +1400,10 @@ public func println(str: String): Unit
 
 Function: Outputs a specified string to the console, followed by a newline.
 
+> **Note:**
+>
+> This function writes to the standard output stream shared by multiple threads. When called concurrently (e.g., output from multiple threads at the same time), atomicity of a single record is not guaranteed, and records written by different callers may interleave. If complete records are required, the caller should apply its own locking.
+
 Parameters:
 
 - str: [String](core_package_structs.md#struct-string) - The string to be output.
@@ -1594,6 +1598,10 @@ public func println<T>(arg: T): Unit where T <: ToString
 ```
 
 Function: Outputs the string representation of an instance of type `T` to the console, followed by a newline.
+
+> **Note:**
+>
+> This function writes to the standard output stream shared by multiple threads. When called concurrently (e.g., output from multiple threads at the same time), atomicity of a single record is not guaranteed, and records written by different callers may interleave. If complete records are required, the caller should apply its own locking.
 
 Parameters:
 

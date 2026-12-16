@@ -293,6 +293,10 @@ public class ConsoleWriter <: OutputStream {}
 每次 write 调用写到控制台的结果是完整的，不同的 write 函数调用的结果不会混合到一起。
 该类型无法构造实例，只能通过 [getStdOut()](./env_package_funcs.md#func-getstdout) 获取标准输出实例或者  [getStdErr()](./env_package_funcs.md#func-getstderr) 获取标准错误的实例。
 
+> **注意：**
+>
+> 上述完整性保证仅覆盖经由 ConsoleWriter 的 write 调用：同一底层流若同时被其他不经 ConsoleWriter 的写入方并发使用（例如 std.core 的 [println](../../core/core_package_api/core_package_funcs.md#func-printlnstring) 直接写入标准输出流），不同写入方的记录内容仍可能交错。
+
 父类型：
 
 - [OutputStream](../../io/io_package_api/io_package_interfaces.md#interface-outputstream)
