@@ -767,6 +767,12 @@ Function: This interface provides unified methods to support parsing strings int
 The interface provides two sets of methods: parse and tryParse. The parse method throws an exception on parsing failure, while tryParse wraps the return value in [Option](../../core/core_package_api/core_package_enums.md#enum-optiont) and returns None on failure.
 This package already implements this interface for basic types such as [Bool](../../core/core_package_api/core_package_intrinsics.md#bool), [Rune](../../core/core_package_api/core_package_intrinsics.md#rune), [Float16](../../core/core_package_api/core_package_intrinsics.md#float16), and [Int64](../../core/core_package_api/core_package_intrinsics.md#int64), enabling string conversion to these types.
 
+> **Note:**
+>
+> - For integer types (Int8, Int16, Int32, Int64, UInt8, UInt16, UInt32, UInt64), `parse`/`tryParse` do not accept integer literal suffixes such as `i8`, `i16`, `i32`, `i64`, `u8`, `u16`, `u32`, and `u64`; for example, `"42i64"` and `"0x10u64"` fail to parse.
+> - Integer `parse`/`tryParse` accept underscores only between digits (for example, `"1_000"` and `"0xFF_FF"`). Leading underscores, consecutive underscores, trailing underscores, and underscores immediately following a base prefix are not accepted. Forms starting with `0` whose second character is an underscore (for example, `"0_"`, `"0_1"`, and `"0____"`) are also not accepted.
+> - For floating-point types (Float16, Float32, Float64), `parse`/`tryParse` do not accept floating-point literal suffixes such as `f16`, `f32`, and `f64` (for example, `"1.5f32"` fails to parse), and do not accept floating-point literals containing underscores, including decimal floating-point forms (for example, `"1_000.0"`) and hexadecimal floating-point forms (for example, `"0x1_0p0"`).
+
 ### static func parse(String)
 
 ```cangjie
@@ -1530,6 +1536,10 @@ extend Rune <: Parsable<Rune>
 ```
 
 Function: This extension primarily implements operations for converting string literals of type [Rune](../../core/core_package_api/core_package_intrinsics.md#rune) to [Rune](../../core/core_package_api/core_package_intrinsics.md#rune) values.
+
+> **Note:**
+>
+> `Rune.parse` and `Rune.tryParse` use lenient decoding and accept a wider domain than the Cangjie RuneLiteral grammar: in addition to standard single-character, escape, and Unicode escape forms, they may accept single-character forms outside the grammar (for example, any single character enclosed in single quotes, including some characters that must be escaped in the literal grammar). On failure, `parse` throws an exception and `tryParse` returns `None`. Do not rely solely on this interface for strict RuneLiteral validation.
 
 Parent Type:
 
