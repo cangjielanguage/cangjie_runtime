@@ -174,7 +174,7 @@ func createDeclBase(keyWord: Token, declBase: ASTFormat_DeclBase): Decl {
     let modSrc = declBase.GetModifiers()
     var mods: ArrayList<Modifier> = ArrayList<Modifier>(modSrc.size, {i => createModifier(modSrc[i])})
     var key = keyWord.addPosition(declBase.GetKeywordPos())
-    var indentifier = Token(TokenKind.IDENTIFIER, declBase.GetIdentifier()).addPosition(declBase.GetIdentifierPos())
+    var indentifier = createDeclIdentToken(declBase.GetIdentifier()).addPosition(declBase.GetIdentifierPos())
     var (param, constraint, constraintCommas, isGeneric) = generateGenericInfo(declBase.GetGeneric())
     var genericParam: Option<GenericParam> = param
     // Solve some special node
