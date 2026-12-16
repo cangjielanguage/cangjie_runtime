@@ -9,6 +9,7 @@
 
 #include <cerrno>
 #include <cmath>
+#include <limits>
 #include <libgen.h>
 
 namespace MapleRuntime {
@@ -406,23 +407,33 @@ size_t CString::ParseSizeFromEnv(const CString& env)
     CString unit = noBlankStr.SubStr(len - 2, 2);
 
     if (IsPosNumber(num)) {
-        tempSize = std::strtoul(num.Str(), nullptr, 0);
+        char* endptr = nullptr;
+        errno = 0;
+        unsigned long long parsedSize = std::strtoull(num.Str(), &endptr, 0);
+        if (errno == ERANGE || *endptr != '\0' || parsedSize > std::numeric_limits<size_t>::max()) {
+            return 0;
+        }
+        tempSize = static_cast<size_t>(parsedSize);
     } else {
         return 0;
     }
 
     unit.ToLowerCase();
 
+    size_t multiplier = 1;
     if (unit == "kb") {
-        return tempSize;
+        multiplier = 1;
     } else if (unit == "mb") {
-        tempSize *= 1024; // unit: 1024 * 1KB = 1MB
+        multiplier = 1024;
     } else if (unit == "gb") {
-        tempSize *= 1024UL * 1024; // unit: 1024 * 1024 * 1KB = 1GB
+        multiplier = 1024UL * 1024;
     } else {
         return 0;
     }
-    return tempSize;
+    if (tempSize > std::numeric_limits<size_t>::max() / multiplier) {
+        return 0;
+    }
+    return tempSize * multiplier;
 }
 
 uint64_t CString::ParseTimeFromEnv(const CString& env)

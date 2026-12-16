@@ -8,6 +8,7 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <thread>
 #if defined(_WIN64)
 #include <windows.h>
@@ -173,13 +174,13 @@ static size_t InitSizeParameter(const char* name, size_t minSize, size_t default
     auto env = std::getenv(name);
     if (env != nullptr) {
         size_t parameter = CString::ParseSizeFromEnv(env);
-        if (parameter > minSize) {
+        if (parameter > minSize && parameter <= std::numeric_limits<size_t>::max() / KB) {
             return parameter;
         } else {
             LOG(RTLOG_ERROR, "Unsupported %s parameter. The unit must be added "
                 "when configuring with positive integer value. "
-                "Valid %s range must be greater than %zuKB.\n",
-                name, name, minSize);
+                "Valid %s range is (%zuKB, %zuKB].\n",
+                name, name, minSize, std::numeric_limits<size_t>::max() / KB);
         }
     }
     return defaultParam;
