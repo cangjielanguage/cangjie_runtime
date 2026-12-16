@@ -510,6 +510,7 @@ public prop size: Int64
 >
 > - 当前是文件时，表示单个文件占用磁盘空间的大小。
 > - 当前是目录时，表示当前目录的所有文件占用磁盘空间的大小。
+> - 目录大小通过递归累加各子项大小得到（Windows 上跳过符号链接等重解析点条目）；当底层计算返回负值（如大小之和超出 `Int64` 范围，包括超大稀疏文件或 `/proc` 等文件系统中大小异常的条目；Windows 上子目录超过 2 GiB 时也可能提前返回负值）时，抛出 [FSException](fs_package_exceptions.md#class-fsexception)。请勿依赖 `size` 判断不可信目录的容量。
 
 类型：[Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 

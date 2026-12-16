@@ -299,6 +299,7 @@ Function: Returns the current file size.
 
 - For files, this represents the disk space occupied by the file.
 - For directories, this represents the total disk space occupied by all files in the directory.
+- For directories, the size is computed by recursively summing the sizes of entries (on Windows, reparse point entries such as symbolic links are skipped); this property throws [FSException](fs_package_exceptions.md#class-fsexception) when the underlying computation returns a negative value (for example, when the sum exceeds the `Int64` range, as with extremely large sparse files or entries with abnormal sizes on file systems such as `/proc`; on Windows, a subdirectory larger than 2 GiB may also return a negative value early). Do not rely on `size` to judge the capacity of untrusted directories.
 
 Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 
