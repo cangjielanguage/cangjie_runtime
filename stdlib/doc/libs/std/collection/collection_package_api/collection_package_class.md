@@ -4341,7 +4341,7 @@ public func slice(range: Range<Int64>): ArrayList<T>
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 range.[step](collection_package_function.md#func-steptint64) 不等于 1 时，抛出异常。
-- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当 range 无效时，抛出异常。
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当有效 start 大于有效 end，或范围超出列表边界时，抛出异常。
 
 示例：
 
@@ -4403,7 +4403,7 @@ public exclave func slice(this @local!, range: Range<Int64>): ArrayList<T> @loca
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 range.[step](collection_package_function.md#func-steptint64) 不等于 1 时，抛出异常。
-- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 如果 range 超出列表边界，抛出异常。
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当有效 start 大于有效 end，或范围超出列表边界时，抛出异常。
 
 示例：
 
@@ -4457,7 +4457,7 @@ public exclave func slice(this @local?, range: Range<Int64>): ArrayList<T> @loca
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 range.[step](collection_package_function.md#func-steptint64) 不等于 1 时，抛出异常。
-- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 如果 range 超出列表边界，抛出异常。
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当有效 start 大于有效 end，或范围超出列表边界时，抛出异常。
 
 示例：
 
