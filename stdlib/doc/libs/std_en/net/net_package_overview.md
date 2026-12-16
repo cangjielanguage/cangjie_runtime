@@ -30,6 +30,10 @@ Hierarchy
      └UnixServerSocket
 ```
 
+## Thread Safety
+
+`Socket` types in the `net` package (`TcpSocket`, `TcpServerSocket`, `UdpSocket`, `UnixSocket`, `UnixServerSocket`, `UnixDatagramSocket`, and `RawSocket`) are not thread-safe: concurrent calls on the same `Socket` instance (including but not limited to concurrent reads and writes of data, concurrent reads or writes of socket options, and concurrent close operations) are not internally synchronized, and unsynchronized concurrent access may lead to undefined behavior. In multi-threaded scenarios where the same `Socket` instance needs to be operated on, callers must protect such access with their own external synchronization mechanism (e.g., the locks provided in `std.sync`).
+
 ## API List
 
 ### Interfaces

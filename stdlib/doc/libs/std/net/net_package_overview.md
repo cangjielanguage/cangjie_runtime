@@ -30,6 +30,10 @@ Hierarchy
      └UnixServerSocket
 ```
 
+## 线程安全
+
+`net` 包中的 `Socket` 类型（`TcpSocket`、`TcpServerSocket`、`UdpSocket`、`UnixSocket`、`UnixServerSocket`、`UnixDatagramSocket`、`RawSocket`）不是线程安全的：对同一个 `Socket` 实例的并发调用（包括但不限于并发读写数据、并发读取或设置套接字选项、并发关闭）没有内部同步保护，无同步的并发访问可能引发未定义行为。多线程场景下如需操作同一个 `Socket` 实例，请调用方自行使用外部同步机制（如 `std.sync` 中提供的锁）对相关访问进行保护。
+
 ## API 列表
 
 ### 接口
