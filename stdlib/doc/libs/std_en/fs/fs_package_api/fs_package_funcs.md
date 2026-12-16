@@ -237,6 +237,10 @@ Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path is empty or contains a string terminator.
 
+> **Note:**
+>
+> `exists` also returns `false` when access is denied or another error occurs, which is indistinguishable from a nonexistent path. To distinguish them, check the error code with native system interfaces; use them only for error classification, not for authorization or security decisions.
+
 ## func exists(String)
 
 ```cangjie
@@ -256,6 +260,10 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path is empty or contains a string terminator.
+
+> **Note:**
+>
+> `exists` also returns `false` when access is denied or another error occurs, which is indistinguishable from a nonexistent path. To distinguish them, check the error code with native system interfaces; use them only for error classification, not for authorization or security decisions.
 
 <!--Del_sink-->
 ## func exists(Path)
@@ -449,6 +457,10 @@ Exceptions:
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when deletion fails.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path is empty or contains a string terminator.
 
+> **Note:**
+>
+> This function first checks whether the target exists with [exists](#func-existspath). If `exists` returns `false` because of insufficient permissions or another error, this function also returns `false` without attempting deletion; if the target exists but deletion fails, [FSException](fs_package_exceptions.md#class-fsexception) is thrown. To distinguish failure causes, check error codes with native system interfaces before deletion and use them only for error classification.
+
 ## func removeIfExists(String, Bool)
 
 ```cangjie
@@ -470,6 +482,10 @@ Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when deletion fails.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path is empty or contains a string terminator.
+
+> **Note:**
+>
+> This function first checks whether the target exists with [exists](#func-existsstring). If `exists` returns `false` because of insufficient permissions or another error, this function also returns `false` without attempting deletion; if the target exists but deletion fails, [FSException](fs_package_exceptions.md#class-fsexception) is thrown. To distinguish failure causes, check error codes with native system interfaces before deletion and use them only for error classification.
 
 ## func rename(Path, Path, Bool)
 

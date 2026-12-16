@@ -392,6 +392,10 @@ public func exists(path: Path): Bool
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
+> **注意：**
+>
+> `exists` 在无权限访问或其他错误时也返回 `false`，与路径不存在不可区分。需要区分时，请使用系统原生接口检查错误码；这些接口仅用于错误分类，不应用于授权或安全判定。
+
 示例：
 
 <!-- verify -->
@@ -445,6 +449,10 @@ public func exists(path: String): Bool
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
+
+> **注意：**
+>
+> `exists` 在无权限访问或其他错误时也返回 `false`，与路径不存在不可区分。需要区分时，请使用系统原生接口检查错误码；这些接口仅用于错误分类，不应用于授权或安全判定。
 
 示例：
 
@@ -740,6 +748,10 @@ public func removeIfExists(path: Path, recursive!: Bool = false): Bool
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果删除失败，抛出此异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
+> **注意：**
+>
+> 本函数先以 [exists](#func-existspath) 判断目标是否存在。当目标因权限不足等原因导致 `exists` 返回 `false` 时，本函数随之返回 `false`，不会尝试删除；若目标存在但删除失败，则抛出 [FSException](fs_package_exceptions.md#class-fsexception)。需要区分失败原因时，请在删除前用系统原生接口检查错误码，且仅用于错误分类。
+
 示例：
 
 <!-- verify -->
@@ -797,6 +809,10 @@ public func removeIfExists(path: String, recursive!: Bool = false): Bool
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果删除失败，抛出此异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
+
+> **注意：**
+>
+> 本函数先以 [exists](#func-existsstring) 判断目标是否存在。当目标因权限不足等原因导致 `exists` 返回 `false` 时，本函数随之返回 `false`，不会尝试删除；若目标存在但删除失败，则抛出 [FSException](fs_package_exceptions.md#class-fsexception)。需要区分失败原因时，请在删除前用系统原生接口检查错误码，且仅用于错误分类。
 
 示例：
 
