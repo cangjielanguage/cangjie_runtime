@@ -161,7 +161,7 @@ Parameters:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if parameter `k` contains a null character.
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown if the environment variable cannot be removed.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown if `k` is empty or contains '=', or the environment variable cannot be removed.
 
 
 
@@ -185,7 +185,7 @@ Parameters:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if parameters `k` or `v` contain null characters.
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown if the environment variable cannot be set.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown if `k` is empty or contains '=', or the environment variable cannot be set.
 
 ## class Process
 

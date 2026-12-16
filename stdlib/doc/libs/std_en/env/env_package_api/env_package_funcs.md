@@ -224,7 +224,7 @@ Exceptions:
 
 - [IllegalArgumentException](../../../std_en/core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the function parameter `key` contains a null character.
 
-- [EnvException](./env_package_exceptions.md#class-envexception) - Thrown when the environment variable cannot be removed.
+- [EnvException](./env_package_exceptions.md#class-envexception) - Thrown when `key` is empty or contains '=', or the environment variable cannot be removed.
 
 ## func setVariable(String, String)
 
@@ -249,4 +249,4 @@ Exceptions:
 
 - [IllegalArgumentException](../../../std_en/core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the function parameters `key` or `value` contain null characters.
 
-- [EnvException](./env_package_exceptions.md#class-envexception) - Thrown when the environment variable cannot be set.
+- [EnvException](./env_package_exceptions.md#class-envexception) - Thrown when `key` is empty or contains '=', or the environment variable cannot be set.

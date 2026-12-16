@@ -258,7 +258,13 @@ func nativeSetEnv(name: CString, value: CString, overwrite: Int32): Int32 {
 
 @When[os == "Windows"]
 func nativeSetEnv(name: CString, value: CString, _: Int32): Int32 {
-    var envstr: CString = unsafe { LibC.mallocCString(name.toString() + "=" + value.toString()) }
+    // Defense in depth: reject empty names and names containing '=' again at the
+    // native boundary, in case a future caller bypasses the validating wrappers.
+    let nameStr = name.toString()
+    if (!isValidEnvKey(nameStr)) {
+        return Int32(-1)
+    }
+    var envstr: CString = unsafe { LibC.mallocCString(nameStr + "=" + value.toString()) }
     let ret = unsafe { CJ_OS_SetEnvEntry(envstr) }
     unsafe { LibC.free(envstr) }
     return ret
@@ -271,7 +277,12 @@ func nativeRemoveEnv(name: CString): Int32 {
 
 @When[os == "Windows"]
 func nativeRemoveEnv(name: CString): Int32 {
-    var envstr: CString = unsafe { LibC.mallocCString(name.toString() + "=") }
+    // Defense in depth: see nativeSetEnv.
+    let nameStr = name.toString()
+    if (!isValidEnvKey(nameStr)) {
+        return Int32(-1)
+    }
+    var envstr: CString = unsafe { LibC.mallocCString(nameStr + "=") }
     let ret = unsafe { CJ_OS_SetEnvEntry(envstr) }
     unsafe { LibC.free(envstr) }
     return ret

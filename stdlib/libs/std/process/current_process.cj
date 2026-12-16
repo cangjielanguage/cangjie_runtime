@@ -79,9 +79,11 @@ public class CurrentProcess <: Process {
         get() {
             unsafe {
                 let homeDir: CString = CJ_OS_HomeDir()
-                let dir: Path = Path(homeDir.toString())
-                LibC.free(homeDir)
-                return dir
+                try {
+                    Path(homeDir.toString())
+                } finally {
+                    LibC.free(homeDir)
+                }
             }
         }
     }
@@ -138,7 +140,11 @@ public class CurrentProcess <: Process {
         unsafe {
             try (ck = LibC.mallocCString(k).asResource(), cv = LibC.mallocCString(v).asResource()) {
                 let errno = synchronized(mtx) {
-                    nativeSetEnv(ck.value, cv.value, Int32(1))
+                    if (!isValidEnvKey(k)) {
+                        Int32(-1)
+                    } else {
+                        nativeSetEnv(ck.value, cv.value, Int32(1))
+                    }
                 }
                 if (errno != 0) {
                     throw ProcessException("Failed to set environment variable '${k}'.")
@@ -155,7 +161,11 @@ public class CurrentProcess <: Process {
         unsafe {
             try (ck = LibC.mallocCString(k).asResource()) {
                 let errno = synchronized(mtx) {
-                    nativeRemoveEnv(ck.value)
+                    if (!isValidEnvKey(k)) {
+                        Int32(-1)
+                    } else {
+                        nativeRemoveEnv(ck.value)
+                    }
                 }
                 if (errno != 0) {
                     throw ProcessException("Failed to remove environment variable '${k}'.")
@@ -250,6 +260,12 @@ public class CurrentProcess <: Process {
 
         throw ProcessException("Process '${pid}' does not exist.")
     }
+}
+
+// A valid environment variable key is non-empty and contains no '=' character,
+// which would otherwise be interpreted as a key/value separator by the native layer.
+func isValidEnvKey(key: String): Bool {
+    return !key.isEmpty() && !key.contains("=")
 }
 
 @When[backend == "cjnative"]
