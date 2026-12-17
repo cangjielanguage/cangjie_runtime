@@ -1026,6 +1026,10 @@ public func isHidden(): Bool
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true 表示隐藏；false 表示未隐藏。
 
+异常：
+
+- [FSException](fs_package_exceptions.md#class-fsexception) - 如果路径不存在（例如构造 [FileInfo](fs_package_structs.md#struct-fileinfo) 后被删除）、无权限访问、无法规范化（如符号链接循环、路径过长），或规范化后的文件名为空（例如根目录），则抛出异常。
+
 示例：
 
 <!-- verify -->

@@ -27,7 +27,7 @@ public func canonicalize(path: Path): Path
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在或无法规范化时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
 示例：
@@ -85,7 +85,7 @@ public func canonicalize(path: String): Path
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在或无法规范化时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
 示例：
@@ -148,7 +148,7 @@ public func canonicalize(path: String @local!): Path @local!
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在或无法规范化时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
 示例：
@@ -209,7 +209,7 @@ public func canonicalize(path: Path @local!): Path @local!
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在或无法规范化时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
 示例：
