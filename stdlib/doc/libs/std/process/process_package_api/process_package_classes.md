@@ -1252,7 +1252,8 @@ public class SubProcess <: Process {}
 
 > **注意：**
 >
-> 不支持平台：iOS。
+> - 支持平台：Linux、Windows、macOS；不支持 iOS。
+> - 并发限制：同一个 `SubProcess` 实例的 `wait` 和 `waitOutput` 不支持并发调用。多个线程需要等待同一个子进程时，应由调用方自行串行化。
 
 提供功能具体如下：
 
