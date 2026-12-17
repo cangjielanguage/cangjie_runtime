@@ -2213,7 +2213,7 @@ public func join(path: Path): Path
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果参数 path 是绝对路径则抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常；Windows 系统中，当前路径或拼接结果包含 "\\??\\" 这类特殊前缀时也抛出该异常。
 
 示例：
 
@@ -2271,7 +2271,7 @@ public func join(path: String): Path
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果参数 path 是绝对路径则抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常；Windows 系统中，当前路径或拼接结果包含 "\\??\\" 这类特殊前缀时也抛出该异常。
 
 示例：
 
@@ -2328,7 +2328,7 @@ public func join(this @local!, path: String @local!): Path @local!
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果参数 path 是绝对路径则抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常；Windows 系统中，当前路径或拼接结果包含 "\\??\\" 这类特殊前缀时也抛出该异常。
 
 示例：
 
@@ -2384,7 +2384,7 @@ public func join(this @local!, path: Path @local!): Path @local!
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果参数 path 是绝对路径则抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常；Windows 系统中，当前路径或拼接结果包含 "\\??\\" 这类特殊前缀时也抛出该异常。
 
 示例：
 
@@ -2428,7 +2428,11 @@ public func normalize(): Path
 - 相对路径保留开头的 "../"（Windows 系统中还将保留 "..\\"）;
 - 最后如果得到空路径，返回 Path(".")。
 
-特别地，Windows 文件系统中，卷名部分仅做分隔符转换，即 "/" 转换为 "\\"。
+特别地，Windows 文件系统中，卷名部分仅做分隔符转换，即 "/" 转换为 "\\"。此外，若输入路径不含根（相对路径）而规范化结果以盘符开头（例如 "ab:cd/../C:/x" 的结果 "C:\\x"），会在结果前补 ".\\" 前缀（即 ".\\C:\\x"），以保持路径的相对性，避免其被解析为从盘符根开始的路径。
+
+异常：
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当路径中包含空字符，或（Windows 系统中）路径中包含 "\\??\\" 这类 NT 对象路径特殊前缀时抛出异常。
 
 > **注意：**
 >
