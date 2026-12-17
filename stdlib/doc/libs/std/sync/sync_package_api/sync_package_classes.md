@@ -10495,6 +10495,7 @@ public func release(amount!: Int64 = 1): Unit
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 参数 `amount` 为负数，或大于初始值。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当内部计数与 `amount` 之和超出 [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) 可表示范围时（如内部计数已达 [Int64](../../core/core_package_api/core_package_intrinsics.md#int64).Max 再调用本函数），累加计算将抛出该异常，此时计数不会被钳制为初始值。
 
 示例：
 

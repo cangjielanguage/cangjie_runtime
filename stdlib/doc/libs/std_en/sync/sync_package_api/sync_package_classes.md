@@ -2649,6 +2649,7 @@ Parameters:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the parameter `amount` is negative or exceeds the initial value.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the sum of the internal counter and `amount` exceeds the representable range of [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) (for example, calling this function when the counter has already reached [Int64](../../core/core_package_api/core_package_intrinsics.md#int64).Max). In this case the counter is not clamped to the initial value.
 
 ### func tryAcquire(Int64)
 
