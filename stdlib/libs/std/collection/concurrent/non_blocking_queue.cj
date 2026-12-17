@@ -54,9 +54,52 @@ class Block<E> {
     private let activeReaders = AtomicInt64(0)
     private let pendingLow = AtomicUInt64(0)
     private let pendingHigh = AtomicUInt64(0)
+    private var viewSource: ?Block<E> = None
+    private var viewOwner: ?ConcurrentLinkedQueueIterator<E> = None
+    private var viewSlot: Int64 = -1
 
     init(version: UInt64) {
         this.version = version
+    }
+
+    // Frozen next() reads buffer directly. Give each iterator a private view
+    // refreshed through getAllocated(), copying only the slot being read.
+    init(source: Block<E>) {
+        this.version = source.version
+        this.committed.store(source.committed.load())
+        this.reserved.store(source.reserved.load())
+        this.viewSource = Some(source)
+    }
+
+    func bindOwner(owner: ConcurrentLinkedQueueIterator<E>): Unit {
+        viewOwner = Some(owner)
+    }
+
+    func sourceBlock(): Block<E> {
+        match (viewSource) {
+            case Some(source) => source
+            case None => this
+        }
+    }
+
+    func clearViewSlot(): Unit {
+        if (viewSlot >= 0) {
+            buffer[viewSlot] = unsafe { zeroValue<E>() }
+            viewSlot = -1
+        }
+    }
+
+    func detachView(): Unit {
+        clearViewSlot()
+        viewOwner = None
+        viewSource = None
+    }
+
+    func retarget(source: Block<E>): Unit {
+        clearViewSlot()
+        committed.store(source.committed.load())
+        reserved.store(source.reserved.load())
+        viewSource = Some(source)
     }
 
     // A reservation prevents new readers from copying its slot. A reader
@@ -71,10 +114,14 @@ class Block<E> {
             }
             return (Some(buffer[index]), currentReserved)
         } finally {
-            if (activeReaders.fetchSub(1) == 1) {
-                clearPending(pendingLow, 0)
-                clearPending(pendingHigh, PENDING_WORD_BITS)
-            }
+            releaseReader()
+        }
+    }
+
+    func releaseReader(): Unit {
+        if (activeReaders.fetchSub(1) == 1) {
+            clearPending(pendingLow, 0)
+            clearPending(pendingHigh, PENDING_WORD_BITS)
         }
     }
 
@@ -247,10 +294,45 @@ class Block<E> {
     }
 
     func getAllocated(): (UInt64, Int64) {
+        if (let Some(source) <- viewSource) {
+            clearViewSlot()
+            let currentCommitted = source.committed.load()
+            let currentAllocated = source.allocated.load()
+            let currentReserved = source.reserved.load()
+            committed.store(currentCommitted)
+            reserved.store(currentReserved)
+            let settled = currentCommitted == BUF_SIZE || currentCommitted == currentAllocated
+            if (let Some(owner) <- viewOwner) {
+                let index = owner.curIndex
+                if (index >= 0 && index < BUF_SIZE && index < currentCommitted &&
+                    index >= currentReserved && settled) {
+                    let (maybeElement, _) = source.readSlot(index)
+                    let latestReserved = source.reserved.load()
+                    if (let Some(element) <- maybeElement) {
+                        if (index >= latestReserved) {
+                            buffer[index] = element
+                            viewSlot = index
+                        }
+                    }
+                    // Re-read after the copy: a pop() between readSlot()'s
+                    // return and this point must advance reserved so the
+                    // frozen next() skips this slot instead of returning it.
+                    let finalReserved = source.reserved.load()
+                    reserved.store(finalReserved)
+                    if (finalReserved > index) {
+                        clearViewSlot()
+                    }
+                }
+            }
+            return (source.version, currentAllocated)
+        }
         return (version, allocated.load())
     }
 
     func getReserved(): (UInt64, Int64) {
+        if (let Some(source) <- viewSource) {
+            return (source.version, source.reserved.load())
+        }
         return (version, reserved.load())
     }
 }
@@ -493,7 +575,11 @@ class ConcurrentLinkedQueueIterator<E> <: Iterator<E> {
     init(queue: ConcurrentLinkedQueue<E>, front: Block<E>) {
         this.queue = queue
         this.curBlock = front
-        this.curIndex = curBlock.reserved.load()
+        this.curIndex = 0
+        let view = Block<E>(front)
+        this.curBlock = view
+        view.bindOwner(this)
+        this.curIndex = view.reserved.load()
     }
 
     @Frozen
@@ -554,14 +640,11 @@ class ConcurrentLinkedQueueIterator<E> <: Iterator<E> {
             if (curCommitted != BUF_SIZE && curCommitted != curAllocatedRead) {
                 continue
             }
-            // readSlot checks the reservation and keeps the payload alive
-            // until it has copied it, without blocking the remover.
-            let (maybeElement, reserved) = curBlock.readSlot(curIndex)
-            if (let Some(curElement) <- maybeElement) {
-                if (curIndex >= reserved) {
-                    curIndex++
-                    return curElement
-                }
+            let curElement = curBlock.buffer[curIndex]
+            let reserved = curBlock.reserved.load()
+            if (curIndex >= reserved) {
+                curIndex++
+                return curElement
             }
             curIndex = reserved
         }
@@ -569,11 +652,14 @@ class ConcurrentLinkedQueueIterator<E> <: Iterator<E> {
     }
 
     func getNextBlock(): Bool {
-        match (curBlock.next.load()) {
-            case None => false
+        let source = curBlock.sourceBlock()
+        match (source.next.load()) {
+            case None =>
+                curBlock.detachView()
+                false
             case Some(block) =>
-                curBlock = block
-                curIndex = 0
+                curBlock.retarget(block)
+                curIndex = block.reserved.load()
                 true
         }
     }
