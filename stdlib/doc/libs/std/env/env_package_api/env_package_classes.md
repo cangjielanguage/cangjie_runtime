@@ -80,7 +80,7 @@ public func read(arr: Array<Byte>): Int64
 
 返回值：
 
-- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 返回读取到的字节长度。
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 返回读取到的字节长度。当 `arr` 为空数组时，直接返回 `0`，不读取任何数据，也不抛出异常。
 
 示例：
 
