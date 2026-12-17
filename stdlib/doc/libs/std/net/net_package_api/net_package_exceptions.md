@@ -11,6 +11,10 @@ public class SocketException <: IOException {
 
 功能：提供套接字相关的异常处理。
 
+> **注意：**
+>
+> `SocketException` 的异常消息可能原样包含调用方传入的输入内容（如主机名、地址、路径等），且其中的控制字符（如回车 `\r`、换行 `\n`）不会被转义。将异常消息写入日志或进行展示前，请先对消息内容做转义或清洗，避免日志注入等安全问题（参见 CWE-117）。
+
 父类型：
 
 - [IOException](../../io/io_package_api/io_package_exceptions.md#class-ioexception)
