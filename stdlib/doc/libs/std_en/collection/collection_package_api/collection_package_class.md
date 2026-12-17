@@ -8193,6 +8193,10 @@ public func contains(key: K): Bool
 
 Function: Determines whether the map contains a mapping for the specified key.
 
+> **Note:**
+>
+> `contains` always invokes `hashCode` on the key, even if the map is empty; the number of equality comparisons is unspecified.
+
 Parameters:
 
 - key: K - The key to check.
@@ -8304,6 +8308,7 @@ The hash and equality checks of the key both use the `@local?` overrides of type
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - When the map is empty, `contains` returns `false` without invoking `hashCode` or equality comparison; when the map is non-empty, it invokes `hashCode`, and the number of equality comparisons is unspecified.
 
 Parameters:
 
@@ -9839,6 +9844,10 @@ When expansion is needed, the new capacity is set to the maximum of:
 1. Original capacity × 1.5 (rounded down)
 2. `additional` + used capacity
 
+> **Note:**
+>
+> After the collection is expanded, existing iterators are invalidated; continuing to use them may throw [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception).
+
 Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The size to expand by.
@@ -9899,6 +9908,7 @@ Function: Expands the capacity of this [HashMap](collection_package_class.md#cla
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - When `additional` > 0 and `size + additional >= capacity`, existing iterators are invalidated even if the capacity does not change; continuing to use them may throw [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception).
 
 Parameters:
 
@@ -11810,6 +11820,10 @@ public func clone(): HashSet<T>
 
 Function: Clones the [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet).
 
+> **Note:**
+>
+> `clone` may invoke `hashCode` or equality comparison on elements, and the number of invocations is unspecified.
+
 Returns:
 
 - [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet)\<T> - Returns the cloned [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet).
@@ -12608,6 +12622,10 @@ public func reserve(additional: Int64): Unit
 ```
 
 Function: Expands the [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) by the additional size. No expansion occurs if additional is less than or equal to zero. No expansion occurs if the remaining capacity of the [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) is greater than or equal to additional. If the remaining capacity is less than additional, the maximum of (1.5 times the original capacity rounded down) and (additional + used capacity) is used for expansion.
+
+> **Note:**
+>
+> After the collection is expanded, existing iterators are invalidated; continuing to use them may throw [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception).
 
 Parameters:
 
