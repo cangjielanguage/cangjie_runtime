@@ -45,7 +45,7 @@ public struct MatchData {
     /**
      * Retrive the subsequence of capture group by index.
      *
-     * @throws IndexOutOfBoundsException if capture group not enabled, or group is less than zero or larger than groupCount()
+     * @throws IllegalArgumentException if capture group not enabled, or group is less than zero or larger than groupCount()
      */
     public func matchString(group: Int64): String {
         if (positions.size == 1 && rc > 1 && group > 0) {
