@@ -15283,6 +15283,10 @@ public func forward(mark: LinkedListNode<T>): Iterator<T>
 
 功能：获取一个迭代器，从 `mark` 节点（包含该节点）开始，按从头到尾的方向遍历至尾部节点。
 
+> **注意：**
+>
+> 本方法不校验 `mark` 是否属于当前 [LinkedList](collection_package_class.md#class-linkedlistt)。如果 `mark` 属于其他 [LinkedList](collection_package_class.md#class-linkedlistt)，迭代器会从该节点开始，并沿该节点所在链表继续遍历。
+
 参数：
 
 - mark: [LinkedListNode](collection_package_class.md#class-linkedlistnodet)\<T> - 遍历的起始节点，迭代器会包含该节点。
