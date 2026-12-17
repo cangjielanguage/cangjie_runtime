@@ -191,6 +191,15 @@ struct S {
 main() {}
 ```
 
+被 `@DeriveInclude` 包含的属性会与字段一样参与派生，具体行为取决于所派生的接口：
+
+- `ToString`：属性会按伪构造参数渲染，格式与字段一致，即 `name: value`，并按照字段和属性的声明顺序（或 `@DeriveOrder` 指定的顺序）输出。
+- `Hashable`：属性的 `hashCode` 会参与最终哈希值的计算。
+- `Equatable`：属性的值会参与 `==` 比较，两个实例相等当且仅当所有字段和已包含属性都相等。
+- `Comparable`：属性会参与 `compare` 排序，其比较优先级与声明顺序（或 `@DeriveOrder` 指定的顺序）一致。
+
+因此，被包含属性的类型必须实现对应的接口（`ToString`、`Hashable`、`Equatable` 或 `Comparable`），否则会触发编译错误。
+
 被 Deriving 的字段和属性都不能是 `private` 的。因此，`private` 的字段或者属性应被除外或者使其为包内可见属性。
 
 > **注意**

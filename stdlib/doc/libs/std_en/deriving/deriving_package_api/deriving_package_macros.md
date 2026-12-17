@@ -18,7 +18,7 @@ See [Inclusion and Exclusion](../deriving_samples/deriving_user_guide.md#inclusi
 
 ## `@DeriveInclude` Macro
 
-Function: `DeriveInclude` can [add attributes that require processing](../deriving_samples/deriving_user_guide.md#inclusion-and-exclusion) for declarations already decorated by the [`@Derive` Macro](#derive-macro). By default, attributes are not processed by Deriving.
+Function: `DeriveInclude` can [add attributes that require processing](../deriving_samples/deriving_user_guide.md#inclusion-and-exclusion) for declarations already decorated by the [`@Derive` Macro](#derive-macro). By default, attributes are not processed by Deriving. An included attribute (property) participates in derivation just like a field: `ToString` renders it as a pseudo constructor argument (in the form `name: value`), `Hashable` includes it in `hashCode`, `Equatable` includes it in `==`, and `Comparable` includes it in `compare`.
 
 Example:
 
