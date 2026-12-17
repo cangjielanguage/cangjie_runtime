@@ -1192,6 +1192,10 @@ public func replace(input: String, replacement: String): String
 
 - [String](../../core/core_package_api/core_package_structs.md#struct-string) - 替换后字符串。
 
+异常：
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当输入序列为空时，抛出异常。
+
 示例：
 
 <!-- verify -->
