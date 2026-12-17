@@ -291,6 +291,9 @@ public class ConsoleWriter <: OutputStream {}
 功能：此类提供保证线程安全的标准输出功能。
 
 每次 write 调用写到控制台的结果是完整的，不同的 write 函数调用的结果不会混合到一起。
+
+上述完整性与线程安全保证仅针对同一个 `ConsoleWriter` 实例。当多个 `ConsoleWriter` 实例共享同一个底层输出流并并发写入时（例如不同线程分别使用通过 [getStdOut()](./env_package_funcs.md#func-getstdout) 和 [getStdErr()](./env_package_funcs.md#func-getstderr) 获取的实例），单次 `write`/`writeln` 调用写入的内容（含换行符）可能分多次写入底层流，不同调用的输出记录可能交错，此时不保证单次调用整体的原子性。
+
 该类型无法构造实例，只能通过 [getStdOut()](./env_package_funcs.md#func-getstdout) 获取标准输出实例或者  [getStdErr()](./env_package_funcs.md#func-getstderr) 获取标准错误的实例。
 
 > **注意：**
