@@ -495,7 +495,7 @@ Where 'datasource' is an implementation of the Datasource interface
 public func close(): Unit
 ```
 
-功能：关闭连接池中的所有连接并阻止其他连接请求。调用该方法会阻塞至所有连接关闭并归还到连接池。
+功能：关闭连接池并阻止后续连接请求。该方法为非阻塞调用，立即返回：仅关闭池中的空闲连接，不会等待仍在使用中的连接；在用连接归还连接池时将按池配置（如 `maxIdleSize`）正常处理。
 
 示例：
 
@@ -508,7 +508,7 @@ main() {
     println("Example for PooledDatasource.close() function:")
     println("To close a PooledDatasource:")
     println("  pooledDatasource.close()")
-    println("This will close all connections in the pool and block until all connections are returned to the pool.")
+    println("This will close the pool and return immediately without waiting for connections that are still in use; in-use connections are handled according to the pool configuration (such as `maxIdleSize`) when they are returned to the pool.")
 }
 ```
 
@@ -518,7 +518,7 @@ main() {
 Example for PooledDatasource.close() function:
 To close a PooledDatasource:
   pooledDatasource.close()
-This will close all connections in the pool and block until all connections are returned to the pool.
+This will close the pool and return immediately without waiting for connections that are still in use; in-use connections are handled according to the pool configuration (such as `maxIdleSize`) when they are returned to the pool.
 ```
 
 ### func connect()
