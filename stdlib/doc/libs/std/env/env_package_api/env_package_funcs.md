@@ -377,6 +377,10 @@ public func getVariable(key: String): ?String
 
 功能：获取当前进程指定名称的环境变量值。
 
+> **注意：**
+>
+> 环境变量是进程级共享状态。多线程环境下，当一个线程修改环境变量时，其他线程不得同时读取或修改环境变量（包括通过 `std.process` 包接口），否则结果未定义；多个线程同时读取环境变量不受此限制。请由调用方保证同一时间只有一个线程修改环境变量。
+
 参数：
 
 - key: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 指定名称。
@@ -432,6 +436,8 @@ public func getVariables(): Array<(String, String)>
 > **注意：**
 >
 > 不支持平台：iOS。
+>
+> - 环境变量是进程级共享状态。多线程环境下，当一个线程修改环境变量时，其他线程不得同时读取或修改环境变量（包括通过 `std.process` 包接口），否则结果未定义；多个线程同时读取环境变量不受此限制。请由调用方保证同一时间只有一个线程修改环境变量。
 
 返回值：
 
@@ -517,6 +523,10 @@ public func removeVariable(key: String): Unit
 
 功能：通过指定环境变量名称移除环境变量。
 
+> **注意：**
+>
+> 环境变量是进程级共享状态。多线程环境下，当一个线程修改环境变量时，其他线程不得同时读取或修改环境变量（包括通过 `std.process` 包接口），否则结果未定义；多个线程同时读取环境变量不受此限制。请由调用方保证同一时间只有一个线程修改环境变量。
+
 参数：
 
 - key: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 环境变量名称。
@@ -574,6 +584,10 @@ public func setVariable(key: String, value: String): Unit
 > **说明：**
 >
 > Windows 下如果传入的参数 value 是空字符串，那么会从环境中移除变量 key。
+
+> **注意：**
+>
+> 环境变量是进程级共享状态。多线程环境下，当一个线程修改环境变量时，其他线程不得同时读取或修改环境变量（包括通过 `std.process` 包接口），否则结果未定义；多个线程同时读取环境变量不受此限制。请由调用方保证同一时间只有一个线程修改环境变量。
 
 参数：
 

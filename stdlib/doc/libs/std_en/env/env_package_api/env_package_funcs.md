@@ -140,6 +140,10 @@ public func getVariable(key: String): ?String
 
 Function: Retrieves the value of the environment variable with the specified name for the current process.
 
+> **Note:**
+>
+> Environment variables are process-wide shared state. In a multithreaded program, while one thread modifies environment variables, no other thread may concurrently read or modify them (including through the `std.process` package interfaces), or the behavior is undefined; concurrent reads by multiple threads are not restricted. The caller must ensure that only one thread modifies environment variables at a time.
+
 Parameters:
 
 - key: [String](../../../std_en/core/core_package_api/core_package_structs.md#struct-string) - The specified name.
@@ -159,6 +163,10 @@ public func getVariables(): Array<(String, String)>
 ```
 
 Function: Retrieves the environment variables of the current process. On Windows platforms, only the environment variables of the current process can be retrieved. In other scenarios, this property cannot be obtained without privileged APIs.
+
+> **Note:**
+>
+> Environment variables are process-wide shared state. In a multithreaded program, while one thread modifies environment variables, no other thread may concurrently read or modify them (including through the `std.process` package interfaces), or the behavior is undefined; concurrent reads by multiple threads are not restricted. The caller must ensure that only one thread modifies environment variables at a time.
 
 Returns:
 
@@ -192,6 +200,10 @@ public func removeVariable(key: String): Unit
 
 Function: Removes an environment variable by its specified name.
 
+> **Note:**
+>
+> Environment variables are process-wide shared state. In a multithreaded program, while one thread modifies environment variables, no other thread may concurrently read or modify them (including through the `std.process` package interfaces), or the behavior is undefined; concurrent reads by multiple threads are not restricted. The caller must ensure that only one thread modifies environment variables at a time.
+
 Parameters:
 
 - key: [String](../../../std_en/core/core_package_api/core_package_structs.md#struct-string) - The name of the environment variable.
@@ -213,6 +225,8 @@ Function: Sets a pair of environment variables. If an environment variable with 
 > **Note:**
 >
 > On Windows, if the parameter `value` is an empty string, the variable `key` will be removed from the environment.
+>
+> Environment variables are process-wide shared state. In a multithreaded program, while one thread modifies environment variables, no other thread may concurrently read or modify them (including through the `std.process` package interfaces), or the behavior is undefined; concurrent reads by multiple threads are not restricted. The caller must ensure that only one thread modifies environment variables at a time.
 
 Parameters:
 
