@@ -1909,6 +1909,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is closed.
 
 ### prop reuseAddress
@@ -1954,6 +1955,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is closed.
 
 ### init(SocketAddress)
@@ -2340,6 +2342,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is already closed.
 
 ### prop remoteAddress
@@ -2369,6 +2372,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is already closed.
 
 ### prop writeTimeout
@@ -2731,6 +2735,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is closed.
 
 ### prop receiveTimeout
@@ -2805,6 +2810,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is closed.
 
 ### prop sendTimeout
@@ -3182,6 +3188,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is already closed.
 
 ### prop receiveTimeout
@@ -3227,6 +3234,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is already closed.
 
 ### prop sendTimeout
@@ -3632,6 +3640,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Throws an exception when the `Socket` is closed.
 
 ### prop sendBufferSize
@@ -3647,6 +3656,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Throws an exception when the `Socket` is closed.
 
 ### init(SocketAddress)
@@ -3962,6 +3972,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Throws an exception when the `Socket` is closed.
 
 ### prop remoteAddress
@@ -3991,6 +4002,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Throws an exception when the `Socket` is closed.
 
 ### prop writeTimeout
