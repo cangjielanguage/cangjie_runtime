@@ -218,7 +218,10 @@ class TestSuiteExecutor {
             Framework.withCurrentContext { ctx: RunContext =>
                 // It is to complicated to distinquish between cancelled execution and ended by itself.
                 let msg = "Execution time exceeded specified timeout."
-                ctx.checkFailed(TimeoutCheckResult(PrettyText(msg)))
+                // Record the failure without throwing: this runs on the killer thread, and for a
+                // benchmark step RunStepContext.checkFailed throws BenchmarkStoppedError, which
+                // would escape the thread and abort the whole run instead of failing the case.
+                ctx.storeCheckResult(TimeoutCheckResult(PrettyText(msg)))
             }
         }
     }
