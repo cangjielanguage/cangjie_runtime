@@ -69,7 +69,7 @@ struct EHTable {
     void BuildEHTable(const uint8_t* lsda);
     void ScanEHTable(const uint32_t* pc, const ExceptionWrapper& eWrapper, const uint32_t* startIp,
                      ScanResult& result) const;
-    uint8_t MatchActionTable(uint64_t actionEntryIdx, const ExceptionRef& exceptionRef, uint8_t flag) const;
+    uint64_t MatchActionTable(uint64_t actionEntryIdx, const ExceptionRef& exceptionRef, uint8_t flag) const;
 
     static uint64_t ReadULEB128(const uint8_t** data);
     static bool IsAbnormalEHTable(const uint8_t* lsda)

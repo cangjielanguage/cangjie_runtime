@@ -71,14 +71,14 @@ int64_t EHTable::ReadSLEB128(const uint8_t** data)
     uint64_t shift = 0;
     uint8_t byte = 0;
     const uint8_t* p = *data;
+    // Sign extend negative numbers if needed.
+    constexpr uint8_t decodeBitsLen = 64;
+    constexpr uint8_t signedFlag = 0x40;
     do {
         byte = *p++;
         value |= (static_cast<uint64_t>(byte) & VALUE_MASK) << shift;
         shift += SHIFT_LENGTH;
-    } while ((byte & BYTE_MAX_BIT) != 0);
-    // Sign extend negative numbers if needed.
-    constexpr uint8_t decodeBitsLen = 64;
-    constexpr uint8_t signedFlag = 0x40;
+    } while (((byte & BYTE_MAX_BIT) != 0) && (shift < decodeBitsLen));
     if ((shift < decodeBitsLen) && ((byte & signedFlag) != 0)) {
 #if defined(__APPLE__)
         value |= LLONG_MAX << shift;
@@ -86,6 +86,7 @@ int64_t EHTable::ReadSLEB128(const uint8_t** data)
         value |= ULLONG_MAX << shift;
 #endif
     }
+    *data = p;
     return value;
 }
 
@@ -148,7 +149,7 @@ void EHTable::ScanEHTable(const uint32_t* pc, const ExceptionWrapper& eWrapper, 
                 result.landingPad = landingPad;
                 return;
             }
-            uint8_t exceptionTypeIndex = MatchActionTable(actionEntry, exceptionRef, *ttypeEncoding);
+            uint64_t exceptionTypeIndex = MatchActionTable(actionEntry, exceptionRef, *ttypeEncoding);
             if (exceptionTypeIndex > 0) {
                 result.typeIndex = exceptionTypeIndex;
                 result.landingPad = landingPad;
@@ -162,7 +163,7 @@ void EHTable::ScanEHTable(const uint32_t* pc, const ExceptionWrapper& eWrapper, 
 // Scan action table to match exception handler
 // Return value is greater 0 which means matching successfully,
 // otherwise return 0 matching failed and need to find next call site.
-uint8_t EHTable::MatchActionTable(uint64_t actionEntryIdx, const ExceptionRef& exceptionRef, uint8_t flag) const
+uint64_t EHTable::MatchActionTable(uint64_t actionEntryIdx, const ExceptionRef& exceptionRef, uint8_t flag) const
 {
     // The index of action table start from 1.
     const uint8_t* actionPtr = actionTableStart + (actionEntryIdx - 1);
@@ -170,24 +171,32 @@ uint8_t EHTable::MatchActionTable(uint64_t actionEntryIdx, const ExceptionRef& e
     // Action list is a sequence of pairs (type index, offset of next action).
     // If offset of next action is 0, means reaching the end of action list.
     for (;;) {
-        uint64_t typeIndex = *actionPtr++;
+        if (actionPtr < actionTableStart || actionPtr >= exceptionTypeStart) {
+            return 0;
+        }
+        // The type index is encoded with SLEB128.
+        int64_t typeIndex = EHTable::ReadSLEB128(&actionPtr);
+        if (actionPtr >= exceptionTypeStart) {
+            return 0;
+        }
         if (typeIndex > 0) {
             // this is a catch (T) clause
             // Current implementation only supports the absptr/udata4/indirect_pcrel_sdata4/indirect_pcrel_sdata8
             // encoding for ttype.
+            uint64_t index = static_cast<uint64_t>(typeIndex);
             void* catchType = nullptr;
             switch (flag) {
                 case static_cast<int>(TTypeEncoding::ABS_PTR):
-                    catchType = ReadAbsPtr(exceptionTypeStart - typeIndex * sizeof(uintptr_t));
+                    catchType = ReadAbsPtr(exceptionTypeStart - index * sizeof(uintptr_t));
                     break;
                 case static_cast<int>(TTypeEncoding::U_DATA_4):
-                    catchType = ReadUData4(exceptionTypeStart - typeIndex * sizeof(int));
+                    catchType = ReadUData4(exceptionTypeStart - index * sizeof(int));
                     break;
                 case static_cast<int>(TTypeEncoding::INDIR_PC_REL_S_DATA_4):
-                    catchType = ReadIndirPcRelSData4(exceptionTypeStart - typeIndex * sizeof(uint32_t));
+                    catchType = ReadIndirPcRelSData4(exceptionTypeStart - index * sizeof(uint32_t));
                     break;
                 case static_cast<int>(TTypeEncoding::INDIR_PC_REL_S_DATA_8):
-                    catchType = ReadIndirPcRelSData8(exceptionTypeStart - typeIndex * sizeof(uint64_t));
+                    catchType = ReadIndirPcRelSData8(exceptionTypeStart - index * sizeof(uint64_t));
                     break;
                 default:
                     LOG(RTLOG_FATAL, "Unsupported ttype enconding!");
@@ -196,7 +205,7 @@ uint8_t EHTable::MatchActionTable(uint64_t actionEntryIdx, const ExceptionRef& e
             // Nullptr means matched all exception.
             if (catchType == nullptr || exceptionRef->IsSubType(*(reinterpret_cast<TypeInfo*>(catchType)))) {
                 // Found a matching handler and return exception type index
-                return static_cast<uint8_t>(typeIndex);
+                return index;
             }
         }
 
@@ -209,8 +218,9 @@ uint8_t EHTable::MatchActionTable(uint64_t actionEntryIdx, const ExceptionRef& e
         } else {
             // Currently, the action offset is encoded with SLEB128. Need to decode it first and
             // change the action pointer accordingly.
+            const uint8_t* offsetPtr = actionPtr;
             int64_t offset = EHTable::ReadSLEB128(&actionPtr);
-            actionPtr += offset;
+            actionPtr = offsetPtr + offset;
         }
     }
 }
