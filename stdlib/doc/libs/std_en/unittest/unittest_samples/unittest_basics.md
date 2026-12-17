@@ -459,6 +459,10 @@ Cannot be used with `--bench`. Since performance tests are sensitive to underlyi
 - `--parallel=NUMBER` specifies the exact number of parallel test processes. Must be a positive integer.
 - `--parallel=NUMBERnCores` specifies the number of parallel test processes as a multiple of the available CPU cores. The multiplier must be a positive number (supports integers or floating-point values).
 
+> **Note:**
+>
+> If the multiplier in the `NUMBERnCores` form is so large that the computed number of parallel test processes exceeds the representable range of `Int64`, an `OverflowException` is thrown. Pass a positive number whose computed result fits within the `Int64` range.
+
 ### `--option=value`
 
 Any non-standard options provided in the `--option=value` format will be processed and converted into configuration parameters (similar to those handled by the `@Configure` macro) and applied in order:
