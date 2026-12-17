@@ -2878,7 +2878,7 @@ Function: Sets and starts a recurring timer task with a maximum duration for the
 Parameters:
 
 - period: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The maximum duration for the repetition period, starting after the delay. Valid range: ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)].
-- delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The time interval from now until the first execution of the Task. Valid range: [Duration.Min, [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]. If less than or equal to [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), the Task will be executed immediately.
+- delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The time interval from now until the first execution of the Task. Valid range: [Duration.Min, [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]. If less than or equal to [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), the Task will be executed immediately. It is recommended to pass a non-negative value; passing a negative value shifts the repetition period window forward, which may cause the task to run only once immediately and then stop. The behavior is undefined.
 - interval: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The interval between two Task executions. Valid range: ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)].
 - task: () -> Unit - The task to be executed.
 - style!: [CatchupStyle](./sync_package_enums.md#enum-catchupstyle) - The catch-up strategy, defaulting to Burst. If the Task execution time is too long, subsequent executions may be delayed. Different strategies suit different scenarios. See [CatchupStyle](sync_package_enums.md#enum-catchupstyle) for details.
@@ -2889,7 +2889,9 @@ Returns:
 
 Exceptions:
 
-- [Illegal### static func repeatTimes(Int64, Duration, Duration, () -> Unit, CatchupStyle)
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `period` is less than or equal to [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero) or `interval` is less than or equal to [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero).
+
+### static func repeatTimes(Int64, Duration, Duration, () -> Unit, CatchupStyle)
 
 ```cangjie
 public static func repeatTimes(count: Int64, delay: Duration, interval: Duration, task: () -> Unit, style!: CatchupStyle = Burst): Timer
