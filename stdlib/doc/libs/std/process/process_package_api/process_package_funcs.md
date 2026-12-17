@@ -22,6 +22,7 @@ public func execute(
 > - 不支持平台：iOS。
 > - 在 `Windows` 平台上，在子进程执行完成后立即删除子进程的可执行文件可能删除失败并抛出异常，异常信息为 `Access is denied`，如果遇到该问题，可以在一小段延迟后重新尝试删除该文件，详细实现可参考示例。
 > - 在非 Windows 平台，当 `command` 不包含 `/`（如 `"date"`）时，会按 PATH 中的目录依次查找该命令。使用的 PATH 按以下规则确定：`environment` 指定了且其中包含 `PATH` 时，使用该 `PATH`；`environment` 未指定时，使用当前进程的 `PATH`；`environment` 指定了但其中不含 `PATH` 时，使用系统默认搜索路径（此时不会使用当前进程的 `PATH`）。PATH 中的空项（如 `":/bin"` 的第一段）和相对目录（如 `"bin"`）会到当前目录下查找；子进程启动时会先进入 `workingDirectory`（未指定时为当前进程的工作目录），因此查找的就是该目录。若希望命令始终从固定位置执行，请使用完整路径（如 `/usr/bin/date`）指定 `command`，或将 PATH 中的空项和相对目录移除。
+> - 在 Windows 平台，当 `command` 不包含 `:`、`\` 或 `/`（如 `"notepad"`）时，会按以下顺序查找该命令：`environment` 指定了且其中包含 `Path`（区分大小写）时，先在该 `Path` 的目录中查找；随后依次查找 `workingDirectory` 目录（未指定时为当前盘符的根目录）、系统目录（System32）、Windows 目录、当前进程的 `PATH` 目录。查找路径中的空项（如 `";C:\bin"` 的第一段）会到当前盘符的根目录下查找；命令不含 `.exe` 后缀时会自动补上 `.exe` 再查找。若希望命令始终从固定位置执行，请使用完整路径（如 `C:\Windows\System32\notepad.exe`）指定 `command`。
 
 参数：
 
@@ -93,6 +94,7 @@ public func executeWithOutput(
 > 不支持平台：iOS。
 >
 > - 在非 Windows 平台，当 `command` 不包含 `/`（如 `"date"`）时，会按 PATH 中的目录依次查找该命令。使用的 PATH 按以下规则确定：`environment` 指定了且其中包含 `PATH` 时，使用该 `PATH`；`environment` 未指定时，使用当前进程的 `PATH`；`environment` 指定了但其中不含 `PATH` 时，使用系统默认搜索路径（此时不会使用当前进程的 `PATH`）。PATH 中的空项（如 `":/bin"` 的第一段）和相对目录（如 `"bin"`）会到当前目录下查找；子进程启动时会先进入 `workingDirectory`（未指定时为当前进程的工作目录），因此查找的就是该目录。若希望命令始终从固定位置执行，请使用完整路径（如 `/usr/bin/date`）指定 `command`，或将 PATH 中的空项和相对目录移除。
+> - 在 Windows 平台，当 `command` 不包含 `:`、`\` 或 `/`（如 `"notepad"`）时，会按以下顺序查找该命令：`environment` 指定了且其中包含 `Path`（区分大小写）时，先在该 `Path` 的目录中查找；随后依次查找 `workingDirectory` 目录（未指定时为当前盘符的根目录）、系统目录（System32）、Windows 目录、当前进程的 `PATH` 目录。查找路径中的空项（如 `";C:\bin"` 的第一段）会到当前盘符的根目录下查找；命令不含 `.exe` 后缀时会自动补上 `.exe` 再查找。若希望命令始终从固定位置执行，请使用完整路径（如 `C:\Windows\System32\notepad.exe`）指定 `command`。
 
 参数：
 
@@ -224,6 +226,7 @@ public func launch(
 > 不支持平台：iOS。
 >
 > - 在非 Windows 平台，当 `command` 不包含 `/`（如 `"date"`）时，会按 PATH 中的目录依次查找该命令。使用的 PATH 按以下规则确定：`environment` 指定了且其中包含 `PATH` 时，使用该 `PATH`；`environment` 未指定时，使用当前进程的 `PATH`；`environment` 指定了但其中不含 `PATH` 时，使用系统默认搜索路径（此时不会使用当前进程的 `PATH`）。PATH 中的空项（如 `":/bin"` 的第一段）和相对目录（如 `"bin"`）会到当前目录下查找；子进程启动时会先进入 `workingDirectory`（未指定时为当前进程的工作目录），因此查找的就是该目录。若希望命令始终从固定位置执行，请使用完整路径（如 `/usr/bin/date`）指定 `command`，或将 PATH 中的空项和相对目录移除。
+> - 在 Windows 平台，当 `command` 不包含 `:`、`\` 或 `/`（如 `"notepad"`）时，会按以下顺序查找该命令：`environment` 指定了且其中包含 `Path`（区分大小写）时，先在该 `Path` 的目录中查找；随后依次查找 `workingDirectory` 目录（未指定时为当前盘符的根目录）、系统目录（System32）、Windows 目录、当前进程的 `PATH` 目录。查找路径中的空项（如 `";C:\bin"` 的第一段）会到当前盘符的根目录下查找；命令不含 `.exe` 后缀时会自动补上 `.exe` 再查找。若希望命令始终从固定位置执行，请使用完整路径（如 `C:\Windows\System32\notepad.exe`）指定 `command`。
 
 参数：
 
