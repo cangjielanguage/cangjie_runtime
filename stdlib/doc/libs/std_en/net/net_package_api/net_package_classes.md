@@ -1395,6 +1395,10 @@ public func toIPv4(): ?IPv4Address
 
 Function: Converts this [IPv6Address](net_package_classes.md#class-ipv6address) address to an IPv4-compatible [IPv4Address](net_package_classes.md#class-ipv4address) address. For example, `::a.b.c.d` and `::ffff:a.b.c.d` are converted to `a.b.c.d`; `::1` is converted to `0.0.0.1`. All addresses that do not start with all zeros or `::ffff` return `None`.
 
+> **Note:**
+>
+> This method accepts both the IPv4-compatible form (`::a.b.c.d`) and the IPv4-mapped form (`::ffff:a.b.c.d`). The IPv4-compatible form has been deprecated by RFC 4291; avoid constructing or relying on addresses of that form. To strictly match IPv4-mapped addresses (`::ffff:a.b.c.d`), use [toIPv4Mapped](net_package_classes.md#func-toipv4mapped).
+
 Returns:
 
 - ?[IPv4Address](net_package_classes.md#class-ipv4address) - ?[IPv4Address](net_package_classes.md#class-ipv4address) value.
