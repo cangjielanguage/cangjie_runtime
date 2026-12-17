@@ -954,6 +954,10 @@ public static func appendTo(path: Path, buffer: Array<Byte>): Unit
 - [FSException](fs_package_exceptions.md#class-fsexception) - 文件打开失败或写入失败，则抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果文件路径为空或包含空字符，则抛出异常。
 
+> **说明：**
+>
+> 在 macOS 和 iOS 上，单次写入长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。数据量超过该上限时，应拆分为多次 `appendTo` 调用（每次不超过该上限）。
+
 示例：
 
 <!-- verify -->
@@ -1005,6 +1009,10 @@ public static func appendTo(path: String, buffer: Array<Byte>): Unit
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 文件打开失败或写入失败，则抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果文件路径为空或包含空字符，则抛出异常。
+
+> **说明：**
+>
+> 在 macOS 和 iOS 上，单次写入长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。数据量超过该上限时，应拆分为多次 `appendTo` 调用（每次不超过该上限）。
 
 示例：
 
@@ -1442,6 +1450,10 @@ public static func writeTo(path: Path, buffer: Array<Byte>): Unit
 - [FSException](fs_package_exceptions.md#class-fsexception) - 文件打开失败或写入失败，则抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果文件路径为空或包含空字符，则抛出异常。
 
+> **说明：**
+>
+> 在 macOS 和 iOS 上，单次写入长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。数据量超过该上限时，应拆分为多次写入（例如先通过 `writeTo` 写入首块，再用 `appendTo` 追加后续块）。
+
 示例：
 
 <!-- verify -->
@@ -1496,6 +1508,10 @@ public static func writeTo(path: String, buffer: Array<Byte>): Unit
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 文件打开失败或写入失败，则抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果文件路径为空字符串或包含空字符，则抛出异常。
+
+> **说明：**
+>
+> 在 macOS 和 iOS 上，单次写入长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。数据量超过该上限时，应拆分为多次写入（例如先通过 `writeTo` 写入首块，再用 `appendTo` 追加后续块）。
 
 示例：
 
@@ -1930,6 +1946,10 @@ public func read(buffer: Array<Byte>): Int64
 
 功能：从文件中读出数据到 buffer 中。
 
+> **注意：**
+>
+> 在 macOS 和 iOS 上，单次 `read` 调用的长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。需要读取更大数据时，应拆分为多次不超过该上限的调用。
+
 参数：
 
 - buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - 读取数据存放的缓冲区。
@@ -2293,6 +2313,10 @@ public func write(buffer: Array<Byte>): Unit
 ```
 
 功能：将 buffer 中的数据写入到文件中。
+
+> **注意：**
+>
+> 在 macOS 和 iOS 上，单次 `write` 调用的长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。需要写入更大数据时，应拆分为多次不超过该上限的调用。
 
 参数：
 
