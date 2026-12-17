@@ -121,6 +121,11 @@ public static func isEmpty(path: Path): Bool
 
 Function: Checks if the specified directory is empty.
 
+> **Note:**
+>
+> - A relative path is first converted to an absolute path; if the converted path exceeds the platform path limit (usually 4096 bytes on Linux, 1024 bytes on macOS, and the default 260 characters on Windows), this function throws [FSException](fs_package_exceptions.md#class-fsexception) even when the original spelling (for example, padded with `./`) can be accessed.
+> - Entry inspection also concatenates the directory path with entry names (Linux/macOS) or a wildcard (Windows); if the result exceeds the platform limit, this function throws [FSException](fs_package_exceptions.md#class-fsexception) instead of returning `true` or `false`. Avoid overly long paths or paths padded with `./`, and keep the path length under control before calling.
+
 Parameters:
 
 - path: [Path](./fs_package_structs.md#struct-path) - The path corresponding to the directory to be checked.
@@ -141,6 +146,11 @@ public static func isEmpty(path: String): Bool
 ```
 
 Function: Checks if the specified directory is empty.
+
+> **Note:**
+>
+> - A relative path is first converted to an absolute path; if the converted path exceeds the platform path limit (usually 4096 bytes on Linux, 1024 bytes on macOS, and the default 260 characters on Windows), this function throws [FSException](fs_package_exceptions.md#class-fsexception) even when the original spelling (for example, padded with `./`) can be accessed.
+> - Entry inspection also concatenates the directory path with entry names (Linux/macOS) or a wildcard (Windows); if the result exceeds the platform limit, this function throws [FSException](fs_package_exceptions.md#class-fsexception) instead of returning `true` or `false`. Avoid overly long paths or paths padded with `./`, and keep the path length under control before calling.
 
 Parameters:
 
