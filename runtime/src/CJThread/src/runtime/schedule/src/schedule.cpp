@@ -1553,7 +1553,7 @@ void TryRunCJSingleModeThread()
         if (g_scheduleManager.cjSingleModeThreadRetryTime.load() < MAX_RETRY_CJSINGLETHREAD_COUNT &&
             (CurrentNanotimeGet() - startTime > MAX_RUN_CJSINGLETHREAD_TIME ||
             runCount >= MAX_RUN_CJSINGLETHREAD_COUNT ||
-            HasHigherPriorityTask == nullptr ? false : HasHigherPriorityTask())) {
+            (HasHigherPriorityTask != nullptr && HasHigherPriorityTask()))) {
             atomic_fetch_add(&g_scheduleManager.cjSingleModeThreadRetryTime, 1U);
             while (!PostTask(reinterpret_cast<void*>(TryRunCJSingleModeThread))) {}
             break;
