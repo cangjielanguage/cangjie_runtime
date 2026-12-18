@@ -133,6 +133,12 @@ public struct FileInfo <: Equatable<FileInfo> {
 > 因此这里有需要注意的情况，对于创建的同一 [FileInfo](fs_package_structs.md#struct-fileinfo) 实例，如果在两次获取其文件属性操作期间，对应的文件实体可能会被其他用户或进程做了修改或者替换等不期望的操作，就会导致后一次获取的可能不是期望的文件属性。
 > 如果有特殊文件操作需求需要避免上述情况的产生，可以采用设置文件权限或者给关键文件操作加锁的方式来保证。
 
+> **注意：**
+>
+> - 构造 [FileInfo](fs_package_structs.md#struct-fileinfo) 时 `.`、根路径（如 `/`、`C:\`）和悬空符号链接均可成功。
+> - 对悬空符号链接，`isSymbolicLink()` 返回 `true`，`isDirectory()`、`isRegular()` 返回 `false`；`isHidden()` 抛出 [FSException](fs_package_exceptions.md#class-fsexception)；在 Linux/macOS 上，时间戳属性以及 `canRead()`、`canWrite()`、`canExecute()` 也抛出 [FSException](fs_package_exceptions.md#class-fsexception)，在 Windows 上时间戳属性返回链接自身的时间。
+> - 根路径的 `parentDirectory` 返回 `None`；`.` 的 `path` 为当前工作目录与 `.` 拼接的完整路径。
+
 父类型：
 
 - [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet)\<[FileInfo](#struct-fileinfo)>

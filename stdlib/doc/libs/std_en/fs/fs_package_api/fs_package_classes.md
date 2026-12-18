@@ -42,8 +42,8 @@ Parameters:
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Throws an exception if the directory already exists, intermediate directories do not exist during non-recursive creation, insufficient permissions, or other reasons prevent directory creation.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if the directory is empty, the current directory, the root directory, or contains null characters.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Throws an exception if the directory already exists (including `.`, an existing root such as `C:\` on Windows, or a dangling symbolic link), intermediate directories do not exist during non-recursive creation, insufficient permissions, or other reasons prevent directory creation.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if the path is empty, consists only of path separators (such as `/` and `//` on Unix, or `/` and `\` on Windows), is exactly the current-directory spelling (`./` on Unix, `.\` on Windows), or contains null characters.
 
 ### static func create(String, Bool)
 
@@ -68,8 +68,8 @@ Parameters:
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Throws an exception if the directory already exists, intermediate directories do not exist during non-recursive creation, insufficient permissions, or other reasons prevent directory creation.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if the directory is empty, the current directory, the root directory, or contains null characters.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Throws an exception if the directory already exists (including `.`, an existing root such as `C:\` on Windows, or a dangling symbolic link), intermediate directories do not exist during non-recursive creation, insufficient permissions, or other reasons prevent directory creation.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if the path is empty, consists only of path separators (such as `/` and `//` on Unix, or `/` and `\` on Windows), is exactly the current-directory spelling (`./` on Unix, `.\` on Windows), or contains null characters.
 
 ### static func createTemp(Path)
 
