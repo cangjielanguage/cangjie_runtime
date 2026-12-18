@@ -222,22 +222,17 @@ int WaitqueueWakeAll(struct Waitqueue *wqHandle, WqCallbackFunc callbackFunc,
         return ret;
     }
     len = queue->nwait;
-    while (len > 0) {
-        // Obtain the head node. If the head node has a timer, disable the timer.
-        listNode = (&queue->head)->next;
+    listNode = (&queue->head)->next;
+    while (len > 0 && listNode != nullptr) {
+        struct Link *nextNode = listNode->next;
         wqNode = LINK_ENTRY(listNode, struct WaitqueueNode, listNode);
-        while (wqNode->timer != 0 && TimerTryStop(wqNode->timer) == ERROR_TIMER_IS_NOT_WAITING) {
+        if (wqNode->timer != 0 && TimerTryStop(wqNode->timer) == ERROR_TIMER_IS_NOT_WAITING) {
             len--;
-            // There are no more nodes to wake up. Exit directly.
-            if (len == 0) {
-                pthread_mutex_unlock(&queue->mutex);
-                return 0;
-            }
-            listNode = listNode->next;
-            wqNode = LINK_ENTRY(listNode, struct WaitqueueNode, listNode);
+            listNode = nextNode;
+            continue;
         }
         len--;
-        if (listNode->next == nullptr) {
+        if (nextNode == nullptr) {
             if (queue->nwait == 1) {
                 queue->tail = nullptr;
             } else {
@@ -255,6 +250,7 @@ int WaitqueueWakeAll(struct Waitqueue *wqHandle, WqCallbackFunc callbackFunc,
         }
         queue->nwait--;
         free(wqNode);
+        listNode = nextNode;
     }
     pthread_mutex_unlock(&queue->mutex);
     return 0;
