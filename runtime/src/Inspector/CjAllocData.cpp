@@ -103,9 +103,9 @@ void CjAllocData::SerializeCallFrames()
 void CjAllocData::SerializeFunctionInfo(int32_t idx)
 {
     writer->WriteString("{\\\"functionName\\\":\\\"");
-    writer->WriteJsonStringContent(traceFunctionInfo[idx]->functionName);
+    writer->WriteString(traceFunctionInfo[idx]->functionName);
     writer->WriteString("\\\",\\\"scriptName\\\":\\\"");
-    writer->WriteJsonStringContent(traceFunctionInfo[idx]->scriptName);
+    writer->WriteString(traceFunctionInfo[idx]->scriptName);
     writer->WriteString("\\\",\\\"lineNumber\\\":");
     writer->WriteNumber(traceFunctionInfo[idx]->line);
     writer->WriteString(",\\\"columnNumber\\\":");

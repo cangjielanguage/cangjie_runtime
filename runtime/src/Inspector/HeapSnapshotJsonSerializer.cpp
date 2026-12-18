@@ -81,7 +81,7 @@ void CjHeapDataForIDE::SerializeString()
         CString str = string.first;
         str.ReplaceAll("/", "\\");
         writer->WriteContinueString("\\\"");
-        writer->WriteJsonStringContent(str);
+        writer->WriteString(str);
         writer->WriteContinueString("\\\"");
         writer->WriteChar(']');
     }

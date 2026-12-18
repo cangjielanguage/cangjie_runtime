@@ -12,66 +12,6 @@
 #include "Base/TimeUtils.h"
 
 namespace MapleRuntime {
-namespace {
-void AppendJsonString(CString& output, const CString& value)
-{
-    constexpr char hexDigits[] = "0123456789abcdef";
-    const char* data = value.Str();
-    const size_t length = value.Length();
-    size_t segmentStart = 0;
-
-    output.Append("\"");
-    for (size_t i = 0; i < length; ++i) {
-        const unsigned char ch = static_cast<unsigned char>(data[i]);
-        if (ch != '"' && ch != '\\' && ch >= 0x20) {
-            continue;
-        }
-
-        if (i > segmentStart) {
-            output.Append(data + segmentStart, i - segmentStart);
-        }
-
-        const char* escape = nullptr;
-        switch (ch) {
-            case '"':
-                escape = "\\\"";
-                break;
-            case '\\':
-                escape = "\\\\";
-                break;
-            case '\b':
-                escape = "\\b";
-                break;
-            case '\f':
-                escape = "\\f";
-                break;
-            case '\n':
-                escape = "\\n";
-                break;
-            case '\r':
-                escape = "\\r";
-                break;
-            case '\t':
-                escape = "\\t";
-                break;
-            default: {
-                char unicodeEscape[] = {'\\', 'u', '0', '0', hexDigits[ch >> 4], hexDigits[ch & 0x0f]};
-                output.Append(unicodeEscape, sizeof(unicodeEscape));
-                segmentStart = i + 1;
-                continue;
-            }
-        }
-        output.Append(escape, 2);
-        segmentStart = i + 1;
-    }
-
-    if (segmentStart < length) {
-        output.Append(data + segmentStart, length - segmentStart);
-    }
-    output.Append("\"");
-}
-} // namespace
-
 constexpr int TIME_USEC_PER_SEC = 1000 * 1000;
 constexpr int TIME_NSEC_PER_USEC = 1000;
 uint64_t SamplesRecord::GetMicrosecondsTimeStamp()
@@ -330,12 +270,12 @@ void SamplesRecord::StringifyNodes(ProfileInfo* info)
         struct CpuProfileNode& node = info->nodes[i];
         struct CodeInfo& codeEntry = node.codeEntry;
         sampleData.Append(CString::FormatString("{\"id\":%d,", node.id));
-        sampleData.Append("\"callFrame\":{\"functionName\":");
-        AppendJsonString(sampleData, codeEntry.functionName);
-        sampleData.Append(CString::FormatString(",\"scriptId\":\"%d\",", codeEntry.scriptId));
-        sampleData.Append("\"url\":");
-        AppendJsonString(sampleData, codeEntry.url);
-        sampleData.Append(CString::FormatString(",\"lineNumber\":%d},", codeEntry.lineNumber));
+        sampleData.Append("\"callFrame\":{\"functionName\":\"");
+        sampleData.Append(codeEntry.functionName);
+        sampleData.Append(CString::FormatString("\",\"scriptId\":\"%d\",", codeEntry.scriptId));
+        sampleData.Append("\"url\":\"");
+        sampleData.Append(codeEntry.url);
+        sampleData.Append(CString::FormatString("\",\"lineNumber\":%d},", codeEntry.lineNumber));
         sampleData.Append(CString::FormatString("\"hitCount\":%d,\"children\":[", node.hitCount));
 
         std::vector<uint64_t> children = node.children;
