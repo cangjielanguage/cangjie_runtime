@@ -250,7 +250,10 @@ public class ConsoleWriter <: OutputStream
 
 Function: This class provides thread-safe standard output functionality.
 
-Each `write` call produces complete output to the console, and results from different `write` function calls will not be interleaved.  
+Each `write` call produces complete output to the console, and results from different `write` function calls will not be interleaved.
+
+The completeness and thread-safety guarantees above apply only to a single `ConsoleWriter` instance. When multiple `ConsoleWriter` instances share the same underlying output stream and write concurrently (for example, different threads using the instances obtained via [getStdOut()](./env_package_funcs.md#func-getStdOut) and [getStdErr()](./env_package_funcs.md#func-getStdErr)), the content written by a single `write`/`writeln` call (including the line terminator) may be written to the underlying stream in multiple steps, and output records from different calls may be interleaved. In this case, the atomicity of a single call as a whole is not guaranteed.
+
 This type cannot be instantiated directly; instances can only be obtained via [getStdOut()](./env_package_funcs.md#func-getStdOut) for standard output or [getStdErr()](./env_package_funcs.md#func-getStdErr) for standard error.
 
 > **Note:**
