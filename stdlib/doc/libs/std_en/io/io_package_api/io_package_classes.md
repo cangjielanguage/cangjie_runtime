@@ -2126,6 +2126,8 @@ public class ChainedInputStream<T> <: InputStream where T <: InputStream {
 
 Function: Provides the capability to sequentially read data from an array of [InputStream](io_package_interfaces.md#interface-inputstream).
 
+ChainedInputStream consumes the input streams element by element: a single read call consumes at most one element stream's data (it returns the first non-empty data chunk and does not fill the buffer across elements); when the current element returns 0 (that is, the element stream has ended, see the InputStream contract), reading advances to the next element; an exception raised at an element boundary is thrown on the next read call. The single-call behavior matches the implementation of Java SequenceInputStream.
+
 > **Note:**
 >
 > This class is not thread-safe. Concurrent invocation of methods on the same instance from multiple threads may cause data races (such as data loss, inconsistent state, or exceptions); external synchronization is required when sharing an instance across threads.
@@ -2157,6 +2159,12 @@ public func read(buffer: Array<Byte>): Int64
 ```
 
 Function: Sequentially reads data from the bound [InputStream](io_package_interfaces.md#interface-inputstream) array into the buffer.
+
+> **Note:**
+>
+> - A single call consumes at most one element stream's data: it returns immediately when the current element returns more than 0 bytes, and does not continue filling the buffer from subsequent elements.
+> - A 0 returned by the current element is treated as the end of that element stream, and reading advances to the next element; if an element returns 0 before its data is exhausted, that element violates its implementation contract (see the InputStream contract) and its remaining data will be skipped.
+> - After the current element is exhausted, an exception from reading the next element is thrown on the next read call (the current call normally returns the data already read).
 
 Parameters:
 
