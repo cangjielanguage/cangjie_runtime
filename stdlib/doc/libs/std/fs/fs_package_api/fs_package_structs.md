@@ -1885,6 +1885,11 @@ public init(rawPath: String)
 
 功能：创建 [Path](fs_package_structs.md#struct-path) 实例时不检查路径字符串是否合法，支持绝对路径和相对路径。
 
+> **注意：**
+>
+> - 构造函数不校验空字符串：`Path("")` 是合法实例，`isEmpty()` 返回 true。
+> - 空 Path 上 `isEmpty`/`toString`/`normalize`/`==`/`hashCode` 正常返回（`normalize()` 返回 `.`）；`parent`/`fileName`/`extensionName`/`fileNameWithoutExtension`/`isAbsolute`/`isRelative`/`join` 抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)，异常信息为 `Invalid argument 'path': cannot be empty.`。
+
 参数：
 
 - rawPath: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 路径的字符串。
@@ -1923,6 +1928,7 @@ public exclave init(this @local!, rawPath: String @local!)
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 构造函数不校验空字符串：`Path("")` 是合法实例；空 Path 上部分访问器（如 `parent`、`fileName`）会抛出 `IllegalArgumentException`，详见 `init(String)` 的注意事项。
 
 参数：
 
@@ -2084,6 +2090,11 @@ public func isEmpty(): Bool
 
 功能：判断当前实例是否为空路径。
 
+> **注意：**
+>
+> - `Path("")` 是合法实例，本方法对其返回 true；空 Path 上 `toString`/`normalize`/`==`/`hashCode` 也正常返回（`normalize()` 返回 `.`）。
+> - 空 Path 上 `parent`/`fileName`/`extensionName`/`fileNameWithoutExtension`/`isAbsolute`/`isRelative`/`join` 抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)，异常信息为 `Invalid argument 'path': cannot be empty.`。
+
 返回值：
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 如果当前实例为空路径，返回 true，否则返回 false。
@@ -2130,6 +2141,7 @@ public func isEmpty(this @local?): Bool
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - `Path("")` 是合法实例，本方法对其返回 true；空 Path 上 `parent`/`fileName` 等访问器会抛出 `IllegalArgumentException`，向上遍历前请先判断 `isEmpty()`。
 
 参数：
 
