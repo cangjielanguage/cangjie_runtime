@@ -11594,7 +11594,7 @@ public func padStart(totalWidth: Int64, padding!: String = " "): String
 
 Function: Right-aligns the original string to the specified length. If the original string's length is less than the specified length, pads the left side with the specified string.
 
-If the specified length is less than the string length, returns the string itself (no truncation). If the specified length is greater, pads the left side with the padding string. If padding length > 1, the resulting string may exceed the specified length.
+If the specified length is less than the string length, returns the string itself (no truncation). If the specified length is greater than or equal to the string length, pads the left side with the padding string. If padding length > 1, the resulting string may exceed the specified length.
 
 Parameters:
 
@@ -11607,7 +11607,9 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - Thrown if totalWidth < 0.
+- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - Thrown in any of the following cases:
+    - totalWidth < 0.
+    - No early return occurs (i.e., totalWidth is greater than or equal to the string length and not 0), and padding is an empty string.
 
 Example:
 
