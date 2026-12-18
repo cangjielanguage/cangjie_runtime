@@ -926,7 +926,8 @@ static ArrayRef GetAllThreadSnapshot(const TypeInfo* arraySnapshot, const TypeIn
                                      const TypeInfo* charArray)
 {
     std::vector<std::unique_ptr<RecordStackInfo>> records;
-    MutatorManager::Instance().VisitAllMutatorsExceptFinalizer([&records](Mutator &mutator) {
+    Mutator* currentMutator = Mutator::GetMutator();
+    MutatorManager::Instance().VisitAllMutatorsExceptFinalizer([&records, currentMutator](Mutator &mutator) {
         if (!mutator.IsVaildCJThread()) {
             return;
         }
@@ -945,7 +946,12 @@ static ArrayRef GetAllThreadSnapshot(const TypeInfo* arraySnapshot, const TypeIn
 
         auto record = std::make_unique<RecordStackInfo>(
             RecordStackInfo(&(mutator.GetUnwindContext()), threadId, threadName, state));
-        record->FillInStackTrace();
+        // Other mutators in a saferegion may still be executing native code and cannot be
+        // stopped at a stable stack point. Keep their thread metadata in the snapshot, but do
+        // not walk their live unwind context while it can still change.
+        if (&mutator == currentMutator || !mutator.InSaferegion()) {
+            record->FillInStackTrace();
+        }
         records.emplace_back(std::move(record));
     });
 
