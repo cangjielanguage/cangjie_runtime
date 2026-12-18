@@ -52,6 +52,11 @@ public func exit(code: Int64): Nothing
 
 功能：立即终止当前进程，并返回指定的退出状态码。
 
+> **注意：**
+>
+> - `code` 会先被钳制到有符号 32 位整数范围（`-2147483648` 到 `2147483647`），再传给系统退出接口。在 POSIX 平台上，最终退出码为该钳制值的低 8 位：例如 `exit(256)` 的退出码为 0，`exit(2147483648)` 会先钳制为 `2147483647`，最终退出码为 255。建议传入 0 到 255。
+> - 在 Windows 平台上，有效范围由平台决定。
+
 参数：
 
 - code: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 当前进程退出状态码。
@@ -168,6 +173,13 @@ public func getHomeDirectory(): Path
 ```
 
 功能：获取当前进程 home 目录的路径。
+
+> **注意：**
+>
+> - Linux、macOS 从当前用户的账户信息（passwd）获取 home 目录，修改 `HOME` 环境变量不会影响返回值。
+> - Windows 从 `USERPROFILE` 环境变量获取。
+> - iOS 从 `HOME` 环境变量获取。
+> - 无法获取时返回空路径。
 
 返回值：
 
