@@ -32,7 +32,7 @@ Hierarchy
 
 ## Thread Safety
 
-`Socket` types in the `net` package (`TcpSocket`, `TcpServerSocket`, `UdpSocket`, `UnixSocket`, `UnixServerSocket`, `UnixDatagramSocket`, and `RawSocket`) are not thread-safe: concurrent calls on the same `Socket` instance (including but not limited to concurrent reads and writes of data, concurrent reads or writes of socket options, and concurrent close operations) are not internally synchronized, and unsynchronized concurrent access may lead to undefined behavior. In multi-threaded scenarios where the same `Socket` instance needs to be operated on, callers must protect such access with their own external synchronization mechanism (e.g., the locks provided in `std.sync`).
+Performing a read operation and a write operation on the same `Socket` instance from different threads (full duplex) is a supported usage. Beyond that, concurrent operations on the same instance are not guaranteed to be thread-safe: for example, multiple threads reading or setting socket options at the same time (such as `sendBufferSize`, `receiveBufferSize`, `setSocketOption*`, etc.) have no internal mutual exclusion and may cause data races; such operations should be serialized or protected with external synchronization (e.g., the locks provided in `std.sync`) by the caller.
 
 ## API List
 
