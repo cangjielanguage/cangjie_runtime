@@ -4509,6 +4509,7 @@ public func sortBy(comparator!: (T, T) -> Ordering): Unit
 >
 > - 未来版本即将废弃，使用 [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) 替代。
 > - 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
+> - 比较函数必须满足全序关系（反对称性、传递性、一致性），违反上述要求可能导致未定义行为。
 
 参数：
 
@@ -4562,6 +4563,7 @@ public func sortBy(stable!: Bool, comparator!: (T, T) -> Ordering): Unit
 >
 > - 未来版本即将废弃，使用 [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) 替代。
 > - 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
+> - 比较函数必须满足全序关系（反对称性、传递性、一致性），违反上述要求可能导致未定义行为。
 
 参数：
 
