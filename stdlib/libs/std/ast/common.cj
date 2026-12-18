@@ -199,6 +199,32 @@ func lexesToSingleToken(s: String, kind: TokenKind): Bool {
     return ts[0].kind == kind && ts[0].value == s
 }
 
+// Returns true if `s` is exactly the de-quoted content of a single-line
+// STRING_LITERAL token: quoting the payload and lexing it must come back as
+// exactly one STRING_LITERAL whose value equals `s`. Because the lexer stores
+// the de-quoted raw text (escape sequences are preserved verbatim in the
+// value), a payload accepted here can be stored as the STRING_LITERAL value
+// unchanged — rendering it re-wraps the quotes and re-lexes to the identical
+// token, so repeated quote/render round-trips are value-stable. Payloads whose
+// quoting breaks the token structure (embedded quotes, odd trailing
+// backslashes, raw line breaks, ...) do not lex back to one literal and are
+// rejected.
+func lexesToVerbatimStringLiteral(s: String): Bool {
+    if (s.isEmpty()) {
+        return false
+    }
+    let ts: Tokens
+    try {
+        ts = cangjieLex("\"" + s + "\"")
+    } catch (e: Exception) {
+        return false
+    }
+    if (ts.size != 1) {
+        return false
+    }
+    return ts[0].kind == TokenKind.STRING_LITERAL && ts[0].value == s
+}
+
 func containsNonAscii(runes: Array<Rune>): Bool {
     for (c in runes) {
         if (c >= r'\u{80}') {
