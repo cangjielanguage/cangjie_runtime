@@ -149,7 +149,7 @@ public struct FileInfo <: Equatable<FileInfo> {
 public prop creationTime: DateTime
 ```
 
-功能：获取创建时间。
+功能：获取创建时间；在 Linux、macOS 等 Unix 系统上实际返回文件状态变更时间 ctime（见注意）。
 
 > **注意：**
 >
@@ -162,6 +162,10 @@ public prop creationTime: DateTime
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常；在 Unix 系统上，底层返回负值（包括 1970 年之前的合法时间戳）时也会抛出此异常。
 - [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当时间戳超出 [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) 可表示的年份范围（约 999999999 年）时抛出异常。
+
+> **注意：**
+>
+> 在 Linux、macOS 等 Unix 系统上，本属性实际返回的是文件状态变更时间 ctime（会随权限、所有者、重命名等元数据变更而更新），并非文件的创建时间；Windows 上返回文件创建时间。
 
 示例：
 
