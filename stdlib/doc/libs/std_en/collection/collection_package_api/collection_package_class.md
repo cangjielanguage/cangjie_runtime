@@ -522,6 +522,10 @@ Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The size to expand by.
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `additional` + used capacity exceeds `Int64.Max`.
+
 Example:
 
 <!-- verify -->
@@ -3536,6 +3540,7 @@ Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `range.[step](collection_package_function.md#func-steptint64)` is not equal to 1.
 - [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the effective range is non-empty and `start` or `end` is less than 0, or when `end` exceeds the length of this [ArrayList](collection_package_class.md#class-arraylistt).
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `range` is a closed range ending at `Int64.Max`.
 
 Example:
 
@@ -3592,6 +3597,7 @@ Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the step of `range` is not equal to 1.
 - [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the effective range is non-empty and `start` or `end` is less than 0, or `end` is greater than the length of the [ArrayList](collection_package_class.md#class-arraylistt).
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `range` is a closed range ending at `Int64.Max`.
 
 Example:
 
@@ -4260,6 +4266,7 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when count <= 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the list is non-empty and size + count exceeds Int64.Max.
 
 <!--Del_sink-->
 
@@ -6083,6 +6090,10 @@ Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The size to expand.
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `additional` + used capacity exceeds `Int64.Max`.
+
 Example:
 
 <!-- verify -->
@@ -6680,6 +6691,10 @@ Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The amount to expand.
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `additional` + used capacity exceeds `Int64.Max`.
+
 Example:
 
 <!-- verify -->
@@ -7058,6 +7073,10 @@ Parameters:
 
 - elements: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<(K, V)> - The array of key-value pairs to initialize this [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek).
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `elements` is too large and the resulting capacity exceeds the representable range.
+
 Example:
 
 <!-- verify -->
@@ -7102,6 +7121,10 @@ This constructor sets the capacity of the [HashMap](collection_package_class.md#
 Parameters:
 
 - elements: [Collection](../../core/core_package_api/core_package_interfaces.md#interface-collectiont)\<(K, V)> - The collection of key-value pairs to initialize this [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek).
+
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `elements` is too large and the resulting capacity exceeds the representable range.
 
 Example:
 
@@ -7148,6 +7171,7 @@ Parameters:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if capacity is less than 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `capacity` is too large and the resulting capacity exceeds the representable range.
 
 Example:
 
@@ -7289,6 +7313,10 @@ Parameters:
 - this @local! - The `@local!` instance being constructed.
 - elements: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<(K, V)> @local! - The array of key-value pairs used to initialize the [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek).
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `elements` is too large and the resulting capacity exceeds the representable range.
+
 Example:
 
 <!-- verify -->
@@ -7388,6 +7416,7 @@ Parameters:
 Exceptions:
 
 - [UnimplementedException](../../core/core_package_api/core_package_exceptions.md#class-unimplementedexception) - Thrown when the dynamic type of the input collection is not [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt) or [ArrayList](collection_package_class.md#class-arraylistt) and its type does not override `toArray(this @local!)` (the default implementation of the [Collection](../../core/core_package_api/core_package_interfaces.md#interface-collectiont) interface is used).
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `elements` is too large and the resulting capacity exceeds the representable range.
 
 Example:
 
@@ -7489,6 +7518,7 @@ Parameters:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `capacity` is less than 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `capacity` is too large and the resulting capacity exceeds the representable range.
 
 Example:
 
@@ -9914,6 +9944,10 @@ Parameters:
 
 - this @local! - The current `@local!` instance on which the method is called.
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The size to reserve.
+
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `additional` + used capacity exceeds `Int64.Max`.
 
 Example:
 

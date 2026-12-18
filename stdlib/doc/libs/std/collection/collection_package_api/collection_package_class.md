@@ -528,6 +528,10 @@ public func reserve(additional: Int64): Unit
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 将要扩容的大小。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 additional + 已使用容量超过 Int64.Max 时，抛出异常。
+
 示例：
 
 <!-- verify -->
@@ -3877,6 +3881,7 @@ public func remove(range: Range<Int64>): Unit
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 range 的 [step](collection_package_function.md#func-steptint64) 不等于 1 时抛出异常。
 - [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当有效范围非空，且 start 或 end 小于 0，或 end 大于当前 [ArrayList](collection_package_class.md#class-arraylistt) 的长度时抛出。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 range 为以 Int64.Max 结尾的闭区间时，抛出异常。
 
 示例：
 
@@ -3929,6 +3934,7 @@ public exclave func remove(this @local!, range: Range<Int64>): Unit
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 range 的 step 不等于 1 时抛出异常。
 - [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当有效范围非空，且 start 或 end 小于 0，或 end 大于 [ArrayList](collection_package_class.md#class-arraylistt) 的长度时抛出。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 range 为以 Int64.Max 结尾的闭区间时，抛出异常。
 
 示例：
 
@@ -4622,6 +4628,7 @@ public func step(count: Int64): ArrayList<T>
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 count <= 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当列表非空且 size + count 超过 Int64.Max 时，抛出异常。
 
 示例：
 
@@ -6503,6 +6510,10 @@ public func reserve(additional: Int64): Unit
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 将要扩容的大小。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 additional + 已使用容量超过 Int64.Max 时，抛出异常。
+
 示例：
 
 <!-- verify -->
@@ -7108,6 +7119,10 @@ public func reserve(additional: Int64): Unit
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 将要扩容的大小。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 additional + 已使用容量超过 Int64.Max 时，抛出异常。
+
 示例：
 
 <!-- verify -->
@@ -7486,6 +7501,10 @@ public init(elements: Array<(K, V)>)
 
 - elements: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<(K, V)> - 初始化该 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 的键值对数组。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 elements 的长度过大，导致容量超出可表示范围时，抛出异常。
+
 示例：
 
 <!-- verify -->
@@ -7530,6 +7549,10 @@ public init(elements: Collection<(K, V)>)
 参数：
 
 - elements: [Collection](../../core/core_package_api/core_package_interfaces.md#interface-collectiont)\<(K, V)> - 初始化该 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 的键值对集合。
+
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 elements 的长度过大，导致容量超出可表示范围时，抛出异常。
 
 示例：
 
@@ -7576,6 +7599,7 @@ public init(capacity: Int64)
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果 capacity 小于 0 则抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 capacity 过大，导致容量超出可表示范围时，抛出异常。
 
 示例：
 
@@ -7721,6 +7745,10 @@ public exclave init(this @local!, elements: Array<(K, V)> @local!)
 - this @local! - 待构造的 `@local!` 实例。
 - elements: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<(K, V)> @local! - 初始化该 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 的键值对数组。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 elements 的长度过大，导致容量超出可表示范围时，抛出异常。
+
 示例：
 
 <!-- verify -->
@@ -7820,6 +7848,7 @@ public exclave init(this @local!, elements: Collection<(K, V)> @local!)
 异常：
 
 - [UnimplementedException](../../core/core_package_api/core_package_exceptions.md#class-unimplementedexception) - 当传入集合的动态类型不是 [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt) 或 [ArrayList](collection_package_class.md#class-arraylistt)，且其类型未覆盖 `toArray(this @local!)`（使用 [Collection](../../core/core_package_api/core_package_interfaces.md#interface-collectiont) 接口的默认实现）时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 elements 的长度过大，导致容量超出可表示范围时，抛出异常。
 
 示例：
 
@@ -7921,6 +7950,7 @@ public exclave init(this @local!, capacity: Int64)
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 capacity 小于 0，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 capacity 过大，导致容量超出可表示范围时，抛出异常。
 
 示例：
 
@@ -10658,6 +10688,10 @@ public exclave func reserve(this @local!, additional: Int64)
 
 - this @local! - 调用该方法的当前 `@local!` 实例。
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 将要扩容的大小。
+
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 additional + 已使用容量超过 Int64.Max 时，抛出异常。
 
 示例：
 
