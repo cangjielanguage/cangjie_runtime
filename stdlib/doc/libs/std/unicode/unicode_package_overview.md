@@ -10,6 +10,8 @@ unicode 包提供了按 unicode 编码标准处理字符的能力。
 
 本包提供了 `UnicodeRuneExtension` 和 `UnicodeStringExtension` 接口类型，为 `Rune`、`String` 类型实现了若干扩展方法，包括字符类型判断、字符大小写转换等。
 
+本包的字符属性数据基于 Unicode 13.0.0 编码标准。Unicode 13.0.0 之后新增的字符不在本包的支持范围内，针对这些字符进行字符类型判断、大小写转换等操作时，可能无法得到预期结果。
+
 ## API 列表
 
 ### 接口
