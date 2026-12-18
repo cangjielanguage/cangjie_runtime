@@ -8911,6 +8911,7 @@ Parameters:
 Exceptions:
 
 - [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - Thrown when attempting to construct a string whose length exceeds [the maximum value of UInt32](./core_package_intrinsics.md#uint32).
+- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - Thrown when the collection contains an extremely large number of elements and the computation of the total encoded byte length exceeds the range of [Int64](core_package_intrinsics.md#int64); the internal buffer allocation length wraps around, and the exception is thrown when writing an element.
 
 Example:
 
