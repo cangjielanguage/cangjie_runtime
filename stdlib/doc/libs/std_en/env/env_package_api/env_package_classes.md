@@ -81,7 +81,7 @@ Parameters:
 
 Returns:
 
-- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - Returns the number of bytes read.
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - Returns the number of bytes read. If `arr` is an empty array, returns `0` directly without reading any data or throwing an exception.
 
 Example:
 <!-- compile -->
