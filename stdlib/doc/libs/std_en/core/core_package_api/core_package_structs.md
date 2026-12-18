@@ -14290,7 +14290,7 @@ Function: Returns a substring slice based on the given range.
 > **Note:**
 >
 > 1. If the `range` parameter is constructed using the [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) constructor:
->    - The `start` value is exactly what was passed to the constructor, unaffected by the `hasStart` parameter.
+>    - The `start` value is exactly what was passed to the constructor, unaffected by the `hasStart` parameter. That is, when `hasStart` is false, this operator does not set `start` to 0 as the `[]` operator of [Array](core_package_structs.md#struct-arrayt) does; instead, it directly uses the `start` value passed at construction for range boundary validation. The behaviors differ, so pay special attention when using it.
 >    - When `hasEnd` is false, the `end` value is ignored (regardless of the `isClosed` parameter), and the substring extends to the end of the original string.
 > 2. The step size of the range must be 1.
 
@@ -14395,7 +14395,7 @@ Function: Gets a slice of the current string according to the given range. The s
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
 > - If the parameter range is a [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) instance constructed with the [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) constructor, the behavior is as follows:
->     - start is the value passed to the constructor itself, regardless of the hasStart value passed at construction.
+>     - start is the value passed to the constructor itself, regardless of the hasStart value passed at construction. That is, when hasStart is false, this operator does not set start to 0 as the `[]` operator of [Array](core_package_structs.md#struct-arrayt) does; instead, it directly uses the start value passed at construction for range boundary validation. The behaviors differ, so pay special attention when using it.
 >     - When hasEnd is false, end takes no effect regardless of the isClosed value passed at construction, and the string slice extends to the last element of the original string.
 > - The step of range can only be 1.
 
@@ -14446,7 +14446,7 @@ Function: Gets a slice of the current string according to the given range. The s
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
 > - If the parameter range is a [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) instance constructed with the [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) constructor, the behavior is as follows:
->     - start is the value passed to the constructor itself, regardless of the hasStart value passed at construction.
+>     - start is the value passed to the constructor itself, regardless of the hasStart value passed at construction. That is, when hasStart is false, this operator does not set start to 0 as the `[]` operator of [Array](core_package_structs.md#struct-arrayt) does; instead, it directly uses the start value passed at construction for range boundary validation. The behaviors differ, so pay special attention when using it.
 >     - When hasEnd is false, end takes no effect regardless of the isClosed value passed at construction, and the string slice extends to the last element of the original string.
 > - The step of range can only be 1.
 
