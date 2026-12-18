@@ -218,11 +218,11 @@ public class ArrayBlockingQueue<E> {
 
     public func remove(): E {
         while (true) {
-            let (found, index, roundState) = tryClaimRemove()
+            let (found, index, lockedState) = tryClaimRemove() // cjlint-ignore !G.VAR.02 used by remove()
             if (found) {
                 let e = buffer[index]
                 buffer[index] = unsafe { zeroValue<E>() }
-                releaseRemovedSlot(index, roundState)
+                releaseRemovedSlot(index, lockedState)
                 return e
             }
 
@@ -308,11 +308,13 @@ public class ArrayBlockingQueue<E> {
     public func peek(): Option<E> {
         while (true) {
             let roundIndex = reserved.load() // LP: if returns 'None<E>'
+            let round = getRound(roundIndex)
             let index = getIndex(roundIndex)
             let roundState = unsafe { CjStdSyncStateLoad(state, index) }
             let roundBit = roundState >> ROUND_BIT
 
-            if ((roundState & STATE_BITS) == READABLE) {
+            if (matchState(round, roundBit, roundState & STATE_BITS, READABLE)) {
+                // This state claim excludes removers until the payload copy finishes.
                 if (unsafe { CjStdSyncStateCas(state, index, roundState, lockState(roundBit)) }) {
                     if (reserved.load() == roundIndex) { // LP: if returns 'Some(e)'
                         let e = buffer[index]
@@ -389,18 +391,18 @@ public class ArrayBlockingQueue<E> {
 
     @OverflowWrapping
     public func tryRemove(): Option<E> {
-        let (found, index, roundState) = tryClaimRemove()
+        let (found, index, lockedState) = tryClaimRemove()
         if (!found) {
             return None<E>
         }
         let e = buffer[index]
         buffer[index] = unsafe { zeroValue<E>() }
-        releaseRemovedSlot(index, roundState)
+        releaseRemovedSlot(index, lockedState)
         return Some(e)
     }
 
-    // Returns (found, index, roundState). A successful CAS on 'reserved' grants
-    // the caller exclusive ownership of the claimed slot.
+    // Returns (found, index, lockedState). A successful state CAS owns the
+    // slot until the caller reads and clears its payload.
     @OverflowWrapping
     private func tryClaimRemove(): (Bool, Int64, UInt8) {
         while (true) {
@@ -411,10 +413,18 @@ public class ArrayBlockingQueue<E> {
             let roundBit = roundState >> ROUND_BIT
 
             if (matchState(round, roundBit, roundState & STATE_BITS, READABLE)) {
-                if (!reserved.compareAndSwap(roundIndex, roundIndex + 1)) { // LP: if a slot is claimed
+                // Claim the same slot state as peek before advancing reserved.
+                // A prior READABLE observation alone would let a remover clear
+                // the slot after peek's reservation check but during its copy.
+                let lockedState = lockState(roundBit)
+                if (!unsafe { CjStdSyncStateCas(state, index, roundState, lockedState) }) {
                     continue
                 }
-                return (true, index, roundState)
+
+                if (reserved.compareAndSwap(roundIndex, roundIndex + 1)) { // LP: a slot is claimed
+                    return (true, index, lockedState)
+                }
+                unsafe { CjStdSyncStateStore(state, index, roundState) }
             } else if (roundIndex >= allocated.load()) {
                 return (false, 0, 0) // buffer empty
             }
@@ -422,9 +432,10 @@ public class ArrayBlockingQueue<E> {
         return (false, 0, 0)
     }
 
-    private func releaseRemovedSlot(index: Int64, roundState: UInt8): Unit {
-        let roundBit = roundState >> ROUND_BIT
-        while (!unsafe { CjStdSyncStateCas(state, index, roundState, writeableState(roundBit)) }) {}
+    private func releaseRemovedSlot(index: Int64, lockedState: UInt8): Unit {
+        let roundBit = lockedState >> ROUND_BIT // cjlint-ignore !G.VAR.02 reused for store and wakeup
+        // The caller owns LOCK through payload clearing; release it for reuse.
+        unsafe { CjStdSyncStateStore(state, index, writeableState(roundBit)) }
 
         if (sendQSize.load() != 0) {
             receiveMonitor.lock()

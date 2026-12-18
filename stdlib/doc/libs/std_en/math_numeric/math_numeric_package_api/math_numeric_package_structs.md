@@ -3408,6 +3408,7 @@ Returns:
 
 Exceptions:
 
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `precision` is negative.
 - [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-ArithmeticException) - Thrown when the divisor is 0.
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the division result exceeds the range [-(maxValue(precision) *(10 <sup>[Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX</sup>)), maxValue(precision)* (10 <sup>[Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX</sup>)].
 
@@ -3555,6 +3556,7 @@ Returns:
 
 Exceptions:
 
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `precision` is negative.
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the exponentiation result scale value overflows.
 
 Example:
@@ -3646,7 +3648,7 @@ Function: Performs a rounding operation on the current [Decimal](math_numeric_pa
 
 Parameters:
 
-- precision: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The precision value.
+- precision: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The precision value, which must not be negative.
 - roundingMode!: [RoundingMode](../../math/math_package_api/math_package_enums.md#enum-roundingmode) - The rounding rule.
 
 Returns:
@@ -3655,6 +3657,7 @@ Returns:
 
 Exceptions:
 
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when precision is negative.
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the scale value of the rounding operation result overflows.
 
 Example:

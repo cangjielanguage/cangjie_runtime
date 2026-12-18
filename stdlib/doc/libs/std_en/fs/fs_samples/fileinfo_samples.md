@@ -37,7 +37,7 @@ main() {
     /*
      * Get the file's length
      * For files: represents the disk space occupied by this file
-     * For directories: represents the disk space occupied by all files in this directory (excluding subdirectories)
+     * For directories: represents the disk space occupied by all files in this directory and its subdirectories (recursively)
      */
     /*
     let length: Int64 = fileInfo.size

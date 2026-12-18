@@ -863,6 +863,7 @@ public func clone(range: Range<Int64>): Array<T>
 >    - hasStart 为 false 时，start 值取 0；否则 start 的值就是构造函数传入的值本身。
 >    - hasEnd 为 false 时，end 值不生效，且不受构造时传入的 isClosed 的值的影响，数组切片取到原数组最后一个元素。
 > 2. range 的步长允许为正数或负数；步长为负数时，按从区间高端到低端的顺序克隆元素。
+> 3. 当步长取值接近 `Int64.Max` 或 `Int64.Min`（例如 `Int64.Min`、`Int64.Min + 1`、`Int64.Max`）时，元素个数的内部计算会发生整数回绕，可能导致返回的数组元素个数少于预期（如返回空数组），或抛出 [NegativeArraySizeException](core_package_exceptions.md#class-negativearraysizeexception)。使用此类极端步长时，建议先自行校验区间与步长的合法性。
 
 参数：
 
@@ -875,6 +876,7 @@ public func clone(range: Range<Int64>): Array<T>
 异常：
 
 - [IndexOutOfBoundsException](core_package_exceptions.md#class-indexoutofboundsexception) - range 超出数组范围时，抛出异常。
+- [NegativeArraySizeException](core_package_exceptions.md#class-negativearraysizeexception) - 当 range 步长取值接近 `Int64.Max` 或 `Int64.Min`，元素个数内部计算回绕为负数时，抛出异常。
 
 示例：
 
@@ -8442,9 +8444,14 @@ public static func malloc<T>(count!: Int64 = 1): CPointer<T> where T <: CType
 
 - [CPointer](core_package_intrinsics.md#cpointert)\<T> - 申请的 T 类型指针。
 
+> **注意：**
+>
+> 不支持零大小类型：当 `T` 为 `Unit`、`Empty`、`VArray<T, $0>` 等零大小类型时，`sizeOf<T>()` 为 0，计算申请长度时会发生除零，抛出 [ArithmeticException](core_package_exceptions.md#class-arithmeticexception)。
+
 异常：
 
 - [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - 入参为负数时，抛出异常。
+- [ArithmeticException](core_package_exceptions.md#class-arithmeticexception) - 当 `T` 为零大小类型（如 `Unit`、`Empty`、`VArray<T, $0>`），计算申请长度时除以类型大小 0，抛出异常。
 
 示例：
 
@@ -12089,7 +12096,7 @@ public func padStart(totalWidth: Int64, padding!: String = " "): String
 
 功能：按指定长度右对齐原字符串，如果原字符串长度小于指定长度，在其左侧添加指定字符串。
 
-当指定长度小于字符串长度时，返回字符串本身，不会发生截断；当指定长度大于字符串长度时，在左侧添加 padding 字符串，当 padding 长度大于 1 时，返回字符串的长度可能大于指定长度。
+当指定长度小于字符串长度时，返回字符串本身，不会发生截断；当指定长度大于等于字符串长度时，在左侧添加 padding 字符串，当 padding 长度大于 1 时，返回字符串的长度可能大于指定长度。
 
 参数：
 
@@ -12102,7 +12109,9 @@ public func padStart(totalWidth: Int64, padding!: String = " "): String
 
 异常：
 
-- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - 如果 totalWidth 小于 0，抛出异常。
+- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - 在以下任一情况下抛出异常：
+    - totalWidth 小于 0。
+    - 未提前返回（即 totalWidth 大于等于字符串长度且不为 0），且 padding 为空字符串。
 
 示例：
 
@@ -14753,7 +14762,7 @@ public operator const func [](range: Range<Int64>): String
 > **注意：**
 >
 > 1. 如果参数 range 是使用 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 构造函数构造的 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 实例，有如下行为：
->    - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响。
+>    - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响；即当 hasStart 为 false 时，本操作不会像 [Array](core_package_structs.md#struct-arrayt) 的 `[]` 运算符那样将 start 值取 0，而是直接使用构造传入的 start 值参与区间边界校验，两者行为存在差异，使用时需特别注意。
 >    - hasEnd 为 false 时，end 值不生效，且不受构造时传入的 isClosed 的值的影响，该字符串切片取到原字符串最后一个元素。
 > 2. range 的步长只能为 1。
 
@@ -14855,7 +14864,7 @@ public operator const func [](this @local?, range: Range<Int64>): String @local?
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
 > - 如果参数 range 是使用 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 构造函数构造的 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 实例，有如下行为：
->     - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响。
+>     - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响；即当 hasStart 为 false 时，本操作不会像 [Array](core_package_structs.md#struct-arrayt) 的 `[]` 运算符那样将 start 值取 0，而是直接使用构造传入的 start 值参与区间边界校验，两者行为存在差异，使用时需特别注意。
 >     - hasEnd 为 false 时，end 值不生效，且不受构造时传入的 isClosed 的值的影响，该字符串切片取到原字符串最后一个元素。
 > - range 的步长只能为 1。
 
@@ -14906,7 +14915,7 @@ public exclave operator const func [](this @local!, range: Range<Int64>): String
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
 > - 如果参数 range 是使用 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 构造函数构造的 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 实例，有如下行为：
->     - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响。
+>     - start 的值就是构造函数传入的值本身，不受构造时传入的 hasStart 的值的影响；即当 hasStart 为 false 时，本操作不会像 [Array](core_package_structs.md#struct-arrayt) 的 `[]` 运算符那样将 start 值取 0，而是直接使用构造传入的 start 值参与区间边界校验，两者行为存在差异，使用时需特别注意。
 >     - hasEnd 为 false 时，end 值不生效，且不受构造时传入的 isClosed 的值的影响，该字符串切片取到原字符串最后一个元素。
 > - range 的步长只能为 1。
 

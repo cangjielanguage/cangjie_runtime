@@ -81,7 +81,7 @@ Parameters:
 
 Returns:
 
-- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - Returns the number of bytes read.
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - Returns the number of bytes read. If `arr` is an empty array, returns `0` directly without reading any data or throwing an exception.
 
 Example:
 <!-- compile -->
@@ -250,8 +250,15 @@ public class ConsoleWriter <: OutputStream
 
 Function: This class provides thread-safe standard output functionality.
 
-Each `write` call produces complete output to the console, and results from different `write` function calls will not be interleaved.  
+Each `write` call produces complete output to the console, and results from different `write` function calls will not be interleaved.
+
+The completeness and thread-safety guarantees above apply only to a single `ConsoleWriter` instance. When multiple `ConsoleWriter` instances share the same underlying output stream and write concurrently (for example, different threads using the instances obtained via [getStdOut()](./env_package_funcs.md#func-getStdOut) and [getStdErr()](./env_package_funcs.md#func-getStdErr)), the content written by a single `write`/`writeln` call (including the line terminator) may be written to the underlying stream in multiple steps, and output records from different calls may be interleaved. In this case, the atomicity of a single call as a whole is not guaranteed.
+
 This type cannot be instantiated directly; instances can only be obtained via [getStdOut()](./env_package_funcs.md#func-getStdOut) for standard output or [getStdErr()](./env_package_funcs.md#func-getStdErr) for standard error.
+
+> **Note:**
+>
+> The completeness guarantee above only covers `write` calls made through ConsoleWriter: if the same underlying stream is concurrently written by other callers that bypass ConsoleWriter (e.g., [println](../../core/core_package_api/core_package_funcs.md#func-printlnstring) from std.core writes directly to the standard output stream), records from different writers may still interleave.
 
 Parent Type:
 

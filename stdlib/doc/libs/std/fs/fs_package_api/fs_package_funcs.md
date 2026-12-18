@@ -27,7 +27,7 @@ public func canonicalize(path: Path): Path
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在或无法规范化时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
 示例：
@@ -85,7 +85,7 @@ public func canonicalize(path: String): Path
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在或无法规范化时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
 示例：
@@ -148,7 +148,7 @@ public func canonicalize(path: String @local!): Path @local!
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在或无法规范化时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
 示例：
@@ -209,7 +209,7 @@ public func canonicalize(path: Path @local!): Path @local!
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在或无法规范化时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
 示例：
@@ -256,9 +256,22 @@ public func copy(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit
 
 当前支持的拷贝类型包括：目录（Directory）、常规文件（Regular file）、符号链接（SymbolicLink）。
 
-> **说明：**
+若目标位置已存在且开启覆盖模式，要求源路径与目标路径对应的类型保持一致（例如源路径为目录类型则目标路径也需为目录类型，不可为文件类型），类型不一致时将抛出 FSException 异常。
+
+> **注意：**
 >
-> 若目标位置已存在且开启覆盖模式，要求源路径与目标路径对应的类型保持一致（例如源路径为目录类型则目标路径也需为目录类型，不可为文件类型），类型不一致时将抛出 FSException 异常。
+> - `copy` 不是原子操作。当目标位于源目录子树内等场景导致拷贝失败时，可能已先创建目标目录再抛出异常（如 `FSException: Cannot copy: destination '...' is a subdirectory of source '...'.`），失败后可能残留本次调用创建的空目录或部分已复制的文件；源目录本身不受影响。调用方需在异常路径自行清理这些残留；若按 `overwrite: false` 重试，会先因残留的目标已存在而失败。
+> - 当 `overwrite` 为 `true` 且目标位置已存在为只读文件时，覆盖拷贝会失败并抛出 [FSException](fs_package_exceptions.md#class-fsexception)，目标文件保持不变（Windows 底层 `CopyFileW` 返回 `ERROR_ACCESS_DENIED`，Linux 底层 `open` 返回 `EACCES`）。需要覆盖只读文件时，请先通过 [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool) 清除目标文件的只读位后再拷贝。
+> - std.fs 未提供设置修改时间、创建时间或访问时间的公开 API；需要保留源时间戳时，请借助系统原生接口（如 Windows `SetFileTime`、POSIX `utimensat`）在拷贝后显式设置，只读属性可通过 [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool) 调整。时间戳精度为秒级，亚秒部分会被截断（见 [FileInfo.creationTime](./fs_package_structs.md#prop-creationtime) 等属性说明）。
+
+源为常规文件时，拷贝的元数据（修改时间、只读属性）语义取决于 `overwrite` 参数与运行平台（与目标是否已存在无关），同一 API 的两条路径不保证一致：
+
+| 场景 | Windows | Linux |
+| --- | --- | --- |
+| `overwrite: false`（流式拷贝） | mtime 为当前时间，不保留源 mtime；只读属性不传播 | mtime 为当前时间，不保留源 mtime；只读属性不传播 |
+| `overwrite: true`（原生拷贝） | 保留源 mtime 与文件属性（底层调用 `CopyFileW`），只读属性传播 | mtime 为当前时间，不保留源 mtime；只读属性（权限位）传播（底层 `fchmod` 复制源权限） |
+
+上表仅适用于源为常规文件的场景。源为目录时，目录本身按新建目录处理，目录内每个常规文件始终按原生拷贝处理（与顶层 `overwrite` 参数无关）：Windows 保留源 mtime 与文件属性，Linux 传播权限位、mtime 为拷贝时刻。源为符号链接时按链接自身的语义处理，上表不适用。
 
 参数：
 
@@ -268,7 +281,7 @@ public func copy(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 如果源文件类型和目标文件类型不一致会抛出异常或者关闭覆盖模式并且目标地址存在时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 如果源文件类型和目标文件类型不一致会抛出异常；关闭覆盖模式且目标地址存在，或开启覆盖模式但目标为只读文件时也会抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
 示例：
@@ -319,9 +332,11 @@ public func copy(sourcePath: String, to!: String, overwrite!: Bool = false): Uni
 
 当前支持的拷贝类型包括：目录（Directory）、常规文件（Regular file）、符号链接（SymbolicLink）。
 
-> **说明：**
+若目标位置已存在且开启覆盖模式，要求源路径与目标路径对应的类型保持一致（例如源路径为目录类型则目标路径也需为目录类型，不可为文件类型），类型不一致时将抛出 FSException 异常。
+
+> **注意：**
 >
-> 若目标位置已存在且开启覆盖模式，要求源路径与目标路径对应的类型保持一致（例如源路径为目录类型则目标路径也需为目录类型，不可为文件类型），类型不一致时将抛出 FSException 异常。
+> 拷贝失败后可能残留本次创建的空目录或部分文件，详见 [copy(Path, Path, Bool)](#func-copypath-path-bool) 的说明。元数据（修改时间、只读属性）语义同样见该节说明。
 
 参数：
 
@@ -331,7 +346,7 @@ public func copy(sourcePath: String, to!: String, overwrite!: Bool = false): Uni
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 如果源文件类型和目标文件类型不一致会抛出异常或者关闭覆盖模式并且目标地址存在时抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 如果源文件类型和目标文件类型不一致会抛出异常；关闭覆盖模式且目标地址存在，或开启覆盖模式但目标为只读文件时也会抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
 示例：
@@ -392,6 +407,10 @@ public func exists(path: Path): Bool
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
 
+> **注意：**
+>
+> `exists` 在无权限访问或其他错误时也返回 `false`，与路径不存在不可区分。需要区分时，请使用系统原生接口检查错误码；这些接口仅用于错误分类，不应用于授权或安全判定。
+
 示例：
 
 <!-- verify -->
@@ -445,6 +464,10 @@ public func exists(path: String): Bool
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
+
+> **注意：**
+>
+> `exists` 在无权限访问或其他错误时也返回 `false`，与路径不存在不可区分。需要区分时，请使用系统原生接口检查错误码；这些接口仅用于错误分类，不应用于授权或安全判定。
 
 示例：
 
@@ -620,6 +643,10 @@ public func remove(path: Path, recursive!: Bool = false): Unit
 
 当目标是文件夹时，可选择是否递归删除文件夹。
 
+> **注意：**
+>
+> 递归删除（`recursive: true`）会逐项删除目录内容，不是原子操作。若删除某个子项失败，操作会抛出异常并终止，但此前已删除的子项不会恢复；异常信息只描述根路径的失败，不保证能定位到具体失败的子项。
+
 参数：
 
 - path: [Path](./fs_package_structs.md#struct-path) - 目标路径。
@@ -674,6 +701,10 @@ public func remove(path: String, recursive!: Bool = false): Unit
 
 当目标是文件夹时，可选择是否递归删除文件夹。
 
+> **注意：**
+>
+> 递归删除（`recursive: true`）会逐项删除目录内容，不是原子操作。若删除某个子项失败，操作会抛出异常并终止，但此前已删除的子项不会恢复；异常信息只描述根路径的失败，不保证能定位到具体失败的子项。
+
 参数：
 
 - path: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 目标路径。
@@ -726,6 +757,12 @@ public func removeIfExists(path: Path, recursive!: Bool = false): Bool
 
 功能：判断目标是否存在，如果存在则执行 [remove](#func-removepath-bool) 方法，并返回 `true`。
 
+当 `recursive` 为 `true` 时，删除过程与 [remove](#func-removepath-bool) 相同，同样不是原子操作。
+
+> **注意：**
+>
+> 本函数由“存在性检查 + 删除”两步组成，不是原子操作。若同一路径同时被其他线程或进程删除、重建，可能抛出 [FSException](fs_package_exceptions.md#class-fsexception)：Windows 常见错误码 `-2`（文件已不存在）、`-5`（访问拒绝，可能由并发重建、文件被占用、只读或权限不足引起），Linux 常见错误码 `-2`（`ENOENT`）、`-13`（`EACCES`），即 `Bool` 返回值契约在并发竞态下可能失效。单线程删除不存在的路径仍返回 `false`、不抛异常。需要并发清理时，调用方应对同一路径的操作串行化；捕获异常时，仅可将 `-2`（`ENOENT`）视为“已删除”，对 `-5` 或 `-13`（`EACCES`）应重试或重新检查目标是否存在后再决定。
+
 参数：
 
 - path: [Path](./fs_package_structs.md#struct-path) - 目标路径。
@@ -739,6 +776,10 @@ public func removeIfExists(path: Path, recursive!: Bool = false): Bool
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果删除失败，抛出此异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
+
+> **注意：**
+>
+> 本函数先以 [exists](#func-existspath) 判断目标是否存在。当目标因权限不足等原因导致 `exists` 返回 `false` 时，本函数随之返回 `false`，不会尝试删除；若目标存在但删除失败，则抛出 [FSException](fs_package_exceptions.md#class-fsexception)。需要区分失败原因时，请在删除前用系统原生接口检查错误码，且仅用于错误分类。
 
 示例：
 
@@ -784,6 +825,12 @@ public func removeIfExists(path: String, recursive!: Bool = false): Bool
 
 功能：判断目标是否存在，如果存在则执行 [remove](#func-removestring-bool) 方法，并返回 `true`。
 
+当 `recursive` 为 `true` 时，删除过程与 [remove](#func-removestring-bool) 相同，同样不是原子操作。
+
+> **注意：**
+>
+> 本函数由“存在性检查 + 删除”两步组成，不是原子操作。若同一路径同时被其他线程或进程删除、重建，可能抛出 [FSException](fs_package_exceptions.md#class-fsexception)：Windows 常见错误码 `-2`（文件已不存在）、`-5`（访问拒绝，可能由并发重建、文件被占用、只读或权限不足引起），Linux 常见错误码 `-2`（`ENOENT`）、`-13`（`EACCES`），即 `Bool` 返回值契约在并发竞态下可能失效。单线程删除不存在的路径仍返回 `false`、不抛异常。需要并发清理时，调用方应对同一路径的操作串行化；捕获异常时，仅可将 `-2`（`ENOENT`）视为“已删除”，对 `-5` 或 `-13`（`EACCES`）应重试或重新检查目标是否存在后再决定。
+
 参数：
 
 - path: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 目标路径。
@@ -797,6 +844,10 @@ public func removeIfExists(path: String, recursive!: Bool = false): Bool
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果删除失败，抛出此异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
+
+> **注意：**
+>
+> 本函数先以 [exists](#func-existsstring) 判断目标是否存在。当目标因权限不足等原因导致 `exists` 返回 `false` 时，本函数随之返回 `false`，不会尝试删除；若目标存在但删除失败，则抛出 [FSException](fs_package_exceptions.md#class-fsexception)。需要区分失败原因时，请在删除前用系统原生接口检查错误码，且仅用于错误分类。
 
 示例：
 

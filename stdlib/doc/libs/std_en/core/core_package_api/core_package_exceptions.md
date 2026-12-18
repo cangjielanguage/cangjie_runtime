@@ -507,6 +507,10 @@ public func printStackTrace(): Unit
 
 Function: Prints stack trace to console.
 
+> **Note:**
+>
+> The stack trace report is not atomic; it is written to the standard error stream in multiple segments. When called concurrently (e.g., multiple threads printing stack traces at the same time, or the standard error stream shared with other output), the content written by different callers may interleave, tearing a single report. If a complete report is required, the caller should apply its own locking.
+
 Example:
 
 <!-- run -->
@@ -2284,6 +2288,10 @@ public open func printStackTrace(): Unit
 
 Function: Prints stack trace to console.
 
+> **Note:**
+>
+> The stack trace report is not atomic; it is written to the standard error stream in multiple segments. When called concurrently (e.g., multiple threads printing stack traces at the same time, or the standard error stream shared with other output), the content written by different callers may interleave, tearing a single report. If a complete report is required, the caller should apply its own locking.
+
 Example:
 
 <!-- compile -->
@@ -2467,6 +2475,10 @@ public override func printStackTrace(): Unit
 ```
 
 Function: Prints stack trace information to the console.
+
+> **Note:**
+>
+> The stack trace report is not atomic; it is written to the standard error stream in multiple segments. When called concurrently (e.g., multiple threads printing stack traces at the same time, or the standard error stream shared with other output), the content written by different callers may interleave, tearing a single report. If a complete report is required, the caller should apply its own locking.
 
 Example:
 

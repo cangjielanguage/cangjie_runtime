@@ -4647,6 +4647,10 @@ public mut prop name: String
 
 Function: Gets or sets the thread name atomically.
 
+> **Note:**
+>
+> The set name is synchronized to the runtime thread. The runtime stores the thread name in a fixed-size buffer, so the name read from runtime snapshots such as [ThreadSnapshot](core_package_classes.md#class-threadsnapshot) retains at most 31 bytes; the excess is truncated, and truncation occurs at the first NUL in the buffer, which may differ from the value that was set.
+
 Type: [String](core_package_structs.md#struct-string)
 
 Example:
@@ -5023,6 +5027,10 @@ public let name: String
 ```
 
 Function: Gets the thread's name.
+
+> **Note:**
+>
+> The snapshot name comes from the runtime's fixed-size buffer and retains at most 31 bytes; the excess is truncated, and truncation occurs at the first NUL in the buffer. In addition, if the thread name is being modified by another thread while the snapshot is being generated, the name read may be an incomplete torn result and is not guaranteed to exactly match the name set at any single moment.
 
 Type: [String](core_package_structs.md#struct-string)
 

@@ -193,19 +193,29 @@ class TestCaseExecutor<T> <: Executor {
         ArgumentDescription(formatArguments(param), generationStep - 1, strategy.currentReduction, randomSeed)
     }
 
-    private func executeFiniteSubstrategy(
+    private func makeExecuteBody(
         result: TestCaseResult,
-        configuration: Configuration,
-        actualBody: (T) -> Unit
-    ): Unit {
-        let lastInput = Box(Array<InputParameter>())
-        let executeBody = { arg: T, input: Array<InputParameter> =>
+        actualBody: (T) -> Unit,
+        lastInput: Box<Array<InputParameter>>
+    ): (T, Array<InputParameter>) -> RunStepResult {
+        { arg: T, input: Array<InputParameter> =>
             let step = CaseStep(argDescription(input))
             lastInput.value = input
             Framework.runStepBody(step, Test(1), result.caseId.caseName) {
                 actualBody(arg)
             }
         }
+    }
+
+    private func executeFiniteSubstrategy(
+        result: TestCaseResult,
+        configuration: Configuration,
+        actualBody: (T) -> Unit
+    ): Unit {
+        let lastInput = Box(Array<InputParameter>())
+        let executeBody = makeExecuteBody(result, actualBody, lastInput)
+
+        var producedInIteration = false
 
         while (generationStep < configuration.generationSteps || !strategy.isInfinite) {
             generationStep += 1
@@ -213,15 +223,23 @@ class TestCaseExecutor<T> <: Executor {
 
             var initialFailure = match (processorResult) {
                 case Success(stepResult) =>
+                    producedInIteration = true
                     result.addSuccessfullStep(stepResult)
                     continue
                 case NoItems =>
                     generationStep -= 1
+                    // A fresh iteration of an infinite strategy is expected to provide at least
+                    // one item. If it provided none, re-iterating it cannot make any progress,
+                    // so stop generating parameters instead of looping forever.
+                    if (!producedInIteration) {
+                        hasMoreParameters = false
+                    }
                     return
                 case StrategyError(e) =>
                     result.add(strategyErrorAsResult(e, argDescription(lastInput.value)))
                     return
                 case Failure(input, stepResult) =>
+                    producedInIteration = true
                     (input, stepResult)
             }
 

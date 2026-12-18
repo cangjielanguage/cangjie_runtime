@@ -522,6 +522,10 @@ Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The size to expand by.
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `additional` + used capacity exceeds `Int64.Max`.
+
 Example:
 
 <!-- verify -->
@@ -662,6 +666,8 @@ Function: Provides the capability of a resizable array.
 > - When adding elements to a dynamic array, if the array is full, it will reallocate a larger memory space and copy existing elements to the new space.
 >
 > - The advantages of dynamic arrays include memory efficiency and automatic resizing, making them ideal for scenarios requiring frequent element additions or removals. However, the drawback is potential performance degradation during memory reallocation, which should be considered when using dynamic arrays.
+
+[ArrayList](collection_package_class.md#class-arraylistt) calls the `==` or `!=` operation from an element's [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) implementation to determine whether elements are equal, and calls the `toString` function from its [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) implementation to convert the element to a string. These implementations must terminate; cyclic references may cause a stack overflow or prevent the operation from completing. If an object graph may contain cycles, add cycle detection or another termination mechanism to the corresponding implementations.
 
 Parent Types:
 
@@ -3534,6 +3540,7 @@ Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `range.[step](collection_package_function.md#func-steptint64)` is not equal to 1.
 - [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the effective range is non-empty and `start` or `end` is less than 0, or when `end` exceeds the length of this [ArrayList](collection_package_class.md#class-arraylistt).
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `range` is a closed range ending at `Int64.Max`.
 
 Example:
 
@@ -3590,6 +3597,7 @@ Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the step of `range` is not equal to 1.
 - [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the effective range is non-empty and `start` or `end` is less than 0, or `end` is greater than the length of the [ArrayList](collection_package_class.md#class-arraylistt).
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `range` is a closed range ending at `Int64.Max`.
 
 Example:
 
@@ -3971,7 +3979,7 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `range.[step](collection_package_function.md#func-steptint64)` is not equal to 1.
-- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when `range` is invalid.
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the effective start is greater than the effective end, or when `range` exceeds the list boundary.
 
 Example:
 
@@ -4033,7 +4041,7 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `range.[step](collection_package_function.md#func-steptint64)` is not equal to 1.
-- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown if `range` exceeds the list boundary.
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the effective start is greater than the effective end, or when `range` exceeds the list boundary.
 
 Example:
 
@@ -4087,7 +4095,7 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `range.[step](collection_package_function.md#func-steptint64)` is not equal to 1.
-- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown if `range` exceeds the list boundary.
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the effective start is greater than the effective end, or when `range` exceeds the list boundary.
 
 Example:
 
@@ -4131,6 +4139,7 @@ Using the provided comparator function, the array can be custom-sorted based on 
 >
 > - This method will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
 > - The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+> - The comparison function must satisfy a total order (antisymmetry, transitivity, and consistency); violating these requirements may lead to undefined behavior.
 
 Parameters:
 
@@ -4189,6 +4198,7 @@ Using the provided comparator function, the array can be custom-sorted based on 
 >
 > - This method will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
 > - The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+> - The comparison function must satisfy a total order (antisymmetry, transitivity, and consistency); violating these requirements may lead to undefined behavior.
 
 Parameters:
 
@@ -4258,6 +4268,7 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when count <= 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the list is non-empty and size + count exceeds Int64.Max.
 
 <!--Del_sink-->
 
@@ -6081,6 +6092,10 @@ Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The size to expand.
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `additional` + used capacity exceeds `Int64.Max`.
+
 Example:
 
 <!-- verify -->
@@ -6678,6 +6693,10 @@ Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The amount to expand.
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `additional` + used capacity exceeds `Int64.Max`.
+
 Example:
 
 <!-- verify -->
@@ -6839,6 +6858,8 @@ A hash table is a commonly used data structure that enables fast lookup, inserti
 Hash tables are characterized by fast lookup, insertion, and deletion operations, typically with O(1) time complexity. Since the underlying array size is dynamic, hash tables do not guarantee immutable element order.
 
 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) uses the value returned by the `hashCode` function in a key's [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) interface to determine bucket positions and does not protect against adversarial hash collisions. If many keys have the same hash value, or their low-order bits remain highly concentrated after the map's internal mixing and map to the same bucket, entries in that bucket are stored in a linked list and compared one by one. In this case, a single lookup, insertion, or deletion operation has a worst-case time complexity of O(n), and performing n such operations has a worst-case time complexity of O(n²). For keys whose values may come from external input, such as built-in numeric keys, the `hashCode` results are also deterministic and predictable. When handling such untrusted keys, do not treat a predictable hash distribution as a security boundary. Instead, first apply a randomized or keyed transformation to the keys, or evaluate a container such as [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) / [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) that does not rely on hash-collision chains.
+
+[HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) calls the `hashCode` function from a key's [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) implementation to compute the key hash, calls the `==` or `!=` operation from the key's or value's [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) implementation to determine whether keys or values are equal, and calls the `toString` function from the key's or value's [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) implementation to convert keys or values to strings. These implementations must terminate; cyclic references may cause a stack overflow or prevent the operation from completing. If an object graph may contain cycles, add cycle detection or another termination mechanism to the corresponding implementations.
 
 Parent Types:
 
@@ -7054,6 +7075,10 @@ Parameters:
 
 - elements: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<(K, V)> - The array of key-value pairs to initialize this [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek).
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `elements` is too large and the resulting capacity exceeds the representable range.
+
 Example:
 
 <!-- verify -->
@@ -7098,6 +7123,10 @@ This constructor sets the capacity of the [HashMap](collection_package_class.md#
 Parameters:
 
 - elements: [Collection](../../core/core_package_api/core_package_interfaces.md#interface-collectiont)\<(K, V)> - The collection of key-value pairs to initialize this [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek).
+
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `elements` is too large and the resulting capacity exceeds the representable range.
 
 Example:
 
@@ -7144,6 +7173,7 @@ Parameters:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if capacity is less than 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `capacity` is too large and the resulting capacity exceeds the representable range.
 
 Example:
 
@@ -7285,6 +7315,10 @@ Parameters:
 - this @local! - The `@local!` instance being constructed.
 - elements: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<(K, V)> @local! - The array of key-value pairs used to initialize the [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek).
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `elements` is too large and the resulting capacity exceeds the representable range.
+
 Example:
 
 <!-- verify -->
@@ -7384,6 +7418,7 @@ Parameters:
 Exceptions:
 
 - [UnimplementedException](../../core/core_package_api/core_package_exceptions.md#class-unimplementedexception) - Thrown when the dynamic type of the input collection is not [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt) or [ArrayList](collection_package_class.md#class-arraylistt) and its type does not override `toArray(this @local!)` (the default implementation of the [Collection](../../core/core_package_api/core_package_interfaces.md#interface-collectiont) interface is used).
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `elements` is too large and the resulting capacity exceeds the representable range.
 
 Example:
 
@@ -7485,6 +7520,7 @@ Parameters:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `capacity` is less than 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `capacity` is too large and the resulting capacity exceeds the representable range.
 
 Example:
 
@@ -8189,6 +8225,10 @@ public func contains(key: K): Bool
 
 Function: Determines whether the map contains a mapping for the specified key.
 
+> **Note:**
+>
+> `contains` always invokes `hashCode` on the key, even if the map is empty; the number of equality comparisons is unspecified.
+
 Parameters:
 
 - key: K - The key to check.
@@ -8300,6 +8340,7 @@ The hash and equality checks of the key both use the `@local?` overrides of type
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - When the map is empty, `contains` returns `false` without invoking `hashCode` or equality comparison; when the map is non-empty, it invokes `hashCode`, and the number of equality comparisons is unspecified.
 
 Parameters:
 
@@ -9835,6 +9876,10 @@ When expansion is needed, the new capacity is set to the maximum of:
 1. Original capacity × 1.5 (rounded down)
 2. `additional` + used capacity
 
+> **Note:**
+>
+> After the collection is expanded, existing iterators are invalidated; continuing to use them may throw [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception).
+
 Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The size to expand by.
@@ -9895,11 +9940,16 @@ Function: Expands the capacity of this [HashMap](collection_package_class.md#cla
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - When `additional` > 0 and `size + additional >= capacity`, existing iterators are invalidated even if the capacity does not change; continuing to use them may throw [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception).
 
 Parameters:
 
 - this @local! - The current `@local!` instance on which the method is called.
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The size to reserve.
+
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `additional` + used capacity exceeds `Int64.Max`.
 
 Example:
 
@@ -11129,6 +11179,8 @@ Elements in [HashSet](collection_package_class.md#class-hashsett-where-t--hashab
 
 Consequently, [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) has the same collision degradation behavior as [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek): when many elements have the same hash value, or their low-order bits remain highly concentrated after the map's internal mixing and map to the same bucket, a single operation has a worst-case time complexity of O(n), and performing n such operations has a worst-case time complexity of O(n²).
 
+[HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) calls the `hashCode` function from an element's [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) implementation to compute the element hash, calls the `==` or `!=` operation from its [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) implementation to determine whether elements are equal, and calls the `toString` function from its [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) implementation to convert the element to a string. These implementations must terminate; cyclic references may cause a stack overflow or prevent the operation from completing. If an object graph may contain cycles, add cycle detection or another termination mechanism to the corresponding implementations.
+
 Parent Types:
 
 - [Set](collection_package_interface.md#interface-sett)\<T>
@@ -11803,6 +11855,10 @@ public func clone(): HashSet<T>
 ```
 
 Function: Clones the [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet).
+
+> **Note:**
+>
+> `clone` may invoke `hashCode` or equality comparison on elements, and the number of invocations is unspecified.
 
 Returns:
 
@@ -12602,6 +12658,10 @@ public func reserve(additional: Int64): Unit
 ```
 
 Function: Expands the [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) by the additional size. No expansion occurs if additional is less than or equal to zero. No expansion occurs if the remaining capacity of the [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) is greater than or equal to additional. If the remaining capacity is less than additional, the maximum of (1.5 times the original capacity rounded down) and (additional + used capacity) is used for expansion.
+
+> **Note:**
+>
+> After the collection is expanded, existing iterators are invalidated; continuing to use them may throw [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception).
 
 Parameters:
 
@@ -14469,6 +14529,10 @@ public func forward(mark: LinkedListNode<T>): Iterator<T>
 
 Function: Obtains an iterator for all elements starting from the mark node to the tail node of the corresponding linked list.
 
+> **Note:**
+>
+> This method does not validate whether `mark` belongs to the current [LinkedList](collection_package_class.md#class-linkedlistt). If `mark` belongs to another [LinkedList](collection_package_class.md#class-linkedlistt), the iterator starts from that node and continues along that list.
+
 Parameters:
 
 - mark: [LinkedListNode](collection_package_class.md#class-linkedlistnodet)\<T> - The starting element node.
@@ -16060,7 +16124,7 @@ The primary purpose of this class is to provide an ordered key-value storage str
 
 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) can be used in any scenario requiring ordered key-value pair storage, such as databases, caches, lookup tables, etc.
 
-[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) uses the result of `K`'s `Comparable<K>.compare` to determine key order and uses `Ordering.EQ` to identify equal keys. The comparison must establish a total order: reflexivity (`a.compare(a)` returns `Ordering.EQ`), antisymmetry (if `a.compare(b)` returns `Ordering.LT`, then `b.compare(a)` must return `Ordering.GT`, and vice versa), transitivity, and consistency. If `K` also defines equality semantics, `Ordering.EQ` must agree with that equality. If these requirements are violated, the results of lookup, insertion, removal, and iteration on the [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) are not guaranteed. An element may be included in `size` and be reachable by iteration while being inaccessible through `get`, `contains`, or `remove`.
+[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) uses the result of `K`'s `Comparable<K>.compare` to determine key order and uses `Ordering.EQ` to identify equal keys. The comparison must establish a total order: reflexivity (`a.compare(a)` returns `Ordering.EQ`), antisymmetry (if `a.compare(b)` returns `Ordering.LT`, then `b.compare(a)` must return `Ordering.GT`, and vice versa), transitivity, and consistency. If `K` also defines equality semantics, `Ordering.EQ` must agree with that equality. If these requirements are violated, the results of lookup, insertion, removal, and iteration on the [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) are not guaranteed. An element may be included in `size` and be reachable by iteration while being inaccessible through `get`, `contains`, or `remove`. For example, `Float64.NaN` does not satisfy the total-order requirement and should not be used as a key.
 
 Parent Types:
 
@@ -18383,7 +18447,7 @@ The primary purpose of this class is to provide an ordered element storage struc
 
 [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) can be used in any scenario requiring ordered element storage, such as databases, caches, lookup tables, etc.
 
-[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) uses the result of `T`'s `Comparable<T>.compare` to determine element order and uses `Ordering.EQ` to identify equal elements. The comparison must establish a total order: reflexivity (`a.compare(a)` returns `Ordering.EQ`), antisymmetry (if `a.compare(b)` returns `Ordering.LT`, then `b.compare(a)` must return `Ordering.GT`, and vice versa), transitivity, and consistency. If `T` also defines equality semantics, `Ordering.EQ` must agree with that equality. If these requirements are violated, the results of lookup, addition, removal, and iteration on the [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) are not guaranteed. An element may be included in `size` and be reachable by iteration while being inaccessible through `contains` or `remove`.
+[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) uses the result of `T`'s `Comparable<T>.compare` to determine element order and uses `Ordering.EQ` to identify equal elements. The comparison must establish a total order: reflexivity (`a.compare(a)` returns `Ordering.EQ`), antisymmetry (if `a.compare(b)` returns `Ordering.LT`, then `b.compare(a)` must return `Ordering.GT`, and vice versa), transitivity, and consistency. If `T` also defines equality semantics, `Ordering.EQ` must agree with that equality. If these requirements are violated, the results of lookup, addition, removal, and iteration on the [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) are not guaranteed. An element may be included in `size` and be reachable by iteration while being inaccessible through `contains` or `remove`. For example, `Float64.NaN` does not satisfy the total-order requirement and should not be used as an element.
 
 Parent Types:
 

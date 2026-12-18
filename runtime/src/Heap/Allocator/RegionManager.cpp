@@ -511,21 +511,18 @@ void RegionManager::SetMaxUnitCountForPinnedRegion()
 
 void RegionManager::SetLargeObjectThreshold()
 {
+    // Invalid overrides retain the default before it is clamped to the region size.
+    largeObjectThreshold = 32 * KB;
     auto env = std::getenv("cjLargeThresholdSize");
-    if (env == nullptr) {
-        // default value is 32 KB
-        largeObjectThreshold = 32 * KB;
-    }
     size_t size = CString::ParseSizeFromEnv(env);
     // The minimum region size is system page size, measured in KB.
     size_t minSize = MapleRuntime::MRT_PAGE_SIZE / KB;
-    // 64UL: The maximum region size, measured in KB, the value is 2048 KB.
     size_t maxSize = 10 * 1024UL;
     if (size >= minSize && size <= maxSize) {
         largeObjectThreshold = size * KB;
-    } else if (size != 0) {
+    } else if (env != nullptr) {
         LOG(RTLOG_ERROR, "Unsupported cjLargeThresholdSize parameter. Valid cjLargeThresholdSize"
-            "range is [%zuKB, 2048KB].\n", minSize);
+            " range is [%zuKB, %zuKB].\n", minSize, maxSize);
     }
     size_t regionSize = CangjieRuntime::GetHeapParam().regionSize * KB;
     largeObjectThreshold = largeObjectThreshold > regionSize ? regionSize :  largeObjectThreshold;

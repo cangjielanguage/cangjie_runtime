@@ -45,6 +45,8 @@ mut prop receiveTimeout: ?Duration
 
 功能：设置和读取 `receiveFrom` 超时时间，无超时时间设置为 `None`。
 
+超时时间约束单次接收操作内的每次底层等待；不同实现路径的总耗时语义不同，详见各实现类的说明。
+
 如果设置的时间过小将会设置为最小时钟周期值；过大时将设置为最大超时时间（2<sup>63</sup>-1 纳秒）；默认值为 `None`。
 
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
@@ -74,6 +76,8 @@ mut prop sendTimeout: ?Duration
 ```
 
 功能：设置和读取 `sendTo` 超时时间，默认设置为 `None`。
+
+超时时间约束单次发送操作内的每次底层等待；不同实现路径的总耗时语义不同，详见各实现类的说明。
 
 如果设置的时间过小将会设置为最小时钟周期值；过大时将设置为最大超时时间（2<sup>63</sup>-1 纳秒）；默认值为 `None`。
 
@@ -247,6 +251,8 @@ mut prop readTimeout: ?Duration
 
 功能：设置和读取读超时时间。
 
+超时时间约束单次读操作内的每次底层等待；不同实现路径的总耗时语义不同，详见各实现类的说明。
+
 如果设置的时间过小将会设置为最小时钟周期值；过大时将设置为最大超时时间（2<sup>63</sup>-1 纳秒）；默认值为 `None`。
 
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
@@ -276,6 +282,8 @@ mut prop writeTimeout: ?Duration
 ```
 
 功能：设置和读取写入超时时间。
+
+超时时间约束单次写操作内的每次底层等待；不同实现路径的总耗时语义不同，详见各实现类的说明。
 
 如果设置的时间过小将会设置为最小时钟周期值；过大时将设置为最大超时时间（2<sup>63</sup>-1 纳秒）；默认值为 `None`。
 

@@ -3838,6 +3838,7 @@ public func divWithPrecision(d: Decimal, precision: Int64, roundingMode!: Roundi
 
 异常：
 
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `precision` 为负数时，抛此异常。
 - [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当除数为 0 时，抛出此异常。
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当除法结果值范围超过 [-(maxValue(precision) * (10 <sup>[Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX</sup>)), maxValue(precision) * (10 <sup>[Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX</sup>)] 时，抛出此异常。
 
@@ -3942,6 +3943,7 @@ public func powWithPrecision(n: Int64, precision: Int64, roundingMode!: Rounding
 
 异常：
 
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `precision` 为负数时，抛此异常。
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当乘方运算结果标度值溢出时，抛出此异常。
 
 示例：
@@ -4038,7 +4040,7 @@ public func roundWithPrecision(precision: Int64, roundingMode!: RoundingMode = R
 
 参数：
 
-- precision: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 精度值。
+- precision: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 精度值，不能为负数。
 - roundingMode!: [RoundingMode](../../math/math_package_api/math_package_enums.md#enum-roundingmode) - 舍入规则。
 
 返回值：
@@ -4047,6 +4049,7 @@ public func roundWithPrecision(precision: Int64, roundingMode!: RoundingMode = R
 
 异常：
 
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 precision 为负数时，抛出此异常。
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当舍入操作结果标度值溢出时，抛出此异常。
 
 示例：

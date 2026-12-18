@@ -44,6 +44,13 @@ public prop homeDirectory: Path
 
 Function: Gets the path to the home directory.
 
+> **Note:**
+>
+> - On Linux and macOS, the home directory is obtained from the current user's account information (passwd). Changing the `HOME` environment variable does not affect the return value.
+> - On Windows, the home directory is obtained from the `USERPROFILE` environment variable.
+> - On iOS, the home directory is obtained from the `HOME` environment variable.
+> - If the home directory cannot be obtained, an empty path is returned.
+
 Type: [Path](../../fs/fs_package_api/fs_package_structs.md#struct-path)
 
 ### prop stdErr
@@ -109,6 +116,11 @@ public func exit(code: Int64): Nothing
 ```
 
 Function: Terminates the current process immediately with the specified exit status code.
+
+> **Note:**
+>
+> - `code` is first clamped to the signed 32-bit range (`-2147483648` to `2147483647`) before being passed to the system exit interface. On POSIX platforms, the final exit code is the low 8 bits of the clamped value. For example, `exit(256)` produces an exit code of 0, while `exit(2147483648)` is clamped to `2147483647` and produces an exit code of 255. Pass a value in the range 0 to 255 when possible.
+> - On Windows, the valid range is platform-dependent.
 
 Parameters:
 
@@ -215,6 +227,8 @@ public open prop arguments: Array<String>
 
 Function: Gets process arguments. On Windows, this property cannot be retrieved without privileged API access.
 
+This information is a snapshot captured when the instance is created and does not change afterwards. A successfully collected value remains readable even after the process exits or is reaped.
+
 > **Note:**
 >
 > Will be deprecated in future versions.
@@ -223,7 +237,7 @@ Type: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)
 
 Exceptions:
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown if the process does not exist, is a zombie process, or cannot be accessed without privileged API on Windows.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown only when argument information cannot be collected while creating the instance, or when this property is not supported on Windows. After the instance is created successfully, the return value does not change with subsequent process state.
 
 ### prop command
 
@@ -237,7 +251,7 @@ Type: [String](../../core/core_package_api/core_package_structs.md#struct-string
 
 Exceptions:
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown when the command collected for this instance is unavailable. For example, the process may be a zombie during information collection, or the command cannot be obtained for other reasons.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown only when the command cannot be collected while creating the instance. After the instance is created successfully, the command snapshot does not change with subsequent process state.
 
 If the process does not exist or exits during information collection, the operation that creates the instance may throw an exception instead of returning an instance.
 
@@ -249,6 +263,8 @@ public prop commandLine: Array<String>
 
 Function: Gets the command line of the current process. On Windows, only the current process command line can be retrieved; other scenarios require privileged API access.
 
+This information is a snapshot captured when the instance is created and does not change afterwards. A successfully collected command line remains readable even after the process exits or is reaped.
+
 > **Note:**
 >
 > Will be deprecated in future versions. Use [getcommandline()](../../env/env_package_api/env_package_funcs.md#func-getcommandline) instead.
@@ -257,7 +273,7 @@ Type: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)
 
 Exceptions:
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown if the process does not exist, is a zombie process, or cannot be accessed without privileged API.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown only when the command line cannot be collected while creating the instance, or in other unsupported scenarios. After the instance is created successfully, the command line snapshot does not change with subsequent process state.
 
 ### prop environment <sup>(deprecated)</sup>
 
@@ -269,7 +285,8 @@ Function: Gets the environment variables of the current process. On Windows, onl
 
 > **Note:**
 >
-> Will be deprecated in future versions. Use [getVariables()](../../env/env_package_api/env_package_funcs.md#func-getvariables) instead.
+> - Will be deprecated in future versions. Use [getVariables()](../../env/env_package_api/env_package_funcs.md#func-getvariables) instead.
+> - `environment` queries process environment variables on every access. Once the child process exits and becomes a zombie, accessing this property again throws an exception.
 
 Type: [Map](../../collection/collection_package_api/collection_package_interface.md#interface-mapk-v)\<[String](../../core/core_package_api/core_package_structs.md#struct-string), [String](../../core/core_package_api/core_package_structs.md#struct-string)>
 
@@ -289,7 +306,7 @@ Type: [String](../../core/core_package_api/core_package_structs.md#struct-string
 
 Exceptions:
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown when the name collected for this instance is unavailable. For example, the process may be a zombie during information collection, or the name cannot be obtained for other reasons.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown only when the name cannot be collected while creating the instance. After the instance is created successfully, the name snapshot does not change with subsequent process state.
 
 If the process does not exist or exits during information collection, the operation that creates the instance may throw an exception instead of returning an instance.
 
@@ -343,13 +360,14 @@ Function: Gets the working directory of the process. On Windows, this only appli
 
 > **Note:**
 >
-> Will be deprecated in future versions. Use [getHomeDirectory()](../../env/env_package_api/env_package_funcs.md#func-gethomedirectory) instead.
+> - Will be deprecated in future versions. Use [getHomeDirectory()](../../env/env_package_api/env_package_funcs.md#func-gethomedirectory) instead.
+> - `workingDirectory` is collected when the instance is created. If the child process exits during collection, the read may fail due to a race, causing a subsequent property access to throw an exception. Once collected, the value does not change with subsequent process state.
 
 Type: [Path](../../fs/fs_package_api/fs_package_structs.md#struct-path)
 
 Exceptions:
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown if the process does not exist, is a zombie process, or cannot be accessed without privileged API on Windows.
+- [ProcessException](process_package_exceptions.md#class-processexception) - Thrown when the working directory cannot be collected while creating the instance, or when this property is not supported on Windows. After successful collection, the return value does not change with subsequent process state.
 
 ### func isAlive()
 
@@ -489,6 +507,12 @@ public func terminate(force!: Bool = false): Unit
 
 Function: Terminates the process.
 
+> **Note:**
+>
+> - Calling `terminate` on `Process.current` executes registered atExit callbacks before sending the signal, but does not flush stdio buffers.
+> - Calling `terminate` on the instance returned by `findProcess(Process.current.pid)` does not execute atExit callbacks.
+> - Calling `exit()` executes atExit callbacks and flushes stdio buffers.
+
 Parameters:
 
 - force!: [Bool](../../core/core_package_api/core_package_intrinsics.md## class SubProcess
@@ -505,7 +529,8 @@ Function: This class represents a subprocess, inheriting from the [Process](proc
 >
 > - Mechanism to obtain subprocess standard streams (`stdIn`, `stdOut`, `stdErr`).
 > - Mechanism to wait for subprocess execution and return exit status code, with configurable timeout duration.
-> - Mechanism to wait for subprocess execution and return output results (including normal and error outputs), with configurable timeout duration.
+> - Mechanism to wait for subprocess execution and return output results (including normal and error outputs).
+> - Concurrent calls to `wait` and `waitOutput` on the same `SubProcess` instance are not supported. Callers must serialize such calls when multiple threads need to wait for the same subprocess.
 
 Parent Type:
 
@@ -617,6 +642,11 @@ public func waitOutput(): (Int64, Array<Byte>, Array<Byte>)
 ```
 
 Function: Blocks the current process to wait for the subprocess task to complete and returns the subprocess exit status code along with output results (including standard output and error streams). This function is not suitable for scenarios with large output volumes in standard/error streams. It's recommended to use the standard stream properties provided in [SubProcess](process_package_classes.md#class-subprocess) combined with the wait function for custom handling.
+
+> **Note:**
+>
+> - This function does not support a timeout and waits until the subprocess ends.
+> - For timeout protection, read the output through `stdOutPipe` and `stdErrPipe`, and use `wait(timeout:)`.
 
 Returns:
 

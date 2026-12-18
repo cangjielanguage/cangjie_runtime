@@ -8,7 +8,7 @@
 
 package std.sync
 
-import std.time.DateTime
+import std.time.MonoTime
 
 const MAX_TIMEOUT_NS: Int64 = 0x7FFF_FFFF_FFFF_FFFF
 let MAX_TIMEOUT_DURATION: Duration = Duration.nanosecond * MAX_TIMEOUT_NS
@@ -17,6 +17,8 @@ class NotifyOnce {
     let m = Mutex()
     let condition: Condition
     var notified: Bool = false
+    // Set under m before unlinking a waiter whose timeout expires.
+    var abandoned: Bool = false
 
     init() {
         synchronized(m) {
@@ -24,12 +26,14 @@ class NotifyOnce {
         }
     }
 
-    func notify(): Unit {
+    func notify(): Bool {
         synchronized(m) {
-            if (!notified) {
+            if (!notified && !abandoned) {
                 notified = true
                 condition.notify()
+                return true
             }
+            return false
         }
     }
 
@@ -52,14 +56,25 @@ class NotifyOnce {
     }
 
     private func waitWithTimeout(timeout: Duration): Unit {
-        var restOfTimeout = timeout
+        if (timeout <= Duration.Zero) {
+            synchronized(m) {
+                if (!notified) {
+                    abandoned = true
+                }
+            }
+            return
+        }
+
+        // Measure the total wait from one monotonic start time.
+        let startTime = MonoTime.now() // cjlint-ignore !G.VAR.02 opens the timeout budget
         synchronized(m) {
-            // In case of spurious-wakeup, we should put `wait` inside a while loop.
-            while (!notified && restOfTimeout > Duration.Zero) {
-                let startTime = DateTime.nowUTC()
+            while (!notified) {
+                let restOfTimeout = timeout - (MonoTime.now() - startTime) // cjlint-ignore !G.VAR.02 per iteration
+                if (restOfTimeout <= Duration.Zero) {
+                    abandoned = true
+                    break
+                }
                 condition.wait(timeout: restOfTimeout)
-                let endTime = DateTime.nowUTC()
-                restOfTimeout -= (endTime - startTime)
             }
         }
     }
@@ -69,6 +84,8 @@ class NotifyOnce {
 class SyncNode {
     let n = NotifyOnce()
     var next: ?SyncNode = None
+    var prev: ?SyncNode = None
+    var linked: Bool = false
 }
 
 // SyncList is used to achieve "unpark-all" behaviour
@@ -78,7 +95,30 @@ class SyncList {
 
     private func addWaiter(node: SyncNode) {
         node.next = head
+        node.prev = None
+        if (let Some(current) <- head) {
+            current.prev = Some(node)
+        }
         head = node
+        node.linked = true
+    }
+
+    // Caller holds m; the node may already have been removed by a notifier.
+    private func removeWaiter(node: SyncNode) {
+        if (!node.linked) {
+            return
+        }
+        if (let Some(previous) <- node.prev) {
+            previous.next = node.next
+        } else {
+            head = node.next
+        }
+        if (let Some(next) <- node.next) {
+            next.prev = node.prev
+        }
+        node.prev = None
+        node.next = None
+        node.linked = false
     }
 
     func waitIf(pred: () -> Bool, timeout!: Duration = Duration.Max): Unit {
@@ -92,7 +132,11 @@ class SyncList {
             }
             addWaiter(node)
         }
-        node.n.wait(timeout: timeout)
+        if (!node.n.wait(timeout: timeout)) {
+            synchronized(m) {
+                removeWaiter(node)
+            }
+        }
     }
 
     func waitInLock(unlock: () -> Unit, timeout!: Duration = Duration.Max): Bool {
@@ -101,16 +145,24 @@ class SyncList {
             addWaiter(node)
         }
         unlock()
-        node.n.wait(timeout: timeout)
+        let notified = node.n.wait(timeout: timeout)
+        if (!notified) {
+            synchronized(m) {
+                removeWaiter(node)
+            }
+        }
+        return notified
     }
 
     // Release one sema and remove it from the head of queue
     func notifyOne(): Bool {
         synchronized(m) {
-            if (let Some(current) <- head) {
-                head = current.next
-                current.n.notify()
-                return true
+            while (let Some(current) <- head) {
+                removeWaiter(current)
+                // A timeout can win after unlinking, so continue to the next waiter.
+                if (current.n.notify()) {
+                    return true
+                }
             }
             return false
         }
@@ -120,14 +172,14 @@ class SyncList {
     // After this method, head node would be None
     func notifyAll(): Bool {
         synchronized(m) {
-            if (let None <- head) {
-                return false
-            }
+            var notifiedAny = false
             while (let Some(current) <- head) {
-                head = current.next
-                current.n.notify()
+                removeWaiter(current)
+                if (current.n.notify()) {
+                    notifiedAny = true
+                }
             }
-            return true
+            return notifiedAny
         }
     }
 }

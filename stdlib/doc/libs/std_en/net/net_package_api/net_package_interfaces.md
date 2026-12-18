@@ -45,6 +45,8 @@ mut prop receiveTimeout: ?Duration
 
 Description: Sets and reads the timeout for `receiveFrom`. Set to `None` for no timeout.
 
+The timeout duration bounds each underlying wait within a single receive operation; the semantics of the total duration depend on the implementation path. See the documentation of each implementing class for details.
+
 If the set time is too small, it will be adjusted to the minimum clock cycle value; if too large, it will be set to the maximum timeout (2<sup>63</sup>-1 nanoseconds). Default value is `None`.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
@@ -74,6 +76,8 @@ mut prop sendTimeout: ?Duration
 ```
 
 Description: Sets and reads the timeout for `sendTo`. Default is `None`.
+
+The timeout duration bounds each underlying wait within a single send operation; the semantics of the total duration depend on the implementation path. See the documentation of each implementing class for details.
 
 If the set time is too small, it will be adjusted to the minimum clock cycle value; if too large, it will be set to the maximum timeout (2<sup>63</sup>-1 nanoseconds). Default value is `None`.
 
@@ -247,6 +251,8 @@ mut prop readTimeout: ?Duration
 
 Description: Sets and reads the read timeout.
 
+The timeout duration bounds each underlying wait within a single read operation; the semantics of the total duration depend on the implementation path. See the documentation of each implementing class for details.
+
 If the set time is too small, it will be adjusted to the minimum clock cycle value; if too large, it will be set to the maximum timeout (2<sup>63</sup>-1 nanoseconds). Default value is `None`.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
@@ -276,6 +282,8 @@ mut prop writeTimeout: ?Duration
 ```
 
 Description: Sets and reads the write timeout.
+
+The timeout duration bounds each underlying wait within a single write operation; the semantics of the total duration depend on the implementation path. See the documentation of each implementing class for details.
 
 If the set time is too small, it will be adjusted to the minimum clock cycle value; if too large, it will be set to the maximum timeout (2<sup>63</sup>-1 nanoseconds). Default value is `None`.
 

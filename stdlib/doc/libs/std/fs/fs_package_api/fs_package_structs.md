@@ -133,6 +133,12 @@ public struct FileInfo <: Equatable<FileInfo> {
 > 因此这里有需要注意的情况，对于创建的同一 [FileInfo](fs_package_structs.md#struct-fileinfo) 实例，如果在两次获取其文件属性操作期间，对应的文件实体可能会被其他用户或进程做了修改或者替换等不期望的操作，就会导致后一次获取的可能不是期望的文件属性。
 > 如果有特殊文件操作需求需要避免上述情况的产生，可以采用设置文件权限或者给关键文件操作加锁的方式来保证。
 
+> **注意：**
+>
+> - 构造 [FileInfo](fs_package_structs.md#struct-fileinfo) 时 `.`、根路径（如 `/`、`C:\`）和悬空符号链接均可成功。
+> - 对悬空符号链接，`isSymbolicLink()` 返回 `true`，`isDirectory()`、`isRegular()` 返回 `false`；`isHidden()` 抛出 [FSException](fs_package_exceptions.md#class-fsexception)；在 Linux/macOS 上，时间戳属性以及 `canRead()`、`canWrite()`、`canExecute()` 也抛出 [FSException](fs_package_exceptions.md#class-fsexception)，在 Windows 上时间戳属性返回链接自身的时间。
+> - 根路径的 `parentDirectory` 返回 `None`；`.` 的 `path` 为当前工作目录与 `.` 拼接的完整路径。
+
 父类型：
 
 - [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet)\<[FileInfo](#struct-fileinfo)>
@@ -143,13 +149,23 @@ public struct FileInfo <: Equatable<FileInfo> {
 public prop creationTime: DateTime
 ```
 
-功能：获取创建时间。
+功能：获取创建时间；在 Linux、macOS 等 Unix 系统上实际返回文件状态变更时间 ctime（见注意）。
+
+> **注意：**
+>
+> - 时间戳精度为秒级，亚秒部分恒为 0（DateTime 的 nanosecond 字段始终为 0）；Windows 的 100ns 与 Linux 的纳秒在转换时被截断。需要亚秒精度请使用系统原生接口。
+> - [creationTime](#prop-creationtime)、[lastAccessTime](#prop-lastaccesstime) 与 [lastModificationTime](#prop-lastmodificationtime) 走同一转换通道，均受此限制；同一秒内写入的文件无法通过这些时间戳区分先后。三个时间戳均按 UTC 秒数构造（`DateTime.ofEpoch(second: time, nanosecond: 0)`），返回 UTC 时刻（`toString` 以 `Z` 结尾），不含本地时区偏移；需要本地墙钟时间请自行按时区转换。
 
 类型：[DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常；在 Unix 系统上，底层返回负值（包括 1970 年之前的合法时间戳）时也会抛出此异常。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当时间戳超出 [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) 可表示的年份范围（约 999999999 年）时抛出异常。
+
+> **注意：**
+>
+> 在 Linux、macOS 等 Unix 系统上，本属性实际返回的是文件状态变更时间 ctime（会随权限、所有者、重命名等元数据变更而更新），并非文件的创建时间；Windows 上返回文件创建时间。
 
 示例：
 
@@ -189,11 +205,17 @@ public prop lastAccessTime: DateTime
 
 功能：获取最后访问时间。
 
+> **注意：**
+>
+> - 时间戳精度为秒级，亚秒部分恒为 0（DateTime 的 nanosecond 字段始终为 0）；Windows 的 100ns 与 Linux 的纳秒在转换时被截断。需要亚秒精度请使用系统原生接口。
+> - [creationTime](#prop-creationtime)、[lastAccessTime](#prop-lastaccesstime) 与 [lastModificationTime](#prop-lastmodificationtime) 走同一转换通道，均受此限制；同一秒内写入的文件无法通过这些时间戳区分先后。三个时间戳均按 UTC 秒数构造（`DateTime.ofEpoch(second: time, nanosecond: 0)`），返回 UTC 时刻（`toString` 以 `Z` 结尾），不含本地时区偏移；需要本地墙钟时间请自行按时区转换。
+
 类型：[DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常；在 Unix 系统上，底层返回负值（包括 1970 年之前的合法时间戳）时也会抛出此异常。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当时间戳超出 [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) 可表示的年份范围（约 999999999 年）时抛出异常。
 
 示例：
 
@@ -234,11 +256,17 @@ public prop lastModificationTime: DateTime
 
 功能：获取最后修改时间。
 
+> **注意：**
+>
+> - 时间戳精度为秒级，亚秒部分恒为 0（DateTime 的 nanosecond 字段始终为 0）；Windows 的 100ns 与 Linux 的纳秒在转换时被截断。需要亚秒精度请使用系统原生接口。
+> - [creationTime](#prop-creationtime)、[lastAccessTime](#prop-lastaccesstime) 与 [lastModificationTime](#prop-lastmodificationtime) 走同一转换通道，均受此限制；同一秒内写入的文件无法通过这些时间戳区分先后。三个时间戳均按 UTC 秒数构造（`DateTime.ofEpoch(second: time, nanosecond: 0)`），返回 UTC 时刻（`toString` 以 `Z` 结尾），不含本地时区偏移；需要本地墙钟时间请自行按时区转换。
+
 类型：[DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
 异常：
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常。
+- [FSException](fs_package_exceptions.md#class-fsexception) - 如果判断过程中底层接口发生错误，则抛出异常；在 Unix 系统上，底层返回负值（包括 1970 年之前的合法时间戳）时也会抛出此异常。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当时间戳超出 [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) 可表示的年份范围（约 999999999 年）时抛出异常。
 
 示例：
 
@@ -369,9 +397,13 @@ File name: test_local_info_name.txt
 public prop parentDirectory: Option<FileInfo>
 ```
 
-功能：获得父级目录元数据，以 [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)> 形式返回，有父级返回 [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>.Some(v)；否则返回 [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>.None。
+功能：获得父级目录元数据，以 [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)> 形式返回，有父级返回 [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>.Some(v)；路径无父级（如根路径）时返回 [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>.None。
 
 类型：[Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>
+
+异常：
+
+- [FSException](fs_package_exceptions.md#class-fsexception) - 如果父目录不存在或无法访问（如父目录在构造 [FileInfo](fs_package_structs.md#struct-fileinfo) 后被删除或重命名），则抛出异常。
 
 示例：
 
@@ -503,6 +535,7 @@ public prop size: Int64
 >
 > - 当前是文件时，表示单个文件占用磁盘空间的大小。
 > - 当前是目录时，表示当前目录的所有文件占用磁盘空间的大小。
+> - 目录大小通过递归累加各子项大小得到（Windows 上跳过符号链接等重解析点条目）；当底层计算返回负值（如大小之和超出 `Int64` 范围，包括超大稀疏文件或 `/proc` 等文件系统中大小异常的条目；Windows 上子目录超过 2 GiB 时也可能提前返回负值）时，抛出 [FSException](fs_package_exceptions.md#class-fsexception)。请勿依赖 `size` 判断不可信目录的容量。
 
 类型：[Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 
@@ -811,18 +844,18 @@ File name: test_local_info_init_string.txt
 public func canExecute(): Bool
 ```
 
-功能：判断当前用户是否有权限执行该实例对应的文件。
+功能：检查该实例对应的文件或目录的执行权限（在 Linux 和 macOS 环境下仅检查属主的执行权限位）。
 
 > **说明：**
 >
-> - 对文件而言，判断用户是否有执行文件的权限。
-> - 对目录而言，判断用户是否有进入目录的权限。
+> - 对文件而言，检查文件的执行权限。
+> - 对目录而言，检查进入目录的权限。
 > - 在 Windows 环境下，用户对于文件的执行权限由文件扩展名决定而对于目录的执行权限将始终拥有并且调用该函数不会生效，固定返回 true。
-> - 在 Linux 和 macOS 环境下，该函数可正常使用。
+> - 在 Linux 和 macOS 环境下，该函数可正常使用，但仅检查文件属主的执行权限位，不校验当前调用者的实际权限；返回 `true` 不代表当前调用者一定能执行该文件或进入该目录。
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true 表示有权限；false 表示无权限。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 表示检查结果。在 Linux 和 macOS 环境下，true 表示已设置属主执行权限位，false 表示未设置，均不代表当前调用者实际能否执行该文件或进入该目录。
 
 异常：
 
@@ -865,18 +898,18 @@ File can execute: false
 public func canRead(): Bool
 ```
 
-功能：判断当前用户是否有权限读取该实例对应的文件。
+功能：检查该实例对应的文件或目录的读权限（在 Linux 和 macOS 环境下仅检查属主的读权限位）。
 
 > **说明：**
 >
-> - 对文件而言，判断用户是否有读取文件的权限。
-> - 对目录而言，判断用户是否有浏览目录的权限。
+> - 对文件而言，检查文件的读取权限。
+> - 对目录而言，检查浏览目录的权限。
 > - 在 Windows 环境下，用户始终拥有对于文件和目录的可读权限，调用该函数将不会生效，固定返回 true。
-> - 在 Linux 和 macOS 环境下，该函数正常使用。
+> - 在 Linux 和 macOS 环境下，该函数正常使用，但仅检查文件属主的读权限位，不校验当前调用者的实际权限；返回 `true` 不代表当前调用者一定能读取该文件或目录。
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true 表示有权限；false 表示无权限。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 表示检查结果。在 Linux 和 macOS 环境下，true 表示已设置属主读权限位，false 表示未设置，均不代表当前调用者实际能否读取该文件或目录。
 
 异常：
 
@@ -919,18 +952,18 @@ File can read: true
 public func canWrite(): Bool
 ```
 
-功能：判断当前用户是否有权限写入该实例对应的文件。
+功能：检查该实例对应的文件或目录的写权限（在 Linux 和 macOS 环境下仅检查属主的写权限位）。
 
 > **说明：**
 >
-> - 对文件而言，判断用户是否有写入文件的权限。
-> - 对目录而言，判断用户是否有删除、移动、创建目录内文件的权限。
+> - 对文件而言，检查文件的写入权限。
+> - 对目录而言，检查删除、移动、创建目录内文件的权限。
 > - 在 Windows 环境下，用户对于文件的可写权限可正常使用，而对于目录的可写权限将始终拥有，调用该函数不会生效，固定返回 true。
-> - 在 Linux 和 macOS 环境下，该函数可正常使用。
+> - 在 Linux 和 macOS 环境下，该函数可正常使用，但仅检查文件属主的写权限位，不校验当前调用者的实际权限；即使返回 `true`，实际写入文件或修改目录项仍可能因权限不足而失败。需要判断实际访问能力时，请直接执行操作并基于返回句柄继续处理，避免先检查再按路径重新打开；也可使用系统原生接口，但不要将一次打开尝试当作独立的鉴权检查。
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true 表示有权限；false 表示无权限。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 表示检查结果。在 Linux 和 macOS 环境下，true 表示已设置属主写权限位，false 表示未设置，均不代表当前调用者实际能否写入该文件或修改目录项。
 
 异常：
 
@@ -1025,6 +1058,10 @@ public func isHidden(): Bool
 返回值：
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true 表示隐藏；false 表示未隐藏。
+
+异常：
+
+- [FSException](fs_package_exceptions.md#class-fsexception) - 如果路径不存在（例如构造 [FileInfo](fs_package_structs.md#struct-fileinfo) 后被删除）、无权限访问、无法规范化（如符号链接循环、路径过长），或规范化后的文件名为空（例如根目录），则抛出异常。
 
 示例：
 
@@ -1229,6 +1266,7 @@ public func setExecutable(executable: Bool): Bool
 > - 对文件而言，设置用户是否有执行文件的权限，对目录而言，设置用户是否有进入目录的权限。
 > - 在 Windows 环境下，用户对于文件的执行权限由文件扩展名决定而对于目录的执行权限将始终拥有，调用该函数不会生效，固定返回 false。
 > - 在 Linux 和 macOS 环境下，该函数可正常使用。如果在此函数调用期间，该 [FileInfo](fs_package_structs.md#struct-fileinfo) 对应的文件实体被其他用户或者进程修改，有可能因为竞争条件(Race Condition)导致其他修改不能生效。以特权用户运行的进程可能绕过此权限设置。
+> - 在 Linux 和 macOS 环境下，该函数仅变更属主的执行权限位，不会修改同组或其他用户的权限位；Windows 环境下该函数为空操作。
 
 参数：
 
@@ -1287,6 +1325,7 @@ public func setReadable(readable: Bool): Bool
 > - 对目录而言，设置用户是否有浏览目录的权限。
 > - 在 Windows 环境下，用户始终拥有对于文件以及目录的可读权限，不可更改，调用该函数将不会生效。当 readable 为 true 时，函数返回 true，当 readable 为 false 时，函数返回 false。
 > - 在 Linux 和 macOS 环境下，该函数可正常使用。如果在此函数调用期间，该 [FileInfo](fs_package_structs.md#struct-fileinfo) 对应的文件实体被其他用户或者进程修改，有可能因为竞争条件(Race Condition)导致其他修改不能生效。以特权用户运行的进程可能绕过此权限设置。
+> - 在 Linux 和 macOS 环境下，该函数仅变更属主的读权限位，不会修改同组或其他用户的权限位；Windows 环境下该函数不改变权限。
 
 参数：
 
@@ -1345,6 +1384,7 @@ public func setWritable(writable: Bool): Bool
 > - 对目录而言，设置用户是否有删除、移动、创建目录内文件的权限。
 > - 在 Windows 环境下，用户对于文件的可写权限可正常使用而对于目录的可写权限将始终拥有，不可更改，执行该函数不会生效，固定返回 false。
 > - 在 Linux 和 macOS 环境下，该函数可正常使用。如果在此函数调用期间，该 [FileInfo](fs_package_structs.md#struct-fileinfo) 对应的文件实体被其他用户或者进程修改，有可能因为竞争条件(Race Condition)导致其他修改不能生效。
+> - 在 Linux 和 macOS 环境下，该函数仅变更属主的写权限位，不会修改同组或其他用户的权限位；Windows 环境下该函数仅切换文件的只读属性，对目录不生效。
 
 参数：
 
@@ -1465,7 +1505,18 @@ public struct Path <: Equatable<Path> & Hashable & ToString {
 
 功能：提供路径相关的函数。
 
-Path 用来表示本地路径（Windows 平台已支持 DOS 设备路径和 UNC 路径，长度限制跟随系统）。 路径的字符串最大支持 4096 个字节（包括结束符 `\0`）。
+Path 用来表示本地路径（Windows 平台支持 DOS 设备路径和 UNC 路径）。实际可用的路径长度由平台和文件系统决定：
+
+- Linux 及其他使用 4096 字节 `PATH_MAX` 的 UNIX 平台，通常限制为 4096 字节（包括结束符 `\0`）；macOS 为 1024 字节（包括结束符 `\0`）；
+- Windows 默认配置下，未使用 `\\?\` 前缀时受 Win32 `MAX_PATH` 限制：文件路径总长度（含盘符、分隔符和结尾 NUL）不超过 260 个字符，即路径正文最多 259 个 UTF-16 代码单元；目录创建的有效上限为 248 个字符；
+- Windows 下以 `\\?\`（UNC 路径为 `\\?\UNC\`）开头的扩展长度路径不受 Win32 `MAX_PATH` 限制，具体上限由系统决定（通常约为 32767 个字符）。但 std.fs 中部分接口（如 `Directory.walk`、`Directory.isEmpty`、目录的 `FileInfo.size`、`remove(recursive: true)`）仍在原生层使用 260 个宽字符的固定缓冲区，处理接近或超过 255 个字符的扩展路径时仍可能失败。该前缀还会禁用 `.` 和 `..` 的归一化，仅应对受信任的输入使用，或在拼接前对每个组件做校验（长度不超过 255 字符、不含非法字符），避免被用作路径穿越的绕过手段。
+
+> **注意：**
+>
+> - 构造 `Path` 不校验路径长度。
+> - 路径超过平台限制后，各接口行为并不一致：`exists` 不抛异常，按“路径不存在”返回 `false`；`Directory.isEmpty`、`FileInfo(path)` 构造、`canonicalize`、打开文件等可能抛出 [FSException](fs_package_exceptions.md#class-fsexception)，异常信息可能包含完整的超长路径。
+> - 在 Windows 上，超限可能返回 `ERROR_PATH_NOT_FOUND`（“系统找不到指定的路径”），该错误与父目录不存在无法区分，不要仅凭“路径不存在”判断父目录缺失。
+> - 不同 API 的错误表现和错误码可能不同，调用方不应依赖单一错误码，应在拼接长路径前检查长度，或按具体 API 的异常说明处理。
 
 > **说明：**
 >
@@ -1863,6 +1914,11 @@ public init(rawPath: String)
 
 功能：创建 [Path](fs_package_structs.md#struct-path) 实例时不检查路径字符串是否合法，支持绝对路径和相对路径。
 
+> **注意：**
+>
+> - 构造函数不校验空字符串：`Path("")` 是合法实例，`isEmpty()` 返回 true。
+> - 空 Path 上 `isEmpty`/`toString`/`normalize`/`==`/`hashCode` 正常返回（`normalize()` 返回 `.`）；`parent`/`fileName`/`extensionName`/`fileNameWithoutExtension`/`isAbsolute`/`isRelative`/`join` 抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)，异常信息为 `Invalid argument 'path': cannot be empty.`。
+
 参数：
 
 - rawPath: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 路径的字符串。
@@ -1901,6 +1957,7 @@ public exclave init(this @local!, rawPath: String @local!)
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 构造函数不校验空字符串：`Path("")` 是合法实例；空 Path 上部分访问器（如 `parent`、`fileName`）会抛出 `IllegalArgumentException`，详见 `init(String)` 的注意事项。
 
 参数：
 
@@ -2062,6 +2119,11 @@ public func isEmpty(): Bool
 
 功能：判断当前实例是否为空路径。
 
+> **注意：**
+>
+> - `Path("")` 是合法实例，本方法对其返回 true；空 Path 上 `toString`/`normalize`/`==`/`hashCode` 也正常返回（`normalize()` 返回 `.`）。
+> - 空 Path 上 `parent`/`fileName`/`extensionName`/`fileNameWithoutExtension`/`isAbsolute`/`isRelative`/`join` 抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)，异常信息为 `Invalid argument 'path': cannot be empty.`。
+
 返回值：
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 如果当前实例为空路径，返回 true，否则返回 false。
@@ -2108,6 +2170,7 @@ public func isEmpty(this @local?): Bool
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - `Path("")` 是合法实例，本方法对其返回 true；空 Path 上 `parent`/`fileName` 等访问器会抛出 `IllegalArgumentException`，向上遍历前请先判断 `isEmpty()`。
 
 参数：
 
@@ -2213,7 +2276,7 @@ public func join(path: Path): Path
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果参数 path 是绝对路径则抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常；Windows 系统中，当前路径或拼接结果包含 "\\??\\" 这类特殊前缀时也抛出该异常。
 
 示例：
 
@@ -2271,7 +2334,7 @@ public func join(path: String): Path
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果参数 path 是绝对路径则抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常；Windows 系统中，当前路径或拼接结果包含 "\\??\\" 这类特殊前缀时也抛出该异常。
 
 示例：
 
@@ -2328,7 +2391,7 @@ public func join(this @local!, path: String @local!): Path @local!
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果参数 path 是绝对路径则抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常；Windows 系统中，当前路径或拼接结果包含 "\\??\\" 这类特殊前缀时也抛出该异常。
 
 示例：
 
@@ -2384,7 +2447,7 @@ public func join(this @local!, path: Path @local!): Path @local!
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 如果参数 path 是绝对路径则抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当前路径为空或当前路径、入参路径非法时抛出异常；Windows 系统中，当前路径或拼接结果包含 "\\??\\" 这类特殊前缀时也抛出该异常。
 
 示例：
 
@@ -2428,7 +2491,11 @@ public func normalize(): Path
 - 相对路径保留开头的 "../"（Windows 系统中还将保留 "..\\"）;
 - 最后如果得到空路径，返回 Path(".")。
 
-特别地，Windows 文件系统中，卷名部分仅做分隔符转换，即 "/" 转换为 "\\"。
+特别地，Windows 文件系统中，卷名部分仅做分隔符转换，即 "/" 转换为 "\\"。此外，若输入路径不含根（相对路径）而规范化结果以盘符开头（例如 "ab:cd/../C:/x" 的结果 "C:\\x"），会在结果前补 ".\\" 前缀（即 ".\\C:\\x"），以保持路径的相对性，避免其被解析为从盘符根开始的路径。
+
+异常：
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当路径中包含空字符，或（Windows 系统中）路径中包含 "\\??\\" 这类 NT 对象路径特殊前缀时抛出异常。
 
 > **注意：**
 >
