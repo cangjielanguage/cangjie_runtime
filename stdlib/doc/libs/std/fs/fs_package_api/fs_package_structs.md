@@ -844,18 +844,18 @@ File name: test_local_info_init_string.txt
 public func canExecute(): Bool
 ```
 
-功能：判断当前用户是否有权限执行该实例对应的文件。
+功能：检查该实例对应的文件或目录的执行权限（在 Linux 和 macOS 环境下仅检查属主的执行权限位）。
 
 > **说明：**
 >
-> - 对文件而言，判断用户是否有执行文件的权限。
-> - 对目录而言，判断用户是否有进入目录的权限。
+> - 对文件而言，检查文件的执行权限。
+> - 对目录而言，检查进入目录的权限。
 > - 在 Windows 环境下，用户对于文件的执行权限由文件扩展名决定而对于目录的执行权限将始终拥有并且调用该函数不会生效，固定返回 true。
-> - 在 Linux 和 macOS 环境下，该函数可正常使用。
+> - 在 Linux 和 macOS 环境下，该函数可正常使用，但仅检查文件属主的执行权限位，不校验当前调用者的实际权限；返回 `true` 不代表当前调用者一定能执行该文件或进入该目录。
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true 表示有权限；false 表示无权限。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 表示检查结果。在 Linux 和 macOS 环境下，true 表示已设置属主执行权限位，false 表示未设置，均不代表当前调用者实际能否执行该文件或进入该目录。
 
 异常：
 
@@ -898,18 +898,18 @@ File can execute: false
 public func canRead(): Bool
 ```
 
-功能：判断当前用户是否有权限读取该实例对应的文件。
+功能：检查该实例对应的文件或目录的读权限（在 Linux 和 macOS 环境下仅检查属主的读权限位）。
 
 > **说明：**
 >
-> - 对文件而言，判断用户是否有读取文件的权限。
-> - 对目录而言，判断用户是否有浏览目录的权限。
+> - 对文件而言，检查文件的读取权限。
+> - 对目录而言，检查浏览目录的权限。
 > - 在 Windows 环境下，用户始终拥有对于文件和目录的可读权限，调用该函数将不会生效，固定返回 true。
-> - 在 Linux 和 macOS 环境下，该函数正常使用。
+> - 在 Linux 和 macOS 环境下，该函数正常使用，但仅检查文件属主的读权限位，不校验当前调用者的实际权限；返回 `true` 不代表当前调用者一定能读取该文件或目录。
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true 表示有权限；false 表示无权限。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 表示检查结果。在 Linux 和 macOS 环境下，true 表示已设置属主读权限位，false 表示未设置，均不代表当前调用者实际能否读取该文件或目录。
 
 异常：
 
@@ -952,18 +952,18 @@ File can read: true
 public func canWrite(): Bool
 ```
 
-功能：判断当前用户是否有权限写入该实例对应的文件。
+功能：检查该实例对应的文件或目录的写权限（在 Linux 和 macOS 环境下仅检查属主的写权限位）。
 
 > **说明：**
 >
-> - 对文件而言，判断用户是否有写入文件的权限。
-> - 对目录而言，判断用户是否有删除、移动、创建目录内文件的权限。
+> - 对文件而言，检查文件的写入权限。
+> - 对目录而言，检查删除、移动、创建目录内文件的权限。
 > - 在 Windows 环境下，用户对于文件的可写权限可正常使用，而对于目录的可写权限将始终拥有，调用该函数不会生效，固定返回 true。
-> - 在 Linux 和 macOS 环境下，该函数可正常使用。
+> - 在 Linux 和 macOS 环境下，该函数可正常使用，但仅检查文件属主的写权限位，不校验当前调用者的实际权限；即使返回 `true`，实际写入文件或修改目录项仍可能因权限不足而失败。需要判断实际访问能力时，请直接执行操作并基于返回句柄继续处理，避免先检查再按路径重新打开；也可使用系统原生接口，但不要将一次打开尝试当作独立的鉴权检查。
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true 表示有权限；false 表示无权限。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 表示检查结果。在 Linux 和 macOS 环境下，true 表示已设置属主写权限位，false 表示未设置，均不代表当前调用者实际能否写入该文件或修改目录项。
 
 异常：
 
