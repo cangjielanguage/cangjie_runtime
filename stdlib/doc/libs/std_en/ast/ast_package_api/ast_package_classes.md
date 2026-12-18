@@ -1525,7 +1525,8 @@ Returns:
 Note:
 
 - Attributes are returned as tokens. Identifier-shaped attributes (e.g. `attr1` in `@Attribute[attr1]`) are [IDENTIFIER](ast_package_enums.md#identifier) tokens whose value is the attribute text.
-- Attributes written as string literals (e.g. `@Attribute["a.b"]`) are [STRING_LITERAL](ast_package_enums.md#string_literal) tokens whose value is the raw text between the quotes, with escape sequences preserved verbatim. For example, the token produced by `@Attribute["a\nb"]` has the value `a\nb` (the characters `\` and `n`), not a newline character.
+- Attributes written as double-quoted string literals (e.g. `@Attribute["a.b"]`) are [STRING_LITERAL](ast_package_enums.md#string_literal) tokens whose value is the raw text between the quotes, with escape sequences preserved verbatim. For example, the token produced by `@Attribute["a\nb"]` has the value `a\nb` (the characters `\` and `n`), not a newline character.
+- Attributes written as single-quoted string literals (e.g. `@Attribute['a"b']`) are [SINGLE_QUOTED_STRING_LITERAL](ast_package_enums.md#single_quoted_string_literal) tokens whose value is likewise the raw text between the quotes.
 - [hasAttr](#func-hasattrstring) compares against the value of the attribute tokens, so a string-literal attribute should be queried with the text between the quotes.
 
 ### func hasAttr(String)
@@ -1546,7 +1547,7 @@ Returns:
 
 Note:
 
-- Attributes are compared against the value of the tokens returned by [getAttrs](#func-getattrs). Identifier attributes have the attribute text as their value; string-literal attributes have the raw text between the quotes as their value (escape sequences preserved verbatim). For example, `@Attribute["a.b"]` is queried with `hasAttr("a.b")`, and `@Attribute["a\nb"]` is queried with the text `a\nb` (the characters `\` and `n`).
+- Attributes are compared against the value of the tokens returned by [getAttrs](#func-getattrs). Identifier attributes have the attribute text as their value; double- and single-quoted string-literal attributes have the raw text between the quotes as their value (escape sequences preserved verbatim). For example, `@Attribute["a.b"]` is queried with `hasAttr("a.b")`, `@Attribute['a"b']` is queried with `hasAttr("a\"b")`, and `@Attribute["a\nb"]` is queried with the text `a\nb` (the characters `\` and `n`).
 
 ### func toTokens()
 
