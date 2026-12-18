@@ -1522,6 +1522,12 @@ Returns:
 
 - [Tokens](ast_package_classes.md#class-tokens) - The attributes of the current node.
 
+Note:
+
+- Attributes are returned as tokens. Identifier-shaped attributes (e.g. `attr1` in `@Attribute[attr1]`) are [IDENTIFIER](ast_package_enums.md#identifier) tokens whose value is the attribute text.
+- Attributes written as string literals (e.g. `@Attribute["a.b"]`) are [STRING_LITERAL](ast_package_enums.md#string_literal) tokens whose value is the raw text between the quotes, with escape sequences preserved verbatim. For example, the token produced by `@Attribute["a\nb"]` has the value `a\nb` (the characters `\` and `n`), not a newline character.
+- [hasAttr](#func-hasattrstring) compares against the value of the attribute tokens, so a string-literal attribute should be queried with the text between the quotes.
+
 ### func hasAttr(String)
 
 ```cangjie
@@ -1537,6 +1543,10 @@ Parameters:
 Returns:
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Returns true if the current node has the attribute; otherwise, false.
+
+Note:
+
+- Attributes are compared against the value of the tokens returned by [getAttrs](#func-getattrs). Identifier attributes have the attribute text as their value; string-literal attributes have the raw text between the quotes as their value (escape sequences preserved verbatim). For example, `@Attribute["a.b"]` is queried with `hasAttr("a.b")`, and `@Attribute["a\nb"]` is queried with the text `a\nb` (the characters `\` and `n`).
 
 ### func toTokens()
 
