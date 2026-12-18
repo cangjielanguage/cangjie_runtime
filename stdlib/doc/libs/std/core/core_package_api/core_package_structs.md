@@ -6779,6 +6779,7 @@ public struct Duration <: ToString & Hashable & Comparable<Duration> {
 >
 > - [Duration](core_package_structs.md#struct-duration) 表示范围为 [Duration](core_package_structs.md#struct-duration).Min 至 [Duration](core_package_structs.md#struct-duration).Max，数值表示为[-2<sup>63</sup>, 2<sup>63</sup>)（单位为秒），精度为纳秒。
 > - [Duration](core_package_structs.md#struct-duration) 每个时间单位均用整数表示，如果实际值不为整数，则向绝对值小的方向取整。例如表示 `1小时30分46秒` 的 [Duration](core_package_structs.md#struct-duration) 实例调用 `toHours` 方法，将返回结果 1 而不是 1.5 或 2。
+> - 加法（`+`）、减法（`-`）运算的溢出检查基于秒部分的整数精确比较，不会出现误判；`toMicroseconds` 等单位转换方法的溢出检查基于转换结果与 [Int64](core_package_intrinsics.md#int64) 表示范围的比较，且该比较的上界经过整数除法取整，在单位换算结果恰好接近 [Int64](core_package_intrinsics.md#int64) 边界时可能出现误判，导致仍在有效范围内的边界值错误地抛出 [ArithmeticException](core_package_exceptions.md#class-arithmeticexception)。
 
 父类型：
 
