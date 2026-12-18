@@ -4662,6 +4662,10 @@ public mut prop name: String
 
 功能：获取或设置线程的名称，获取设置都具有原子性。
 
+> **注意：**
+>
+> 设置的名称会同步到运行时线程；运行时以固定缓冲区存储线程名，因此通过 [ThreadSnapshot](core_package_classes.md#class-threadsnapshot) 等运行时快照读取到的线程名最多保留 31 字节，超出部分被截断，且按缓冲区中首个 NUL 截断，可能与设置值不一致。
+
 类型：[String](core_package_structs.md#struct-string)
 
 示例：
@@ -5058,6 +5062,10 @@ public let name: String
 ```
 
 功能：获取线程的名称。
+
+> **注意：**
+>
+> 快照名称来自运行时的固定缓冲区，最多保留 31 字节，超出部分被截断，且按缓冲区中首个 NUL 截断。此外，若快照生成期间其他线程正在修改线程名，读取到的名称可能是不完整的撕裂结果，不能保证与任一时刻设置的名称完全一致。
 
 类型：[String](core_package_structs.md#struct-string)
 
