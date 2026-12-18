@@ -183,7 +183,7 @@ public func copy(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit
 
 Function: Implements file system copy functionality for copying files or directories.
 
-When the target location exists and `overwrite` is `true`, this function requires that the type of `sourcePath` matches the type of `to`. For example, if `sourcePath` is of type `Directory`, `to` should also be of type `Directory`; otherwise, the function will throw an FSException. Currently supported file types include directories (Directory), regular files (Regular file), and symbolic links (SymbolicLink).
+When the target location exists and `overwrite` is `true`, this function requires that the type of `sourcePath` matches the type of `to`. For example, if `sourcePath` is of type `Directory`, `to` should also be of type `Directory`; otherwise, the function will throw an FSException. Currently supported file types include directories (Directory), regular files (Regular file), and symbolic links (SymbolicLink). On Windows, when the source path is a reparse point other than an NTFS symbolic link (for example, a directory junction), the copy fails with an FSException because reading the link target rejects reparse points whose tag is not IO_REPARSE_TAG_SYMLINK.
 
 > **Note:**
 >
@@ -219,7 +219,7 @@ public func copy(sourcePath: String, to!: String, overwrite!: Bool = false): Uni
 
 Function: Implements file system copy functionality for copying files or directories.
 
-When the target location exists and `overwrite` is `true`, this function requires that the type of `sourcePath` matches the type of `to`. For example, if `sourcePath` is of type `Directory`, `to` should also be of type `Directory`; otherwise, the function will throw an FSException. Currently supported file types include directories (Directory), regular files (Regular file), and symbolic links (SymbolicLink).
+When the target location exists and `overwrite` is `true`, this function requires that the type of `sourcePath` matches the type of `to`. For example, if `sourcePath` is of type `Directory`, `to` should also be of type `Directory`; otherwise, the function will throw an FSException. Currently supported file types include directories (Directory), regular files (Regular file), and symbolic links (SymbolicLink). On Windows, when the source path is a reparse point other than an NTFS symbolic link (for example, a directory junction), the copy fails with an FSException because reading the link target rejects reparse points whose tag is not IO_REPARSE_TAG_SYMLINK.
 
 > **Note:**
 >
