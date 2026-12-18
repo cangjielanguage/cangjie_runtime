@@ -1315,11 +1315,26 @@ static TypeInfo* GetActualTypeFromGenericType(GenericTypeInfo* genericTi, void* 
     CHECK_DETAIL(mem != nullptr, "GetActualTypeFromGenericType calloc failed");
     TypeInfo** typeInfos = static_cast<TypeInfo**>(mem);
     for (U64 idx = 0; idx < len; ++idx) {
-        void* genericArg = genericTi->GetGenericArg(idx);
-        for (U64 argIdx = 0; argIdx < cjArray->rawPtr->len; ++argIdx) {
-            if (genericArg == genericArgs->GetGenericArg(argIdx)) {
-                typeInfos[idx] = actualTypeInfos[argIdx];
+        GenericTypeInfo* genericArg = static_cast<GenericTypeInfo*>(genericTi->GetGenericArg(idx));
+        if (genericArg == nullptr) {
+            free(mem);
+            return nullptr;
+        }
+        if (genericArg->IsGenericCustom()) {
+            typeInfos[idx] = GetActualTypeFromGenericType(genericArg, args, genericArgs);
+        } else if (genericArg->IsGeneric()) {
+            for (U64 argIdx = 0; argIdx < cjArray->rawPtr->len; ++argIdx) {
+                if (genericArg == genericArgs->GetGenericArg(argIdx)) {
+                    typeInfos[idx] = actualTypeInfos[argIdx];
+                    break;
+                }
             }
+        } else {
+            typeInfos[idx] = reinterpret_cast<TypeInfo*>(genericArg);
+        }
+        if (typeInfos[idx] == nullptr) {
+            free(mem);
+            return nullptr;
         }
     }
     TypeInfo* ti = TypeInfoManager::GetTypeInfoManager().GetOrCreateTypeInfo(
