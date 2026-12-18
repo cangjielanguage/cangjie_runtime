@@ -6,6 +6,12 @@ The io package provides capabilities for data exchange between programs and exte
 
 I/O operations refer to data exchange operations between programs and external devices. Cangjie offers generic interfaces for stream-based I/O operations along with some specialized implementations. Input/output streams function like data channels that carry ordered data sequences. Programs read data from input streams (from files, networks, etc.) and write data to output streams (to files, networks, etc.).
 
+## Thread Safety
+
+The stream types in std.io (ByteBuffer, BufferedInputStream, BufferedOutputStream, ChainedInputStream, MultiOutputStream, StringReader, StringWriter) are not thread-safe: no internal synchronization is performed, and concurrent invocation of methods on the same instance from multiple threads may cause data loss, inconsistent state, or exceptions.
+
+To share a stream instance across threads, protect it with external synchronization (such as the locks provided by std.sync), or use a separate stream instance for each thread.
+
 ## API List
 
 ### Functions
