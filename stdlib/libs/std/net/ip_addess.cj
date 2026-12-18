@@ -66,7 +66,17 @@ sealed abstract class IPAddress <: ToString & Equatable<IPAddress> & Hashable & 
     // resolve domain
     public static func resolve(family: AddressFamily, domain: String): Array<IPAddress> {
         match (IPAddress.tryParse(domain)) {
-            case Some(ip) => return [ip]
+            case Some(ip) =>
+                // A literal address must also satisfy the requested family, consistent
+                // with the getaddrinfo path below. The `is` type checks are side
+                // effect free, as required on the right operand of `&&` (G.EXP.03).
+                if (family == AddressFamily.INET && !(ip is IPv4Address)) {
+                    return []
+                }
+                if (family == AddressFamily.INET6 && !(ip is IPv6Address)) {
+                    return []
+                }
+                return [ip]
             case _ =>
                 if (!isDomainValid(domain)) {
                     return []

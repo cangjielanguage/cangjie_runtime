@@ -125,6 +125,7 @@ Function: Resolves a domain name to obtain a list of [IPAddress](net_package_cla
 > **Note:**
 >
 > - This API only parses literal IP addresses or resolves DNS names. It does not provide protection against DNS rebinding and does not filter loopback, private, link-local, unspecified, or multicast addresses.
+> - When `domain` is a literal IP address that does not match the requested `family` (for example, `family` is INET6 while `domain` is an IPv4 literal), an empty array is returned. No filtering is applied when `family` is UNSPEC.
 > - When `domain` comes from an untrusted source, callers should validate the resolved addresses before opening a connection, for example by allowing only `isGlobalUnicast()` addresses, to reduce risks such as SSRF, internal network probing, or access to local services.
 > - Only IP literals in standard form are accepted (dotted decimal for IPv4, colon-separated hexadecimal for IPv6). Non-standard numeric spellings that some system resolvers accept (such as the decimal integer `"2130706433"`, octal `"0177.0.0.1"`, or hexadecimal `"0x7f000001"` and `"0x7f.0.0.1"`) are rejected and an empty array is returned; use the standard form instead (for example, `"127.0.0.1"` instead of `"0x7f000001"`).
 
@@ -1109,6 +1110,10 @@ public func isGlobalUnicast(): Bool
 ```
 
 Function: Determines whether this [IPv4Address](net_package_classes.md#class-ipv4address) object is a global unicast address.
+
+> **Note:**
+>
+> - The `0.0.0.0/8` block ("this network", reserved by RFC 791) is not a global unicast range; for example, `0.0.0.1` returns `false` (`0.0.0.0` also returns `false` as the unspecified address).
 
 Returns:
 

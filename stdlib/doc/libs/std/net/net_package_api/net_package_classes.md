@@ -178,6 +178,7 @@ public static func resolve(family: AddressFamily, domain: String): Array<IPAddre
 > **注意：**
 >
 > - 此接口只负责解析字面量 IP 或 DNS 域名，本身不提供 DNS 重绑定防护，也不会过滤回环、私网、链路本地、未指定地址或组播地址。
+> - 当 `domain` 是字面量 IP 地址时，若该地址不满足 `family` 指定的地址族（例如 `family` 为 INET6 而 `domain` 为 IPv4 字面量），返回空数组；`family` 为 UNSPEC 时不过滤。
 > - 当 `domain` 来自不可信输入时，调用方应在发起连接前校验解析结果，例如仅允许 `isGlobalUnicast()` 的地址，以避免 SSRF、内网探测或访问本地服务等风险。
 > - 仅接受标准形式的 IP 字面量（IPv4 为点分十进制，IPv6 为冒分十六进制）。其他会被部分系统解析器接受的非标准数字写法（如十进制整数 `"2130706433"`、八进制 `"0177.0.0.1"`、十六进制 `"0x7f000001"` 或 `"0x7f.0.0.1"`）会被拒绝并返回空数组；此类输入应改用标准形式（如用 `"127.0.0.1"` 代替 `"0x7f000001"`）。
 
@@ -2328,6 +2329,10 @@ public func isGlobalUnicast(): Bool
 
 功能：判断此 [IPv4Address](net_package_classes.md#class-ipv4address) 对象是不是全局单播地址。
 
+> **说明：**
+>
+> - `0.0.0.0/8` 为“本网络”保留地址段（RFC 791），不属于全局单播地址，如 `0.0.0.1` 返回 false（`0.0.0.0` 按“未指定地址”判定同样返回 false）。
+
 返回值：
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 返回 true 表示是全局单播地址，否则返回 false。
@@ -2345,12 +2350,17 @@ main() {
     // 创建一个私有地址
     let privateAddr = IPv4Address(192u8, 168u8, 1u8, 2u8)
 
+    // 创建一个“本网络”保留段地址
+    let thisNetAddr = IPv4Address(0u8, 0u8, 0u8, 1u8) // 0.0.0.1
+
     // 检查是否为全局单播地址
     let isGlobal1 = globalAddr.isGlobalUnicast()
     let isGlobal2 = privateAddr.isGlobalUnicast()
+    let isGlobal3 = thisNetAddr.isGlobalUnicast()
 
     println("8.8.8.8是全局单播地址: ${isGlobal1}")
     println("192.168.1.2是全局单播地址: ${isGlobal2}")
+    println("0.0.0.1是全局单播地址: ${isGlobal3}")
 }
 ```
 
@@ -2359,6 +2369,7 @@ main() {
 ```text
 8.8.8.8是全局单播地址: true
 192.168.1.2是全局单播地址: false
+0.0.0.1是全局单播地址: false
 ```
 
 ### func isLinkLocal()
@@ -3197,6 +3208,10 @@ public func isGlobalUnicast(): Bool
 ```
 
 功能：判断此 [IPv6Address](net_package_classes.md#class-ipv6address) 对象是不是全局单播地址。
+
+> **说明：**
+>
+> - zone-id（scope-id）只用于选择出接口，不影响地址分类判定。
 
 返回值：
 
