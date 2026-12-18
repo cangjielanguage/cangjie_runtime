@@ -145,6 +145,11 @@ public prop creationTime: DateTime
 
 功能：获取创建时间。
 
+> **注意：**
+>
+> - 时间戳精度为秒级，亚秒部分恒为 0（DateTime 的 nanosecond 字段始终为 0）；Windows 的 100ns 与 Linux 的纳秒在转换时被截断。需要亚秒精度请使用系统原生接口。
+> - [creationTime](#prop-creationtime)、[lastAccessTime](#prop-lastaccesstime) 与 [lastModificationTime](#prop-lastmodificationtime) 走同一转换通道，均受此限制；同一秒内写入的文件无法通过这些时间戳区分先后。三个时间戳均按 UTC 秒数构造（`DateTime.ofEpoch(second: time, nanosecond: 0)`），返回 UTC 时刻（`toString` 以 `Z` 结尾），不含本地时区偏移；需要本地墙钟时间请自行按时区转换。
+
 类型：[DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
 异常：
@@ -189,6 +194,11 @@ public prop lastAccessTime: DateTime
 ```
 
 功能：获取最后访问时间。
+
+> **注意：**
+>
+> - 时间戳精度为秒级，亚秒部分恒为 0（DateTime 的 nanosecond 字段始终为 0）；Windows 的 100ns 与 Linux 的纳秒在转换时被截断。需要亚秒精度请使用系统原生接口。
+> - [creationTime](#prop-creationtime)、[lastAccessTime](#prop-lastaccesstime) 与 [lastModificationTime](#prop-lastmodificationtime) 走同一转换通道，均受此限制；同一秒内写入的文件无法通过这些时间戳区分先后。三个时间戳均按 UTC 秒数构造（`DateTime.ofEpoch(second: time, nanosecond: 0)`），返回 UTC 时刻（`toString` 以 `Z` 结尾），不含本地时区偏移；需要本地墙钟时间请自行按时区转换。
 
 类型：[DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
@@ -235,6 +245,11 @@ public prop lastModificationTime: DateTime
 ```
 
 功能：获取最后修改时间。
+
+> **注意：**
+>
+> - 时间戳精度为秒级，亚秒部分恒为 0（DateTime 的 nanosecond 字段始终为 0）；Windows 的 100ns 与 Linux 的纳秒在转换时被截断。需要亚秒精度请使用系统原生接口。
+> - [creationTime](#prop-creationtime)、[lastAccessTime](#prop-lastaccesstime) 与 [lastModificationTime](#prop-lastmodificationtime) 走同一转换通道，均受此限制；同一秒内写入的文件无法通过这些时间戳区分先后。三个时间戳均按 UTC 秒数构造（`DateTime.ofEpoch(second: time, nanosecond: 0)`），返回 UTC 时刻（`toString` 以 `Z` 结尾），不含本地时区偏移；需要本地墙钟时间请自行按时区转换。
 
 类型：[DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 

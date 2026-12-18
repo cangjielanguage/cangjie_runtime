@@ -117,6 +117,11 @@ public prop creationTime: DateTime
 
 Function: Obtains the creation time.
 
+> **Note:**
+>
+> - Timestamps have second-level precision; the sub-second part is always 0 (the nanosecond field of DateTime is always 0). Windows 100ns ticks and Linux nanoseconds are truncated during conversion. Use native system interfaces if sub-second precision is required.
+> - [creationTime](#prop-creationtime), [lastAccessTime](#prop-lastaccesstime), and [lastModificationTime](#prop-lastmodificationtime) share the same conversion channel and are all subject to this limitation; files written within the same second cannot be ordered by these timestamps. All three timestamps are constructed from UTC seconds (`DateTime.ofEpoch(second: time, nanosecond: 0)`) and represent a UTC instant (`toString` ends with `Z`), without any local timezone offset; convert by timezone yourself if local wall-clock time is needed.
+
 Type: [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
 Exceptions:
@@ -132,6 +137,11 @@ public prop lastAccessTime: DateTime
 
 Function: Obtains the last access time.
 
+> **Note:**
+>
+> - Timestamps have second-level precision; the sub-second part is always 0 (the nanosecond field of DateTime is always 0). Windows 100ns ticks and Linux nanoseconds are truncated during conversion. Use native system interfaces if sub-second precision is required.
+> - [creationTime](#prop-creationtime), [lastAccessTime](#prop-lastaccesstime), and [lastModificationTime](#prop-lastmodificationtime) share the same conversion channel and are all subject to this limitation; files written within the same second cannot be ordered by these timestamps. All three timestamps are constructed from UTC seconds (`DateTime.ofEpoch(second: time, nanosecond: 0)`) and represent a UTC instant (`toString` ends with `Z`), without any local timezone offset; convert by timezone yourself if local wall-clock time is needed.
+
 Type: [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
 Exceptions:
@@ -146,6 +156,11 @@ public prop lastModificationTime: DateTime
 ```
 
 Function: Obtains the last modification time.
+
+> **Note:**
+>
+> - Timestamps have second-level precision; the sub-second part is always 0 (the nanosecond field of DateTime is always 0). Windows 100ns ticks and Linux nanoseconds are truncated during conversion. Use native system interfaces if sub-second precision is required.
+> - [creationTime](#prop-creationtime), [lastAccessTime](#prop-lastaccesstime), and [lastModificationTime](#prop-lastmodificationtime) share the same conversion channel and are all subject to this limitation; files written within the same second cannot be ordered by these timestamps. All three timestamps are constructed from UTC seconds (`DateTime.ofEpoch(second: time, nanosecond: 0)`) and represent a UTC instant (`toString` ends with `Z`), without any local timezone offset; convert by timezone yourself if local wall-clock time is needed.
 
 Type: [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
