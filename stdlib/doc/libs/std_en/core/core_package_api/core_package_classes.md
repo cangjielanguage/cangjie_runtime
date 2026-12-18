@@ -4341,6 +4341,10 @@ Parameters:
 
 - additional: [Int64](core_package_intrinsics.md#int64) - The additional capacity to reserve.
 
+Exceptions:
+
+- [OverflowException](core_package_exceptions.md#class-overflowexception) - Thrown when `additional` is extremely large (close to [Int64](core_package_intrinsics.md#int64).Max) and the capacity computation overflows.
+
 Example:
 
 <!-- verify -->

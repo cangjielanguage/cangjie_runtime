@@ -8959,6 +8959,11 @@ Returns:
 
 - [Int64](core_package_intrinsics.md#int64) - The byte length of the character, e.g., 3 for Chinese characters.
 
+Exceptions:
+
+- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - Thrown when `index < 0` or `index > arr.size`, or the remaining capacity from the position to the end of the array cannot accommodate the UTF-8 encoding of the character. In such cases, no data is written to the array.
+- [OverflowException](core_package_exceptions.md#class-overflowexception) - Thrown when `index` is extremely large (close to `Int64.Max`) and the addition in the boundary validation overflows.
+
 Example:
 
 <!-- verify -->

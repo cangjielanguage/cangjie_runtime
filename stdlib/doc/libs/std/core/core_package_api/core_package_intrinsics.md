@@ -8957,6 +8957,11 @@ public static func intoUtf8Array(c: Rune, arr: Array<UInt8>, index: Int64): Int6
 
 - [Int64](core_package_intrinsics.md#int64) - 字符的字节码长度，例如中文是三个字节码长度。
 
+异常：
+
+- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - 当 `index < 0` 或 `index > arr.size`，或该位置到数组末尾的剩余容量无法容纳字符的 UTF-8 编码时，抛出异常，此时不会向数组写入数据。
+- [OverflowException](core_package_exceptions.md#class-overflowexception) - 当 `index` 为极大值（接近 `Int64.Max`），边界校验中的加法运算溢出时，抛出异常。
+
 示例：
 
 <!-- verify -->
