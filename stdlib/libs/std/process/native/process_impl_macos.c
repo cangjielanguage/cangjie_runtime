@@ -319,12 +319,41 @@ char* SkipExecPath(char* argvStart, char* argvEnd)
     char* cp = argvStart;
     for (; cp < argvEnd; ++cp) {
         if (*cp == '\0') {
-            // End of evec_path reached.
+            // End of exec_path reached.
             break;
         }
     }
+    if (cp >= argvEnd) {
+        return argvEnd;
+    }
 
-    return SkipZeroChar(cp, argvEnd);
+    /*
+     * KERN_PROCARGS2 layout (empirically verified on darwin, issue 1759:
+     * 38/38 path-length sweep): [argc][exec_path\0][pad \0][argv[0]\0 ...
+     * argv[argc-1]\0][envp...]. The kernel pads from the end of exec_path
+     * up to the next pointer-size boundary relative to the exec_path start.
+     * Skipping ALL consecutive zeros would also swallow an empty argv[0]
+     * (its single '\0' is indistinguishable from the padding) and shift
+     * command/arguments one slot, leaking envp[0] into process.arguments.
+     */
+    size_t execLen = (size_t)(cp - argvStart);
+    size_t wordSize = sizeof(char*);
+    size_t pad = (wordSize - ((execLen + 1) % wordSize)) % wordSize;
+    char* argv0Start = cp + 1 + pad;
+    if (argv0Start > argvEnd) {
+        return argvEnd;
+    }
+
+    // Defensive: the pad area must be all zeros; otherwise the buffer does
+    // not match the expected kernel layout. Fail closed instead of
+    // returning shifted (potentially leaking) data.
+    for (char* p = cp + 1; p < argv0Start; ++p) {
+        if (*p != '\0') {
+            return argvEnd;
+        }
+    }
+
+    return argv0Start;
 }
 
 void GetProcessCmdAndEnv(pid_t pid, ProcessInfo* out)
