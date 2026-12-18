@@ -32,7 +32,7 @@ public:
 private:
     DataRefOffset64<char> name;
     U32 idx;
-    // The member does not exist in the IR, use the alignment bits to mark para is generic, likes "T"
+    // Not present in IR; use padding to remember the boxed generic ABI after type resolution, e.g. "T".
     U32 isGeneric;
     TypeInfo* type;
     Uptr annotationMethod;

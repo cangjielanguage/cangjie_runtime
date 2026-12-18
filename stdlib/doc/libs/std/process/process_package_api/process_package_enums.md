@@ -29,6 +29,11 @@ FromFile(File)
 
 功能：构造一个标准流重定向枚举实例，表示子进程标准流将被重定向至指定的文件。重定向标准输入流将从指定文件读取，重定向标准输出流或标准错误流将写入至指定文件。重定向文件需保证存在且未关闭，否则不允许重定向。此模式下标准流属性不可读取或写入。参数 [File](../../fs/fs_package_api/fs_package_classes.md#class-file) 为指定存在且未关闭的文件实例，创建子进程时，重定向标准流至该指定文件。
 
+> **注意：**
+>
+> - `FromFile` 不校验 [File](../../fs/fs_package_api/fs_package_classes.md#class-file) 的打开方向，调用方应保证 `stdIn` 使用可读文件，`stdOut` 和 `stdErr` 使用可写文件。
+> - 文件打开方向与 stdio 方向不匹配时，子进程对标准流的读写行为未定义。
+
 ### Inherit
 
 ```cangjie

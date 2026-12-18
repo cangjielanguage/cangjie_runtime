@@ -29,7 +29,7 @@ main() {
     let _: DateTime = fileInfo.lastAccessTime
     let _: DateTime = fileInfo.lastModificationTime
 
-    // 获取文件大小（字节数；如果 FileInfo 对应目录，则表示该目录下所有文件占用空间的大小，不包含子目录）
+    // 获取文件大小（字节数；如果 FileInfo 对应目录，则表示该目录下所有文件占用空间的大小，递归包含子目录）
     println("文件大小: ${fileInfo.size}")
 
     // 判断文件是否是软链接、普通文件、目录

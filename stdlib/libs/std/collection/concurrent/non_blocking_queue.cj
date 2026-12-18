@@ -37,6 +37,7 @@ enum PushRes {
 
 const BUF_SIZE_BITS = 7 // shift for the size of Block.
 const BUF_SIZE: Int64 = 1 << BUF_SIZE_BITS // the initial size of the buffer in the block.
+const PENDING_WORD_BITS: Int64 = 64 // cjlint-ignore !G.VAR.02 bit width of the pending word
 
 /**
  * Block is responsible for storing elements and contains operations such as access to elements.
@@ -50,9 +51,63 @@ class Block<E> {
     let committed = AtomicInt64(0) // justifies whether there is unfinished senders.
     let reserved = AtomicInt64(0) // index of the entry for getting next element.
     let buffer = unsafe { Array<E>(BUF_SIZE, repeat: zeroValue<E>()) } // buffer for saving the elements
+    private let activeReaders = AtomicInt64(0)
+    private let pendingLow = AtomicUInt64(0)
+    private let pendingHigh = AtomicUInt64(0)
 
     init(version: UInt64) {
         this.version = version
+    }
+
+    // A reservation prevents new readers from copying its slot. A reader
+    // that saw the slot before reservation keeps its payload alive until
+    // the copy completes; pop defers clearing rather than waiting for it.
+    func readSlot(index: Int64): (Option<E>, Int64) {
+        activeReaders.fetchAdd(1)
+        try {
+            let currentReserved = reserved.load()
+            if (index < currentReserved) {
+                return (None<E>, currentReserved)
+            }
+            return (Some(buffer[index]), currentReserved)
+        } finally {
+            if (activeReaders.fetchSub(1) == 1) {
+                clearPending(pendingLow, 0)
+                clearPending(pendingHigh, PENDING_WORD_BITS)
+            }
+        }
+    }
+
+    private func takeSlot(index: Int64): E {
+        let elem = buffer[index]
+        if (activeReaders.load() == 0) {
+            buffer[index] = unsafe { zeroValue<E>() }
+        } else if (index < PENDING_WORD_BITS) {
+            pendingLow.fetchOr(UInt64(1) << index)
+            clearPending(pendingLow, 0)
+        } else {
+            pendingHigh.fetchOr(UInt64(1) << (index - PENDING_WORD_BITS))
+            clearPending(pendingHigh, PENDING_WORD_BITS)
+        }
+        return elem
+    }
+
+    private func clearPending(word: AtomicUInt64, start: Int64): Unit {
+        // Snapshot the deferred slots BEFORE checking for quiescence. Slots
+        // added after this check may still be held by a newly started reader.
+        let pending = word.load()
+        if (pending == 0 || activeReaders.load() != 0) {
+            return
+        }
+        var owned = word.fetchAnd(UInt64.Max ^ pending) & pending
+        var index = start // cjlint-ignore !G.VAR.02 walks the pending bits
+        while (owned != 0) {
+            if ((owned & 1) != 0) {
+                buffer[index] = unsafe { zeroValue<E>() }
+            }
+            owned >>= 1
+            index++
+        }
     }
 
     /**
@@ -143,9 +198,7 @@ class Block<E> {
 
             // get and remove the element of buffer[index]
             if (reserved.compareAndSwap(index, index + 1)) {
-                let elem = ELEM(buffer[index])
-                buffer[index] = unsafe { zeroValue<E>() }
-                return elem
+                return ELEM(takeSlot(index))
             }
         }
 
@@ -182,8 +235,12 @@ class Block<E> {
                 return NoEntry
             }
 
-            // get the element of buffer[index].
-            return ELEM(buffer[index])
+            let (elem, currentReserved) = readSlot(index) // cjlint-ignore !G.VAR.02 both checked after read
+            if (let Some(e) <- elem) {
+                if (currentReserved == index) {
+                    return ELEM(e)
+                }
+            }
         }
 
         return BlockDone
@@ -497,11 +554,14 @@ class ConcurrentLinkedQueueIterator<E> <: Iterator<E> {
             if (curCommitted != BUF_SIZE && curCommitted != curAllocatedRead) {
                 continue
             }
-            let curElement = curBlock.buffer[curIndex]
-            let reserved = curBlock.reserved.load()
-            if (curIndex >= reserved) {
-                curIndex++
-                return curElement
+            // readSlot checks the reservation and keeps the payload alive
+            // until it has copied it, without blocking the remover.
+            let (maybeElement, reserved) = curBlock.readSlot(curIndex)
+            if (let Some(curElement) <- maybeElement) {
+                if (curIndex >= reserved) {
+                    curIndex++
+                    return curElement
+                }
             }
             curIndex = reserved
         }

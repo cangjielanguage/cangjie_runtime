@@ -50,8 +50,7 @@ public interface StreamingSocket <: IOStream & Resource & ToString {
 
     /**
      * Read operation time limit or `None` for infinite read attempts.
-     * The value specified here is actually the minimal amount of time before a read operation cancelled.
-     * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
+     * The timeout duration bounds each underlying wait within a single read operation. The actual total duration depends on the implementation path; see the package documentation for details.
      * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity.
      *
      * The default value is None.
@@ -63,8 +62,7 @@ public interface StreamingSocket <: IOStream & Resource & ToString {
     /**
      * Write operation time limit or `None` for infinite read attempts.
      *
-     * The value specified here is actually the minimal amount of time before a write operation cancelled.
-     * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
+     * The timeout duration bounds each underlying wait within a single write operation. The actual total duration depends on the implementation path; see the package documentation for details.
      * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity.
      *
      * The default value is None.
@@ -103,8 +101,7 @@ public interface DatagramSocket <: Resource & ToString {
 
     /**
      * Receive/ReceiveFrom operation time limit or `None` for infinite read attempts.
-     * The value specified here is actually the minimal amount of time before a read operation cancelled.
-     * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
+     * The timeout duration bounds each underlying wait within a single receive operation. The actual total duration depends on the implementation path; see the package documentation for details.
      * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity
      *
      * The default value is None.
@@ -115,8 +112,7 @@ public interface DatagramSocket <: Resource & ToString {
     /**
      * Send/SendTo operation time limit or `None` for infinite read attempts.
      *
-     * The value specified here is actually the minimal amount of time before a write operation cancelled.
-     * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
+     * The timeout duration bounds each underlying wait within a single send operation. The actual total duration depends on the implementation path; see the package documentation for details.
      * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity.
      *
      * The default value is None.

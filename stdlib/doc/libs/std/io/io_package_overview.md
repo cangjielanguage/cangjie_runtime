@@ -6,6 +6,12 @@ io 包提供程序与外部设备进行数据交换的能力。
 
 I/O 操作是指程序与外部设备进行数据交换的操作。仓颉提供了流式 I/O 操作的通用接口和一些特殊实现。输入输出流类似一个数据通道，承载一段有序数据，程序从输入流读取数据（来自文件、网络等），往输出流（通往文件、网络等）写入数据。
 
+## 线程安全
+
+std.io 中的流类型（ByteBuffer、BufferedInputStream、BufferedOutputStream、ChainedInputStream、MultiOutputStream、StringReader、StringWriter）均非线程安全：内部未做同步，多线程并发调用同一实例的方法可能产生数据丢失、状态不一致或异常。
+
+如需在多线程环境中共享流实例，请通过外部同步手段（如 std.sync 提供的锁）保护，或为每个线程使用独立的流实例。
+
 ## API 列表
 
 ### 函数

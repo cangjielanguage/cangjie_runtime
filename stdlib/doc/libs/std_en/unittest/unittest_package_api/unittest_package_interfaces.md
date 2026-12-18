@@ -485,7 +485,7 @@ Parameters:
 
 Returns:
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal.
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal. Returns `false` if either operand is positive or negative infinity.
 
 Exceptions:
 
@@ -510,7 +510,7 @@ Parameters:
 
 Returns:
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal.
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal. Returns `false` if either operand is positive or negative infinity.
 
 Exceptions:
 
@@ -535,7 +535,7 @@ Parameters:
 
 Returns:
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal.
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal. Returns `false` if either operand is positive or negative infinity.
 
 Exceptions:
 
@@ -560,7 +560,7 @@ Parameters:
 
 Returns:
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal.
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal. Returns `false` if either operand is positive or negative infinity.
 
 Exceptions:
 
@@ -585,7 +585,7 @@ Parameters:
 
 Returns:
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal.
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal. Returns `false` if either operand is positive or negative infinity.
 
 Exceptions:
 
@@ -610,7 +610,7 @@ Parameters:
 
 Returns:
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal.
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether the objects are approximately equal. Returns `false` if either operand is positive or negative infinity.
 
 Exceptions:
 

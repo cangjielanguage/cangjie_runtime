@@ -43,12 +43,34 @@ func isDomainValid(domainStr: String): Bool {
                 isNumber = false
             }
         }
+        // glibc inet_aton also accepts hexadecimal parts (e.g. "0x7f"), so such
+        // parts must count as numeric when deciding whether the domain looks like an ip.
+        if (!isNumber) {
+            isNumber = isHexNumber(part)
+        }
         if (isNumber) {
             numberPartCnt++
         }
     }
+    // reject the evil domain which looks like ip
     if (numberPartCnt == domainList.size) {
         return false
+    }
+    return true
+}
+
+// Check whether the part is a hexadecimal number accepted by inet_aton,
+// such as "0x7f" or "0X7F". The rejection is platform-independent: such
+// parts count as numeric here even on platforms whose resolver does not
+// accept hexadecimal forms.
+func isHexNumber(part: String): Bool {
+    if (part.size < 3 || part[0] != b'0' || (part[1] != b'x' && part[1] != b'X')) {
+        return false
+    }
+    for (i in 2..part.size) {
+        if (!part[i].isAsciiHex()) {
+            return false
+        }
     }
     return true
 }

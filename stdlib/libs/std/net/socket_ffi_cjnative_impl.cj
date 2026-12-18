@@ -9,6 +9,7 @@
 package std.net
 
 import std.sync.*
+import std.time.MonoTime
 
 @When[backend == "cjnative"]
 type ActualPlatformSocket = DopraOtherSocketImpl
@@ -382,7 +383,7 @@ class DopraTcpSocketImpl <: DopraSocketImpl<DopraTcpSocketImpl> {
             return
         }
 
-        writeSlowpath(buffer, timeout, written)
+        writeSlowpath(buffer, deadlineFrom(timeout), written)
     }
 
     @OverflowWrapping
@@ -408,8 +409,12 @@ class DopraTcpSocketImpl <: DopraSocketImpl<DopraTcpSocketImpl> {
         }
     }
 
-    private func writeSlowpath(buffer: Array<Byte>, timeout: ?Duration, writtenBefore: Int64): Unit {
+    private func writeSlowpath(buffer: Array<Byte>, deadline: ?MonoTime, writtenBefore: Int64): Unit {
         var bytesWritten = writtenBefore
+        // SEC-209 fix: the deadline is computed once per write call by the caller. Every EAGAIN
+        // wait below uses the remaining time of this deadline instead of a full fresh timeout,
+        // so a peer that drains data slowly cannot extend a single write call indefinitely
+        // (Slowloris DoS).
         while (bytesWritten < buffer.size) {
             unsafe {
                 match (writeImpl(buffer, bytesWritten)) {
@@ -420,9 +425,11 @@ class DopraTcpSocketImpl <: DopraSocketImpl<DopraTcpSocketImpl> {
                     case RetryAgain => ()
                 }
 
-                let waitCode = match (timeout) {
+                let waitCode = match (deadline) {
                     case None => CJ_MRT_SockWaitSend(handle)
-                    case Some(timeout) => CJ_MRT_SockWaitSendTimeout(handle, toDopraTimeout(timeout))
+                    case Some(deadline) =>
+                        CJ_MRT_SockWaitSendTimeout(handle,
+                            toDopraTimeout(remainingTimeout(deadline, ErrnoLabel.Write)))
                 }
 
                 if (waitCode == 0) {
@@ -438,7 +445,7 @@ class DopraTcpSocketImpl <: DopraSocketImpl<DopraTcpSocketImpl> {
         match (readImpl(buffer)) {
             case EOF => None
             case BytesTransferred(bytesRead) => Int64(bytesRead)
-            case RetryAgain => readSlowpath(buffer, timeout)
+            case RetryAgain => readSlowpath(buffer, deadlineFrom(timeout))
         }
     }
 
@@ -465,9 +472,11 @@ class DopraTcpSocketImpl <: DopraSocketImpl<DopraTcpSocketImpl> {
         }
     }
 
-    private func readSlowpath(buffer: Array<UInt8>, timeout: ?Duration): ?Int64 {
+    private func readSlowpath(buffer: Array<UInt8>, deadline: ?MonoTime): ?Int64 {
         var readLen: UInt32 = 0
-
+        // SEC-209 fix: the deadline is computed once per read call by the caller. Every EAGAIN
+        // wait below uses the remaining time of this deadline instead of a full fresh timeout,
+        // so that the total duration of the read call is capped by the configured timeout.
         while (true) {
             unsafe {
                 match (readImpl(buffer)) {
@@ -477,9 +486,11 @@ class DopraTcpSocketImpl <: DopraSocketImpl<DopraTcpSocketImpl> {
                         break
                     case RetryAgain => ()
                 }
-                let waitCode = match (timeout) {
+                let waitCode = match (deadline) {
                     case None => CJ_MRT_SockWaitRecv(handle)
-                    case Some(timeout) => CJ_MRT_SockWaitRecvTimeout(handle, toDopraTimeout(timeout))
+                    case Some(deadline) =>
+                        CJ_MRT_SockWaitRecvTimeout(handle,
+                            toDopraTimeout(remainingTimeout(deadline, ErrnoLabel.Read)))
                 }
 
                 if (waitCode != 0) {
@@ -533,6 +544,15 @@ class DopraOtherSocketImpl <: DopraSocketImpl<DopraOtherSocketImpl> {
     }
 
     public override func write(buffer: Array<Byte>, timeout: ?Duration): Unit {
+        // SEC-209 fix: one deadline for the whole write call, computed once by deadlineFrom.
+        // Retries of CJ_SOCKET_BufferWrite below get the remaining time of this deadline
+        // instead of a full fresh timeout, so a peer that drains data slowly cannot extend
+        // a single write call indefinitely (Slowloris DoS). Duration.Zero keeps a
+        // non-blocking attempt for every call: each retry either makes progress or throws.
+        writeBuffered(buffer, deadlineFrom(timeout), timeout?.toNanoseconds() ?? -1)
+    }
+
+    private func writeBuffered(buffer: Array<Byte>, deadline: ?MonoTime, firstTimeoutNano: Int64): Unit {
         let writeSize = buffer.size
         var writeToBufferSize: Int64 = 0
         while (writeToBufferSize < writeSize) {
@@ -557,7 +577,13 @@ class DopraOtherSocketImpl <: DopraSocketImpl<DopraOtherSocketImpl> {
             writeToBufferSize += bufferOnceSize
             var bufferSentSize: Int64 = 0
             while (bufferSentSize < bufferOnceSize) {
-                let timeoutNano = timeout?.toNanoseconds() ?? -1
+                // Duration.Zero (timeoutNano == 0) keeps a non-blocking attempt on every call;
+                // finite timeouts consume their remaining budget from the shared deadline.
+                let timeoutNano = if (firstTimeoutNano == 0) {
+                    0
+                } else {
+                    remainingTimeoutNanos(deadline, ErrnoLabel.Write)
+                }
                 let writeLen = unsafe {
                     CJ_SOCKET_BufferWrite(socketBufferPtr, UIntNative(bufferSentSize),
                         Int32(bufferOnceSize - bufferSentSize), timeoutNano, 0)

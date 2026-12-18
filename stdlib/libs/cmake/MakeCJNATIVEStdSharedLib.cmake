@@ -286,7 +286,7 @@ function(make_cangjie_lib target_name)
         # All shared libraries of standard library are placed in the same location. Adding $ORIGIN into RPATH so
         # standard libraries can find each other.
         if(NOT CMAKE_SKIP_RPATH AND ${CMAKE_SYSTEM_NAME} MATCHES "Linux")
-            if(target_name STREQUAL "std-regex" AND NOT OHOS)
+            if(target_name STREQUAL "std-regex")
                 # pcre2 is shipped under the pcre2/ subdirectory (issue 2932/3519):
                 # the shipped libpcre2-8.so.0 no longer sits in runtime/lib/<triple>/,
                 # so std-regex needs its own RPATH entry to locate the subdirectory.
@@ -396,13 +396,14 @@ function(make_cangjie_lib target_name)
 
     if(CANGJIE_LIBRARY_IS_SHARED)
         install(FILES ${target_lib_full_name} DESTINATION runtime/lib/${output_cj_lib_dir})
-        if(target_name STREQUAL "std-regex" AND NOT OHOS)
-            # On OHOS, libpcre2.z.so is provided by the ROM; do not ship libpcre2-8.so.
-            # Linux keeps the untouched pcre2 files (links + real file) in a
-            # subdirectory: runtime/lib/<triple>/ itself is exported via
-            # LD_LIBRARY_PATH by envsetup.sh, and a libpcre2-8.so.0 there
-            # shadows the distribution's system library for every system
-            # program; std-regex reaches the subdirectory via its own RPATH.
+        if(target_name STREQUAL "std-regex")
+            # Linux (including OHOS, whose toolchains also set
+            # CMAKE_SYSTEM_NAME=Linux) keeps the untouched pcre2 files (links +
+            # real file) in a subdirectory: runtime/lib/<triple>/ itself is
+            # exported via LD_LIBRARY_PATH by envsetup.sh, and a
+            # libpcre2-8.so.0 there shadows the distribution's system library
+            # for every system program; std-regex reaches the subdirectory via
+            # its own RPATH.
             # Android/macOS/Windows keep the original flat layout: their
             # loaders have no LD_LIBRARY_PATH-style global search path, so
             # the flat copy resolves within their own delivery layout (the

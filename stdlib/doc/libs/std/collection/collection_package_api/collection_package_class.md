@@ -528,6 +528,10 @@ public func reserve(additional: Int64): Unit
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 将要扩容的大小。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 additional + 已使用容量超过 Int64.Max 时，抛出异常。
+
 示例：
 
 <!-- verify -->
@@ -668,6 +672,8 @@ public class ArrayList<T> <: List<T> {
 > - 当向动态数组中添加元素时，如果数组已满，则会重新分配更大的内存空间，并将原有的元素复制到新的内存空间中。
 >
 > - 动态数组的优点是可以节省内存空间，并且可以根据需要自动调整大小，因此非常适合需要频繁添加或删除元素的情况。但是，动态数组的缺点是在重新分配内存空间时可能会导致性能下降，因此在使用动态数组时需要考虑这一点。
+
+[ArrayList](collection_package_class.md#class-arraylistt) 在判断元素是否相等时会调用元素实现的 [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) 接口中的 `==` 或 `!=` 运算，将元素转换为字符串时会调用元素实现的 [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) 接口中的 `toString` 函数。这些实现必须终止；循环引用可能导致栈溢出或无法结束。若对象图可能成环，应在相应实现中加入循环检测或其他终止机制。
 
 父类型：
 
@@ -3875,6 +3881,7 @@ public func remove(range: Range<Int64>): Unit
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 range 的 [step](collection_package_function.md#func-steptint64) 不等于 1 时抛出异常。
 - [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当有效范围非空，且 start 或 end 小于 0，或 end 大于当前 [ArrayList](collection_package_class.md#class-arraylistt) 的长度时抛出。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 range 为以 Int64.Max 结尾的闭区间时，抛出异常。
 
 示例：
 
@@ -3927,6 +3934,7 @@ public exclave func remove(this @local!, range: Range<Int64>): Unit
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 range 的 step 不等于 1 时抛出异常。
 - [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当有效范围非空，且 start 或 end 小于 0，或 end 大于 [ArrayList](collection_package_class.md#class-arraylistt) 的长度时抛出。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 range 为以 Int64.Max 结尾的闭区间时，抛出异常。
 
 示例：
 
@@ -4341,7 +4349,7 @@ public func slice(range: Range<Int64>): ArrayList<T>
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 range.[step](collection_package_function.md#func-steptint64) 不等于 1 时，抛出异常。
-- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当 range 无效时，抛出异常。
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当有效 start 大于有效 end，或范围超出列表边界时，抛出异常。
 
 示例：
 
@@ -4403,7 +4411,7 @@ public exclave func slice(this @local!, range: Range<Int64>): ArrayList<T> @loca
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 range.[step](collection_package_function.md#func-steptint64) 不等于 1 时，抛出异常。
-- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 如果 range 超出列表边界，抛出异常。
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当有效 start 大于有效 end，或范围超出列表边界时，抛出异常。
 
 示例：
 
@@ -4457,7 +4465,7 @@ public exclave func slice(this @local?, range: Range<Int64>): ArrayList<T> @loca
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 range.[step](collection_package_function.md#func-steptint64) 不等于 1 时，抛出异常。
-- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 如果 range 超出列表边界，抛出异常。
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当有效 start 大于有效 end，或范围超出列表边界时，抛出异常。
 
 示例：
 
@@ -4501,6 +4509,7 @@ public func sortBy(comparator!: (T, T) -> Ordering): Unit
 >
 > - 未来版本即将废弃，使用 [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) 替代。
 > - 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
+> - 比较函数必须满足全序关系（反对称性、传递性、一致性），违反上述要求可能导致未定义行为。
 
 参数：
 
@@ -4554,6 +4563,7 @@ public func sortBy(stable!: Bool, comparator!: (T, T) -> Ordering): Unit
 >
 > - 未来版本即将废弃，使用 [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) 替代。
 > - 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
+> - 比较函数必须满足全序关系（反对称性、传递性、一致性），违反上述要求可能导致未定义行为。
 
 参数：
 
@@ -4620,6 +4630,7 @@ public func step(count: Int64): ArrayList<T>
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 count <= 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当列表非空且 size + count 超过 Int64.Max 时，抛出异常。
 
 示例：
 
@@ -6501,6 +6512,10 @@ public func reserve(additional: Int64): Unit
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 将要扩容的大小。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 additional + 已使用容量超过 Int64.Max 时，抛出异常。
+
 示例：
 
 <!-- verify -->
@@ -7106,6 +7121,10 @@ public func reserve(additional: Int64): Unit
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 将要扩容的大小。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 additional + 已使用容量超过 Int64.Max 时，抛出异常。
+
 示例：
 
 <!-- verify -->
@@ -7267,6 +7286,8 @@ public class HashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
 哈希表的特点是快速的查找、插入和删除操作，时间复杂度通常是 O(1)。由于哈希表底层的数组大小是动态的，所以哈希表不能保证元素的顺序不可变。
 
 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 使用键的 [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) 接口中 `hashCode` 函数的返回值确定桶位置，不提供对抗性哈希碰撞防护。若大量键具有相同的哈希值，或经内部转换后低位高度集中并映射到同一桶，桶内条目采用链表存储并逐项比较；此时单次查找、插入或删除操作的最坏时间复杂度为 O(n)，连续执行 n 次此类操作的最坏时间复杂度为 O(n²)。对于取值可能来自外部输入的键，例如内置数值键，其 `hashCode` 结果也是确定性的，可被预测。处理此类不可信键时，不应将可预测的哈希分布作为安全边界；可以先对键进行带随机化或密钥化的转换，或评估使用 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) / [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 等不依赖哈希碰撞链的容器。
+
+[HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 在计算键的哈希值时会调用键实现的 [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) 接口中的 `hashCode` 函数，在判断键或值是否相等时会调用键或值实现的 [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) 接口中的 `==` 或 `!=` 运算，将键或值转换为字符串时会调用键或值实现的 [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) 接口中的 `toString` 函数。这些实现必须终止；循环引用可能导致栈溢出或无法结束。若对象图可能成环，应在相应实现中加入循环检测或其他终止机制。
 
 父类型：
 
@@ -7482,6 +7503,10 @@ public init(elements: Array<(K, V)>)
 
 - elements: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<(K, V)> - 初始化该 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 的键值对数组。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 elements 的长度过大，导致容量超出可表示范围时，抛出异常。
+
 示例：
 
 <!-- verify -->
@@ -7526,6 +7551,10 @@ public init(elements: Collection<(K, V)>)
 参数：
 
 - elements: [Collection](../../core/core_package_api/core_package_interfaces.md#interface-collectiont)\<(K, V)> - 初始化该 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 的键值对集合。
+
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 elements 的长度过大，导致容量超出可表示范围时，抛出异常。
 
 示例：
 
@@ -7572,6 +7601,7 @@ public init(capacity: Int64)
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果 capacity 小于 0 则抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 capacity 过大，导致容量超出可表示范围时，抛出异常。
 
 示例：
 
@@ -7717,6 +7747,10 @@ public exclave init(this @local!, elements: Array<(K, V)> @local!)
 - this @local! - 待构造的 `@local!` 实例。
 - elements: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<(K, V)> @local! - 初始化该 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 的键值对数组。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 elements 的长度过大，导致容量超出可表示范围时，抛出异常。
+
 示例：
 
 <!-- verify -->
@@ -7816,6 +7850,7 @@ public exclave init(this @local!, elements: Collection<(K, V)> @local!)
 异常：
 
 - [UnimplementedException](../../core/core_package_api/core_package_exceptions.md#class-unimplementedexception) - 当传入集合的动态类型不是 [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt) 或 [ArrayList](collection_package_class.md#class-arraylistt)，且其类型未覆盖 `toArray(this @local!)`（使用 [Collection](../../core/core_package_api/core_package_interfaces.md#interface-collectiont) 接口的默认实现）时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 elements 的长度过大，导致容量超出可表示范围时，抛出异常。
 
 示例：
 
@@ -7917,6 +7952,7 @@ public exclave init(this @local!, capacity: Int64)
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 capacity 小于 0，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 capacity 过大，导致容量超出可表示范围时，抛出异常。
 
 示例：
 
@@ -8696,6 +8732,10 @@ public func contains(key: K): Bool
 
 功能：判断是否包含指定键的映射。
 
+> **注意：**
+>
+> 调用 `contains` 时总会调用键的 `hashCode`，即使映射为空也是如此；相等比较次数不作保证。
+
 参数：
 
 - key: K - 传递要判断的 key。
@@ -8807,6 +8847,7 @@ public func contains(this @local?, key: K @local?): Bool
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 映射为空时直接返回 `false`，不调用 `hashCode` 或相等比较；映射非空时会调用 `hashCode`，相等比较次数不作保证。
 
 参数：
 
@@ -10579,6 +10620,10 @@ public func reserve(additional: Int64): Unit
 >     - 1.原始容量的 1.5 倍（结果向下取整）
 >     - 2.已使用容量 + additional。
 
+> **注意：**
+>
+> 实际扩容后，已有迭代器失效；继续使用可能抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)。
+
 参数：
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 将要扩容的大小。
@@ -10639,11 +10684,16 @@ public exclave func reserve(this @local!, additional: Int64)
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 当 additional > 0 且 size + additional >= capacity 时，已有迭代器会失效，即使容量未发生变化；继续使用可能抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)。
 
 参数：
 
 - this @local! - 调用该方法的当前 `@local!` 实例。
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 将要扩容的大小。
+
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 additional + 已使用容量超过 Int64.Max 时，抛出异常。
 
 示例：
 
@@ -11865,6 +11915,8 @@ public class HashSet<T> <: Set<T> where T <: Hashable & Equatable<T> {
 
 因此，[HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) 具有与 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 相同的碰撞退化行为：当大量元素具有相同的哈希值，或经内部转换后低位高度集中并映射到同一桶时，单次操作的最坏时间复杂度为 O(n)，连续执行 n 次此类操作的最坏时间复杂度为 O(n²)。
 
+[HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) 在计算元素的哈希值时会调用元素实现的 [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) 接口中的 `hashCode` 函数，在判断元素是否相等时会调用元素实现的 [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) 接口中的 `==` 或 `!=` 运算，将元素转换为字符串时会调用元素实现的 [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) 接口中的 `toString` 函数。这些实现必须终止；循环引用可能导致栈溢出或无法结束。若对象图可能成环，应在相应实现中加入循环检测或其他终止机制。
+
 父类型：
 
 - [Set](collection_package_interface.md#interface-sett)\<T>
@@ -12606,6 +12658,10 @@ public func clone(): HashSet<T>
 ```
 
 功能：克隆 [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet)。
+
+> **注意：**
+>
+> `clone` 可能调用元素的 `hashCode` 或相等比较，调用次数不作保证。
 
 返回值：
 
@@ -13500,6 +13556,10 @@ public func reserve(additional: Int64): Unit
 > - 若当前剩余容量 < additional，则按以下两者计算最大者执行扩容：
 >     - 1.原始容量的 1.5 倍（结果向下取整）
 >     - 2.已使用容量 + additional。
+
+> **注意：**
+>
+> 实际扩容后，已有迭代器失效；继续使用可能抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)。
 
 参数：
 
@@ -15277,6 +15337,10 @@ public func forward(mark: LinkedListNode<T>): Iterator<T>
 
 功能：获取一个迭代器，从 `mark` 节点（包含该节点）开始，按从头到尾的方向遍历至尾部节点。
 
+> **注意：**
+>
+> 本方法不校验 `mark` 是否属于当前 [LinkedList](collection_package_class.md#class-linkedlistt)。如果 `mark` 属于其他 [LinkedList](collection_package_class.md#class-linkedlistt)，迭代器会从该节点开始，并沿该节点所在链表继续遍历。
+
 参数：
 
 - mark: [LinkedListNode](collection_package_class.md#class-linkedlistnodet)\<T> - 遍历的起始节点，迭代器会包含该节点。
@@ -16745,7 +16809,7 @@ public class TreeMap<K, V> <: OrderedMap<K, V> where K <: Comparable<K> {
 
 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 可以用于任何需要有序键值对存储的场景，例如数据库、缓存、查找表等。
 
-[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 使用 `K` 的 `Comparable<K>.compare` 结果确定键的顺序，并以 `Ordering.EQ` 判断两个键是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `K` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 的查找、插入、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `get`、`contains` 或 `remove` 访问。
+[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 使用 `K` 的 `Comparable<K>.compare` 结果确定键的顺序，并以 `Ordering.EQ` 判断两个键是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `K` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 的查找、插入、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `get`、`contains` 或 `remove` 访问。例如，`Float64.NaN` 不满足全序要求，不应作为键。
 
 父类型：
 
@@ -18988,7 +19052,7 @@ public class TreeSet<T> <: OrderedSet<T> where T <: Comparable<T> {
 
 [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 可以用于任何需要有序元素存储的场景，例如数据库、缓存、查找表等。
 
-[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 使用 `T` 的 `Comparable<T>.compare` 结果确定元素的顺序，并以 `Ordering.EQ` 判断两个元素是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `T` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 的查找、添加、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `contains` 或 `remove` 访问。
+[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 使用 `T` 的 `Comparable<T>.compare` 结果确定元素的顺序，并以 `Ordering.EQ` 判断两个元素是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `T` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 的查找、添加、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `contains` 或 `remove` 访问。例如，`Float64.NaN` 不满足全序要求，不应作为元素。
 
 父类型：
 

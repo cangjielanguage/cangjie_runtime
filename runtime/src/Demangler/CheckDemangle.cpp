@@ -273,6 +273,65 @@ bool CheckResult(const std::string& mangledName, const std::string& demangledNam
     std::cout << "Demangle : " << demangledName << std::endl;
     return false;
 }
+
+bool CheckResult(const std::string& mangledName, bool isValid, bool expectedValid)
+{
+    if (isValid == expectedValid) {
+        return true;
+    }
+    std::cout << "Error when demangle '" << mangledName << "'" << std::endl;
+    std::cout << "Expected : " << (expectedValid ? "valid" : "invalid") << std::endl;
+    std::cout << "Demangle : " << (isValid ? "valid" : "invalid") << std::endl;
+    return false;
+}
+
+struct RegressionCase {
+    const char* mangled;
+    const char* expected;
+    bool expectedValid;
+};
+
+// Keep these regressions independent of the legacy checklist's diagnostic-only expectations.
+bool CheckDemangleRegressions()
+{
+    const RegressionCase cases[] = {
+        // Compressed names with a truncated type section or an identifier length exceeding the name:
+        // demangling must not index out of bounds.
+        { "_CN1a1bXCN1a9bY0_E", "_CN1a1bXCN1a9bY0_E", false }, // class type name longer than the name
+        { "_CN1a1bHCN1a1bIlY0_", "_CN1a1bHCN1a1bIlY0_", false }, // generic types truncated
+        { "_CN1a1bHF0llY0_", "_CN1a1bHF0llY0_", false }, // function type truncated
+        { "_CN1a1bHT2_lY0_", "_CN1a1bHT2_lY0_", false }, // tuple type truncated
+        { "_CN1aY0_X", "_CN1aY0_X", false }, // type truncated after the extend prefix
+        { "_CN1aY0_XCN1a", "_CN1aY0_XCN1a", false }, // compressed prefix at the end of the name
+        { "_CN1aY0_XCN1a1", "_CN1aY0_XCN1a1", false }, // identifier length digits at the end of the name
+        { "_CN1aY0_XCN1a99999999999999999999", "_CN1aY0_XCN1a99999999999999999999", false }, // length overflow
+        { "@CN1aY0_XCN1a", "@CN1aY0_XCN1a", false }, // "@C" is not a mangled name prefix
+        // Default param function whose path spans the whole name.
+        { "_CPI9pkg1.Ykg212global_test3HlllE1cHll",
+          "pkg1.Ykg2.global_test3(Int64, Int64, Int64).c(Int64, Int64)", true },
+        // Names whose demangling reads past the end of the name in Demangler:
+        // demangling must not index out of bounds.
+        { "_C", "_C", false }, // nothing after the mangled prefix
+        { "_CN1a1bHC", "_CN1a1bHC", false }, // class type name truncated after the type prefix
+        { "_CNaa", "_CNaa", false }, // std package prefix consumes the rest of the name
+        { "_CN1a1bK0_", "a.b", true }, // local counter consumes the rest of the name
+    };
+    bool passed = true;
+    for (const auto& item : cases) {
+        Demangler<MapleRuntime::CString> rawDemangler(item.mangled, MapleRuntime::CString("."));
+        auto raw = rawDemangler.Demangle();
+        passed &= CheckResult(item.mangled, raw.IsValid(), item.expectedValid);
+        auto rawName = AssembleDemangledName(raw.GetPkgName().Str(),
+            raw.GetFullName(rawDemangler.ScopeResolution()).Str(), raw.IsFunctionLike());
+        passed &= CheckResult(item.mangled, rawName, item.expected);
+        auto encapsulated = Demangle(item.mangled, ".");
+        passed &= CheckResult(item.mangled, encapsulated.IsValid(), item.expectedValid);
+        auto encapsulatedName = AssembleDemangledName(encapsulated.GetPkgName(), encapsulated.GetFullName(),
+            encapsulated.IsFunctionLike());
+        passed &= CheckResult(item.mangled, encapsulatedName, item.expected);
+    }
+    return passed;
+}
 } // namespace
 
 int main()
@@ -300,5 +359,5 @@ int main()
     isAllPassed &= CheckResult(mangledName, "Exception", DemangleClass(mangledName));
     std::cout << (isAllPassed ? "Common Tests All Passed!\n" : "");
     std::cout << (isAllPassedForTypes ? "Demangle for types All Passed!\n" : "");
-    return 0;
+    return CheckDemangleRegressions() ? 0 : 1;
 }

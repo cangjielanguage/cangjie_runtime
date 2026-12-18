@@ -12,6 +12,10 @@ public class BufferedInputStream<T> <: InputStream where T <: InputStream {
 
 Function: Provides a buffered input stream.
 
+> **Note:**
+>
+> This class is not thread-safe. Concurrent invocation of methods on the same instance from multiple threads may cause data races (such as data loss, inconsistent state, or exceptions); external synchronization is required when sharing an instance across threads.
+
 Can bind other [InputStream](io_package_interfaces.md#interface-inputstream) type input streams (such as [ByteBuffer](io_package_classes.md#class-bytebuffer)) to a [BufferedInputStream](io_package_classes.md#class-bufferedinputstreamt-where-t--inputstream) instance. When reading data from this instance, data is first read from the bound stream into a buffer for temporary storage, then read from the buffer as needed by the user.
 
 Parent Type:
@@ -64,7 +68,7 @@ public init(input: T, buffer: Array<Byte>)
 
 Function: Creates a [BufferedInputStream](io_package_classes.md#class-bufferedinputstreamt-where-t--inputstream) instance.
 
-The internal buffer used is determined by the input parameter. In performance-critical scenarios, reusing the passed `buffer` can reduce memory allocation frequency and improve performance.
+The internal buffer used is determined by the input parameter. In performance-critical scenarios, reusing the passed `buffer` can reduce memory allocation frequency and improve performance. The buffer is used exclusively by the instance: the implementation holds a reference to the passed array directly without copying it. After construction, callers must not read or write the contents of this array; otherwise the buffered data may be unexpectedly modified and the behavior is undefined. To use the same data in multiple locations, pass separate copies.
 
 Parameters:
 
@@ -541,6 +545,10 @@ public class BufferedOutputStream<T> <: OutputStream where T <: OutputStream {
 
 Function: Provides buffered output stream functionality.
 
+> **Note:**
+>
+> This class is not thread-safe. Concurrent invocation of methods on the same instance from multiple threads may cause data races (such as data loss, inconsistent state, or exceptions); external synchronization is required when sharing an instance across threads.
+
 Can bind other [OutputStream](io_package_interfaces.md#interface-outputstream) type input streams (e.g., [ByteBuffer](io_package_classes.md#class-bytebuffer)) to [BufferedOutputStream](io_package_classes.md#class-bufferedoutputstreamt-where-t--outputstream) instances. When writing data through this instance, data is first written to a buffer before being flushed to the underlying stream.
 
 Parent types:
@@ -594,7 +602,7 @@ public init(output: T, buffer: Array<Byte>)
 
 Function: Creates a [BufferedOutputStream](io_package_classes.md#class-bufferedoutputstreamt-where-t--outputstream) instance.
 
-The internal buffer is determined by the input parameter. In performance-critical scenarios, reusing the input `buffer` can reduce memory allocation frequency and improve performance.
+The internal buffer is determined by the input parameter. In performance-critical scenarios, reusing the input `buffer` can reduce memory allocation frequency and improve performance. The buffer is used exclusively by the instance: the implementation holds a reference to the passed array directly without copying it. After construction, callers must not read or write the contents of this array; otherwise the buffered data may be unexpectedly modified and the behavior is undefined. To use the same data in multiple locations, pass separate copies.
 
 Parameters:
 
@@ -1105,6 +1113,10 @@ public class ByteBuffer <: IOStream & Seekable {
 ```
 
 Function: Based on the [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> data type, provides operations for reading and writing byte streams.
+
+> **Note:**
+>
+> This class is not thread-safe. Concurrent invocation of methods on the same instance from multiple threads may cause data races (such as data loss, inconsistent state, or exceptions); external synchronization is required when sharing an instance across threads.
 
 Parent Types:
 
@@ -2114,6 +2126,12 @@ public class ChainedInputStream<T> <: InputStream where T <: InputStream {
 
 Function: Provides the capability to sequentially read data from an array of [InputStream](io_package_interfaces.md#interface-inputstream).
 
+ChainedInputStream consumes the input streams element by element: a single read call consumes at most one element stream's data (it returns the first non-empty data chunk and does not fill the buffer across elements); when the current element returns 0 (that is, the element stream has ended, see the InputStream contract), reading advances to the next element; an exception raised at an element boundary is thrown on the next read call. The single-call behavior matches the implementation of Java SequenceInputStream.
+
+> **Note:**
+>
+> This class is not thread-safe. Concurrent invocation of methods on the same instance from multiple threads may cause data races (such as data loss, inconsistent state, or exceptions); external synchronization is required when sharing an instance across threads.
+
 Parent Types:
 
 - [InputStream](io_package_interfaces.md#interface-inputstream)
@@ -2141,6 +2159,12 @@ public func read(buffer: Array<Byte>): Int64
 ```
 
 Function: Sequentially reads data from the bound [InputStream](io_package_interfaces.md#interface-inputstream) array into the buffer.
+
+> **Note:**
+>
+> - A single call consumes at most one element stream's data: it returns immediately when the current element returns more than 0 bytes, and does not continue filling the buffer from subsequent elements.
+> - A 0 returned by the current element is treated as the end of that element stream, and reading advances to the next element; if an element returns 0 before its data is exhausted, that element violates its implementation contract (see the InputStream contract) and its remaining data will be skipped.
+> - After the current element is exhausted, an exception from reading the next element is thrown on the next read call (the current call normally returns the data already read).
 
 Parameters:
 
@@ -2188,6 +2212,10 @@ public class MultiOutputStream<T> <: OutputStream where T <: OutputStream {
 ```
 
 Function: Provides the capability to simultaneously write data to each output stream in the [OutputStream](io_package_interfaces.md#interface-outputstream) array.
+
+> **Note:**
+>
+> This class is not thread-safe. Concurrent invocation of methods on the same instance from multiple threads may cause data races (such as data loss, inconsistent state, or exceptions); external synchronization is required when sharing an instance across threads.
 
 Parent Types:
 
@@ -2238,6 +2266,10 @@ public class StringReader<T> where T <: InputStream {
 ```
 
 Function: Provides the capability to read data from an [InputStream](io_package_interfaces.md#interface-inputstream) and convert it into characters or strings.
+
+> **Note:**
+>
+> This class is not thread-safe. Concurrent invocation of methods on the same instance from multiple threads may cause data races (such as data loss, inconsistent state, or exceptions); external synchronization is required when sharing an instance across threads.
 
 > **Note:**
 >
@@ -2480,6 +2512,10 @@ public class StringWriter<T> where T <: OutputStream {
 ```
 
 Function: Provides the capability to convert [String](../../core/core_package_api/core_package_structs.md#struct-string) and certain [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) types into strings with specified encoding formats and endian configurations, and write them to an output stream.
+
+> **Note:**
+>
+> This class is not thread-safe. Concurrent invocation of methods on the same instance from multiple threads may cause data races (such as data loss, inconsistent state, or exceptions); external synchronization is required when sharing an instance across threads.
 
 > **Note:**
 >

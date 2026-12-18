@@ -95,7 +95,7 @@ template<typename T>
 bool DeCompression<T>::IsSamePrefix(T& first, T second, size_t idx)
 {
     for (size_t i = idx; i < idx + PREFIX_LEN; i++) {
-        if (first[i] != second[i]) {
+        if (i >= first.Length() || i >= second.Length() || first[i] != second[i]) {
             return false;
         }
     }
@@ -337,7 +337,7 @@ size_t DeCompression<T>::ForwardGenericTypes(T& mangled, size_t& cnt, size_t idx
 {
     size_t curCnt = cnt;
     size_t curIdx = ForwardTypes(mangled, cnt, idx + MANGLE_CHAR_LEN);
-    if (curIdx != idx && mangled[curIdx] == END) {
+    if (curIdx < mangled.Length() && mangled[curIdx] == END) {
         return curIdx + MANGLE_CHAR_LEN;
     }
     if (this->isRecord) {
@@ -372,12 +372,12 @@ size_t DeCompression<T>::ForwardClassType(T& mangled, size_t& cnt, size_t idx)
         bool isPush = TreeIdMapPushBack(mangled, pos);
         cnt = isPush ? cnt + 1 : cnt;
     }
-    if (mangled[curIdx] == MANGLE_GENERIC_PREFIX) {
+    if (curIdx < mangled.Length() && mangled[curIdx] == MANGLE_GENERIC_PREFIX) {
         size_t genericIdx = ForwardGenericTypes(mangled, cnt, curIdx);
         if (curIdx != genericIdx) {
             return genericIdx;
         }
-    } else if (mangled[curIdx] == END) {
+    } else if (curIdx < mangled.Length() && mangled[curIdx] == END) {
         return curIdx + MANGLE_CHAR_LEN;
     }
     if (this->isRecord) {
@@ -397,7 +397,7 @@ size_t DeCompression<T>::ForwardFunctionType(T& mangled, size_t& cnt, size_t idx
     size_t curCnt = cnt;
     size_t curIdx = ForwardType(mangled, cnt, idx + PREFIX_LEN);
     curIdx = ForwardTypes(mangled, cnt, curIdx);
-    if (curIdx != idx && mangled[curIdx] == END) {
+    if (curIdx < mangled.Length() && mangled[curIdx] == END) {
         return curIdx + MANGLE_CHAR_LEN;
     }
     if (this->isRecord) {
@@ -425,7 +425,7 @@ size_t DeCompression<T>::ForwardTupleType(T& mangled, size_t& cnt, size_t idx)
         endIdx = tyIdx;
         --tyCnt;
     }
-    if (curIdx != endIdx && mangled[endIdx] == END) {
+    if (curIdx != endIdx && endIdx < mangled.Length() && mangled[endIdx] == END) {
         return endIdx + MANGLE_CHAR_LEN;
     }
     if (this->isRecord) {
@@ -513,16 +513,24 @@ size_t DeCompression<T>::ForwardName(T& mangled, size_t idx)
     if (IsOperatorName(mangled, idx) || IsPropName(mangled, idx)) {
         return idx + SPECIAL_NAME_LEN;
     }
-    if (!isdigit(mangled[idx])) {
-        return idx;
+    if (mangled[idx] == MANGLE_ANONYMOUS_PREFIX) {
+        return idx + MANGLE_CHAR_LEN;
     }
-    if (mangled[idx] == MANGLE_ANONYMOUS_PREFIX) { return idx + MANGLE_CHAR_LEN; }
-    size_t numberLen = 0;
-    while (idx < mangled.Length() && isdigit(mangled[idx + numberLen])) {
-        numberLen++;
+    constexpr size_t DECIMAL_BASE = 10;
+    const size_t end = mangled.Length();
+    size_t pos = idx;
+    size_t length = 0;
+    while (pos < end && mangled[pos] >= '0' && mangled[pos] <= '9') {
+        const size_t digit = static_cast<size_t>(mangled[pos] - '0');
+        ++pos;
+        // Bound the multiply and add by the space left for the identifier.
+        const size_t remaining = end - pos;
+        if (digit > remaining || length > (remaining - digit) / DECIMAL_BASE) {
+            return idx;
+        }
+        length = length * DECIMAL_BASE + digit;
     }
-    size_t number = atoi(mangled.SubStr(idx, numberLen).Str());
-    return idx + numberLen + number;
+    return pos + length;
 }
 
 template<typename T>
@@ -574,6 +582,9 @@ void DeCompression<T>::TreeIdMapAssign(T& mangled, T& mangledCopy, size_t mapId,
 template<typename T>
 size_t DeCompression<T>::ForwardType(T& mangled, size_t& cnt, size_t idx)
 {
+    if (idx >= mangled.Length()) {
+        return idx;
+    }
     char ch = mangled[idx];
     size_t nextIdx = idx;
     size_t curCnt = cnt;
@@ -717,8 +728,7 @@ template<typename T>
 void DeCompression<T>::SpanningFuncDeclTree()
 {
     size_t idx = this->currentIndex;
-    if (this->decompressed.Length() == 0 || (this->decompressed.Length() > 0 &&
-        this->decompressed[idx] == MANGLE_LAMBDA_PREFIX)) {
+    if (idx >= this->decompressed.Length() || this->decompressed[idx] == MANGLE_LAMBDA_PREFIX) {
         return;
     }
     this->isRecord = true;
@@ -812,7 +822,8 @@ template<typename T>
 std::tuple<size_t, size_t> DeCompression<T>::UpdateCompressedName(T& compressed, size_t idx)
 {
     size_t change = 0;
-    char ch = compressed[idx];
+    // A truncated name has no character at idx, and '\0' is never a compressed prefix.
+    char ch = idx < compressed.Length() ? compressed[idx] : '\0';
     while (ch == MANGLE_COMPRESS_PREFIX && !this->treeIdMap.empty()) {
         size_t curIdx = ForwardNumber(compressed, idx + MANGLE_CHAR_LEN);
         if (curIdx != idx + MANGLE_CHAR_LEN) {

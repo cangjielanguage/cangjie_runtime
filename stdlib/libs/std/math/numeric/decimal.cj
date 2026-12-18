@@ -765,13 +765,16 @@ public struct Decimal <: Comparable<Decimal> & Hashable & ToString {
      *
      * @return: the result of (this / @p d) rounded according to the precision and roundingMode.
      *
-     * @throws IllegalArgumentException if @p d == 0.
+     * @throws IllegalArgumentException if @p d == 0 or precision is negative.
      * @throws OverflowException if the target Decimal is not in the range of
      * [-(maxValue(precision) * (10 ^ {Int32.MAX})), maxValue(precision) * (10 ^ {Int32.MAX})]
      *
      * @since 0.46.1
      */
     public func divWithPrecision(d: Decimal, precision: Int64, roundingMode!: RoundingMode = HalfEven): Decimal {
+        if (precision < 0) {
+            throw IllegalArgumentException("precision must not be negative, but got ${precision}")
+        }
         // if precision is 0, process same with without precision paramter.
         if (precision == 0) {
             return divWithContext(d, roundingMode)
@@ -863,10 +866,14 @@ public struct Decimal <: Comparable<Decimal> & Hashable & ToString {
      *
      * @return: a Decimal rounded according to @p precision and @p roundingMode.
      *
+     * @throws IllegalArgumentException if precision is negative.
      * @throws OverflowException if the target Decimal is not in the range of
      * [-(maxValue(precision) * (10 ^ {Int32.MAX})), maxValue(precision) * (10 ^ {Int32.MAX})]
      */
     public func roundWithPrecision(precision: Int64, roundingMode!: RoundingMode = RoundingMode.HalfEven): Decimal {
+        if (precision < 0) {
+            throw IllegalArgumentException("precision must not be negative, but got ${precision}")
+        }
         if (precision == 0 || precision >= this.precision) {
             return this
         }
@@ -1079,12 +1086,16 @@ public struct Decimal <: Comparable<Decimal> & Hashable & ToString {
      *
      * @return: the result of (this ^ {@p n}) rounded according to the precision and roundingMode.
      *
+     * @throws IllegalArgumentException if precision is negative.
      * @throws OverflowException if the target Decimal is not in the range of
      * [-(maxValue(precision) * (10 ^ {Int32.MAX})), maxValue(precision) * (10 ^ {Int32.MAX})]
      *
      * @since 0.46.1
      */
     public func powWithPrecision(n: Int64, precision: Int64, roundingMode!: RoundingMode = RoundingMode.HalfEven): Decimal {
+        if (precision < 0) {
+            throw IllegalArgumentException("precision must not be negative, but got ${precision}")
+        }
         if (n == 0) {
             return Decimal(BIGINT_ONE, 0)
         }
@@ -1311,6 +1322,26 @@ public struct Decimal <: Comparable<Decimal> & Hashable & ToString {
             return Decimal(bd, newScale)
         } else {
             let drop = checkScaleOverFlow(Int64(oldScale) - Int64(newScale))
+            // bitLen(v) * log10(2) < drop - log10(2) (integer form; 693/2302 is a
+            // conservative overestimate of log10(2)) implies 2 * |v| < 2^(bitLen + 1)
+            // < 10^drop, so the quotient is zero and the discarded remainder is
+            // strictly less than half of the divisor. Ties (2 * |v| == 10^drop) do
+            // not satisfy the condition and are left to the exact division path.
+            // The result can then be decided directly, without materializing the
+            // potentially huge 10^drop divisor.
+            if (Int64(this.value.bitLen) * 693 < Int64(drop) * 2302 - 693) {
+                let carryNeeded = match (roundingMode) {
+                    case Up => true
+                    case Ceiling => this.value.sign > 0
+                    case Floor => this.value.sign < 0
+                    case _ => false
+                }
+                if (carryNeeded) {
+                    let carryValue = if (this.value.sign > 0) { BIGINT_ONE } else { -BIGINT_ONE }
+                    return Decimal(carryValue, newScale)
+                }
+                return Decimal(BIGINT_ZERO, newScale)
+            }
             return divideAndRound(this.value, tenPowerN(Int64(drop)), newScale, roundingMode, newScale, false)
         }
     }
