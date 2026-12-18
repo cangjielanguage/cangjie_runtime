@@ -26,8 +26,8 @@ extern "C" {
 
 /* (event type)1byte + (arg num)1byte + (time)1-8byte + (0-9) * (extra arg)1-8byte + (stackId)1-8byte = 90 */
 #define TRACE_EVENT_MAXSIZE (90)
-/* (event type)1byte + (arg num)1byte + (stackId)1-8byte + (PCs)1byte + frames(240) = 251 */
-#define TRACE_STACK_EVENT_MAXSIZE (251)
+/* Stack event reserves 512 bytes to cover the maximum variable-length encoding. */
+#define TRACE_STACK_EVENT_MAXSIZE (512)
 #define TRACE_HEADER "Cangjie trace"
 #define TRACE_HEADER_LENGTH (32)
 #define TRACE_PATH_LENGTH (256)
