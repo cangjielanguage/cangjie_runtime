@@ -101,8 +101,8 @@ public class TcpSocket <: StreamingSocket & Equatable<TcpSocket> & Hashable {
 
     /**
      * Read operation time limit or `None` for infinite read attempts.
-     * The value specified here is actually the minimal amount of time before a read operation cancelled.
-     * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
+     * When data is not ready, the read operation waits in multiple attempts, and the total duration does not exceed the timeout duration.
+     * See the package documentation for details.
      * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity.
      *
      * The default value is None.
@@ -120,8 +120,8 @@ public class TcpSocket <: StreamingSocket & Equatable<TcpSocket> & Hashable {
     /**
      * Write operation time limit or `None` for infinite read attempts.
      *
-     * The value specified here is actually the minimal amount of time before a write operation cancelled.
-     * The actual time is not guaranteed but it will be never cancelled earlier than the specified timeout value.
+     * When the peer is not ready, the write operation repeatedly attempts the underlying send within the remaining budget, and aborts with a timeout exception when the budget is exhausted.
+     * See the package documentation for details.
      * If the duration is too big than it can be bumped to the maximum timeout duration. When it's too small then if will be bumped to the minimal clock granularity.
      *
      * The default value is None.

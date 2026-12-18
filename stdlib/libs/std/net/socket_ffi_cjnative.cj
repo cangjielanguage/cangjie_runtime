@@ -11,6 +11,8 @@
  */
 package std.net
 
+import std.time.MonoTime
+
 foreign func CJ_MRT_TcpsockInit(): Int32
 
 foreign func CJ_MRT_UdpsockInit(): Int32
@@ -178,6 +180,56 @@ func socketProcessErrno(label: ErrnoLabel): Nothing {
         SocketException.throwClosedException()
     }
     throw SocketException("Failed to ${label} ${errno}: ${sockError(errno)}.")
+}
+
+/**
+ * Returns the remaining time until the deadline.
+ * Throws SocketTimeoutException when the deadline has already passed.
+ *
+ * SEC-209 fix: the timeout of a single socket operation must cap the total duration of the
+ * whole operation. Slow-path loops must pass the remaining time of one fixed deadline to
+ * every wait, instead of passing a full fresh timeout on each EAGAIN iteration — otherwise
+ * a peer that drains data slowly can extend the operation indefinitely (Slowloris DoS).
+ */
+func remainingTimeout(deadline: MonoTime, label: ErrnoLabel): Duration {
+    let remain = deadline - MonoTime.now()
+    if (remain <= Duration.Zero) {
+        throw SocketTimeoutException("Failed to ${label}: ${label} timeout.")
+    }
+    return remain
+}
+
+/**
+ * Returns the remaining time in nanoseconds until the deadline, or -1 when no deadline is
+ * set (means wait indefinitely, keeping the existing behavior). Throws SocketTimeoutException
+ * when the deadline has already passed.
+ */
+func remainingTimeoutNanos(deadline: ?MonoTime, label: ErrnoLabel): Int64 {
+    match (deadline) {
+        case None => -1
+        case Some(deadline) => remainingTimeout(deadline, label).toNanoseconds()
+    }
+}
+
+/**
+ * Converts a raw nanosecond timeout (-1 means no timeout) into a deadline anchored at now.
+ */
+func deadlineFromNanos(timeout: Int64): ?MonoTime {
+    if (timeout < 0) {
+        return None
+    }
+    return Some(MonoTime.now() + Duration.nanosecond * timeout)
+}
+
+/**
+ * Converts an optional timeout into a deadline anchored at now. None stays None
+ * (means wait indefinitely, keeping the existing behavior).
+ */
+func deadlineFrom(timeout: ?Duration): ?MonoTime {
+    match (timeout) {
+        case Some(timeout) => Some(MonoTime.now() + timeout)
+        case None => None
+    }
 }
 
 func sockError(errno: Int32): String {
