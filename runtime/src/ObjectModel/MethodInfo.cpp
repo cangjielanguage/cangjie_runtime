@@ -584,8 +584,10 @@ void* MethodInfo::RetValueToAny(Value ret, void* sret, TypeInfo* retType)
         if (vArraySize == 0) {
             return obj;
         }
+        const void* source = (HasSRetNotGeneric() || HasSRetWithKnowGenericStruct())
+            ? sret : reinterpret_cast<const void*>(ret.ref);
         if (memcpy_s(reinterpret_cast<void*>(reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE), vArraySize,
-            reinterpret_cast<void*>(ret.ref), vArraySize) != EOK) {
+            source, vArraySize) != EOK) {
             LOG(RTLOG_ERROR, "RetValueToAny memcpy_s fail");
         }
         return obj;
