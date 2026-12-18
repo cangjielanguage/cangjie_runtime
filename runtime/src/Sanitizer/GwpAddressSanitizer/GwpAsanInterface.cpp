@@ -37,6 +37,7 @@ struct GwpAsanBorrowRecord {
     bool sampled;
 };
 constexpr size_t CANARY_SHARD_COUNT = 64;
+constexpr size_t CANARY_SHARD_ADDRESS_SHIFT = 4;
 struct GwpAsanCanaryShard {
     std::mutex lock;
     std::map<void*, GwpAsanBorrowRecord> borrows;
@@ -49,7 +50,7 @@ static GwpAsanCanaryTable* g_canary;
 static GwpAsanCanaryShard& GetCanaryShard(GwpAsanCanaryTable* table, void* addr)
 {
     const auto address = reinterpret_cast<uintptr_t>(addr);
-    return table->shards[(address >> 4) % CANARY_SHARD_COUNT];
+    return table->shards[(address >> CANARY_SHARD_ADDRESS_SHIFT) % CANARY_SHARD_COUNT];
 }
 
 static void PrintGwpAsanHelpMessage()
