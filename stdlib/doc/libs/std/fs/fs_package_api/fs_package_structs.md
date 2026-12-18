@@ -1476,7 +1476,18 @@ public struct Path <: Equatable<Path> & Hashable & ToString {
 
 功能：提供路径相关的函数。
 
-Path 用来表示本地路径（Windows 平台已支持 DOS 设备路径和 UNC 路径，长度限制跟随系统）。 路径的字符串最大支持 4096 个字节（包括结束符 `\0`）。
+Path 用来表示本地路径（Windows 平台支持 DOS 设备路径和 UNC 路径）。实际可用的路径长度由平台和文件系统决定：
+
+- Linux 及其他使用 4096 字节 `PATH_MAX` 的 UNIX 平台，通常限制为 4096 字节（包括结束符 `\0`）；macOS 为 1024 字节（包括结束符 `\0`）；
+- Windows 默认配置下，未使用 `\\?\` 前缀时受 Win32 `MAX_PATH` 限制：文件路径总长度（含盘符、分隔符和结尾 NUL）不超过 260 个字符，即路径正文最多 259 个 UTF-16 代码单元；目录创建的有效上限为 248 个字符；
+- Windows 下以 `\\?\`（UNC 路径为 `\\?\UNC\`）开头的扩展长度路径不受 Win32 `MAX_PATH` 限制，具体上限由系统决定（通常约为 32767 个字符）。但 std.fs 中部分接口（如 `Directory.walk`、`Directory.isEmpty`、目录的 `FileInfo.size`、`remove(recursive: true)`）仍在原生层使用 260 个宽字符的固定缓冲区，处理接近或超过 255 个字符的扩展路径时仍可能失败。该前缀还会禁用 `.` 和 `..` 的归一化，仅应对受信任的输入使用，或在拼接前对每个组件做校验（长度不超过 255 字符、不含非法字符），避免被用作路径穿越的绕过手段。
+
+> **注意：**
+>
+> - 构造 `Path` 不校验路径长度。
+> - 路径超过平台限制后，各接口行为并不一致：`exists` 不抛异常，按“路径不存在”返回 `false`；`Directory.isEmpty`、`FileInfo(path)` 构造、`canonicalize`、打开文件等可能抛出 [FSException](fs_package_exceptions.md#class-fsexception)，异常信息可能包含完整的超长路径。
+> - 在 Windows 上，超限可能返回 `ERROR_PATH_NOT_FOUND`（“系统找不到指定的路径”），该错误与父目录不存在无法区分，不要仅凭“路径不存在”判断父目录缺失。
+> - 不同 API 的错误表现和错误码可能不同，调用方不应依赖单一错误码，应在拼接长路径前检查长度，或按具体 API 的异常说明处理。
 
 > **说明：**
 >
