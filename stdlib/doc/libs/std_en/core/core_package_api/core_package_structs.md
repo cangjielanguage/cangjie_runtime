@@ -7991,9 +7991,14 @@ Returns:
 
 - [CPointer](core_package_intrinsics.md#cpointert)\<T> - The allocated pointer of type T.
 
+> **Note:**
+>
+> Zero-sized types are not supported: when `T` is a zero-sized type such as `Unit`, `Empty`, or `VArray<T, $0>`, `sizeOf<T>()` is 0, and computing the allocation length performs a division by zero, throwing an [ArithmeticException](core_package_exceptions.md#class-arithmeticexception).
+
 Exceptions:
 
 - [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - Thrown when the input parameter is negative.
+- [ArithmeticException](core_package_exceptions.md#class-arithmeticexception) - Thrown when `T` is a zero-sized type (e.g., `Unit`, `Empty`, `VArray<T, $0>`) and the allocation length computation divides by the type size 0.
 
 Example:
 
