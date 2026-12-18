@@ -799,6 +799,10 @@ Function: Clones the specified range of the array.
 >    - When hasEnd is false, the end value is not effective (regardless of the isClosed parameter), and the slice includes all elements up to the last element of the original array.
 > 2. The step of range may be positive or negative. When it is negative,
 >    elements are cloned from the high end of the range to the low end.
+> 3. When the absolute value of the step is close to `Int64.Max` or `Int64.Min` (e.g., `Int64.Min`, `Int64.Min + 1`, `Int64.Max`),
+>    the internal computation of the element count wraps around, which may result in fewer elements than expected
+>    (e.g., an empty array) or a [NegativeArraySizeException](core_package_exceptions.md#class-negativearraysizeexception).
+>    When using such extreme steps, it is recommended to validate the range and step first.
 
 Parameters:
 
@@ -811,6 +815,7 @@ Returns:
 Exceptions:
 
 - [IndexOutOfBoundsException](core_package_exceptions.md#class-indexoutofboundsexception) - Throws an exception when range exceeds the array bounds.
+- [NegativeArraySizeException](core_package_exceptions.md#class-negativearraysizeexception) - Throws an exception when the internal computation of the element count wraps around to a negative value, with the absolute value of the range step close to `Int64.Max` or `Int64.Min`.
 
 Example:
 
