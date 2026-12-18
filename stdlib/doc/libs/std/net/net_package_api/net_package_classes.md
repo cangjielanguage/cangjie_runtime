@@ -2207,6 +2207,10 @@ public static func readBigEndian(buffer: Array<Byte>): IPv4Address
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 buffer 太小，不足以读出 [IPv4Address](net_package_classes.md#class-ipv4address) 值时，抛出异常。
 
+> **说明：**
+>
+> [BigEndianOrder](../../binary/binary_package_api/binary_package_interfaces.md#interface-bigendianordert) 接口的大多数实现（如 `UInt16`、`UInt32` 等整数类型）在 `buffer` 大小不足时抛出 [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception)；与该惯例不同，[IPv4Address](net_package_classes.md#class-ipv4address) 的实现抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)，调用方请按此类型进行捕获。
+
 示例：
 
 <!-- verify -->
@@ -2729,6 +2733,10 @@ public func writeBigEndian(buffer: Array<Byte>): Int64
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 buffer 太小，不足以写入 [IPv4Address](net_package_classes.md#class-ipv4address) 值时，抛出异常。
+
+> **说明：**
+>
+> [BigEndianOrder](../../binary/binary_package_api/binary_package_interfaces.md#interface-bigendianordert) 接口的大多数实现（如 `UInt16`、`UInt32` 等整数类型）在 `buffer` 大小不足时抛出 [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception)；与该惯例不同，[IPv4Address](net_package_classes.md#class-ipv4address) 的实现抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)，调用方请按此类型进行捕获。
 
 示例：
 
