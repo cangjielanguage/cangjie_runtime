@@ -75,6 +75,13 @@ public prop homeDirectory: Path
 
 功能：获取 `home` 目录的路径。
 
+> **注意：**
+>
+> - Linux、macOS 从当前用户的账户信息（passwd）获取 home 目录，修改 `HOME` 环境变量不会影响返回值。
+> - Windows 从 `USERPROFILE` 环境变量获取。
+> - iOS 从 `HOME` 环境变量获取。
+> - 无法获取时返回空路径。
+
 类型：[Path](../../fs/fs_package_api/fs_package_structs.md#struct-path)
 
 示例：
@@ -249,6 +256,11 @@ public func exit(code: Int64): Nothing
 ```
 
 功能：进程退出函数，执行到此函数直接结束当前进程，并且通过入参 `code` 设置返回状态码。
+
+> **注意：**
+>
+> - `code` 会先被钳制到有符号 32 位整数范围（`-2147483648` 到 `2147483647`），再传给系统退出接口。在 POSIX 平台上，最终退出码为该钳制值的低 8 位：例如 `exit(256)` 的退出码为 0，`exit(2147483648)` 会先钳制为 `2147483647`，最终退出码为 255。建议传入 0 到 255。
+> - 在 Windows 平台上，有效范围由平台决定。
 
 参数：
 
@@ -490,6 +502,8 @@ public open prop arguments: Array<String>
 
 功能：获取进程参数。`Windows` 平台下无法在非特权 `API` 下获取到本属性。
 
+该信息为构造时快照，创建后不再变化；即使进程退出或被回收，已采集成功的参数仍可读取。
+
 > **注意：**
 >
 > 未来版本即将废弃。
@@ -498,7 +512,7 @@ public open prop arguments: Array<String>
 
 异常：
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - 当进程不存在或对应进程为僵尸进程，或在 `Windows` 平台不支持场景下获取进程参数时，抛出异常。
+- [ProcessException](process_package_exceptions.md#class-processexception) - 仅在创建实例、采集参数信息时无法获取参数，或在 `Windows` 平台不支持该属性时抛出异常。实例创建成功后，返回值不会随后续进程状态变化。
 
 示例：
 
@@ -538,7 +552,7 @@ public prop command: String
 
 异常：
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - 当该实例采集到的进程命令不可用时，抛出异常。例如，采集信息时对应进程为僵尸进程，或因其他原因无法获取进程命令。
+- [ProcessException](process_package_exceptions.md#class-processexception) - 仅在创建实例、采集命令信息时无法获取命令的情况下抛出异常。实例创建成功后，命令快照不会随后续进程状态变化。
 
 若进程不存在或在信息采集期间退出，创建实例的操作可能直接抛出异常，不返回实例。
 
@@ -575,6 +589,8 @@ public prop commandLine: Array<String>
 
 功能：获取当前进程命令行。对于 Windows 平台，只能获取当前进程的命令行，其他场景下无法在非特权 API 下获取到本属性。
 
+该信息为构造时快照，创建后不再变化；即使进程退出或被回收，已采集成功的命令行仍可读取。
+
 > **注意：**
 >
 > - 不支持平台：iOS。
@@ -584,7 +600,7 @@ public prop commandLine: Array<String>
 
 异常：
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - 当进程不存在、对应进程为僵尸进程或在其他不支持的场景下无法获取进程命令行时，抛出异常。
+- [ProcessException](process_package_exceptions.md#class-processexception) - 仅在创建实例、采集命令行信息时无法获取，或在其他不支持场景下抛出异常。实例创建成功后，命令行快照不会随后续进程状态变化。
 
 示例：
 
@@ -631,6 +647,7 @@ public prop environment: Map<String, String>
 >
 > - 不支持平台：iOS。
 > - 未来版本即将废弃，使用 [getVariables()](../../env/env_package_api/env_package_funcs.md#func-getvariables) 替代。
+> - `environment` 在每次访问时实时查询进程环境变量。子进程退出成为僵尸后，再次访问会抛出异常。
 
 类型：[Map](../../collection/collection_package_api/collection_package_interface.md#interface-mapk-v)\<[String](../../core/core_package_api/core_package_structs.md#struct-string), [String](../../core/core_package_api/core_package_structs.md#struct-string)>
 
@@ -676,7 +693,7 @@ public prop name: String
 
 异常：
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - 当该实例采集到的进程名不可用时，抛出异常。例如，采集信息时对应进程为僵尸进程，或因其他原因无法获取进程名。
+- [ProcessException](process_package_exceptions.md#class-processexception) - 仅在创建实例、采集名称信息时无法获取名称的情况下抛出异常。实例创建成功后，名称快照不会随后续进程状态变化。
 
 若进程不存在或在信息采集期间退出，创建实例的操作可能直接抛出异常，不返回实例。
 
@@ -857,13 +874,14 @@ public prop workingDirectory: Path
 
 > **注意：**
 >
-> 未来版本即将废弃，使用 [getHomeDirectory()](../../env/env_package_api/env_package_funcs.md#func-gethomedirectory) 替代。
+> - 未来版本即将废弃，使用 [getHomeDirectory()](../../env/env_package_api/env_package_funcs.md#func-gethomedirectory) 替代。
+> - `workingDirectory` 在创建实例时采集；若子进程在采集期间退出，可能因读取竞态失败，导致后续访问该属性时抛出异常。采集成功后，该值不会随后续进程状态变化。
 
 类型：[Path](../../fs/fs_package_api/fs_package_structs.md#struct-path)
 
 异常：
 
-- [ProcessException](process_package_exceptions.md#class-processexception) - 当进程不存在或对应进程为僵尸进程，或在 `Windows` 平台的不支持的场景下无法获取进程工作路径时，抛出异常。
+- [ProcessException](process_package_exceptions.md#class-processexception) - 当创建实例时未能采集到工作路径，或在 `Windows` 平台不支持该属性时，抛出异常。采集成功后，返回值不会随后续进程状态变化。
 
 示例：
 
@@ -1198,6 +1216,12 @@ public func terminate(force!: Bool = false): Unit
 
 功能：终止进程。
 
+> **注意：**
+>
+> - 对 `Process.current` 执行 `terminate` 时，会在发送信号前执行已注册的 atExit 回调，但不会回写 stdio 缓冲。
+> - 通过 `findProcess(Process.current.pid)` 获取的进程实例执行 `terminate` 时，不会执行 atExit 回调。
+> - 调用 `exit()` 时，会执行 atExit 回调并回写 stdio 缓冲。
+
 参数：
 
 - force!: [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 命名可选参数，指定是否强制关闭进程，默认为 `false`，若设置为 `false`，对应进程可以在释放资源后结束；若设置为 `true`，对应进程将被直接杀死。`Windows` 平台实现为强制关闭进程。
@@ -1252,13 +1276,14 @@ public class SubProcess <: Process {}
 
 > **注意：**
 >
-> 不支持平台：iOS。
+> - 支持平台：Linux、Windows、macOS；不支持 iOS。
+> - 并发限制：同一个 `SubProcess` 实例的 `wait` 和 `waitOutput` 不支持并发调用。多个线程需要等待同一个子进程时，应由调用方自行串行化。
 
 提供功能具体如下：
 
 - 提供获取子进程标准流（`stdIn`、`stdOut`、`stdErr`）机制。
 - 提供等待子进程执行返回退出状态码机制，允许设置等待超时时长。
-- 提供等待子进程执行返回输出结果(包含运行正常、异常结果)机制，允许设置等待超时时长。
+- 提供等待子进程执行返回输出结果(包含运行正常、异常结果)机制。
 
 父类型：
 
@@ -1522,7 +1547,9 @@ public func waitOutput(): (Int64, Array<Byte>, Array<Byte>)
 
 > **注意：**
 >
-> 不支持平台：iOS。
+> - 不支持平台：iOS。
+> - 本函数不支持设置超时时间，会等待至子进程结束。
+> - 需要超时保护时，可使用 `stdOutPipe`、`stdErrPipe` 配合 `wait(timeout:)` 自行处理。
 
 返回值：
 

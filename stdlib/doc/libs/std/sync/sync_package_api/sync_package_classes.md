@@ -10495,6 +10495,7 @@ public func release(amount!: Int64 = 1): Unit
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 参数 `amount` 为负数，或大于初始值。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当内部计数与 `amount` 之和超出 [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) 可表示范围时（如内部计数已达 [Int64](../../core/core_package_api/core_package_intrinsics.md#int64).Max 再调用本函数），累加计算将抛出该异常，此时计数不会被钳制为初始值。
 
 示例：
 
@@ -10885,7 +10886,7 @@ public static func once(delay: Duration, task: () -> Unit): Timer
 
 参数：
 
-- delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 从现在开始到 Task 被执行的时间间隔。取值范围 [[Duration.Min](../../core/core_package_api/core_package_structs.md#static-const-min), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]，小于或等于 [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero) 时 Task 将立即被执行。
+- delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 从现在开始到 Task 被执行的时间间隔。取值范围 [[Duration.Min](../../core/core_package_api/core_package_structs.md#static-const-min), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]，小于或等于 [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero) 时 Task 将立即被执行。传入极小值（如 [Duration.Min](../../core/core_package_api/core_package_structs.md#static-const-min)）时，`Burst`/`Skip` 策略下内部时间计算可能溢出，导致任务仅触发一次后定时器停止；不建议传入负值，负值行为未定义。
 - task: () -> Unit - 待定时执行的任务。
 
 返回值：
@@ -10927,7 +10928,7 @@ public static func repeat(delay: Duration, interval: Duration, task: () -> Unit,
 
 参数：
 
-- delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 从现在开始到 Task 被执行的时间间隔。取值范围 [[Duration.Min](../../core/core_package_api/core_package_structs.md#static-const-min), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]，小于或等于 [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero) 时 Task 将立即被执行。
+- delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 从现在开始到 Task 被执行的时间间隔。取值范围 [[Duration.Min](../../core/core_package_api/core_package_structs.md#static-const-min), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]，小于或等于 [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero) 时 Task 将立即被执行。传入极小值（如 [Duration.Min](../../core/core_package_api/core_package_structs.md#static-const-min)）时，`Burst`/`Skip` 策略下内部时间计算可能溢出，导致任务仅触发一次后定时器停止；不建议传入负值，负值行为未定义。
 - interval: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 两次 Task 之间的时间间隔。取值范围 ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]。传入接近 [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max) 的间隔时，内部时间计算可能溢出并抛出 [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception)，导致定时调度线程异常终止、后续任务不再执行；建议传入合理的有限间隔。
 - task: () -> Unit - 待定时执行的任务。
 - style!: [CatchupStyle](./sync_package_enums.md#enum-catchupstyle) - 追平策略，默认 Burst。当 Task 执行时间过长时，后续任务执行时间点可能发生延迟，不同的追平策略适用于不同的场景，详见 [CatchupStyle](sync_package_enums.md#enum-catchupstyle) 说明。
@@ -10980,7 +10981,7 @@ public static func repeatDuring(period: Duration, delay: Duration, interval: Dur
 参数：
 
 - period: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 重复周期的最大持续时间，从 delay 之后开始计时。取值范围 ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]。
-- delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 从现在开始到 Task 被执行的时间间隔。取值范围 [Duration.Min, [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]，小于或等于 [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero)时 Task 将立即被执行。
+- delay: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 从现在开始到 Task 被执行的时间间隔。取值范围 [Duration.Min, [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]，小于或等于 [Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero)时 Task 将立即被执行。建议传入非负值；传入负值时重复周期窗口会整体前移，可能导致任务仅立即执行一次后即结束，行为未定义。
 - interval: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 两次 Task 之间的时间间隔。取值范围 ([Duration.Zero](../../core/core_package_api/core_package_structs.md#static-const-zero), [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max)]。传入接近 [Duration.Max](../../core/core_package_api/core_package_structs.md#static-const-max) 的间隔时，内部时间计算可能溢出并抛出 [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception)，导致定时调度线程异常终止、后续任务不再执行；建议传入合理的有限间隔。
 - task: () -> Unit - 待定时执行的任务。
 - style!: [CatchupStyle](./sync_package_enums.md#enum-catchupstyle) - 追平策略，默认 Burst。当 Task 执行时间过长时，后续任务执行时间点可能发生延迟，不同的追平策略适用于不同的场景，详见 [CatchupStyle](sync_package_enums.md#enum-catchupstyle) 说明。

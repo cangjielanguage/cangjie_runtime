@@ -7,6 +7,7 @@
 
 #include <cerrno>
 #include <cstdint>
+#include <sched.h>
 #include "schdfd_impl.h"
 #include "schedule_impl.h"
 #include "processor.h"
@@ -397,9 +398,17 @@ int SchdfdDeregister(SignedSocket fd)
         LOG_ERROR(ERRNO_SCHDFD_FD_CLOSING, "fd %u not registered or double closed", fd);
         return ERRNO_SCHDFD_FD_CLOSING;
     }
-    while (atomic_load(&schdFd->netpollState) != NETPOLL_ADDED &&
-           !atomic_compare_exchange_strong(&schdFd->netpollState, &expectState, NETPOLL_CLOSING)) {
-        expectState = NETPOLL_TO_ADD;
+    NetpollState state = atomic_load(&schdFd->netpollState);
+    while (state != NETPOLL_ADDED && state != NETPOLL_CLOSING) {
+        if (state == NETPOLL_ADDING) {
+            sched_yield();
+        } else if (state == NETPOLL_TO_ADD) {
+            expectState = NETPOLL_TO_ADD;
+            if (atomic_compare_exchange_strong(&schdFd->netpollState, &expectState, NETPOLL_CLOSING)) {
+                break;
+            }
+        }
+        state = atomic_load(&schdFd->netpollState);
     }
     SchdfdWakeall(schdFd);
     SchdfdDecref(fd, true);
@@ -430,9 +439,17 @@ void WakeallFd(SignedSocket fd)
         LOG_ERROR(ERRNO_SCHDFD_FD_CLOSING, "fd %u not registered or double closed", fd);
         return;
     }
-    while (atomic_load(&schdFd->netpollState) != NETPOLL_ADDED &&
-           !atomic_compare_exchange_strong(&schdFd->netpollState, &expectState, NETPOLL_CLOSING)) {
-        expectState = NETPOLL_TO_ADD;
+    NetpollState state = atomic_load(&schdFd->netpollState);
+    while (state != NETPOLL_ADDED && state != NETPOLL_CLOSING) {
+        if (state == NETPOLL_ADDING) {
+            sched_yield();
+        } else if (state == NETPOLL_TO_ADD) {
+            expectState = NETPOLL_TO_ADD;
+            if (atomic_compare_exchange_strong(&schdFd->netpollState, &expectState, NETPOLL_CLOSING)) {
+                break;
+            }
+        }
+        state = atomic_load(&schdFd->netpollState);
     }
     SchdfdWakeall(schdFd);
     SchdfdDecref(fd, false);

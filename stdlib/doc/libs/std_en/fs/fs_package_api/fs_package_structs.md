@@ -117,11 +117,17 @@ public prop creationTime: DateTime
 
 Function: Obtains the creation time.
 
+> **Note:**
+>
+> - Timestamps have second-level precision; the sub-second part is always 0 (the nanosecond field of DateTime is always 0). Windows 100ns ticks and Linux nanoseconds are truncated during conversion. Use native system interfaces if sub-second precision is required.
+> - [creationTime](#prop-creationtime), [lastAccessTime](#prop-lastaccesstime), and [lastModificationTime](#prop-lastmodificationtime) share the same conversion channel and are all subject to this limitation; files written within the same second cannot be ordered by these timestamps. All three timestamps are constructed from UTC seconds (`DateTime.ofEpoch(second: time, nanosecond: 0)`) and represent a UTC instant (`toString` ends with `Z`), without any local timezone offset; convert by timezone yourself if local wall-clock time is needed.
+
 Type: [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation; on Unix systems, negative values from the underlying layer (including legitimate pre-1970 timestamps and interface failures) are all treated as interface errors and throw this exception.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the timestamp exceeds the year range representable by [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) (about 999999999 years).
 
 ### prop lastAccessTime
 
@@ -131,11 +137,17 @@ public prop lastAccessTime: DateTime
 
 Function: Obtains the last access time.
 
+> **Note:**
+>
+> - Timestamps have second-level precision; the sub-second part is always 0 (the nanosecond field of DateTime is always 0). Windows 100ns ticks and Linux nanoseconds are truncated during conversion. Use native system interfaces if sub-second precision is required.
+> - [creationTime](#prop-creationtime), [lastAccessTime](#prop-lastaccesstime), and [lastModificationTime](#prop-lastmodificationtime) share the same conversion channel and are all subject to this limitation; files written within the same second cannot be ordered by these timestamps. All three timestamps are constructed from UTC seconds (`DateTime.ofEpoch(second: time, nanosecond: 0)`) and represent a UTC instant (`toString` ends with `Z`), without any local timezone offset; convert by timezone yourself if local wall-clock time is needed.
+
 Type: [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation; on Unix systems, negative values from the underlying layer (including legitimate pre-1970 timestamps and interface failures) are all treated as interface errors and throw this exception.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the timestamp exceeds the year range representable by [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) (about 999999999 years).
 
 ### prop lastModificationTime
 
@@ -145,11 +157,17 @@ public prop lastModificationTime: DateTime
 
 Function: Obtains the last modification time.
 
+> **Note:**
+>
+> - Timestamps have second-level precision; the sub-second part is always 0 (the nanosecond field of DateTime is always 0). Windows 100ns ticks and Linux nanoseconds are truncated during conversion. Use native system interfaces if sub-second precision is required.
+> - [creationTime](#prop-creationtime), [lastAccessTime](#prop-lastaccesstime), and [lastModificationTime](#prop-lastmodificationtime) share the same conversion channel and are all subject to this limitation; files written within the same second cannot be ordered by these timestamps. All three timestamps are constructed from UTC seconds (`DateTime.ofEpoch(second: time, nanosecond: 0)`) and represent a UTC instant (`toString` ends with `Z`), without any local timezone offset; convert by timezone yourself if local wall-clock time is needed.
+
 Type: [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime)
 
 Exceptions:
 
-- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if an error occurs in the underlying interface during the operation; on Unix systems, negative values from the underlying layer (including legitimate pre-1970 timestamps and interface failures) are all treated as interface errors and throw this exception.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the timestamp exceeds the year range representable by [DateTime](../../time/time_package_api/time_package_structs.md#struct-datetime) (about 999999999 years).
 
 ### prop name
 
@@ -219,9 +237,13 @@ File name: test_local_info_name.txt
 public prop parentDirectory: Option<FileInfo>
 ```
 
-Function: Obtains the parent directory metadata, returned as [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>. Returns [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>.Some(v) if a parent exists; otherwise, returns [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>.None.
+Function: Obtains the parent directory metadata, returned as [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>. Returns [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>.Some(v) if a parent exists; returns [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>.None when the path has no parent (such as a root path).
 
 Type: [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<[FileInfo](fs_package_structs.md#struct-fileinfo)>
+
+Exceptions:
+
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the parent directory does not exist or cannot be accessed (for example, the parent directory is deleted or renamed after constructing the [FileInfo](fs_package_structs.md#struct-fileinfo)).
 
 ### prop path
 
@@ -591,6 +613,10 @@ Returns:
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true indicates hidden; false indicates not hidden.
 
+Exceptions:
+
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the path does not exist (for example, if it is deleted after the [FileInfo](fs_package_structs.md#struct-fileinfo) is constructed), cannot be accessed due to insufficient permissions, cannot be canonicalized (for example, due to a symbolic link loop or an overly long path), or canonicalizes to an empty file name (for example, a root directory).
+
 ### func isReadOnly()
 
 ```cangjie
@@ -748,7 +774,18 @@ public struct Path <: Equatable<Path> & Hashable & ToString {
 
 Function: Provides path-related functions.
 
-Path is used to represent local paths (DOS device paths and UNC paths are supported on Windows, with length limits following the system). The maximum supported string length is 4096 bytes (including the terminator `\0`).
+Path is used to represent local paths (DOS device paths and UNC paths are supported on Windows). The usable path length is determined by the platform and file system:
+
+- On Linux and other UNIX platforms that use a 4096-byte `PATH_MAX`, the limit is typically 4096 bytes (including the terminator `\0`); on macOS, the limit is 1024 bytes (including the terminator `\0`).
+- On Windows with the default configuration and without the `\\?\` prefix, the Win32 `MAX_PATH` limit applies: the total file path length (including the drive letter, separators, and trailing NUL) must not exceed 260 characters, so the path text can contain at most 259 UTF-16 code units; the effective limit for directory creation is 248 characters.
+- On Windows, an extended-length path prefixed with `\\?\` (or `\\?\UNC\` for UNC paths) is not subject to the Win32 `MAX_PATH` limit, and the actual limit is determined by the system (typically about 32767 characters). However, some std.fs interfaces (such as `Directory.walk`, `Directory.isEmpty`, `FileInfo.size` for directories, and `remove(recursive: true)`) still use fixed 260-wide-character buffers in the native layer and may still fail for extended paths that approach or exceed 255 characters. The prefix also disables normalization of `.` and `..`, so use it only with trusted input or validate each component before concatenation (at most 255 characters and no illegal characters) to avoid its use as a path-traversal bypass.
+
+> **Note:**
+>
+> - Constructing a `Path` does not validate the path length.
+> - When a path exceeds the platform limit, the behavior differs across interfaces: `exists` does not throw but treats the path as nonexistent and returns `false`; `Directory.isEmpty`, the `FileInfo(path)` constructor, `canonicalize`, and file opening may throw [FSException](fs_package_exceptions.md#class-fsexception), and the message may contain the full overlong path.
+> - On Windows, an overlong path may report `ERROR_PATH_NOT_FOUND` ("The system cannot find the path specified"), which cannot be distinguished from a missing parent directory, so do not conclude that the parent directory is missing based only on "path not found".
+> - Different APIs may report different errors and error codes, so callers should not rely on a single error code; check the length before concatenating long paths, or handle failures according to the exception documentation of the specific API.
 
 > **Note:**
 >
@@ -1024,6 +1061,11 @@ public init(rawPath: String)
 
 Function: Creates a [Path](fs_package_structs.md#struct-path) instance without validating path string legality. Supports both absolute and relative paths.
 
+> **Note:**
+>
+> - The constructor does not validate empty strings: `Path("")` is a valid instance, and `isEmpty()` returns true.
+> - On an empty Path, `isEmpty`/`toString`/`normalize`/`==`/`hashCode` return normally (`normalize()` returns `.`); `parent`/`fileName`/`extensionName`/`fileNameWithoutExtension`/`isAbsolute`/`isRelative`/`join` throw [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) with the message `Invalid argument 'path': cannot be empty.`.
+
 Parameters:
 
 - rawPath: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The path string.
@@ -1041,6 +1083,7 @@ Function: Creates a [Path](fs_package_structs.md#struct-path) instance; the path
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - The constructor does not validate empty strings: `Path("")` is a valid instance; on an empty Path, some accessors (such as `parent` and `fileName`) throw `IllegalArgumentException`. See the note in `init(String)` for details.
 
 Parameters:
 
@@ -1151,6 +1194,11 @@ public func isEmpty(): Bool
 
 Function: Determines whether the current instance is an empty path.
 
+> **Note:**
+>
+> - `Path("")` is a valid instance, and this method returns true for it; `toString`/`normalize`/`==`/`hashCode` also return normally on an empty Path (`normalize()` returns `.`).
+> - On an empty Path, `parent`/`fileName`/`extensionName`/`fileNameWithoutExtension`/`isAbsolute`/`isRelative`/`join` throw [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) with the message `Invalid argument 'path': cannot be empty.`.
+
 Returns:
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Returns true if the current instance is an empty path; otherwise, false.
@@ -1168,6 +1216,7 @@ Function: Determines whether the current instance is an empty path.
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - `Path("")` is a valid instance, and this method returns true for it; on an empty Path, accessors such as `parent` and `fileName` throw `IllegalArgumentException`. Check `isEmpty()` before traversing upward.
 
 Parameters:
 
@@ -1240,7 +1289,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the parameter `path` is absolute.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the current path is empty or either path is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the current path is empty or either path is invalid; on Windows, it is also thrown when the current path or the joined result contains an NT object path special prefix such as "\\??\\".
 
 ### func join(String)
 
@@ -1264,7 +1313,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the parameter `path` is absolute.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the current path is empty or either path is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the current path is empty or either path is invalid; on Windows, it is also thrown when the current path or the joined result contains an NT object path special prefix such as "\\??\\".
 
 <!--Del_sink-->
 ### func join(String)
@@ -1296,7 +1345,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the parameter path is an absolute path.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the current path is empty or the current path or the input path is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the current path is empty or the current path or the input path is invalid; on Windows, also thrown if the current path or the joined result contains an NT object path special prefix such as "\\??\\".
 
 Example:
 
@@ -1352,7 +1401,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the parameter path is an absolute path.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the current path is empty or the current path or the input path is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the current path is empty or the current path or the input path is invalid; on Windows, also thrown if the current path or the joined result contains an NT object path special prefix such as "\\??\\".
 
 Example:
 
@@ -1396,7 +1445,11 @@ Normalization rules:
 6. Preserve leading "../" in relative paths (and "..\\" on Windows);
 7. If the result is empty, return Path(".").
 
-Windows-specific: Volume names only undergo separator conversion (/ to \\).
+Windows-specific: Volume names only undergo separator conversion (/ to \\). In addition, if the input path contains no root (a relative path) and the normalized result starts with a volume letter (e.g., "ab:cd/../C:/x" normalizes to "C:\\x"), a ".\\" prefix is prepended (".\\C:\\x") to keep the path relative, preventing a relative path from being misinterpreted as absolute.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the path contains a null character, or (on Windows) the path contains an NT object path special prefix such as "\\??\\".
 
 > **Note:**
 >

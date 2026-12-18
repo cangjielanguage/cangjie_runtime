@@ -1407,6 +1407,8 @@ public interface RandomSource {
 
 Function: Provides the capability to generate random primitive type data required by [Arbitrary](#interface-arbitraryt).
 
+For the `suggest*(l, r)` series with range parameters, `l <= r` is required; when `l > r` (for example, `l == r + 1`), the internal range computation throws an [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) (division by zero).
+
 ### func nextBool()
 
 ```cangjie

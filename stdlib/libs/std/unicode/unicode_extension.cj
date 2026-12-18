@@ -3492,21 +3492,26 @@ extend String <: UnicodeStringExtension {
             TITLE_CASE_LETTER, rune)
     }
 
-    private func isNeedChange(srcData: Array<UInt8>, pos: Int64, num: Int64): Bool {
-        var hasCasedBefore = false
-        var i = pos - 1
+    private func moveToPrevCharLead(srcData: Array<UInt8>, start: Int64): Int64 {
+        var i = start
         while (i >= 0 && srcData[i] >= UInt8(0x80) && srcData[i] < UInt8(0xC0)) {
             i -= 1
         }
+        return i
+    }
+
+    private func isNeedChange(srcData: Array<UInt8>, pos: Int64, num: Int64): Bool {
+        var hasCasedBefore = false
+        var i = moveToPrevCharLead(srcData, pos - 1)
         while (i >= 0) {
-            let (prevChar, prevNum) = Rune.fromUtf8(srcData, i)
+            let prevChar = Rune.fromUtf8(srcData, i)[0]
             if (!isCaseIgnorable(prevChar)) {
                 if (isCased(prevChar)) {
                     hasCasedBefore = true
                 }
                 break
             }
-            i -= prevNum
+            i = moveToPrevCharLead(srcData, i - 1)
         }
 
         i = pos + num

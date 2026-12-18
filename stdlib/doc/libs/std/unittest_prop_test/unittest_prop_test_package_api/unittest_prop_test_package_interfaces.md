@@ -1536,6 +1536,8 @@ public interface RandomSource {
 
 功能：提供 [Arbitrary](#interface-arbitraryt) 所需的随机生成基础类型数据的能力。
 
+对于带区间参数的 `suggest*(l, r)` 系列函数，要求 `l <= r`；当 `l > r` 时（如 `l == r + 1`），内部区间计算将抛出 [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception)（除零）。
+
 ### func nextBool()
 
 ```cangjie

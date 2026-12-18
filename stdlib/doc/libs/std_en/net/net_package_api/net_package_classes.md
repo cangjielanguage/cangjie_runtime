@@ -1062,6 +1062,10 @@ Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the buffer is too small to read an [IPv4Address](net_package_classes.md#class-ipv4address) value.
 
+> **Note:**
+>
+> Most implementations of the [BigEndianOrder](../../binary/binary_package_api/binary_package_interfaces.md#interface-bigendianordert) interface (e.g., integer types such as `UInt16` and `UInt32`) throw an [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) when the buffer is too small. Unlike that convention, the [IPv4Address](net_package_classes.md#class-ipv4address) implementation throws an [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception); catch this exception type accordingly.
+
 Returns:
 
 - [IPv4Address](net_package_classes.md#class-ipv4address) - [IPv4Address](net_package_classes.md#class-ipv4address) object.
@@ -1395,6 +1399,10 @@ public func toIPv4(): ?IPv4Address
 
 Function: Converts this [IPv6Address](net_package_classes.md#class-ipv6address) address to an IPv4-compatible [IPv4Address](net_package_classes.md#class-ipv4address) address. For example, `::a.b.c.d` and `::ffff:a.b.c.d` are converted to `a.b.c.d`; `::1` is converted to `0.0.0.1`. All addresses that do not start with all zeros or `::ffff` return `None`.
 
+> **Note:**
+>
+> This method accepts both the IPv4-compatible form (`::a.b.c.d`) and the IPv4-mapped form (`::ffff:a.b.c.d`). The IPv4-compatible form has been deprecated by RFC 4291; avoid constructing or relying on addresses of that form. To strictly match IPv4-mapped addresses (`::ffff:a.b.c.d`), use [toIPv4Mapped](net_package_classes.md#func-toipv4mapped).
+
 Returns:
 
 - ?[IPv4Address](net_package_classes.md#class-ipv4address) - ?[IPv4Address](net_package_classes.md#class-ipv4address) value.
@@ -1502,6 +1510,10 @@ public mut prop readTimeout: ?Duration
 
 Function: Gets or sets the read timeout duration for the current [RawSocket](net_package_classes.md#class-rawsocket) instance.
 
+> **Note:**
+>
+> The timeout duration is the overall time budget of a single read operation: when data is not ready, the read operation waits in multiple attempts, and the total duration does not exceed the timeout duration. After [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown on timeout, close the current connection and reconnect instead of continuing to read on the same connection. `None` means waiting indefinitely.
+
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
 Exceptions:
@@ -1548,6 +1560,12 @@ public mut prop writeTimeout: ?Duration
 ```
 
 Function: Gets or sets the write timeout duration for the current [RawSocket](net_package_classes.md#class-rawsocket) instance.
+
+> **Note:**
+>
+> The timeout duration is the overall time budget of a single write operation: when the write operation waits for the peer to become ready multiple times, each wait only uses the remaining time, and the total waiting duration does not exceed the timeout duration. If every attempt makes non-blocking progress without waiting, the operation is not bounded by this timeout duration, and its actual total duration depends on the data size and the peer's receive rate; on Windows, `send` uses a buffered write path, and even if every write makes progress without waiting, the operation is aborted and a timeout exception is thrown once the total duration reaches this timeout duration. When [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown on timeout, partial data may have been sent; close the current connection and reconnect instead of continuing to write on the same connection. Setting the timeout to `Duration.Zero` means a zero timeout: no waiting is performed, each iteration performs one non-blocking send attempt, the next attempt continues as long as progress is made, and [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown when no progress can be made; in this case, the total send duration is not bounded by the timeout duration. `None` means waiting indefinitely.
+>
+> On Windows, sendTo does not honor this timeout for now.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -1909,6 +1927,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is closed.
 
 ### prop reuseAddress
@@ -1954,6 +1973,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is closed.
 
 ### init(SocketAddress)
@@ -2321,6 +2341,10 @@ Function: Sets and reads the read operation timeout duration.
 
 If the set duration is too small, it will be set to the minimum clock cycle value; if too large, it will be set to the maximum timeout duration (2<sup>63</sup>-1 nanoseconds). The default value is `None`.
 
+> **Note:**
+>
+> The timeout duration is the overall time budget of a single read operation: when data is not ready, the read operation waits in multiple attempts, and the total duration does not exceed the timeout duration. After [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown on timeout, close the current connection and reconnect instead of continuing to read on the same connection. `None` means waiting indefinitely.
+
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
 Exceptions:
@@ -2340,6 +2364,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is already closed.
 
 ### prop remoteAddress
@@ -2369,6 +2394,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is already closed.
 
 ### prop writeTimeout
@@ -2380,6 +2406,10 @@ public override mut prop writeTimeout: ?Duration
 Function: Sets and reads the write operation timeout duration.
 
 If the set duration is too small, it will be set to the minimum clock cycle value; if too large, it will be set to the maximum timeout duration (2<sup>63</sup>-1 nanoseconds). The default value is `None`.
+
+> **Note:**
+>
+> The timeout duration is the overall time budget of a single write operation: when the write operation waits for the peer to become ready multiple times, each wait only uses the remaining time, and the total waiting duration does not exceed the timeout duration. If every attempt makes non-blocking progress without waiting, the operation is not bounded by this timeout duration, and its actual total duration depends on the data size and the peer's receive rate; on Windows, the write path uses a buffered write implementation, and even if every write makes progress without waiting, the operation is aborted and a timeout exception is thrown once the total duration reaches this timeout duration. When [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown on timeout, partial data may have been sent; close the current connection and reconnect instead of continuing to write on the same connection. Setting the timeout to `Duration.Zero` means a zero timeout: no waiting is performed, each iteration performs one non-blocking send attempt, the next attempt continues as long as progress is made, and [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown when no progress can be made; in this case, the total send duration is not bounded by the timeout duration. `None` means waiting indefinitely.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -2731,6 +2761,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is closed.
 
 ### prop receiveTimeout
@@ -2742,6 +2773,12 @@ public override mut prop receiveTimeout: ?Duration
 Function: Sets and reads the timeout for `receive/receiveFrom` operations.
 
 If the set timeout is too small, it will be adjusted to the minimum clock cycle value; if too large, it will be set to the maximum timeout (2<sup>63</sup>-1 nanoseconds). The default value is `None`.
+
+> **Note:**
+>
+> The timeout duration is the upper limit of each underlying wait within a single read operation: when data is not ready, the underlying wait reuses this relative timeout value, and the total duration of the read operation may exceed this timeout duration. When [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown on timeout, no data has been read. `None` means waiting indefinitely.
+>
+> Due to the current underlying implementation, the actual total duration of the read path may exceed the timeout duration.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -2805,6 +2842,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is closed.
 
 ### prop sendTimeout
@@ -2816,6 +2854,12 @@ public override mut prop sendTimeout: ?Duration
 Function: Sets and reads the timeout for `send/sendTo` operations.
 
 If the set timeout is too small, it will be adjusted to the minimum clock cycle value; if too large, it will be set to the maximum timeout (2<sup>63</sup>-1 nanoseconds). The default value is `None`.
+
+> **Note:**
+>
+> The timeout duration is the total duration budget for a single write operation: when the peer is not ready, the write operation repeatedly attempts the underlying send within the remaining budget, and aborts with a timeout exception when the budget is exhausted. On macOS, the write path uses a buffered write implementation: even if every write makes progress without waiting, the operation is aborted and a timeout exception is thrown once the total duration reaches this timeout duration. When [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown on timeout, no data has been sent. Setting the timeout to `Duration.Zero` means a zero timeout: no waiting is performed, each iteration performs one non-blocking send attempt, the next attempt continues as long as progress is made, and [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown when no progress can be made; in this case, the total send duration is not bounded by the timeout duration. `None` means waiting indefinitely.
+>
+> Due to the current underlying implementation, this timeout takes effect separately depending on the actual send path: on all platforms, `sendTo` directly calls the underlying send interface, which does not use a timeout parameter, so this timeout does not take effect at all; on Linux/Windows, `send` internally delegates the sending to `sendTo`, so it likewise does not take effect, and the call may wait for a long time without throwing a timeout exception when the peer is not ready; on macOS, `send` goes through the write path, and due to the residual waiting loop in the underlying implementation, the actual total duration of a single `send` call may still exceed this timeout.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -3182,6 +3226,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is already closed.
 
 ### prop receiveTimeout
@@ -3193,6 +3238,10 @@ public override mut prop receiveTimeout: ?Duration
 Function: Sets and reads the timeout for `receive/receiveFrom` operations.
 
 If the set time is too small, it will be set to the minimum clock cycle value; if too large, it will be set to the maximum timeout (2<sup>63</sup>-1 nanoseconds). The default value is `None`.
+
+The timeout duration is the upper limit of each underlying wait within a single read operation: when data is not ready, the underlying wait reuses this relative timeout value, and the total duration of the read operation may exceed this timeout duration. When [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown on timeout, no data has been read. `None` means waiting indefinitely.
+
+Due to the current underlying implementation, the actual total duration of the read path may exceed the timeout duration.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -3227,6 +3276,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `Socket` is already closed.
 
 ### prop sendTimeout
@@ -3238,6 +3288,12 @@ public override mut prop sendTimeout: ?Duration
 Function: Sets and reads the timeout for `send/sendTo` operations.
 
 If the set time is too small, it will be set to the minimum clock cycle value; if too large, it will be set to the maximum timeout (2<sup>63</sup>-1 nanoseconds). The default value is `None`.
+
+> **Note:**
+>
+> The timeout duration is the total duration budget for a single write operation: when the peer is not ready, the write operation repeatedly attempts the underlying send within the remaining budget, and aborts with a timeout exception when the budget is exhausted. On macOS, the write path uses a buffered write implementation: even if every write makes progress without waiting, the operation is aborted and a timeout exception is thrown once the total duration reaches this timeout duration. When [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown on timeout, no data has been sent. Setting the timeout to `Duration.Zero` means a zero timeout: no waiting is performed, each iteration performs one non-blocking send attempt, the next attempt continues as long as progress is made, and [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown when no progress can be made; in this case, the total send duration is not bounded by the timeout duration. `None` means waiting indefinitely.
+>
+> Due to the current underlying implementation, this timeout takes effect separately depending on the actual send path: on all platforms, `sendTo` directly calls the underlying send interface, which does not use a timeout parameter, so this timeout does not take effect at all; on platforms other than macOS, `send` internally delegates the sending to `sendTo`, so it likewise does not take effect, and the call may wait for a long time without throwing a timeout exception when the peer is not ready; on macOS, `send` goes through the write path, and due to the residual waiting loop in the underlying implementation, the actual total duration of a single `send` call may still exceed this timeout.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -3632,6 +3688,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Throws an exception when the `Socket` is closed.
 
 ### prop sendBufferSize
@@ -3647,6 +3704,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Throws an exception when the `Socket` is closed.
 
 ### init(SocketAddress)
@@ -3943,6 +4001,12 @@ Function: Sets and reads the read operation timeout duration.
 
 If the set time is too small, it will be set to the minimum clock cycle value; if too large, it will be set to the maximum timeout duration (2<sup>63</sup>-1 nanoseconds). Default value is `None`.
 
+> **Note:**
+>
+> The timeout duration is the upper limit of each underlying wait within a single read operation: when data is not ready, the underlying wait reuses this relative timeout value, and the total duration of the read operation may exceed this timeout duration. After [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown on timeout, close the current connection and reconnect instead of continuing to read on the same connection. `None` means waiting indefinitely.
+>
+> Due to the current underlying implementation, the actual total duration of the read path may exceed the timeout duration.
+
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
 Exceptions:
@@ -3962,6 +4026,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Throws an exception when the `Socket` is closed.
 
 ### prop remoteAddress
@@ -3991,6 +4056,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception when `size` is less than or equal to 0.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when `size` is greater than `Int32.Max` (2147483647).
 - [SocketException](net_package_exceptions.md#class-socketexception) - Throws an exception when the `Socket` is closed.
 
 ### prop writeTimeout
@@ -4002,6 +4068,12 @@ public override mut prop writeTimeout: ?Duration
 Function: Sets and reads the write operation timeout duration.
 
 If the set time is too small, it will be set to the minimum clock cycle value; if too large, it will be set to the maximum timeout duration (2<sup>63</sup>-1 nanoseconds). Default value is `None`.
+
+> **Note:**
+>
+> The timeout duration is the total duration budget for a single write operation: when the peer is not ready, the write operation repeatedly attempts the underlying send within the remaining budget, and aborts with a timeout exception when the budget is exhausted. The write path uses a buffered write implementation: even if every write makes progress without waiting, the operation is aborted and a timeout exception is thrown once the total duration reaches this timeout duration. When [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown on timeout, partial data may have been sent; close the current connection and reconnect instead of continuing to write on the same connection. Setting the timeout to `Duration.Zero` means a zero timeout: no waiting is performed, each iteration performs one non-blocking send attempt, the next attempt continues as long as progress is made, and [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) is thrown when no progress can be made; in this case, the total send duration is not bounded by the timeout duration. `None` means waiting indefinitely.
+>
+> Due to the current underlying implementation, the actual total duration of the write path may exceed the timeout duration.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
@@ -4048,7 +4120,7 @@ public class UnixSocketAddress <: SocketAddress & Equatable<UnixSocketAddress> {
 
 Function: This class implements Unix Domain Socket addresses. A UnixSocketAddress encapsulates the filesystem path to which a Unix Domain Socket is bound or connected, with the path length not exceeding 108 bytes.
 
-If the path is an empty string, it represents an `unnamed` address. If the path starts with `\0`, it represents an `abstract` address. The path must not contain `\0` in the middle.
+If the path is an empty string, it represents an `unnamed` address. If the path starts with `\0`, it represents an `abstract` address. The path of a non-`abstract` address must not contain `\0` in the middle. For `abstract` addresses, the name is length-delimited per the `unix(7)` convention: constructed via `init(Array<Byte>)`, interior `\0` bytes within the name are allowed; constructed via `init(String)`, the name must not contain `\0` in the middle.
 
 Parent Types:
 
@@ -4083,6 +4155,10 @@ public init(path: Array<Byte>)
 
 Function: Constructs a [UnixSocketAddress](net_package_classes.md#class-unixsocketaddress) from a filesystem path represented as an [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)>.
 
+> **Note:**
+>
+> For `abstract` addresses (path starts with a `\0` byte), the name is length-delimited per the `unix(7)` convention, and interior `\0` bytes within the name are allowed. For non-`abstract` paths, the path must not contain `\0` in the middle, otherwise an exception is thrown.
+
 Parameters:
 
 - path: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - Filesystem path byte array.
@@ -4098,6 +4174,10 @@ public init(path: String)
 ```
 
 Function: Constructs a [UnixSocketAddress](net_package_classes.md#class-unixsocketaddress) from a filesystem path string.
+
+> **Note:**
+>
+> The path must not contain `\0` bytes in the middle, including the name of an `abstract` address (which starts with `\0`), otherwise an exception is thrown. To construct an `abstract` address whose name contains interior `\0` bytes, use the `init(Array<Byte>)` constructor instead.
 
 Parameters:
 

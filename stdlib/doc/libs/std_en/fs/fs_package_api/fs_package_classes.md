@@ -33,6 +33,7 @@ Specifies whether to create recursively. If recursive creation is required, non-
 >
 > - On Windows, with the default configuration, the Win32 path length limit is 260 characters (total path, including the drive letter and the terminating NUL); creating a directory is effectively limited to 248 characters (12 fewer than for files, reserved for the legacy short-name alias of files inside the directory). Creation beyond these limits fails with error code -2 (ENOENT, "No such file or directory").
 > - A path prefixed with `\\?\` is passed to the system unchanged and is not subject to the limits above (extended-length paths are capped at about 32767 characters; UNC paths must use the `\\?\UNC\` prefix). The prefix disables system path normalization (`.` and `..` are no longer resolved), so use it only with trusted input or validate each component up front (at most 255 characters, no illegal characters) to avoid its misuse as a path-traversal bypass.
+> - When `recursive` is `true`, level-by-level creation follows existing intermediate symbolic links in the path (consistent with the `mkdir -p` convention). The creation does not check for or prevent concurrent replacement of intermediate components with symbolic links, so the directory must not be treated as a security boundary. To guard against this, use a parent directory with restricted permissions and verify the actual path after creation (for example with `canonicalize`).
 
 Parameters:
 
@@ -58,6 +59,7 @@ Specifies whether to create recursively. If recursive creation is required, non-
 >
 > - On Windows, with the default configuration, the Win32 path length limit is 260 characters (total path, including the drive letter and the terminating NUL); creating a directory is effectively limited to 248 characters (12 fewer than for files, reserved for the legacy short-name alias of files inside the directory). Creation beyond these limits fails with error code -2 (ENOENT, "No such file or directory").
 > - A path prefixed with `\\?\` is passed to the system unchanged and is not subject to the limits above (extended-length paths are capped at about 32767 characters; UNC paths must use the `\\?\UNC\` prefix). The prefix disables system path normalization (`.` and `..` are no longer resolved), so use it only with trusted input or validate each component up front (at most 255 characters, no illegal characters) to avoid its misuse as a path-traversal bypass.
+> - When `recursive` is `true`, level-by-level creation follows existing intermediate symbolic links in the path (consistent with the `mkdir -p` convention). The creation does not check for or prevent concurrent replacement of intermediate components with symbolic links, so the directory must not be treated as a security boundary. To guard against this, use a parent directory with restricted permissions and verify the actual path after creation (for example with `canonicalize`).
 
 Parameters:
 
@@ -119,6 +121,11 @@ public static func isEmpty(path: Path): Bool
 
 Function: Checks if the specified directory is empty.
 
+> **Note:**
+>
+> - A relative path is first converted to an absolute path; if the converted path exceeds the platform path limit (usually 4096 bytes on Linux, 1024 bytes on macOS, and the default 260 characters on Windows), this function throws [FSException](fs_package_exceptions.md#class-fsexception) even when the original spelling (for example, padded with `./`) can be accessed.
+> - Entry inspection also concatenates the directory path with entry names (Linux/macOS) or a wildcard (Windows); if the result exceeds the platform limit, this function throws [FSException](fs_package_exceptions.md#class-fsexception) instead of returning `true` or `false`. Avoid overly long paths or paths padded with `./`, and keep the path length under control before calling.
+
 Parameters:
 
 - path: [Path](./fs_package_structs.md#struct-path) - The path corresponding to the directory to be checked.
@@ -139,6 +146,11 @@ public static func isEmpty(path: String): Bool
 ```
 
 Function: Checks if the specified directory is empty.
+
+> **Note:**
+>
+> - A relative path is first converted to an absolute path; if the converted path exceeds the platform path limit (usually 4096 bytes on Linux, 1024 bytes on macOS, and the default 260 characters on Windows), this function throws [FSException](fs_package_exceptions.md#class-fsexception) even when the original spelling (for example, padded with `./`) can be accessed.
+> - Entry inspection also concatenates the directory path with entry names (Linux/macOS) or a wildcard (Windows); if the result exceeds the platform limit, this function throws [FSException](fs_package_exceptions.md#class-fsexception) instead of returning `true` or `false`. Avoid overly long paths or paths padded with `./`, and keep the path length under control before calling.
 
 Parameters:
 
@@ -252,6 +264,10 @@ Function: Provides functions for file operations, including opening, creating, c
 
 > **Note:**
 >
+> On macOS and iOS, a single read or write operation on a `File` must not exceed `INT_MAX` (2147483647 bytes); larger calls throw [FSException](fs_package_exceptions.md#class-fsexception). Split larger transfers into multiple calls not exceeding this limit. The same limit applies to `File.writeTo` and `File.appendTo`: for `File.writeTo`, split larger data into multiple writes (for example, `writeTo` for the first chunk followed by `appendTo` for the rest); for `File.appendTo`, split larger data into multiple `appendTo` calls, each not exceeding this limit.
+
+> **Note:**
+>
 > An illegal path refers to any of the following cases:
 >
 > - Path contains illegal characters such as spaces, tabs, line breaks, etc.
@@ -289,6 +305,12 @@ public prop info: FileInfo
 
 Function: Retrieves file metadata information.
 
+> **Note:**
+>
+> - `info` returns a snapshot of the path at the time the file was opened (a [FileInfo](fs_package_structs.md#struct-fileinfo) object cached at construction), not live metadata of the handle. Its `size`, timestamps, and other properties are still queried on the fly via that path, but the path itself is not updated as the file changes.
+> - If the file is renamed via [rename](./fs_package_funcs.md#func-renamestring-string-bool) or deleted via [remove](./fs_package_funcs.md#func-removestring-bool) while it is open, the handle remains valid and `read`/`write`/`length` still work; however, path-based properties such as `info.size` are queried via the old path and may throw [FSException](fs_package_exceptions.md#class-fsexception). The `error code '-1'` in the exception message is the failure return value of the underlying native interface, not a system error code. `info.path` still returns the old path spelling used at open time and does not follow renames.
+> - For the live size of an open file, use [length](#prop-length) (handle-based); for metadata of the new path, construct a new `FileInfo` with the new path. On the same `File` object, the data channel (`read`/`write`/`length`) and the metadata channel (`info`) are not guaranteed to agree after a rename or remove under the open handle.
+
 Type: [FileInfo](fs_package_structs.md#struct-fileinfo)
 
 ### prop length
@@ -298,6 +320,10 @@ public prop length: Int64
 ```
 
 Function: Retrieves the byte count of data from the file header to the file tail.
+
+> **Note:**
+>
+> On POSIX platforms such as Linux and macOS, a directory can be opened only in read-only mode, and this property returns `-1` for it; sockets and other types whose size cannot be obtained, or an invalid or closed handle, also return `-1`; on Windows, a directory usually cannot be opened as a file, and constructing a [File](fs_package_classes.md#class-file) throws [FSException](fs_package_exceptions.md#class-fsexception). Check whether the returned value is negative before using it, and do not treat `-1` as a valid byte count (for example, as an array length).
 
 Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 
@@ -314,6 +340,7 @@ Function: Obtains the number of data bytes from the beginning to the end of the 
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - On POSIX platforms such as Linux and macOS, a directory can be opened only in read-only mode, and this property returns `-1` for it; sockets and other types whose size cannot be obtained, or an invalid or closed handle, also return `-1`; on Windows, a directory usually cannot be opened as a file, and constructing a [File](fs_package_classes.md#class-file) throws [FSException](fs_package_exceptions.md#class-fsexception). Check whether the returned value is negative before using it, and do not treat `-1` as a valid byte count (for example, as an array length).
 
 Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) @local!
 

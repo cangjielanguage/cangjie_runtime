@@ -10,6 +10,8 @@ The `Unicode` encoding standard represents each character with a unique code poi
 
 This package provides the `UnicodeRuneExtension` and `UnicodeStringExtension` interface types, implementing several extension methods for `Rune` and `String` types, including character type determination and case conversion.
 
+The character property data in this package is based on the Unicode 13.0.0 standard. Characters introduced after Unicode 13.0.0 are not within the scope of this package; operations such as character type determination and case conversion performed on these characters may not produce the expected results.
+
 ## API List
 
 ### Interfaces

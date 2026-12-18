@@ -32,6 +32,7 @@ public static func create(path: Path, recursive!: Bool = false): Unit
 >
 > - 在 Windows 默认配置下，路径总长度（含盘符、分隔符和结尾 NUL）的限制为 260 字符，目录创建的有效上限为 248 字符（比文件少 12 字符，是为目录内文件的旧式短文件名别名预留的空间）。超过上述限制时创建失败，错误码为 -2 (ENOENT, "No such file or directory")。
 > - 以 `\\?\` 为前缀的路径会原样传递给系统，不受上述长度限制（扩展长度路径的实际上限约为 32767 字符；UNC 路径需使用 `\\?\UNC\` 前缀）。但该前缀会禁用系统的路径归一化（`.` 与 `..` 不再解析），仅应对受信任的输入使用，或在拼接前对每个组件做校验（长度不超过 255 字符、不含非法字符），避免被用作路径穿越的绕过手段。
+> - `recursive` 为 `true` 时，逐级创建会跟随路径中已存在的中间目录符号链接（与 `mkdir -p` 惯例一致）；创建过程不检查、也不防范并发场景下中间组件被替换为符号链接的竞态，不应将该目录作为安全边界。需要防范时，应使用权限受控的父目录，并在创建后校验实际路径（如 `canonicalize`）。
 
 参数：
 
@@ -87,6 +88,7 @@ public static func create(path: String, recursive!: Bool = false): Unit
 >
 > - 在 Windows 默认配置下，路径总长度（含盘符、分隔符和结尾 NUL）的限制为 260 字符，目录创建的有效上限为 248 字符（比文件少 12 字符，是为目录内文件的旧式短文件名别名预留的空间）。超过上述限制时创建失败，错误码为 -2 (ENOENT, "No such file or directory")。
 > - 以 `\\?\` 为前缀的路径会原样传递给系统，不受上述长度限制（扩展长度路径的实际上限约为 32767 字符；UNC 路径需使用 `\\?\UNC\` 前缀）。但该前缀会禁用系统的路径归一化（`.` 与 `..` 不再解析），仅应对受信任的输入使用，或在拼接前对每个组件做校验（长度不超过 255 字符、不含非法字符），避免被用作路径穿越的绕过手段。
+> - `recursive` 为 `true` 时，逐级创建会跟随路径中已存在的中间目录符号链接（与 `mkdir -p` 惯例一致）；创建过程不检查、也不防范并发场景下中间组件被替换为符号链接的竞态，不应将该目录作为安全边界。需要防范时，应使用权限受控的父目录，并在创建后校验实际路径（如 `canonicalize`）。
 
 参数：
 
@@ -238,6 +240,11 @@ public static func isEmpty(path: Path): Bool
 
 功能：判断指定目录是否为空。
 
+> **注意：**
+>
+> - 相对路径会先转换为完整路径再检查；若转换后的路径长度超过平台路径上限（Linux 通常为 4096 字节，macOS 为 1024 字节，Windows 默认 260 字符），即使原始写法（如用 `./` 填充的路径）可被访问，也会抛出 [FSException](fs_package_exceptions.md#class-fsexception)。
+> - 检查目录内容时还会将目录路径与子项名（Linux、macOS）或通配符（Windows）拼接；若拼接后超过平台上限，同样抛出 [FSException](fs_package_exceptions.md#class-fsexception)，而不是返回 `true`/`false`。应控制路径长度，避免使用超长或经 `./` 填充的路径。
+
 参数：
 
 - path: [Path](./fs_package_structs.md#struct-path) - 待判断是否为空的目录对应的路径。
@@ -287,6 +294,11 @@ public static func isEmpty(path: String): Bool
 ```
 
 功能：判断指定目录是否为空。
+
+> **注意：**
+>
+> - 相对路径会先转换为完整路径再检查；若转换后的路径长度超过平台路径上限（Linux 通常为 4096 字节，macOS 为 1024 字节，Windows 默认 260 字符），即使原始写法（如用 `./` 填充的路径）可被访问，也会抛出 [FSException](fs_package_exceptions.md#class-fsexception)。
+> - 检查目录内容时还会将目录路径与子项名（Linux、macOS）或通配符（Windows）拼接；若拼接后超过平台上限，同样抛出 [FSException](fs_package_exceptions.md#class-fsexception)，而不是返回 `true`/`false`。应控制路径长度，避免使用超长或经 `./` 填充的路径。
 
 参数：
 
@@ -637,6 +649,12 @@ public prop info: FileInfo
 
 功能：获取文件元数据信息。
 
+> **注意：**
+>
+> - `info` 返回的是打开文件时路径的快照（构造时缓存的 [FileInfo](fs_package_structs.md#struct-fileinfo) 对象），不是句柄的实时元数据。其 `size`、时间戳等属性仍按该路径现场查询，但路径本身不会随文件变化更新。
+> - 文件在打开期间被 [rename](./fs_package_funcs.md#func-renamestring-string-bool) 或 [remove](./fs_package_funcs.md#func-removestring-bool) 后，句柄仍然有效，`read`/`write`/`length` 可正常操作；但 `info.size` 等路径化属性按旧路径查询，可能抛出 [FSException](fs_package_exceptions.md#class-fsexception)。异常消息中的 `error code '-1'` 是底层 native 接口的失败返回值，不是系统错误码。`info.path` 仍返回打开时的旧路径拼写，不跟随 rename 更新。
+> - 需要打开文件的实时大小请使用 [length](#prop-length)（基于句柄）；需要新路径的元数据请按新路径重新构造 `FileInfo`。同一 `File` 对象上，数据通道（`read`/`write`/`length`）与元数据通道（`info`）在 rename/remove 后不保证结论一致。
+
 类型：[FileInfo](fs_package_structs.md#struct-fileinfo)
 
 示例：
@@ -685,6 +703,10 @@ public prop length: Int64
 ```
 
 功能：获取文件头至文件尾的数据字节数。
+
+> **注意：**
+>
+> 在 Linux、macOS 等 POSIX 平台上，目录仅在只读模式下可成功打开，此时该属性返回 `-1`；socket 等无法获取大小的类型、句柄无效或已关闭时同样返回 `-1`；在 Windows 上通常无法以文件方式打开目录，构造 [File](fs_package_classes.md#class-file) 时会抛出 [FSException](fs_package_exceptions.md#class-fsexception)。使用前应检查返回值是否为负数，不要将 `-1` 当作有效字节数（例如用于分配数组长度）。
 
 类型：[Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 
@@ -738,6 +760,7 @@ public prop length: Int64 @local!
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 在 Linux、macOS 等 POSIX 平台上，目录仅在只读模式下可成功打开，此时该属性返回 `-1`；socket 等无法获取大小的类型、句柄无效或已关闭时同样返回 `-1`；在 Windows 上通常无法以文件方式打开目录，构造 [File](fs_package_classes.md#class-file) 时会抛出 [FSException](fs_package_exceptions.md#class-fsexception)。使用前应检查返回值是否为负数，不要将 `-1` 当作有效字节数（例如用于分配数组长度）。
 
 类型：[Int64](../../core/core_package_api/core_package_intrinsics.md#int64) @local!
 
@@ -952,6 +975,10 @@ public static func appendTo(path: Path, buffer: Array<Byte>): Unit
 - [FSException](fs_package_exceptions.md#class-fsexception) - 文件打开失败或写入失败，则抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果文件路径为空或包含空字符，则抛出异常。
 
+> **说明：**
+>
+> 在 macOS 和 iOS 上，单次写入长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。数据量超过该上限时，应拆分为多次 `appendTo` 调用（每次不超过该上限）。
+
 示例：
 
 <!-- verify -->
@@ -1003,6 +1030,10 @@ public static func appendTo(path: String, buffer: Array<Byte>): Unit
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 文件打开失败或写入失败，则抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果文件路径为空或包含空字符，则抛出异常。
+
+> **说明：**
+>
+> 在 macOS 和 iOS 上，单次写入长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。数据量超过该上限时，应拆分为多次 `appendTo` 调用（每次不超过该上限）。
 
 示例：
 
@@ -1440,6 +1471,10 @@ public static func writeTo(path: Path, buffer: Array<Byte>): Unit
 - [FSException](fs_package_exceptions.md#class-fsexception) - 文件打开失败或写入失败，则抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果文件路径为空或包含空字符，则抛出异常。
 
+> **说明：**
+>
+> 在 macOS 和 iOS 上，单次写入长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。数据量超过该上限时，应拆分为多次写入（例如先通过 `writeTo` 写入首块，再用 `appendTo` 追加后续块）。
+
 示例：
 
 <!-- verify -->
@@ -1494,6 +1529,10 @@ public static func writeTo(path: String, buffer: Array<Byte>): Unit
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 文件打开失败或写入失败，则抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果文件路径为空字符串或包含空字符，则抛出异常。
+
+> **说明：**
+>
+> 在 macOS 和 iOS 上，单次写入长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。数据量超过该上限时，应拆分为多次写入（例如先通过 `writeTo` 写入首块，再用 `appendTo` 追加后续块）。
 
 示例：
 
@@ -1928,6 +1967,10 @@ public func read(buffer: Array<Byte>): Int64
 
 功能：从文件中读出数据到 buffer 中。
 
+> **注意：**
+>
+> 在 macOS 和 iOS 上，单次 `read` 调用的长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。需要读取更大数据时，应拆分为多次不超过该上限的调用。
+
 参数：
 
 - buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - 读取数据存放的缓冲区。
@@ -2291,6 +2334,10 @@ public func write(buffer: Array<Byte>): Unit
 ```
 
 功能：将 buffer 中的数据写入到文件中。
+
+> **注意：**
+>
+> 在 macOS 和 iOS 上，单次 `write` 调用的长度不得超过 `INT_MAX`（2147483647 字节），超过时本函数抛出 [FSException](fs_package_exceptions.md#class-fsexception)。需要写入更大数据时，应拆分为多次不超过该上限的调用。
 
 参数：
 
