@@ -472,6 +472,10 @@ class Foo {
 - `--parallel=NUMBER` 指定了并行的测试进程个数值。该数值应该为正整数。
 - `--parallel=NUMBERnCores` 指定了并行的测试进程个数值为可用的 CPU 核数的指定数值倍。该数值应该为正数（支持浮点数或整数）。
 
+> **注意：**
+>
+> `NUMBERnCores` 形式的乘数过大导致换算出的并行进程个数超出 `Int64` 可表示范围时，将抛出 `OverflowException`。请传入换算结果在 `Int64` 范围内的正数。
+
 ### `--option=value`
 
 以 `--option=value` 形式提供的任何非上述的选项均按以下规则处理并转换为配置参数（类似于 `@Configure` 宏处理的参数），并按顺序应用：
