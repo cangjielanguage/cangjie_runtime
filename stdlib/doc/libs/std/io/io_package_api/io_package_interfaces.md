@@ -26,6 +26,13 @@ func read(buffer: Array<Byte>): Int64
 
 - [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 读取的数据的字节数。
 
+> **注意：**
+>
+> - 返回 0 表示流已结束（EOF）；实现方不得在数据未结束时返回 0。
+> - 返回值应为非负值：返回负数属于实现违约，各消费方的处理方式不作保证。
+> - 按字节读取的方法（如各实现类的 readByte）以 None 表示流结束，数值 0 是合法的数据字节。
+> - 该契约与 Java 不同：Java 的 InputStream.read 以 -1 表示流结束，0 仅在 len 为 0 时出现；仓颉以 0 表示流结束。
+
 <!--Del_sink-->
 ### func read(Array\<Byte>)
 
