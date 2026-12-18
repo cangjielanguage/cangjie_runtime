@@ -246,7 +246,7 @@ func lexesToSingleQuotedVerbatimStringLiteral(s: String): Bool {
     if (ts.size != 1) {
         return false
     }
-    return ts[0].kind == TokenKind.STRING_LITERAL && ts[0].value == s
+    return ts[0].kind == TokenKind.SINGLE_QUOTED_STRING_LITERAL && ts[0].value == s
 }
 
 func containsNonAscii(runes: Array<Rune>): Bool {
