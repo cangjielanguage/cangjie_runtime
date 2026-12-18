@@ -485,7 +485,7 @@ public func isNear(obj: Float16, delta!: Float16): Bool
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。若被比较对象与调用方实例任一为正无穷或负无穷，返回 `false`。
 
 异常：
 
@@ -510,7 +510,7 @@ public func isNear(obj: Float16, delta!: RelativeDelta<Float16>): Bool
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。若被比较对象与调用方实例任一为正无穷或负无穷，返回 `false`。
 
 异常：
 
@@ -535,7 +535,7 @@ public func isNear(obj: Float32, delta!: Float32): Bool
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。若被比较对象与调用方实例任一为正无穷或负无穷，返回 `false`。
 
 异常：
 
@@ -560,7 +560,7 @@ public func isNear(obj: Float32, delta!: RelativeDelta<Float32>): Bool
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。若被比较对象与调用方实例任一为正无穷或负无穷，返回 `false`。
 
 异常：
 
@@ -585,7 +585,7 @@ public func isNear(obj: Float64, delta!: Float64): Bool
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。若被比较对象与调用方实例任一为正无穷或负无穷，返回 `false`。
 
 异常：
 
@@ -610,7 +610,7 @@ public func isNear(obj: Float64, delta!: RelativeDelta<Float64>): Bool
 
 返回值：
 
-- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 是否近似相等。若被比较对象与调用方实例任一为正无穷或负无穷，返回 `false`。
 
 异常：
 
