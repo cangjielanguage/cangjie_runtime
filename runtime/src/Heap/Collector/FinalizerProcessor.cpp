@@ -8,6 +8,7 @@
 #include "Collector/FinalizerProcessor.h"
 
 #include "Base/Macros.h"
+#include "Cangjie.h"
 #include "Common/ScopedObjectAccess.h"
 #include "ExceptionManager.inline.h"
 #include "Mutator/Mutator.h"
@@ -17,6 +18,27 @@
 
 namespace MapleRuntime {
 constexpr U32 DEFAULT_FINALIZER_TIMEOUT_MS = 2000;
+
+// Note: dumpAllThreads() excludes the finalizer thread (VisitAllMutatorsExceptFinalizer),
+// and the finalizer thread does not support public thread-state queries. This state
+// transition is internal to finalizer execution and is restored before returning.
+class FinalizerCJThreadStateGuard {
+public:
+    explicit FinalizerCJThreadStateGuard(void* cjthread)
+        : cjthread(cjthread), previousState(CJThreadGetState(cjthread))
+    {
+        CJThreadSetState(cjthread, CJTHREAD_RUNNING);
+    }
+
+    ~FinalizerCJThreadStateGuard()
+    {
+        CJThreadSetState(cjthread, previousState);
+    }
+
+private:
+    void* cjthread;
+    int previousState;
+};
 
 // Note: can only be called by FinalizerProcessor thread
 extern "C" MRT_EXPORT void* MRT_ProcessFinalizers(void* arg)
@@ -239,8 +261,12 @@ void FinalizerProcessor::ProcessFinalizableList()
         mutator->SetManagedContext(true);
         DLOG(FINALIZE, "tid %u finalize object %p", tid, finalizeObjAddr);
         uintptr_t threadData = MapleRuntime::MRT_GetThreadLocalData();
-        ExecuteCangjieStub(finalizeObjAddr, finalizeObjAddr->GetTypeInfo(), 0, reinterpret_cast<void*>(finalizer),
-                           reinterpret_cast<void*>(threadData), 0);
+        void* cjthread = ThreadLocal::GetForeignCJThread();
+        {
+            FinalizerCJThreadStateGuard stateGuard(cjthread);
+            ExecuteCangjieStub(finalizeObjAddr, finalizeObjAddr->GetTypeInfo(), 0,
+                               reinterpret_cast<void*>(finalizer), reinterpret_cast<void*>(threadData), 0);
+        }
         mutator->SetManagedContext(false);
 
         if (ExceptionManager::HasFatalException()) {

@@ -1609,6 +1609,15 @@ int CJThreadGetState(void* cjthreadPtr)
     return cjthread->state.load();
 }
 
+void CJThreadSetState(void* cjthreadPtr, int state)
+{
+    struct CJThread *cjthread = reinterpret_cast<struct CJThread *>(cjthreadPtr);
+    if (cjthread == nullptr || state < CJTHREAD_IDLE || state > CJTHREAD_SYSCALL) {
+        return;
+    }
+    cjthread->state.store(static_cast<CJThreadState>(state), std::memory_order_relaxed);
+}
+
 unsigned long long int CJThreadGetId(CJThreadHandle handle)
 {
     struct CJThread *cjthread = (struct CJThread*)(handle);
