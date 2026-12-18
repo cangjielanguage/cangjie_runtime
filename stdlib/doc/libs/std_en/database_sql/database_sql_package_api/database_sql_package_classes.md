@@ -162,7 +162,7 @@ Parameters:
 public func close(): Unit
 ```
 
-Function: Closes all connections in the pool and blocks further connection requests. This method blocks until all connections are closed and returned to the pool.
+Function: Closes the pool and rejects further connection requests. This method is non-blocking and returns immediately: it only closes the idle connections in the pool and does not wait for connections that are still in use; in-use connections are handled according to the pool configuration (such as `maxIdleSize`) when they are returned to the pool.
 
 ### func connect()
 
