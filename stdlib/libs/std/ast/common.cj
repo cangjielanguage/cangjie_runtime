@@ -225,6 +225,30 @@ func lexesToVerbatimStringLiteral(s: String): Bool {
     return ts[0].kind == TokenKind.STRING_LITERAL && ts[0].value == s
 }
 
+// Single-quoted variant: the payload must be exactly the de-quoted content of
+// a single-quoted string literal, e.g. the value of @Attribute['a"b']. Storing
+// it as a SINGLE_QUOTED_STRING_LITERAL token renders with single quote marks
+// (see tokenToString), re-lexes to one literal of the same value and keeps
+// Decl.hasAttr matching the original attribute text. Payloads whose quoting
+// breaks the token structure (embedded single quotes, odd trailing
+// backslashes, raw line breaks, ...) do not lex back to one literal and are
+// rejected.
+func lexesToSingleQuotedVerbatimStringLiteral(s: String): Bool {
+    if (s.isEmpty()) {
+        return false
+    }
+    let ts: Tokens
+    try {
+        ts = cangjieLex("'" + s + "'")
+    } catch (e: Exception) {
+        return false
+    }
+    if (ts.size != 1) {
+        return false
+    }
+    return ts[0].kind == TokenKind.STRING_LITERAL && ts[0].value == s
+}
+
 func containsNonAscii(runes: Array<Rune>): Bool {
     for (c in runes) {
         if (c >= r'\u{80}') {

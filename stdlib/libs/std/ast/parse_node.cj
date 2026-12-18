@@ -163,12 +163,14 @@ func generateNode(n: Option<ASTFormat_Node>): Node {
 // re-materialized as IDENTIFIER tokens — they always re-lex as one token and
 // cannot break out of the attribute syntax. For the remaining payloads,
 // lexesToVerbatimStringLiteral accepts those that are exactly the de-quoted
-// content of a string literal: their text is stored in the token value
-// unchanged, which preserves the historical value (and thus Decl.hasAttr
-// matching) for previously successful inputs such as @Attribute["a.b"] and
-// @Attribute["a\nb"]. Only payloads that neither form accepts — the truly
-// malicious ones — are re-serialized through escapeQuotedStringBody, keeping
-// them inside the attribute brackets at render time and closing the injection.
+// content of a double-quoted string literal, and
+// lexesToSingleQuotedVerbatimStringLiteral those of a single-quoted one: their
+// text is stored in the token value unchanged, which preserves the historical
+// value (and thus Decl.hasAttr matching) for previously successful inputs such
+// as @Attribute["a.b"], @Attribute["a\nb"] and @Attribute['a"b']. Only
+// payloads that neither form accepts — the truly malicious ones — are
+// re-serialized through escapeQuotedStringBody, keeping them inside the
+// attribute brackets at render time and closing the injection.
 func isValidAttributeText(s: String): Bool {
     if (s.size == 0) {
         return false
@@ -229,10 +231,11 @@ func escapeQuotedStringBody(s: String): String {
 // Creates an [Annotation] node from its flatbuffer representation. The
 // annotation identifier is validated so it can only be re-materialized as an
 // IDENTIFIER token; attribute payloads keep the historical IDENTIFIER token
-// when identifier-like, keep their text verbatim as a STRING_LITERAL value
-// when it is exactly the de-quoted content of a string literal (see
-// lexesToVerbatimStringLiteral), and are safely escaped as a STRING_LITERAL
-// body otherwise (see escapeQuotedStringBody).
+// when identifier-like, keep their text verbatim as a string-literal token
+// value when it is exactly the de-quoted content of a double- or
+// single-quoted string literal (see lexesToVerbatimStringLiteral and
+// lexesToSingleQuotedVerbatimStringLiteral), and are safely escaped as a
+// STRING_LITERAL body otherwise (see escapeQuotedStringBody).
 //
 // @throws ParseASTException if the annotation is missing, or if the annotation
 // identifier is not a valid identifier.
@@ -259,20 +262,28 @@ func createAnnotation(anno: Option<ASTFormat_Annotation>): Annotation {
         // The attribute arrives as a bare string from the (possibly untrusted)
         // flatbuffer without token-kind information. Identifier-like payloads
         // keep the historical IDENTIFIER token. Payloads that lex back as the
-        // de-quoted content of one string literal are stored as a
-        // STRING_LITERAL value unchanged, so the token value (and thus
-        // Decl.hasAttr matching and toTokens() rendering) is identical to the
-        // historical behavior for previously successful inputs such as
-        // @Attribute["a.b"] and @Attribute["a\nb"]. Anything else would break
-        // out of the attribute syntax when rendered back via toTokens() and is
-        // instead materialized as an escaped STRING_LITERAL token, which stays
-        // inside quotes and re-lexes to a single literal.
+        // de-quoted content of one double- or single-quoted string literal are
+        // stored as a string-literal token value unchanged, so the token value
+        // (and thus Decl.hasAttr matching) and toTokens() rendering are
+        // identical to the historical behavior for previously successful
+        // inputs such as @Attribute["a.b"], @Attribute["a\nb"] and
+        // @Attribute['a"b']. Anything else would break out of the attribute
+        // syntax when rendered back via toTokens() and is instead materialized
+        // as an escaped STRING_LITERAL token, which stays inside quotes and
+        // re-lexes to a single literal.
         let attrText = attr.getOrThrow()
         attrs.append(
             if (isValidAttributeText(attrText)) {
                 Token(TokenKind.IDENTIFIER, attrText)
             } else if (lexesToVerbatimStringLiteral(attrText)) {
                 Token(TokenKind.STRING_LITERAL, attrText)
+            } else if (lexesToSingleQuotedVerbatimStringLiteral(attrText)) {
+                // The payload contains a double quote (e.g. @Attribute['a"b']),
+                // but lexes back as one single-quoted literal; storing it as a
+                // SINGLE_QUOTED_STRING_LITERAL keeps the token value identical
+                // to the historical IDENTIFIER value, so Decl.hasAttr matching
+                // and toTokens() rendering (single quote marks) stay compatible.
+                Token(TokenKind.SINGLE_QUOTED_STRING_LITERAL, attrText)
             } else {
                 Token(TokenKind.STRING_LITERAL, escapeQuotedStringBody(attrText))
             })
