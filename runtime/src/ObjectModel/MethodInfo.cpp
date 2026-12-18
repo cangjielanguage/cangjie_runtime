@@ -688,6 +688,9 @@ void* MethodInfo::ApplyCJMethod(ObjRef instanceObj, void* genericArgs, void* act
             retType = GetActualTypeFromGenericType(reinterpret_cast<GenericTypeInfo*>(retType), genericArgs);
         }
         PrepareSRet(&argValues, sretSlot, retType);
+        if ((HasSRetWithGeneric() || HasSRetWithUnknowGenericStruct()) && sretSlot != nullptr && *sretSlot != nullptr) {
+            scopedAllocBuffer.AddNativeFrameRoot(static_cast<BaseObject*>(*sretSlot));
+        }
     }
     if (instanceObj != nullptr) {
         // Unknown-size structs and enums receive the complete managed object, including its TypeInfo header.
