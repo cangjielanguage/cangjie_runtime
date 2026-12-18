@@ -857,6 +857,10 @@ Function: Blocks the current thread, waits for a specified duration, and retriev
 
 A timeout must be specified. If the corresponding thread does not complete execution within the specified time, this function throws a [TimeoutException](./core_package_exceptions.md#class-timeoutexception). If timeout <= Duration.Zero, it is equivalent to get(), meaning no waiting limit. If the thread throws an exception during execution, the exception will be rethrown at the get() call site.
 
+> **Note:**
+>
+> When the [Future](#class-futuret) has not yet completed, timeout does not accept [Duration](./core_package_structs.md#struct-duration).Max: passing [Duration](./core_package_structs.md#struct-duration).Max causes the timeout in nanoseconds to exceed the range of [Int64](./core_package_intrinsics.md#int64), throwing an [ArithmeticException](./core_package_exceptions.md#class-arithmeticexception). If the [Future](#class-futuret) has already completed, the execution result is returned directly without performing the timeout conversion. To wait indefinitely, use the parameterless [get()](core_package_classes.md#func-get) instead.
+
 Parameters:
 
 - timeout: [Duration](./core_package_structs.md#struct-duration) - The waiting time.
@@ -868,6 +872,7 @@ Returns:
 Exceptions:
 
 - [TimeoutException](./core_package_exceptions.md#class-timeoutexception) - Thrown if the corresponding thread does not complete execution within the specified time.
+- [ArithmeticException](./core_package_exceptions.md#class-arithmeticexception) - Thrown when the [Future](#class-futuret) has not yet completed, timeout is [Duration](./core_package_structs.md#struct-duration).Max, and the timeout in nanoseconds exceeds the range of [Int64](core_package_intrinsics.md#int64); if the [Future](#class-futuret) has already completed, the result is returned directly and this exception is not thrown.
 
 Example:
 

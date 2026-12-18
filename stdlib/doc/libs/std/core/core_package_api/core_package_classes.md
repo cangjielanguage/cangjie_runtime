@@ -855,6 +855,10 @@ public func get(timeout: Duration): T
 
 需指定等待的超时时间，如果相应的线程在指定时间内未完成执行，则该函数将抛出异常[TimeoutException](./core_package_exceptions.md#class-timeoutexception)。如果 timeout <= Duration.Zero，等同于 get()，即不限制等待时长。如果线程抛出异常退出执行，在 get 调用处将继续抛出该异常。
 
+> **注意：**
+>
+> 当 [Future](#class-futuret) 尚未完成时，timeout 不接受 [Duration](./core_package_structs.md#struct-duration).Max：传入 [Duration](./core_package_structs.md#struct-duration).Max 时，超时时长转纳秒会超出 [Int64](./core_package_intrinsics.md#int64) 表示范围，抛出 [ArithmeticException](./core_package_exceptions.md#class-arithmeticexception)。若 [Future](#class-futuret) 已经完成，则直接返回执行结果，不会进行超时时长转换。如需无限等待，请使用不带参数的 [get()](core_package_classes.md#func-get)。
+
 参数：
 
 - timeout: [Duration](./core_package_structs.md#struct-duration) - 等待时间。
@@ -866,6 +870,7 @@ public func get(timeout: Duration): T
 异常：
 
 - [TimeoutException](./core_package_exceptions.md#class-timeoutexception) - 如果相应的线程在指定时间内未完成执行，则该函数将抛出此异常。
+- [ArithmeticException](./core_package_exceptions.md#class-arithmeticexception) - 当 [Future](#class-futuret) 尚未完成，且 timeout 为 [Duration](./core_package_structs.md#struct-duration).Max、超时时长转纳秒超出 [Int64](core_package_intrinsics.md#int64) 表示范围时，抛出此异常；[Future](#class-futuret) 已完成时直接返回结果，不抛出此异常。
 
 示例：
 
