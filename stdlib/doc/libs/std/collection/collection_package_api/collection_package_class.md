@@ -675,6 +675,10 @@ public class ArrayList<T> <: List<T> {
 
 [ArrayList](collection_package_class.md#class-arraylistt) 在判断元素是否相等时会调用元素实现的 [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) 接口中的 `==` 或 `!=` 运算，将元素转换为字符串时会调用元素实现的 [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) 接口中的 `toString` 函数。这些实现必须终止；循环引用可能导致栈溢出或无法结束。若对象图可能成环，应在相应实现中加入循环检测或其他终止机制。
 
+> **注意：**
+>
+> 除方法文档另有说明外，在遍历、执行回调或比较元素期间对当前集合进行添加、删除、清空或扩容，操作结果不受保证，可能出错、抛出异常或崩溃。替换已有元素或映射值不属于上述操作。
+
 父类型：
 
 - [List](./collection_package_interface.md#interface-listt)\<T>
@@ -7289,6 +7293,10 @@ public class HashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
 
 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 在计算键的哈希值时会调用键实现的 [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) 接口中的 `hashCode` 函数，在判断键或值是否相等时会调用键或值实现的 [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) 接口中的 `==` 或 `!=` 运算，将键或值转换为字符串时会调用键或值实现的 [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) 接口中的 `toString` 函数。这些实现必须终止；循环引用可能导致栈溢出或无法结束。若对象图可能成环，应在相应实现中加入循环检测或其他终止机制。
 
+> **注意：**
+>
+> 除方法文档另有说明外，在遍历、执行回调或比较元素期间对当前集合进行添加、删除、清空或扩容，操作结果不受保证，可能出错、抛出异常或崩溃。替换已有元素或映射值不属于上述操作。
+
 父类型：
 
 - [Map](collection_package_interface.md#interface-mapk-v)\<K, V>
@@ -11917,6 +11925,10 @@ public class HashSet<T> <: Set<T> where T <: Hashable & Equatable<T> {
 
 [HashSet](collection_package_class.md#class-hashsett-where-t--hashable--equatablet) 在计算元素的哈希值时会调用元素实现的 [Hashable](../../core/core_package_api/core_package_interfaces.md#interface-hashable) 接口中的 `hashCode` 函数，在判断元素是否相等时会调用元素实现的 [Equatable](../../core/core_package_api/core_package_interfaces.md#interface-equatablet) 接口中的 `==` 或 `!=` 运算，将元素转换为字符串时会调用元素实现的 [ToString](../../core/core_package_api/core_package_interfaces.md#interface-tostring) 接口中的 `toString` 函数。这些实现必须终止；循环引用可能导致栈溢出或无法结束。若对象图可能成环，应在相应实现中加入循环检测或其他终止机制。
 
+> **注意：**
+>
+> 除方法文档另有说明外，在遍历、执行回调或比较元素期间对当前集合进行添加、删除、清空或扩容，操作结果不受保证，可能出错、抛出异常或崩溃。替换已有元素或映射值不属于上述操作。
+
 父类型：
 
 - [Set](collection_package_interface.md#interface-sett)\<T>
@@ -14207,6 +14219,10 @@ public class LinkedList<T> <: Collection<T> {
 双向链表是一种常见的数据结构，它由一系列节点组成，每个节点都包含两个指针，一个指向前一个节点，另一个指向后一个节点。这种结构允许在任何一个节点上进行双向遍历，即可以从头节点开始向后遍历，也可以从尾节点开始向前遍历。
 
 [LinkedList](collection_package_class.md#class-linkedlistt) 不支持并发操作，并且对集合中元素的修改不会使迭代器失效，只有在添加和删除元素的时候会使迭代器失效。
+
+> **注意：**
+>
+> 除方法文档另有说明外，在遍历、执行回调或比较元素期间对当前集合进行添加、删除、清空或扩容，操作结果不受保证，可能出错、抛出异常或崩溃。替换已有元素或映射值不属于上述操作。
 
 父类型：
 
@@ -16811,6 +16827,10 @@ public class TreeMap<K, V> <: OrderedMap<K, V> where K <: Comparable<K> {
 
 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 使用 `K` 的 `Comparable<K>.compare` 结果确定键的顺序，并以 `Ordering.EQ` 判断两个键是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `K` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 的查找、插入、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `get`、`contains` 或 `remove` 访问。例如，`Float64.NaN` 不满足全序要求，不应作为键。
 
+> **注意：**
+>
+> 除方法文档另有说明外，在遍历、执行回调或比较元素期间对当前集合进行添加、删除、清空或扩容，操作结果不受保证，可能出错、抛出异常或崩溃。替换已有元素或映射值不属于上述操作。
+
 父类型：
 
 - [OrderedMap](collection_package_interface.md#interface-orderedmapk-v)\<K, V>
@@ -19053,6 +19073,10 @@ public class TreeSet<T> <: OrderedSet<T> where T <: Comparable<T> {
 [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 可以用于任何需要有序元素存储的场景，例如数据库、缓存、查找表等。
 
 [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 使用 `T` 的 `Comparable<T>.compare` 结果确定元素的顺序，并以 `Ordering.EQ` 判断两个元素是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `T` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 的查找、添加、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `contains` 或 `remove` 访问。例如，`Float64.NaN` 不满足全序要求，不应作为元素。
+
+> **注意：**
+>
+> 除方法文档另有说明外，在遍历、执行回调或比较元素期间对当前集合进行添加、删除、清空或扩容，操作结果不受保证，可能出错、抛出异常或崩溃。替换已有元素或映射值不属于上述操作。
 
 父类型：
 
