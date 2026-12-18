@@ -4784,7 +4784,7 @@ Parameters:
 
 Returns:
 
-- [Float16](../../core/core_package_api/core_package_intrinsics.md#float16) - Returns the rounded value of the floating-point number. If the number is exactly halfway between two integers, it returns the nearest even integer.
+- [Float16](../../core/core_package_api/core_package_intrinsics.md#float16) - Returns the rounded value of the floating-point number. If the number is exactly halfway between two integers, it returns the nearest even integer. When `x` is `-0.0`, the return value is `+0.0` (the negative-zero sign is not preserved).
 
 Example:
 <!-- verify -->
@@ -4818,7 +4818,7 @@ Parameters:
 
 Returns:
 
-- [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) - Returns the rounded value of the floating-point number. If the number is exactly halfway between two integers, it returns the nearest even integer.
+- [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) - Returns the rounded value of the floating-point number. If the number is exactly halfway between two integers, it returns the nearest even integer. When `x` is `-0.0`, the return value is `+0.0` (the negative-zero sign is not preserved).
 
 Example:
 <!-- verify -->
@@ -4852,7 +4852,7 @@ Parameters:
 
 Returns:
 
-- [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) - Returns the rounded value of the floating-point number. If the number is exactly halfway between two integers, it returns the nearest even integer.
+- [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) - Returns the rounded value of the floating-point number. If the number is exactly halfway between two integers, it returns the nearest even integer. When `x` is `-0.0`, the return value is `+0.0` (the negative-zero sign is not preserved).
 
 Example:
 <!-- verify -->

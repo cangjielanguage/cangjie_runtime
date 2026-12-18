@@ -5004,7 +5004,7 @@ public func round(x: Float16): Float16
 
 返回值：
 
-- [Float16](../../core/core_package_api/core_package_intrinsics.md#float16) - 返回浮点数向最近整数方向的舍入值。如果该浮点数有两个最近整数，则返回向偶数舍入值。
+- [Float16](../../core/core_package_api/core_package_intrinsics.md#float16) - 返回浮点数向最近整数方向的舍入值。如果该浮点数有两个最近整数，则返回向偶数舍入值。当 `x` 为 `-0.0` 时，返回值为 `+0.0`（不保留负零符号）。
 
 示例：
 <!-- verify -->
@@ -5038,7 +5038,7 @@ public func round(x: Float32): Float32
 
 返回值：
 
-- [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) - 返回浮点数向最近整数方向的舍入值。如果该浮点数有两个最近整数，则返回向偶数舍入值。
+- [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) - 返回浮点数向最近整数方向的舍入值。如果该浮点数有两个最近整数，则返回向偶数舍入值。当 `x` 为 `-0.0` 时，返回值为 `+0.0`（不保留负零符号）。
 
 示例：
 <!-- verify -->
@@ -5072,7 +5072,7 @@ public func round(x: Float64): Float64
 
 返回值：
 
-- [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) - 返回浮点数向最近整数方向的舍入值。如果该浮点数有两个最近整数，则返回向偶数舍入值。
+- [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) - 返回浮点数向最近整数方向的舍入值。如果该浮点数有两个最近整数，则返回向偶数舍入值。当 `x` 为 `-0.0` 时，返回值为 `+0.0`（不保留负零符号）。
 
 示例：
 <!-- verify -->
