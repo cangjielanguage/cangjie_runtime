@@ -807,6 +807,7 @@ struct SubSchedulerContextData {
     ScheduleHandle schedule;
     std::condition_variable* conditionVar;
     std::atomic_bool* inited;
+    std::mutex* mutex;
     std::string threadName;
 };
 
@@ -820,9 +821,12 @@ void* MRT_StartSubScheduler(void* args)
 #elif defined(__linux__) || defined(hongmeng)
     CHECK_PTHREAD_CALL(prctl, (PR_SET_NAME, data->threadName.c_str()), "set sub-scheduler thread name");
 #endif
-    data->schedule = schedule;
-    data->inited->store(true);
-    data->conditionVar->notify_all();
+    {
+        std::lock_guard<std::mutex> lock(*(data->mutex));
+        data->schedule = schedule;
+        data->inited->store(true);
+        data->conditionVar->notify_all();
+    }
     ThreadLocal::SetCJProcessorFlag(true);
     ScheduleStart();
     return nullptr;
@@ -831,10 +835,25 @@ void* MRT_StartSubScheduler(void* args)
 int8_t MRT_StopSubScheduler(void* schedule)
 {
     auto runtime = reinterpret_cast<CangjieRuntime*>(&MapleRuntime::Runtime::Current());
+    if (schedule == nullptr) {
+        LOG(RTLOG_ERROR, "Fail to stop sub-scheduler: invalid schedule");
+        return 1;
+    }
+    // FiniSubScheduler takes CangjieRuntime::mtx and validates/claims the map entry.
+    // Use it as the ownership hand-off so concurrent stops cannot race on subModelMap.
     if (!runtime->FiniSubScheduler(schedule)) {
         LOG(RTLOG_ERROR, "Fail to stop sub-scheduler");
         return 1;
     }
+    // A foreign pthread's TLS destructor calls this API for its own schedule; its
+    // schedule/thread teardown is completed by CJForeignThreadExit after Fini, so it
+    // must not ScheduleStop (that would wait for the current foreign thread itself).
+    if (ScheduleGetType(schedule) == SCHEDULE_FOREIGN_THREAD) {
+        return 0;
+    }
+    // UI sub-scheduler: stop the scheduler, join its OS thread, and release
+    // the schedule/thread0 resources. The runtime model is already released.
+    ScheduleStop(schedule);
     return 0;
 }
 
@@ -857,6 +876,7 @@ const void* MRT_RuntimeNewSubScheduler()
         .schedule = nullptr,
         .conditionVar = &conditionVariable,
         .inited = &subScheduleInited,
+        .mutex = &mtx,
         .threadName = ""
     };
 

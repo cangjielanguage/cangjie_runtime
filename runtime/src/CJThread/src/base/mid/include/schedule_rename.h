@@ -406,6 +406,7 @@
 #define ScheduleIsRunning                       CJ_ScheduleIsRunning
 #define ScheduleSetToCurrentThread              CJ_ScheduleSetToCurrentThread
 #define ScheduleGetProcessorNum                 CJ_ScheduleGetProcessorNum
+#define ScheduleGetType                         CJ_ScheduleGetType
 #define ScheduleTraceDlclose                    CJ_ScheduleTraceDlclose
 #define ScheduleStartTrace                      CJ_ScheduleStartTrace
 #define ScheduleStopTrace                       CJ_ScheduleStopTrace
