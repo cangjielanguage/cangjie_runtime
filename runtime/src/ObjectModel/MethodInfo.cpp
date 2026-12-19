@@ -221,6 +221,10 @@ bool MethodInfo::CheckMethodActualArgs(void* genericArgsArray, void* actualArgsA
     for (U16 genericIdx = 0; genericIdx < genericArgCnt; ++genericIdx) {
         GenericTypeInfo* genericTi = GetGenericParameterInfo(genericIdx);
         TypeInfo* ti = GetActualTypeFromGenericType(genericTi, genericArgsArray);
+        // Compiled methods require concrete types, not unbound generic metadata.
+        if (ti == nullptr || ti->IsGeneric()) {
+            return false;
+        }
         if (genericTi->GetGenericConstraintNum() > 0 && !CheckGenericConstraint(genericTi, ti, genericArgsArray)) {
             return false;
         }
@@ -654,13 +658,11 @@ void* MethodInfo::ApplyCJMethod(ObjRef instanceObj, void* genericArgs, void* act
         PrepareSRet(&argValues, sretSlot, retType);
     }
     if (instanceObj != nullptr) {
-        // When a struct is passed as 'this' parameter and its size is unknown at compile time,
-        // passed 'this' is a struct object itself
-        // For backward compatibility, version 0 uses IsGenericTypeInfo() for judgment.
-        // This logic does not cover all scenarios, version > 0 fixes this issue.
-        if ((declaringTi->IsStruct() &&
-            ((reflectVersion == 0) ? !declaringTi->IsGenericTypeInfo() : !declaringTi->IsUnknownSize())) ||
-            ((declaringTi->IsEnum() || declaringTi->IsTempEnum()) && !declaringTi->IsEnumKind1())) {
+        // Unknown-size structs and enums receive the complete managed object, including its TypeInfo header.
+        // For backward compatibility, version 0 uses IsGenericTypeInfo() instead of IsUnknownSize().
+        if ((declaringTi->IsStruct() ||
+            ((declaringTi->IsEnum() || declaringTi->IsTempEnum()) && !declaringTi->IsEnumKind1())) &&
+            ((reflectVersion == 0) ? !declaringTi->IsGenericTypeInfo() : !declaringTi->IsUnknownSize())) {
             MSize thisSize = declaringTi->GetInstanceSize();
             if (thisSize == 0) {
                 argValues.AddInt64(0);
