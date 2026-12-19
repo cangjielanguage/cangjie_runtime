@@ -2499,6 +2499,7 @@ public func slice(start: Int64, len: Int64): Array<T>
 异常：
 
 - [IndexOutOfBoundsException](core_package_exceptions.md#class-indexoutofboundsexception) - 如果参数不符合上述取值范围，抛出异常。
+- [OverflowException](core_package_exceptions.md#class-overflowexception) - 当 `start + len` 超出 [Int64](core_package_intrinsics.md#int64) 表示范围（如 `start` 或 `len` 为 `Int64.Max`）时，边界校验计算溢出，抛出异常。
 
 示例：
 
@@ -2758,6 +2759,7 @@ public func step(count: Int64): Array<T>
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 count <= 0 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 count 为极大值（接近 [Int64](core_package_intrinsics.md#int64).Max），元素个数计算发生溢出时，抛出异常。
 
 示例：
 

@@ -4361,6 +4361,10 @@ public func reserve(additional: Int64): Unit
 
 - additional: [Int64](core_package_intrinsics.md#int64) - 指定 [StringBuilder](core_package_classes.md#class-stringbuilder) 的扩容大小。
 
+异常：
+
+- [OverflowException](core_package_exceptions.md#class-overflowexception) - 当 additional 为极大值（接近 [Int64](core_package_intrinsics.md#int64).Max），扩容容量计算发生整数溢出时，抛出异常。
+
 示例：
 
 <!-- verify -->

@@ -2161,6 +2161,7 @@ Returns:
 Exceptions:
 
 - [IndexOutOfBoundsException](core_package_exceptions.md#class-indexoutofboundsexception) - Thrown if the parameters do not meet the specified value ranges.
+- [OverflowException](core_package_exceptions.md#class-overflowexception) - Thrown when `start + len` exceeds the range of [Int64](core_package_intrinsics.md#int64) (e.g., `start` or `len` is `Int64.Max`) and the boundary validation computation overflows.
 
 Example:
 
@@ -2418,6 +2419,7 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if `count <= 0`.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when count is extremely large (close to [Int64](core_package_intrinsics.md#int64).Max) and the computation of the number of elements overflows.
 
 <!--Del_sink-->
 ### func step(Int64)
