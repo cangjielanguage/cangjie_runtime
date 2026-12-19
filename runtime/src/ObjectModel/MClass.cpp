@@ -967,16 +967,25 @@ bool TypeInfo::IsOptionLikeUnassociatedCtor()
         return false;
     }
     U32 num = enumInfo->GetNumOfEnumCtor();
+    bool isBareNone = false;
+    bool hasPrefixedUnassociatedCtor = false;
     for (U32 idx = 0; idx < num; idx++) {
         TypeInfo* ctorTi = enumInfo->GetCtorTypeInfo(idx);
+        CString ctorName = CString(enumInfo->GetEnumCtor(idx)->GetName());
         if (ctorTi->GetUUID() == GetUUID()) {
-            CString ctorName = CString(enumInfo->GetEnumCtor(idx)->GetName());
-            // Older SDKs encode the unassociated constructor with the N$_ prefix.
-            // The current SDK exposes the unassociated constructor as None.
-            return ctorName == CString("None") || ctorName.StartWith("N$_");
+            // N$_ explicitly marks an unassociated constructor.
+            if (ctorName.StartWith("N$_")) {
+                return true;
+            }
+            isBareNone = ctorName == CString("None");
+        } else if (ctorName.StartWith("N$_")) {
+            hasPrefixedUnassociatedCtor = true;
         }
     }
-    return false;
+    // Core Option uses a bare None for both reference and value payloads.
+    // Other option-like enums mark their unassociated constructor with N$_,
+    // so a bare None alongside that marker must be an associated constructor.
+    return isBareNone && !hasPrefixedUnassociatedCtor;
 }
 
 bool TypeInfo::IsEnumKind0()
