@@ -36,6 +36,15 @@ BaseObject* PostTraceBarrier::ReadWeakRef(BaseObject* obj, RefField<false>& fiel
     if (referent == nullptr || !theCollector.IsTargetAddress(referent)) {
         return referent;
     }
+    // Finalizers selected during Trace are retained for execution, but their
+    // weak references must be cleared in this post-trace window.  The collector
+    // publishes an immutable snapshot, so this path never takes listLock.
+    if (theCollector.IsFinalizerEnqueued(referent)) {
+        void** referentAddr = reinterpret_cast<void**>(reinterpret_cast<uintptr_t>(obj) + TYPEINFO_PTR_SIZE);
+        DLOG(BARRIER, "clear weak referent of enqueued finalizer obj %p: %p", obj, referent);
+        *referentAddr = nullptr;
+        return nullptr;
+    }
     RegionInfo* regionInfo = RegionInfo::GetRegionInfoAt(reinterpret_cast<MAddress>(referent));
     size_t offset = regionInfo->GetAddressOffset(reinterpret_cast<MAddress>(referent));
     if (regionInfo->IsMarkedObject(offset)) {

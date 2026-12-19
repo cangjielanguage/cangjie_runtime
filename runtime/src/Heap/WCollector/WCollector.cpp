@@ -587,9 +587,28 @@ void WCollector::MarkNewObject(BaseObject* obj)
 
 void WCollector::ProcessFinalizers()
 {
-    std::function<bool(BaseObject*)> finalizable = [this](BaseObject* obj) { return !IsMarkedObject(obj); };
+    enqueuedFinalizers.clear();
+    hasEnqueuedFinalizers.store(false, std::memory_order_relaxed);
+    // Keep objects that are already waiting for or executing a finalizer in
+    // the same snapshot.  A later GC may mark them through
+    // workingFinalizables, but their weak references must remain cleared until
+    // the finalizer has completed.
     FinalizerProcessor& fp = collectorResources.GetFinalizerProcessor();
+    fp.VisitGCRoots([this](ObjectRef& ref) {
+        BaseObject* obj = reinterpret_cast<RefField<>&>(ref).GetTargetObject();
+        if (obj != nullptr) {
+            enqueuedFinalizers.insert(obj);
+        }
+    });
+    std::function<bool(BaseObject*)> finalizable = [this](BaseObject* obj) {
+        if (IsMarkedObject(obj)) {
+            return false;
+        }
+        enqueuedFinalizers.insert(obj);
+        return true;
+    };
     fp.EnqueueFinalizables(finalizable, snapshotFinalizerNum);
+    hasEnqueuedFinalizers.store(!enqueuedFinalizers.empty(), std::memory_order_release);
     fp.Notify();
 }
 

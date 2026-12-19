@@ -61,6 +61,10 @@ public:
     {
         return currentCollector != nullptr && currentCollector->IsTargetAddress(obj);
     }
+    bool IsFinalizerEnqueued(const BaseObject* obj) const override
+    {
+        return currentCollector != nullptr && currentCollector->IsFinalizerEnqueued(obj);
+    }
 
     bool IsOldPointer(RefField<>& ref) const override { return currentCollector->IsOldPointer(ref); }
     bool IsCurrentPointer(RefField<>& ref) const override { return currentCollector->IsCurrentPointer(ref); }

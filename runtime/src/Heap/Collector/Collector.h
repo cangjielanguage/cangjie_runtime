@@ -106,6 +106,7 @@ public:
     virtual void AddRawPointerObject(BaseObject*) { std::abort(); }
     virtual void RemoveRawPointerObject(BaseObject*) { std::abort(); }
     virtual void ResolveCycleRef() { std::abort(); }
+    virtual bool IsFinalizerEnqueued(const BaseObject*) const { return false; }
 
     BaseObject* FindLatestVersion(BaseObject* obj) const
     {
