@@ -923,8 +923,8 @@ private:
 };
 
 static ArrayRef BuildThreadSnapshots(const std::vector<std::unique_ptr<RecordStackInfo>>& records,
-                                    const TypeInfo* arraySnapshot, const TypeInfo* arrayStackTrace,
-                                    const TypeInfo* charArray)
+                                     const TypeInfo* arraySnapshot, const TypeInfo* arrayStackTrace,
+                                     const TypeInfo* charArray)
 {
     ArrayRef allRecords = ObjectManager::NewArray(records.size(), arraySnapshot, AllocType::RAW_POINTER_OBJECT);
     if (allRecords == nullptr) {
