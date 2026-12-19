@@ -1561,6 +1561,11 @@ void TryRunCJSingleModeThread()
         
         g_scheduleManager.cjSingleModeThreadRetryTime.store(0);
         pthread_mutex_lock(&g_scheduleManager.cjSingleModeThreadListLock);
+        // Another callback may have drained the list since the previous check.
+        if (DulinkIsEmpty(&(g_scheduleManager.cjSingleModeThreadList))) {
+            pthread_mutex_unlock(&g_scheduleManager.cjSingleModeThreadListLock);
+            break;
+        }
         struct Dulink* scheduleCJUIThreadNode = (&(g_scheduleManager.cjSingleModeThreadList))->prev;
         struct CJThread* cjthread = DULINK_ENTRY(scheduleCJUIThreadNode, struct CJThread, cjSingleModeThreadDulink);
         DulinkRemove(&(cjthread->cjSingleModeThreadDulink));
