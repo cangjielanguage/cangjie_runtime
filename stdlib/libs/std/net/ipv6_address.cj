@@ -112,7 +112,7 @@ public class IPv6Address <: IPAddress & ToString & Equatable<IPv6Address> & Less
         return IPv6Address(buffer)
     }
     public func isGlobalUnicast(): Bool {
-        this != IPv6Address.unspecified && !this.isLoopback() && !this.isMulticast() && !this.isLinkLocal()
+        return !this.isUnspecified() && !this.isLoopback() && !this.isMulticast() && !this.isLinkLocal()
     }
     public func isIPv4Mapped(): Bool {
         let addr16 = this.segments()
@@ -123,7 +123,9 @@ public class IPv6Address <: IPAddress & ToString & Equatable<IPv6Address> & Less
         return (this.segments()[0] & 0xffc0) == 0xfe80
     }
     public func isLoopback(): Bool {
-        return this == IPv6Address.localhost
+        // Only the address bits are compared: a zone-id selects an interface
+        // and does not change the address class.
+        return this.toBits() == IPv6Address.localhost.toBits()
     }
     public func isMulticast(): Bool {
         return (this.segments()[0] & 0xff00) == 0xff00
@@ -136,7 +138,9 @@ public class IPv6Address <: IPAddress & ToString & Equatable<IPv6Address> & Less
         return addr16[0] == 0x2001 && addr16[1] == 0
     }
     public func isUnspecified(): Bool {
-        return this == IPv6Address.unspecified
+        // Only the address bits are compared: a zone-id selects an interface
+        // and does not change the address class.
+        return this.toBits() == IPv6Address.unspecified.toBits()
     }
     public operator func <=(other: IPv6Address): Bool {
         return _octets <= other._octets

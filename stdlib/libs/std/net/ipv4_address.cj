@@ -52,8 +52,8 @@ public class IPv4Address <: IPAddress & ToString & Equatable<IPv4Address> & Less
         return this == IPv4Address.broadcast
     }
     public func isGlobalUnicast(): Bool {
-        if (this == IPv4Address.unspecified || this.isMulticast() || this.isBroadcast() || this.isLinkLocal() ||
-            this.isPrivate() || this.isLoopback()) {
+        if (this == IPv4Address.unspecified || this._octets[0] == 0 || this.isMulticast() || this.isBroadcast() ||
+            this.isLinkLocal() || this.isPrivate() || this.isLoopback()) {
             return false
         }
         return true
