@@ -413,6 +413,13 @@ TypeInfo* TypeInfoManager::GetOrCreateTypeInfo(TypeTemplate* tt, U32 argSize, Ty
 
 void TypeInfoManager::CreatedTypeInfoImpl(GenericTiDesc* &tiDesc, TypeTemplate* tt, U32 argSize, TypeInfo* args[])
 {
+    // These types store argSize in TypeInfo::typeArgsNum (I8); tuple, function,
+    // and raw array types also store it in fieldNum (U16).
+    constexpr U32 maxTypeArgNum = static_cast<U32>(std::numeric_limits<I8>::max());
+    if (tt->IsCFunc() || tt->IsTuple() || tt->IsFunc() || tt->IsRawArray()) {
+        CHECK_DETAIL(argSize <= maxTypeArgNum,
+                     "type argument count %u exceeds TypeInfo typeArgsNum limit", argSize);
+    }
     CString typeInfoName = tt->GetTypeInfoName(argSize, args);
     TypeInfo* newTypeInfo = reinterpret_cast<TypeInfo*>(Allocate(sizeof(TypeInfo)));
     size_t nameSize = typeInfoName.Length() + 1;
@@ -436,17 +443,19 @@ void TypeInfoManager::CreatedTypeInfoImpl(GenericTiDesc* &tiDesc, TypeTemplate* 
     U16 fieldNum = tt->GetFieldNum();
     U16 typeArgNum = tt->GetTypeArgNum();
     if (tt->IsCFunc()) {
-        typeArgNum = argSize;
+        typeArgNum = static_cast<U16>(argSize);
     } else if (tt->IsTuple() || tt->IsFunc() || tt->IsRawArray()) {
-        fieldNum = argSize;
-        typeArgNum = argSize;
+        fieldNum = static_cast<U16>(argSize);
+        typeArgNum = static_cast<U16>(argSize);
     } else if (tt->IsVArray()) {
         LOG(RTLOG_FATAL, "Instantiate TypeInfo for VArray is not supported");
     }
 
     U32 ptrSize = sizeof(void*);
     newTypeInfo->SetFieldNum(fieldNum);
-    newTypeInfo->SetTypeArgNum(typeArgNum);
+    CHECK_DETAIL(typeArgNum <= maxTypeArgNum,
+                 "type argument count %u exceeds TypeInfo typeArgsNum limit", typeArgNum);
+    newTypeInfo->SetTypeArgNum(static_cast<I8>(typeArgNum));
     if (tt->IsArrayType() || tt->IsCPointer()) {
         // args stores the component typeInfo of the array or cpointer.
         TypeInfo* componentTypeTi = args[0];
