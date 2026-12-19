@@ -944,12 +944,15 @@ static ArrayRef GetAllThreadSnapshot(const TypeInfo* arraySnapshot, const TypeIn
             threadName = CString(mutator.GetCJThreadName());
         }
 
-        auto record = std::make_unique<RecordStackInfo>(
-            RecordStackInfo(&(mutator.GetUnwindContext()), threadId, threadName, state));
-        // Other mutators in a saferegion may still be executing native code and cannot be
-        // stopped at a stable stack point. Keep their thread metadata in the snapshot, but do
-        // not walk their live unwind context while it can still change.
-        if (&mutator == currentMutator || !mutator.InSaferegion()) {
+        // Saferegion also includes CJThreads parked at a stable managed stack
+        // context. Preserve their stack traces, and skip only contexts that
+        // are not safe to unwind (for example, a thread in native code).
+        const UnwindContextStatus contextStatus = mutator.GetUnwindContext().GetUnwindContextStatus();
+        const bool canWalkStack = &mutator == currentMutator ||
+            (contextStatus != UnwindContextStatus::RISKY && contextStatus != UnwindContextStatus::UNKNOWN);
+        const UnwindContext* context = canWalkStack ? &mutator.GetUnwindContext() : nullptr;
+        auto record = std::make_unique<RecordStackInfo>(RecordStackInfo(context, threadId, threadName, state));
+        if (canWalkStack) {
             record->FillInStackTrace();
         }
         records.emplace_back(std::move(record));
