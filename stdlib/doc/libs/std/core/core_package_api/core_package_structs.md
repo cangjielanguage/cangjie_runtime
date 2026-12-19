@@ -9359,6 +9359,7 @@ public init(value: Collection<Rune>)
 异常：
 
 - [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - 当试图构造长度超过 [UInt32 的最大值](./core_package_intrinsics.md#uint32) 的字符串时，抛出异常。
+- [IllegalArgumentException](core_package_exceptions.md#class-illegalargumentexception) - 当集合元素极多，编码后的字节总长度计算超出 [Int64](core_package_intrinsics.md#int64) 表示范围时，内部缓冲区分配长度发生回绕，写入元素时抛出异常。
 
 示例：
 
