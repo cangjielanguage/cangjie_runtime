@@ -6,6 +6,7 @@
 
 
 #include "TypeInfoManager.h"
+#include <limits>
 #include <new> // placement new (std::operator new(size_t, void*))
 
 #include "Base/CString.h"
@@ -729,10 +730,13 @@ void TypeInfoManager::CalculateGCTib(TypeInfo* typeInfo)
     GCTib gcTib;
     constexpr uint8_t alignSize = sizeof(uint64_t);
     // create StdGCTib
-    U16 num = MRT_ALIGN(gcTibStr.Length(), alignSize) / alignSize;
-    U16 needSpace = sizeof(U32) + sizeof(U8) * num;
+    size_t num = len / alignSize + (len % alignSize != 0);
+    CHECK_DETAIL(num <= std::numeric_limits<U32>::max() &&
+                 num <= (std::numeric_limits<size_t>::max() - sizeof(U32)) / sizeof(U8),
+                 "GCTib bitmap is too large");
+    size_t needSpace = sizeof(U32) + sizeof(U8) * num;
     StdGCTib* stdGCTib = reinterpret_cast<StdGCTib*>(Allocate(needSpace));
-    stdGCTib->nBitmapWords = num;
+    stdGCTib->nBitmapWords = static_cast<U32>(num);
     U8 value = 0;
     size_t curIdx = 0;
     for (size_t idx = 0; idx < len; ++idx) {
@@ -772,10 +776,13 @@ void TypeInfoManager::CalculateGCTib(TypeInfo* typeInfo)
         // create StdGCTib
         // NOTE: If length is not divided by alignSize, special processing
         // is required for the assignment of num and bitmapWords.
-        U16 num = MRT_ALIGN(gcTibStr.Length(), alignSize) / alignSize;
-        U16 needSpace = sizeof(U32) + sizeof(U8) * num;
+        size_t num = len / alignSize + (len % alignSize != 0);
+        CHECK_DETAIL(num <= std::numeric_limits<U32>::max() &&
+                     num <= (std::numeric_limits<size_t>::max() - sizeof(U32)) / sizeof(U8),
+                     "GCTib bitmap is too large");
+        size_t needSpace = sizeof(U32) + sizeof(U8) * num;
         StdGCTib* stdGCTib = reinterpret_cast<StdGCTib*>(Allocate(needSpace));
-        stdGCTib->nBitmapWords = num;
+        stdGCTib->nBitmapWords = static_cast<U32>(num);
         U8 value = 0;
         size_t curIdx = 0;
         for (size_t idx = 0; idx < len; ++idx) {
