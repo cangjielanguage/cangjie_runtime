@@ -2430,7 +2430,11 @@ extend Error {
 public class StackOverflowError <: Error
 ```
 
-Function: Represents the error class for stack overflow errors. This class cannot be inherited or instantiated but can be caught.
+Function: Represents a stack overflow. You can catch this error, but you cannot subclass or instantiate it.
+
+> **Note:**
+>
+> A stack overflow does not always result in a `StackOverflowError`. For example, when a thread created in C calls a Cangjie function or a closure runs in `exclusiveScope`, the code uses the OS thread stack. If this stack is exhausted, the process may crash without throwing `StackOverflowError`.
 
 Parent Type:
 
