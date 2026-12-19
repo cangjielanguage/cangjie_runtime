@@ -6330,6 +6330,7 @@ Function: [Duration](core_package_structs.md#struct-duration) represents a time 
 >
 > - [Duration](core_package_structs.md#struct-duration) ranges from [Duration](core_package_structs.md#struct-duration).Min to [Duration](core_package_structs.md#struct-duration).Max, represented numerically as [-2<sup>63</sup>, 2<sup>63</sup>) (in seconds), with nanosecond precision.
 > - Each time unit in [Duration](core_package_structs.md#struct-duration) is represented as an integer. If the actual value is not an integer, it is rounded toward the smaller absolute value. For example, when calling the `toHours` method on a [Duration](core_package_structs.md#struct-duration) instance representing `1 hour 30 minutes 46 seconds`, it will return 1 instead of 1.5 or 2.
+> - The overflow checks of the addition (`+`) and subtraction (`-`) operations are based on exact integer comparison of the seconds part and do not produce false positives; the overflow checks of unit conversion methods such as `toMicroseconds` compare the conversion result against the range of [Int64](core_package_intrinsics.md#int64), and the upper bound of this comparison is rounded down by integer division. This may cause a false positive when the converted value is exactly close to the [Int64](core_package_intrinsics.md#int64) boundary, incorrectly throwing an [ArithmeticException](core_package_exceptions.md#class-arithmeticexception) on boundary values that are still within the valid range.
 
 Parent Types:
 
