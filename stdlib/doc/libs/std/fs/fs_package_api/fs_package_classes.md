@@ -2674,6 +2674,10 @@ public static func readFrom(path: Path, recursive!: Bool = false): Path
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 参数中路径为空、或者包含空字符时抛出异常。
 - [FSException](fs_package_exceptions.md#class-fsexception) - 读取符号链接失败时，抛出异常。
 
+> **说明：**
+>
+> Windows 上，本函数仅解析真正的 NTFS 符号链接（IO_REPARSE_TAG_SYMLINK）。目录联接（junction）等其它重解析点虽然会通过 FileInfo.isSymbolicLink() 的类型检查，但在 recursive 为 false 时调用本函数将抛出 FSException 异常；recursive 为 true 时走全路径解析分支，不受此限制。
+
 示例：
 
 <!-- verify -->
@@ -2731,6 +2735,10 @@ public static func readFrom(path: String, recursive!: Bool = false): Path
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 参数中路径为空、或者包含空字符时抛出异常。
 - [FSException](fs_package_exceptions.md#class-fsexception) - 读取符号链接失败时，抛出异常。
+
+> **说明：**
+>
+> Windows 上，本函数仅解析真正的 NTFS 符号链接（IO_REPARSE_TAG_SYMLINK）。目录联接（junction）等其它重解析点虽然会通过 FileInfo.isSymbolicLink() 的类型检查，但在 recursive 为 false 时调用本函数将抛出 FSException 异常；recursive 为 true 时走全路径解析分支，不受此限制。
 
 示例：
 

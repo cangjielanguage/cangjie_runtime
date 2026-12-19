@@ -1311,6 +1311,15 @@ typedef struct _REPARSE_DATA_BUFFER {
     } DUMMYUNIONNAME;
 } REPARSE_DATA_BUFFER, *PREPARSE_DATA_BUFFER;
 
+#ifndef IO_REPARSE_TAG_SYMLINK
+#define IO_REPARSE_TAG_SYMLINK (0xA000000CL) // winnt.h; guarded for older SDKs
+#endif
+
+// offsetof(REPARSE_DATA_BUFFER, SymbolicLinkReparseBuffer.PathBuffer):
+// 4 (ReparseTag) + 2 (ReparseDataLength) + 2 (Reserved) + 4 (SubstituteName
+// offset/length) + 4 (PrintName offset/length) + 4 (Flags) = 20
+#define CJ_FS_SYMBOLIC_LINK_PATHBUF_OFFSET 20
+
 /**
  * If this function succeeds, the `rtnCode` is zero and the `msg` is the target path.
  * If this function fails, the `rtnCode` is negative and the `msg` is the error message.
@@ -1344,9 +1353,62 @@ extern FsError* CJ_FS_ReadLink(const char* path)
     BOOL bResult =
         DeviceIoControl(hFile, FSCTL_GET_REPARSE_POINT, NULL, 0, pReparseData, dwBufferSize, &dwBytesReturned, NULL);
 
+    if (!bResult) {
+        // record the OS error before CloseHandle can clobber it
+        DWORD dwIoctlError = GetLastError();
+        CloseHandle(hFile);
+        free(pReparseData);
+        SetLastError(dwIoctlError);
+        return GetLastErrorResult();
+    }
+
     CloseHandle(hFile);
 
-    if (!bResult) {
+    // The returned data must at least cover the fields read below (ReparseTag
+    // and the PrintNameOffset/PrintNameLength pair at offsets 12..15). The
+    // 20-byte threshold is the SymbolicLinkReparseBuffer PathBuffer base
+    // (CJ_FS_SYMBOLIC_LINK_PATHBUF_OFFSET), which is also the base of the
+    // dwRequired computation below. This check must come before any
+    // dereference of pReparseData fields, including ReparseTag.
+    if (dwBytesReturned < CJ_FS_SYMBOLIC_LINK_PATHBUF_OFFSET) {
+        free(pReparseData);
+        SetLastError(ERROR_INVALID_REPARSE_DATA);
+        return GetLastErrorResult();
+    }
+
+    // Security fix for issue #1538: only interpret the reparse buffer as
+    // SymbolicLinkReparseBuffer for genuine symlinks. Junctions, OneDrive
+    // placeholders, AppExecLinks and other reparse points carry a different
+    // layout; trusting their bytes as PrintNameOffset/PrintNameLength (each up
+    // to 65535) caused a heap OOB read of up to ~114 KB.
+    if (pReparseData->ReparseTag != IO_REPARSE_TAG_SYMLINK) {
+        // free() may clobber the last error, so set it after releasing the buffer
+        free(pReparseData);
+        SetLastError(ERROR_REPARSE_TAG_INVALID);
+        return GetLastErrorResult();
+    }
+
+    // The print name must lie entirely inside the data returned by
+    // DeviceIoControl. All length fields are USHORT, so dwRequired fits DWORD.
+    DWORD dwRequired = CJ_FS_SYMBOLIC_LINK_PATHBUF_OFFSET +
+        (DWORD)pReparseData->SymbolicLinkReparseBuffer.PrintNameOffset +
+        (DWORD)pReparseData->SymbolicLinkReparseBuffer.PrintNameLength;
+    if (dwBytesReturned < dwRequired) {
+        free(pReparseData);
+        SetLastError(ERROR_INVALID_REPARSE_DATA);
+        return GetLastErrorResult();
+    }
+
+    // Well-formed symbolic link reparse data stores names as WCHAR arrays
+    // (MS-FSA): name offsets and lengths are byte counts and must be even,
+    // and the print name is never empty. Odd values would misalign the WCHAR
+    // reads below, and an empty print name would yield a degenerate result
+    // instead of a meaningful target.
+    if (pReparseData->SymbolicLinkReparseBuffer.PrintNameLength == 0 ||
+        (pReparseData->SymbolicLinkReparseBuffer.PrintNameOffset & 1) != 0 ||
+        (pReparseData->SymbolicLinkReparseBuffer.PrintNameLength & 1) != 0) {
+        free(pReparseData);
+        SetLastError(ERROR_INVALID_REPARSE_DATA);
         return GetLastErrorResult();
     }
 

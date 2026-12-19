@@ -1062,6 +1062,10 @@ Exceptions:
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path parameter is empty or contains null characters.
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when reading the symbolic link fails.
 
+> **Note:**
+>
+> On Windows, this function resolves only genuine NTFS symbolic links (IO_REPARSE_TAG_SYMLINK). Other reparse points, such as directory junctions, pass the FileInfo.isSymbolicLink() type check but cause this function to throw an FSException when recursive is false; when recursive is true, the function resolves the final target through the fully-resolved path branch and is not affected.
+
 ### static func readFrom(String, Bool)
 
 ```cangjie
@@ -1083,3 +1087,7 @@ Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path parameter is empty or contains null characters.
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when reading the symbolic link fails.
+
+> **Note:**
+>
+> On Windows, this function resolves only genuine NTFS symbolic links (IO_REPARSE_TAG_SYMLINK). Other reparse points, such as directory junctions, pass the FileInfo.isSymbolicLink() type check but cause this function to throw an FSException when recursive is false; when recursive is true, the function resolves the final target through the fully-resolved path branch and is not affected.
