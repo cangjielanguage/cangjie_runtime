@@ -732,7 +732,8 @@ bool TypeInfo::IsSubType(TypeInfo* typeInfo)
         TypeInfo* objectTi = TypeInfoManager::GetTypeInfoManager().GetObjectTypeInfo();
         CHECK(objectTi != nullptr);
         if (typeInfo == objectTi) {
-            return true;
+            // Reference-backed enums still follow enum subtyping rules.
+            return !IsTempEnum();
         }
         while (super != nullptr) {
             if (super->GetUUID() == typeInfo->GetUUID()) {
