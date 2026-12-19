@@ -417,7 +417,7 @@ Function: Returns the maximum value among a set of data based on the implementat
 
 > **Note:**
 >
-> Floating-point comparisons will also follow the results of [Comparable](./core_package_interfaces.md#interface-comparablet). If there is a `NaN` (Not a Number) in the floating-point values, the result will be incorrect. In such cases, it is recommended to use the `static func max` method of [Float16](./core_package_intrinsics.md#float16), [Float32](./core_package_intrinsics.md#float32), or [Float64](./core_package_intrinsics.md#float64).
+> Floating-point comparisons will also follow the results of [Comparable](./core_package_interfaces.md#interface-comparablet). If there is a `NaN` (Not a Number) in the floating-point values, the result will be incorrect. Moreover, since `NaN` does not participate in magnitude comparison (all comparison results are false), the latter argument is selected as the initial candidate: when `others` is empty, this candidate is returned directly; when `others` is not empty, the candidate continues to be compared with the elements in `others` and may be updated. The result depends on the argument order. In such cases, it is recommended to use the `static func max` method of [Float16](./core_package_intrinsics.md#float16), [Float32](./core_package_intrinsics.md#float32), or [Float64](./core_package_intrinsics.md#float64).
 
 Parameters:
 
@@ -484,7 +484,7 @@ Function: Returns the minimum value among a set of data based on the implementat
 
 > **Note:**
 >
-> Floating-point comparisons will also follow the results of [Comparable](./core_package_interfaces.md#interface-comparablet). If there is a `NaN` (Not a Number) in the floating-point values, the result will be incorrect. In such cases, it is recommended to use the `static func min` method of [Float16](./core_package_intrinsics.md#float16), [Float32](./core_package_intrinsics.md#float32), or [Float64](./core_package_intrinsics.md#float64).
+> Floating-point comparisons will also follow the results of [Comparable](./core_package_interfaces.md#interface-comparablet). If there is a `NaN` (Not a Number) in the floating-point values, the result will be incorrect. Moreover, since `NaN` does not participate in magnitude comparison (all comparison results are false), the latter argument is selected as the initial candidate: when `others` is empty, this candidate is returned directly; when `others` is not empty, the candidate continues to be compared with the elements in `others` and may be updated. The result depends on the argument order. In such cases, it is recommended to use the `static func min` method of [Float16](./core_package_intrinsics.md#float16), [Float32](./core_package_intrinsics.md#float32), or [Float64](./core_package_intrinsics.md#float64).
 
 Parameters:
 
