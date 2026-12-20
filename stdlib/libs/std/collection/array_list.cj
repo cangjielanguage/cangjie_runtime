@@ -688,7 +688,14 @@ public class ArrayList<T> <: List<T> {
     @OverflowWrapping
     public func add(all!: Collection<T>, at!: Int64): Unit {
         checkRangeInsert(at)
-        let cSize: Int64 = all.size
+        // Capture storage before a self insertion can replace myData.
+        let (cSize, source) = match (all) {
+            case arr: Array<T> => (arr.size, arr)
+            case arr: ArrayList<T> => (arr.size, arr.myData)
+            case _ =>
+                let taken = all.toArray()
+                (taken.size, taken)
+        }
         if (cSize <= 0) {
             return
         }
@@ -703,13 +710,7 @@ public class ArrayList<T> <: List<T> {
             myData.copyTo(myData, at, at + cSize, mySize - at)
         }
 
-        match (all) {
-            case arr: Array<T> => arr.copyTo(myData, 0, at, cSize)
-            case arr: ArrayList<T> => arr.myData.copyTo(myData, 0, at, cSize)
-            case _ =>
-                let arr = all.toArray()
-                arr.copyTo(myData, 0, at, cSize)
-        }
+        source.copyTo(myData, 0, at, cSize)
         mySize = mySize + cSize
         myVersion++
     }

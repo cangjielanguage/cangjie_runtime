@@ -163,7 +163,10 @@ public class ArrayDeque<T> <: Deque<T> {
         }
 
         if (_head < _tail) {
-            _data.copyTo(newArr, 0, _head, _tail - _head)
+            // `copyTo(dst, srcStart, dstStart, copyLen)`: the live elements sit
+            // at [_head, _tail) in the old buffer and must land at [0, ...) in
+            // the new one; swapping the offsets drops or corrupts elements.
+            _data.copyTo(newArr, _head, 0, _tail - _head)
         } else if (newSize != 0) {
             let count = _data.size - _head
             _data.copyTo(newArr, _head, 0, count)
