@@ -217,7 +217,12 @@ int64_t* CJ_CORE_CountAndIndexString(const uint8_t* orgStr, const uint8_t* subSt
     int64_t n;
     int64_t i = 0;
     int64_t total = 0;
-    int64_t* result = (int64_t*)malloc(sizeof(int64_t) * (size_t)((orgSize + subSize - 1) / subSize + 1));
+    // On 32-bit targets sizeof(size_t) == 4, guard the multiplication against wrap-around.
+    int64_t count = (orgSize + subSize - 1) / subSize + 1;
+    if ((uint64_t)count > (uint64_t)(SIZE_MAX / sizeof(int64_t))) {
+        return NULL;
+    }
+    int64_t* result = (int64_t*)malloc(sizeof(int64_t) * (size_t)count);
     if (result == NULL) {
         return NULL;
     }
