@@ -2800,8 +2800,13 @@ public struct String <: Collection<Byte> & Comparable<String> & Hashable & ToStr
     }
 
     /**
-     * @throws IllegalArgumentException if there is an invalid utf8 leading code
-     *         in array `this.myData`.
+     * Assumes that `this.myData` holds valid UTF-8 data: every string built
+     * through safe APIs is guaranteed valid, so the per-character length is
+     * derived from the leading byte without further checks. For strings that
+     * carry invalid or truncated UTF-8 — reachable only through unsafe
+     * construction APIs such as `String.fromUtf8Unchecked` and
+     * `String.withRawData` — the inferred length may exceed the remaining
+     * data and the split result is undefined.
      */
     @Frozen
     @OverflowWrapping
