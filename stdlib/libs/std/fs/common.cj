@@ -11,16 +11,45 @@
  */
 package std.fs
 
+/*
+ * Strip resolution-changing suffixes (trailing '/' or '/.' sequences, except
+ * for the root "/") from a raw path spelling. On POSIX, "link/" behaves like
+ * "link/.": both make lstat resolve *through* a symbolic link, so a suffixed
+ * spelling of a symlink source must be normalized back to the unsuffixed one
+ * before any classification, otherwise the copy dispatch below would resolve
+ * through the link instead of copying the link itself (CWE-59). Trailing
+ * suffixes on real directories keep their normal behavior because the
+ * unsuffixed spelling is equivalent for them.
+ */
+private func stripResolutionSuffixes(rawPath: String): String {
+    var raw = rawPath
+    while (raw.size > 1) {
+        if (raw.endsWith("/.")) {
+            raw = raw.removeSuffix("/.")
+        } else if (raw.endsWith("/")) {
+            raw = raw.removeSuffix("/")
+        } else {
+            break
+        }
+    }
+    return raw
+}
+
 public func copy(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit {
     PathValidator.throwIfEmptyOrContainsNullByte("sourcePath", sourcePath, true)
     PathValidator.throwIfEmptyOrContainsNullByte("to", to, true)
-    if (sourcePath == to) {
+    // Classify and dispatch on the suffix-stripped spellings so that a path
+    // like "link/" is handled exactly like "link" (never resolved through the
+    // link), while "dir/" on a real directory keeps working as "dir".
+    let source = Path(stripResolutionSuffixes(sourcePath._rawPath))
+    let dest = Path(stripResolutionSuffixes(to._rawPath))
+    if (source == dest) {
         throw FSException("Invalid argument: 'sourcePath' and 'to' refer to the same path '${sourcePath}'.")
     }
 
-    let fileInfo = FileInfo(sourcePath)
-    let destInfo = if (exists(to)) {
-        Some(FileInfo(to))
+    let fileInfo = FileInfo(source)
+    let destInfo = if (exists(dest)) {
+        Some(FileInfo(dest))
     } else {
         Option<FileInfo>.None
     }
@@ -33,7 +62,7 @@ public func copy(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit {
                 throw FSException("Cannot copy to '${to}': source '${sourcePath}' is a regular file but destination already exists and is not a file.")
             }
         }
-        return File.copy(sourcePath._rawPath, to._rawPath, overwrite)
+        return File.copy(source._rawPath, dest._rawPath, overwrite)
     } else if (fileInfo.isDirectory()) {
         if (let Some(info) <- destInfo) {
             if (!overwrite) {
@@ -42,7 +71,7 @@ public func copy(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit {
                 throw FSException("Cannot copy to '${to}': source '${sourcePath}' is a directory but destination already exists and is not a directory.")
             }
         }
-        return Directory.copy(sourcePath._rawPath, to._rawPath, overwrite)
+        return Directory.copy(source._rawPath, dest._rawPath, overwrite)
     } else if (fileInfo.isSymbolicLink()) {
         if (let Some(info) <- destInfo) {
             if (!overwrite) {
@@ -50,11 +79,11 @@ public func copy(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit {
             } else if (!info.isSymbolicLink()) {
                 throw FSException("Cannot copy to '${to}': source '${sourcePath}' is a symbolic link but destination already exists and is not a symbolic link.")
             } else {
-                remove(to)
+                remove(dest._rawPath)
             }
         }
         let target = SymbolicLink.readFrom(fileInfo._path)
-        SymbolicLink.create(to, to: target)
+        SymbolicLink.create(dest, to: target)
         return
     }
     throw FSException("Cannot copy '${sourcePath}': unsupported file type.")
@@ -130,7 +159,18 @@ public func rename(sourcePath: String, to!: String, overwrite!: Bool = false): U
     if (Path(sourcePath) == Path(to)) {
         throw FSException("Invalid argument: 'sourcePath' and 'to' refer to the same path '${sourcePath}'.")
     }
-    if (exists(to) && !overwrite) {
+    // The native rename strips resolution suffixes (trailing '/' or '/.')
+    // from the destination before acting, so the overwrite guard must test
+    // the same normalized spelling: lstat("file/") returns ENOTDIR, and a
+    // raw-spelling check would otherwise let a suffixed spelling of an
+    // existing file slip past the guard and be silently replaced despite
+    // overwrite=false.
+    // Hoisted out of the '&&' operand per codecheck G.EXP.03 (no side
+    // effects in right operands); exists() is a read-only lstat wrapper
+    // whose input is already validated above, so evaluating it
+    // unconditionally is behavior-equivalent.
+    let destinationExists = exists(stripResolutionSuffixes(to))
+    if (!overwrite && destinationExists) {
         throw FSException("Cannot rename to '${to}': destination path already exists and overwrite is false.")
     }
 

@@ -264,6 +264,7 @@ public func copy(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit
 > - 当 `overwrite` 为 `true` 且目标位置已存在为只读文件时，覆盖拷贝会失败并抛出 [FSException](fs_package_exceptions.md#class-fsexception)，目标文件保持不变（Windows 底层 `CopyFileW` 返回 `ERROR_ACCESS_DENIED`，Linux 底层 `open` 返回 `EACCES`）。需要覆盖只读文件时，请先通过 [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool) 清除目标文件的只读位后再拷贝。
 > - std.fs 未提供设置修改时间、创建时间或访问时间的公开 API；需要保留源时间戳时，请借助系统原生接口（如 Windows `SetFileTime`、POSIX `utimensat`）在拷贝后显式设置，只读属性可通过 [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool) 调整。时间戳精度为秒级，亚秒部分会被截断（见 [FileInfo.creationTime](./fs_package_structs.md#prop-creationtime) 等属性说明）。
 > - Windows 上，源路径为目录联接（junction）等非 NTFS 符号链接的重解析点时，拷贝需要读取符号链接的目标，将因重解析点类型不是 IO_REPARSE_TAG_SYMLINK 而抛出 FSException 异常。
+> - `copy` 不会跟随符号链接：当 `sourcePath` 或 `to` 指向符号链接（包括末尾带 `/` 或 `/.` 的路径）时，仅拷贝链接本身，不拷贝链接指向的内容；路径末尾的 `/` 或 `/.` 不会改变 `copy` 的行为（例如 `copy("dir/", to: "out")` 仍按目录递归拷贝，`copy("link/", to: "out")` 仅拷贝链接本身）。上述不跟随符号链接的语义适用于类 Unix 平台（如 Linux）。
 
 源为常规文件时，拷贝的元数据（修改时间、只读属性）语义取决于 `overwrite` 参数与运行平台（与目标是否已存在无关），同一 API 的两条路径不保证一致：
 
@@ -340,6 +341,7 @@ public func copy(sourcePath: String, to!: String, overwrite!: Bool = false): Uni
 > 拷贝失败后可能残留本次创建的空目录或部分文件，详见 [copy(Path, Path, Bool)](#func-copypath-path-bool) 的说明。元数据（修改时间、只读属性）语义同样见该节说明。
 >
 > Windows 上，源路径为目录联接（junction）等非 NTFS 符号链接的重解析点时，拷贝需要读取符号链接的目标，将因重解析点类型不是 IO_REPARSE_TAG_SYMLINK 而抛出 FSException 异常。
+> `copy` 不会跟随符号链接：当 `sourcePath` 或 `to` 指向符号链接（包括末尾带 `/` 或 `/.` 的路径）时，仅拷贝链接本身，不拷贝链接指向的内容；路径末尾的 `/` 或 `/.` 不会改变 `copy` 的行为（例如 `copy("dir/", to: "out")` 仍按目录递归拷贝，`copy("link/", to: "out")` 仅拷贝链接本身）。上述不跟随符号链接的语义适用于类 Unix 平台（如 Linux）。
 
 参数：
 
@@ -649,6 +651,8 @@ public func remove(path: Path, recursive!: Bool = false): Unit
 > **注意：**
 >
 > 递归删除（`recursive: true`）会逐项删除目录内容，不是原子操作。若删除某个子项失败，操作会抛出异常并终止，但此前已删除的子项不会恢复；异常信息只描述根路径的失败，不保证能定位到具体失败的子项。
+>
+> 当目标为符号链接时，仅删除链接本身，不会跟随链接删除其指向的内容；路径末尾的 `/` 或 `/.` 不会改变此行为。递归删除过程中，若目录内的条目被并发替换为指向目录外的符号链接，操作可能失败并抛出异常，也可能仅删除该链接本身，但均不会删除链接指向的内容。
 
 参数：
 
@@ -707,6 +711,8 @@ public func remove(path: String, recursive!: Bool = false): Unit
 > **注意：**
 >
 > 递归删除（`recursive: true`）会逐项删除目录内容，不是原子操作。若删除某个子项失败，操作会抛出异常并终止，但此前已删除的子项不会恢复；异常信息只描述根路径的失败，不保证能定位到具体失败的子项。
+>
+> 当目标为符号链接时，仅删除链接本身，不会跟随链接删除其指向的内容；路径末尾的 `/` 或 `/.` 不会改变此行为。递归删除过程中，若目录内的条目被并发替换为指向目录外的符号链接，操作可能失败并抛出异常，也可能仅删除该链接本身，但均不会删除链接指向的内容。
 
 参数：
 
@@ -894,11 +900,11 @@ removeIfExists result for non-existing file: false
 public func rename(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit
 ```
 
-功能：将 `sourcePath` 指定的文件或者目录重命名为由 `to` 给定的名称，`sourcePath` 必须是现有文件或者目录的路径，如果 `to` 是现有文件或者目录的路径时，其具体行为由 `overwrite` 指定， 如果 `overwrite` 为 `true`，将会删除现有的文件或者目录，再执行重命名操作，否则会抛出异常。
+功能：将 `sourcePath` 指定的文件或者目录重命名为由 `to` 给定的名称，`sourcePath` 必须是现有文件或者目录的路径。如果 `to` 是现有文件或者目录的路径时，其具体行为由 `overwrite` 指定：如果 `overwrite` 为 `true`，将会删除现有的文件或者目录，再执行重命名操作；如果 `to` 指向符号链接（包括末尾带 `/` 或 `/.` 的路径），删除时仅作用于链接本身，不影响其指向的内容；如果目标位置是目录，将会递归删除目录内的所有内容，需要谨慎使用。`overwrite` 为 `false` 时，目标位置已存在则抛出异常。
 
 > **注意：**
 >
-> 当 `overwrite` 为 `true` 时，`rename` 的一个隐含行为是删除目标位置的原有文件或者目录，如果目标位置是目录，将会递归删除目录内的所有内容，需要谨慎使用。
+> `rename` 不会跟随符号链接：当 `to` 指向符号链接（包括末尾带 `/` 或 `/.` 的路径）时，删除目标时仅作用于链接本身，不跟随其目标；`sourcePath` 末尾带 `/` 或 `/.` 时同样仅作用于链接本身。上述不跟随符号链接的语义适用于类 Unix 平台（如 Linux）；Windows 平台当前实现仍为先删除目标位置的已有内容再执行重命名。
 
 参数：
 
@@ -959,11 +965,11 @@ Renamed file content: [82, 101, 110, 97, 109, 101]
 public func rename(sourcePath: String, to!: String, overwrite!: Bool = false): Unit
 ```
 
-功能：将 `sourcePath` 指定的文件或者目录重命名为由 `to` 给定的名称，`sourcePath` 必须是现有文件或者目录的路径，如果 `to` 是现有文件或者目录的路径时，其具体行为由 `overwrite` 指定， 如果 `overwrite` 为 `true`，将会删除现有的文件或者目录，再执行重命名操作，`overwrite` 为 `false` 会抛出异常。
+功能：将 `sourcePath` 指定的文件或者目录重命名为由 `to` 给定的名称，`sourcePath` 必须是现有文件或者目录的路径。如果 `to` 是现有文件或者目录的路径时，其具体行为由 `overwrite` 指定：如果 `overwrite` 为 `true`，将会删除现有的文件或者目录，再执行重命名操作；如果 `to` 指向符号链接（包括末尾带 `/` 或 `/.` 的路径），删除时仅作用于链接本身，不影响其指向的内容；如果目标位置是目录，将会递归删除目录内的所有内容，需要谨慎使用。`overwrite` 为 `false` 时，目标位置已存在则抛出异常。
 
 > **注意：**
 >
-> 当 `overwrite` 为 `true` 时，`rename` 的一个隐含行为是删除目标位置的原有文件或者目录，如果目标位置是目录，将会递归删除目录内的所有内容，需要谨慎使用。
+> `rename` 不会跟随符号链接：当 `to` 指向符号链接（包括末尾带 `/` 或 `/.` 的路径）时，删除目标时仅作用于链接本身，不跟随其目标；`sourcePath` 末尾带 `/` 或 `/.` 时同样仅作用于链接本身。上述不跟随符号链接的语义适用于类 Unix 平台（如 Linux）；Windows 平台当前实现仍为先删除目标位置的已有内容再执行重命名。
 
 参数：
 
