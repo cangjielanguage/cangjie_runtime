@@ -223,6 +223,8 @@ Description: A `Socket` operating in full-duplex streaming mode, supporting both
 The order of read and write operations is always preserved, but the packetization strategy and size during transmission may differ from the sender's. For example: if one end sends a 10-byte packet followed by a 15-byte packet, the receiving end may receive them as separate 10-byte and 15-byte packets or as a single 25-byte packet.
 When an abnormal packet is received, the packet length will be returned as -1.
 
+When the local socket has already been closed via `close`, calling `read()` with a non-empty buffer does not throw an exception but returns `0`, which is indistinguishable from the case where the peer has normally closed the connection (also returning `0`); calling `read()` with an empty buffer still throws an [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception); calling `write()` throws a [SocketException](net_package_exceptions.md#class-socketexception).
+
 Parent Types:
 
 - [IOStream](../../io/io_package_api/io_package_interfaces.md#interface-iostream)
