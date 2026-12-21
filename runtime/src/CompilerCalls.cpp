@@ -828,6 +828,7 @@ static ArrayRef CreateCharArrayFromCString(const TypeInfo* charArray, CString na
         name.Length(), charArray, ObjectManager::ArrayElemBits::ELEM_8B, AllocType::RAW_POINTER_OBJECT);
     if (array == nullptr) {
         ExceptionManager::CheckAndThrowPendingException("CreateCharArrayFromCString: nullptr array");
+        return nullptr;
     }
     for (MIndex i = 0; i < name.Length(); ++i) {
         array->SetPrimitiveElement(i, static_cast<int8_t>(name[i]));
@@ -853,6 +854,7 @@ static ArrayRef CreateStackTrace(const TypeInfo* arrayStackTrace, const TypeInfo
     ArrayRef trace = ObjectManager::NewArray(size, arrayStackTrace, AllocType::RAW_POINTER_OBJECT);
     if (trace == nullptr) {
         ExceptionManager::CheckAndThrowPendingException("CreateStackTrace: nullptr array");
+        return nullptr;
     }
     int stackIndex = 0;
     for (auto frame : srcSracks) {
@@ -869,8 +871,17 @@ static ArrayRef CreateStackTrace(const TypeInfo* arrayStackTrace, const TypeInfo
         StackTraceData frameData;
         // fill frame
         frameData.className = CreateCharArrayFromCString(charArray, className);
+        if (frameData.className == nullptr) {
+            return nullptr;
+        }
         frameData.fileName = CreateCharArrayFromCString(charArray, fileName);
+        if (frameData.fileName == nullptr) {
+            return nullptr;
+        }
         frameData.methodName = CreateCharArrayFromCString(charArray, methodName);
+        if (frameData.methodName == nullptr) {
+            return nullptr;
+        }
         frameData.lineNumber = lineNumber;
 
         // push frame to stack array
@@ -882,6 +893,34 @@ static ArrayRef CreateStackTrace(const TypeInfo* arrayStackTrace, const TypeInfo
     }
     return trace;
 }
+
+class RawPointerCommitGuard {
+public:
+    ~RawPointerCommitGuard()
+    {
+        AllocBuffer* buffer = AllocBuffer::GetAllocBuffer();
+        if (buffer != nullptr) {
+            buffer->CommitRawPointerRegions();
+        }
+    }
+};
+
+class SnapshotSaferegionGuard {
+public:
+    explicit SnapshotSaferegionGuard(Mutator* mutator) : mutator(mutator) {}
+
+    ~SnapshotSaferegionGuard()
+    {
+        AllocBuffer* buffer = AllocBuffer::GetAllocBuffer();
+        if (buffer != nullptr) {
+            buffer->CommitRawPointerRegions();
+        }
+        mutator->LeaveSaferegion();
+    }
+
+private:
+    Mutator* mutator;
+};
 
 static ArrayRef GetAllThreadSnapshot(const TypeInfo* arraySnapshot, const TypeInfo* arrayStackTrace,
                                      const TypeInfo* charArray)
@@ -910,17 +949,25 @@ static ArrayRef GetAllThreadSnapshot(const TypeInfo* arraySnapshot, const TypeIn
         records.emplace_back(std::move(record));
     });
 
+    RawPointerCommitGuard commitGuard;
     ArrayRef allRecords = ObjectManager::NewArray(records.size(), arraySnapshot, AllocType::RAW_POINTER_OBJECT);
     if (allRecords == nullptr) {
         ExceptionManager::CheckAndThrowPendingException("GetAllThreadSnapshot: nullptr array");
+        return nullptr;
     }
     int recordIndex = 0;
     for (const auto &record : records) {
-        ThreadSnapshot snapshot;
+        ThreadSnapshot snapshot = {nullptr, 0, nullptr, 0};
         // fill thread snapshot
         snapshot.name = CreateCharArrayFromCString(charArray, record->GetThreadName());
+        if (snapshot.name == nullptr) {
+            return nullptr;
+        }
         snapshot.id = record->GetStackTid();
         snapshot.stackTrace = CreateStackTrace(arrayStackTrace, charArray, record->stacks);
+        if (snapshot.stackTrace == nullptr) {
+            return nullptr;
+        }
         snapshot.state = record->GetThreadState();
 
         // push snapshot to record array
@@ -930,11 +977,6 @@ static ArrayRef GetAllThreadSnapshot(const TypeInfo* arraySnapshot, const TypeIn
         Heap::GetBarrier().WriteStruct(allRecords, dstAddr, elementSize,
                                        reinterpret_cast<MAddress>(&snapshot), elementSize);
         recordIndex++;
-    }
-
-    AllocBuffer* buffer = AllocBuffer::GetAllocBuffer();
-    if (buffer != nullptr) {
-        buffer->CommitRawPointerRegions();
     }
     return allRecords;
 }
@@ -976,19 +1018,21 @@ extern "C" ThreadSnapshot MCC_GetCurrentThreadSnapshotImpl(const TypeInfo* array
 
     RecordStackInfo record(&(mutator->GetUnwindContext()), threadId, threadName, state);
     record.FillInStackTrace();
+    SnapshotSaferegionGuard saferegionGuard(mutator);
 
-    ThreadSnapshot snapshot;
+    ThreadSnapshot snapshot = {nullptr, 0, nullptr, 0};
     // fill thread snapshot
     snapshot.name = CreateCharArrayFromCString(charArray, record.GetThreadName());
+    if (snapshot.name == nullptr) {
+        return snapshot;
+    }
     snapshot.id = record.GetStackTid();
     snapshot.stackTrace = CreateStackTrace(arrayStackTrace, charArray, record.stacks);
+    if (snapshot.stackTrace == nullptr) {
+        return snapshot;
+    }
     snapshot.state = record.GetThreadState();
 
-    AllocBuffer* buffer = AllocBuffer::GetAllocBuffer();
-    if (buffer != nullptr) {
-        buffer->CommitRawPointerRegions();
-    }
-    mutator->LeaveSaferegion();
     return snapshot;
 }
 
