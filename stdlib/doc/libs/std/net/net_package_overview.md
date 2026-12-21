@@ -30,6 +30,10 @@ Hierarchy
      └UnixServerSocket
 ```
 
+## 线程安全
+
+不同线程分别对同一 `Socket` 实例执行读操作与写操作（全双工）是支持的用法。除此之外，同一实例上的并发操作不保证线程安全：例如多线程同时读取或设置套接字选项（如 `sendBufferSize`、`receiveBufferSize`、`setSocketOption*` 等）没有内部互斥，可能产生数据竞争，此类操作应由调用方串行化或使用外部同步机制（如 `std.sync` 中提供的锁）保护。
+
 ## API 列表
 
 ### 接口

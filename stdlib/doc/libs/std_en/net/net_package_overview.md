@@ -30,6 +30,10 @@ Hierarchy
      └UnixServerSocket
 ```
 
+## Thread Safety
+
+Performing a read operation and a write operation on the same `Socket` instance from different threads (full duplex) is a supported usage. Beyond that, concurrent operations on the same instance are not guaranteed to be thread-safe: for example, multiple threads reading or setting socket options at the same time (such as `sendBufferSize`, `receiveBufferSize`, `setSocketOption*`, etc.) have no internal mutual exclusion and may cause data races; such operations should be serialized or protected with external synchronization (e.g., the locks provided in `std.sync`) by the caller.
+
 ## API List
 
 ### Interfaces
