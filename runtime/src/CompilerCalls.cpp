@@ -1424,12 +1424,15 @@ extern "C" TypeInfo* MCC_GetOrCreateTypeInfoForReflect(TypeTemplate* tt, void* a
         }
     }
 
+    ReflectInfo* reflectInfo = tt->GetReflectInfo();
+    if (reflectInfo == nullptr || reflectInfo->GetDeclaringGenericTypeInfo() == nullptr) {
+        return nullptr;
+    }
+    GenericTypeInfo* genericArgs = reinterpret_cast<GenericTypeInfo*>(reflectInfo->GetDeclaringGenericTypeInfo());
     Uptr base = reinterpret_cast<Uptr>(&(cjArray->rawPtr->data));
     void* mem = calloc(len, TYPEINFO_PTR_SIZE);
     TypeInfo** typeInfos = static_cast<TypeInfo**>(mem);
     CHECK_DETAIL(mem != nullptr, "MCC_GetOrCreateTypeInfoForReflect calloc failed");
-    GenericTypeInfo* genericArgs = reinterpret_cast<GenericTypeInfo*>(
-        tt->GetReflectInfo()->GetDeclaringGenericTypeInfo());
     for (U64 idx = 0; idx < len; ++idx) {
         typeInfos[idx] = *reinterpret_cast<TypeInfo**>(base + idx * TYPEINFO_PTR_SIZE);
         GenericTypeInfo* genericArg = static_cast<GenericTypeInfo*>(genericArgs->GetGenericArg(idx));
