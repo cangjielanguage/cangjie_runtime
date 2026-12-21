@@ -1240,6 +1240,11 @@ void *CJThreadGetMutator(void);
 void* GetCJThreadScheduler();
 
 /**
+ * @brief get the schedule type of the target scheduler.
+ */
+ScheduleType ScheduleGetType(ScheduleHandle schedule);
+
+/**
  * @brief rebind cjthread and the cjthread0 of scheduler.
  * @param cjthread: the cjthread that will be rebinded.
  */

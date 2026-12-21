@@ -1172,6 +1172,12 @@ void ScheduleExitMode(struct Schedule *schedule, bool threadExit)
     ScheduleProcessorFree(schedule);
 }
 
+ScheduleType ScheduleGetType(ScheduleHandle scheduleHandle)
+{
+    auto* schedule = reinterpret_cast<struct Schedule*>(scheduleHandle);
+    return schedule != nullptr ? schedule->scheduleType : SCHEDULE_DEFAULT;
+}
+
 /* Stops the current scheduling framework. Note: This interface suspends the thread without
  * exiting, so that the thread exits with the process. This interface cannot be used outside
  * the scheduling framework. */
