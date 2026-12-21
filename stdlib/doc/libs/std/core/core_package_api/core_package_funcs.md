@@ -310,7 +310,8 @@ public func exclusiveScope<T>(fn: () -> T): T
 
 > **注意：**
 >
-> 不支持平台：Windows、macOS、OpenHarmony。
+> - 不支持平台：Windows、macOS、OpenHarmony。
+> - 仓颉运行时不保证能扩展 `fn` 使用的操作系统线程栈。栈空间耗尽时，进程可能直接崩溃，不一定会抛出 [StackOverflowError](core_package_exceptions.md#class-stackoverflowerror)。请避免在 `fn` 中进行深度递归或在栈上分配大量数据。
 
 参数：
 

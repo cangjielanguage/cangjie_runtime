@@ -1846,7 +1846,11 @@ public class OutOfMemoryError <: Error {}
 public class StackOverflowError <: Error {}
 ```
 
-功能：表示堆栈溢出错误的错误类，该类不可被继承，不可初始化，但是可以被捕获到。
+功能：表示栈溢出错误。该错误可以被捕获，但该类不可被继承或实例化。
+
+> **注意：**
+>
+> 栈溢出时不一定会抛出 `StackOverflowError`。例如，C 侧创建的线程调用仓颉函数时，或在 `exclusiveScope` 中执行闭包时，仓颉代码使用操作系统线程栈。该栈耗尽时，进程可能直接崩溃。
 
 父类型：
 

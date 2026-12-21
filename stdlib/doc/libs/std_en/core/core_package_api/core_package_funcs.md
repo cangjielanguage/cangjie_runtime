@@ -313,7 +313,8 @@ Function: Executes a closure in an exclusive scope, ensuring that the closure ru
 
 > **Note:**
 >
-> This function is not available on Windows, macOS, OpenHarmony.
+> - This function is not available on Windows, macOS, or OpenHarmony.
+> - The Cangjie runtime does not guarantee that it can grow the OS thread stack used by `fn`. If the stack is exhausted, the process may crash without throwing a catchable [StackOverflowError](core_package_exceptions.md#class-stackoverflowerror). Avoid deep recursion and large stack allocations in `fn`.
 
 Parameters:
 
