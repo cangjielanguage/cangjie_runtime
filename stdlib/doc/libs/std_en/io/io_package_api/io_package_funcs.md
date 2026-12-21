@@ -10,7 +10,8 @@ Function: Copies unread data from an input stream to an output stream.
 
 > **Note:**
 >
-> If from and to are the same instance and the input stream contains unread data, the program behavior is undefined.
+> - Do not specify `from` and `to` as the same instance: during a self-copy, reads and writes alternate and the data grows without bound, finally terminating the process with an OutOfMemoryError (an Error type that cannot be caught with `catch (e: Exception)`); even a tiny input stream (for example, 2 bytes) triggers this.
+> - When `from` and `to` share the underlying storage, the behavior may also be undefined; make sure the two streams are independent of each other.
 
 Parameters:
 

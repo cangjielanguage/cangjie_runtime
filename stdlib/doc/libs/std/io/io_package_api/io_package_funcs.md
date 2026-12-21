@@ -10,7 +10,8 @@ public func copy(from: InputStream, to!: OutputStream): Int64
 
 > **注意：**
 >
-> 当 from 与 to 为同一实例且输入流中存在未被读取的数据时，程序行为是未定义的。
+> - 禁止将 `from` 与 `to` 指定为同一实例：自拷贝时读、写操作交替推进且数据无界增长，最终以 OutOfMemoryError（Error 类型，无法通过 `catch (e: Exception)` 捕获）终止进程，即使极小的输入流（如 2 字节）也会触发。
+> - `from` 与 `to` 共享底层存储时同样可能产生未定义行为，请确保两个流相互独立。
 
 参数：
 

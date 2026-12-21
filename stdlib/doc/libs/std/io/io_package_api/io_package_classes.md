@@ -177,6 +177,13 @@ public func read(buffer: Array<Byte>): Int64
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 buffer 为空时，抛出异常。
 
+> **注意：**
+>
+> - 空 `buffer`（长度为 0）的行为取决于内部状态：缓冲区中尚有待读数据或数据源尚未耗尽时，抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)；缓冲区已空且数据源已耗尽时，返回 0。
+> - 预取一旦从数据源读到 0 字节（即数据源已耗尽），后续 `read` 不再调用数据源（EOF 被缓存）。
+> - 任何 `seek` 调用都会清除 EOF 缓存并清空内部缓冲，下一次需要读取数据的 `read` 会重新探测数据源——即使光标位置未变化，也会产生一次对数据源的读取调用。
+> - 依赖数据源读取次数进行流量控制或统计的调用方需要留意上述语义。
+
 示例：
 
 <!-- verify -->
@@ -338,6 +345,12 @@ extend<T> BufferedInputStream<T> <: Resource where T <: Resource
 ```
 
 功能：为 [BufferedInputStream](./io_package_classes.md#class-bufferedinputstreamt-where-t--inputstream) 实现 [Resource](../../core/core_package_api/core_package_interfaces.md#interface-resource) 接口，该类型对象可在 `try-with-resource` 语法上下文中实现自动资源释放。
+
+> **注意：**
+>
+> - 该实现为条件化实现：仅当绑定的底层流类型 `T` 同样实现了 [Resource](../../core/core_package_api/core_package_interfaces.md#interface-resource) 时，本类实例才拥有 `close`/`isClosed` 成员。
+> - 当底层流未实现 `Resource`（如 [ChainedInputStream](io_package_classes.md#class-chainedinputstreamt-where-t--inputstream)）时，整个包装栈不满足 `T <: Resource` 约束，`close`/`isClosed` 不可用，`try-with-resource` 语法也无法作用于该包装栈；此时需要保留最内层真实资源（如 File）的引用并手动调用其 `close`，否则可能造成文件描述符等资源泄漏。
+> - 组合包装栈时，建议将需要自动资源管理的流置于栈的最内层，或确保中间包装器的底层类型实现了 `Resource`。
 
 父类型：
 
@@ -553,6 +566,10 @@ public prop position: Int64
 
 类型：[Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 
+> **注意：**
+>
+> `position` 反映的是底层流的物理光标位置：本类读取时会预取数据填充内部缓冲，使底层光标领先于逻辑消费位置（例如逻辑上仅读取 2 字节后，底层可能已预取整个缓冲容量，此时 `position` 返回物理位置而非 2）。基于该位置进行相对寻址的影响见 `seek` 的说明。
+
 示例：
 
 <!-- verify -->
@@ -680,6 +697,10 @@ public func seek(sp: SeekPosition): Int64
 异常：
 
 - [IOException](io_package_exceptions.md#class-ioexception) - 当指定的位置位于流中数据头部之前时，抛出异常。
+
+> **注意：**
+>
+> `SeekPosition.Current(n)` 基于底层流的物理光标（而非逻辑消费位置）计算落点。由于预取，底层物理光标通常领先于逻辑消费位置，直接使用 `Current` 相对寻址可能落点错误甚至越过数据末尾；相对定位前请先用 `seek(SeekPosition.Begin(n))` 从数据起始处定位。
 
 示例：
 
@@ -1098,6 +1119,12 @@ extend<T> BufferedOutputStream<T> <: Resource where T <: Resource
 ```
 
 功能：为 [BufferedOutputStream](./io_package_classes.md#class-bufferedoutputstreamt-where-t--outputstream) 实现 [Resource](../../core/core_package_api/core_package_interfaces.md#interface-resource) 接口，该类型对象可在 `try-with-resource` 语法上下文中实现自动资源释放。
+
+> **注意：**
+>
+> - 该实现为条件化实现：仅当绑定的底层流类型 `T` 同样实现了 [Resource](../../core/core_package_api/core_package_interfaces.md#interface-resource) 时，本类实例才拥有 `close`/`isClosed` 成员。
+> - 当底层流未实现 `Resource`（如 [MultiOutputStream](io_package_classes.md#class-multioutputstreamt-where-t--outputstream)）时，整个包装栈不满足 `T <: Resource` 约束，`close`/`isClosed` 不可用，`try-with-resource` 语法也无法作用于该包装栈；此时需要保留最内层真实资源（如 File）的引用并手动调用其 `close`，否则可能造成文件描述符等资源泄漏。
+> - 组合包装栈时，建议将需要自动资源管理的流置于栈的最内层，或确保中间包装器的底层类型实现了 `Resource`。
 
 父类型：
 
@@ -2024,6 +2051,10 @@ public func readByte(): ?Byte
 
 - ?[Byte](../../core/core_package_api/core_package_types.md#type-byte) - 读取到的数据。读取失败时会返回 `None`。
 
+> **注意：**
+>
+> 当光标越过数据末尾后（如经 `seek` 越过流末尾），调用本方法将抛出 IndexOutOfBoundsException，而非返回 `None`；调用方应将光标保持在数据范围内，或对越界调用进行异常处理。
+
 示例：
 
 <!-- verify -->
@@ -2211,6 +2242,13 @@ public func seek(sp: SeekPosition): Int64
 > - 指定的位置不能位于流中数据头部之前。
 > - 指定位置可以超过流中数据末尾。
 
+> **注意：**
+>
+> - `SeekPosition.Begin(offset)` 不做上界校验：任意大的 `offset` 都会成功返回，光标被放置到可能远超数据末尾的位置。
+> - 光标越过数据末尾后（`seek` 返回值大于数据末尾偏移）：`read` 抛出 IllegalArgumentException（此时内部剩余长度记录为负值）；`readByte()` 抛出 IndexOutOfBoundsException 而非返回 `None`；`bytes()` 抛出 IndexOutOfBoundsException；`remainLength` 返回负值。
+> - 极值入参下三个锚点的异常族并不一致：`Begin(Int64.Max)` 成功返回、`End(Int64.Max)` 在数据末尾偏移大于 0 时因求和溢出抛出 OverflowException（空 buffer 或数据已耗尽时不溢出，成功返回）、`Current(Int64.Min)` 因落点位于数据头部之前抛出 IOException。
+> - 调用方应将 `seek` 落点控制在 `[0, 数据末尾]` 区间内，并对极值入参进行前置校验。
+
 参数：
 
 - sp: [SeekPosition](io_package_enums.md#enum-seekposition) - 指定光标跳转后的位置。
@@ -2337,6 +2375,10 @@ public func setLength(length: Int64): Unit
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `length` 小于 0 时，抛此异常。
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 length 过大导致扩容后的缓冲区大小超过 [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) 的最大值时，抛出异常。
+
+> **注意：**
+>
+> 当 `length` 超过实际可用内存时（如 `Int64.Max` 或 `Int64.Max / 2`），扩容请求不会在数学校验层被拦截，将以 OutOfMemoryError（Error 类型，无法通过 `catch (e: Exception)` 捕获）终止进程。传入超大值前请先评估实际可用内存。
 
 示例：
 
@@ -3055,6 +3097,10 @@ public func readToEnd(): String
 
 - [ContentFormatException](io_package_exceptions.md#class-contentformatexception) - 当读取到非法字符时，抛出异常。
 
+> **注意：**
+>
+> 读取结束（数据耗尽）后，底层流的光标仍位于数据末尾；但随后访问 `position` 时，由于内部缓冲已处于 EOF 状态，会触发一次 `seek(Current(1))` 使底层光标推进到数据末尾之后（例如 3 字节数据的底层光标由 3 变为 4），同时清空内部缓冲状态。即访问 `position` 本身会推进底层光标并改变流状态，依赖底层流 `position` 进行精确位置计算的调用方需留意。
+
 示例：
 
 <!-- verify -->
@@ -3631,6 +3677,10 @@ public func write(v: Float16): Unit
 
 - v: [Float16](../../core/core_package_api/core_package_intrinsics.md#float16) - [Float16](../../core/core_package_api/core_package_intrinsics.md#float16) 类型的实例。
 
+> **注意：**
+>
+> 浮点值按四舍五入到 6 位小数（`%f` 风格）格式化写出：第 7 位及之后的精度被舍入丢弃，量级过小的值整体归零（写出为 `0.000000`），超大值展开为长数字串而不使用科学计数法。写出的字符串经解析无法还原原值；需要可往返或科学计数法表示时，请先将浮点值转换为所需格式的字符串后再写入。
+
 示例：
 
 <!-- verify -->
@@ -3668,6 +3718,10 @@ public func write(v: Float32): Unit
 
 - v: [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) - [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) 类型的实例。
 
+> **注意：**
+>
+> 浮点值按四舍五入到 6 位小数（`%f` 风格）格式化写出：第 7 位及之后的精度被舍入丢弃，量级过小的值整体归零（写出为 `0.000000`），超大值展开为长数字串而不使用科学计数法。写出的字符串经解析无法还原原值；需要可往返或科学计数法表示时，请先将浮点值转换为所需格式的字符串后再写入。
+
 示例：
 
 <!-- verify -->
@@ -3704,6 +3758,10 @@ public func write(v: Float64): Unit
 参数：
 
 - v: [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) - [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) 类型的实例。
+
+> **注意：**
+>
+> 浮点值按四舍五入到 6 位小数（`%f` 风格）格式化写出：第 7 位及之后的精度被舍入丢弃（如 3.141592653589793 写出为 `3.141593`，由第 7 位的 6 进位得到），量级过小的值整体归零（如 5e-324 写出为 `0.000000`），超大值展开为长数字串而不使用科学计数法（如 1e308 展开为 309 位数字）。写出的字符串经解析无法还原原值；需要可往返或科学计数法表示时，请先将浮点值转换为所需格式的字符串后再写入。
 
 示例：
 
