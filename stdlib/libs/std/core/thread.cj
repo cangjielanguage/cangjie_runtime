@@ -334,13 +334,15 @@ public class Thread {
             _name.load()
         }
         set(newName) {
-            // Pin outside the lock: 27 ns for an immortal literal, 187 ns for a heap string.
-            let handle: CPointerHandle<Byte> = unsafe { acquireArrayRawData(newName.rawData()) }
+            lockName()
             try {
-                lockName()
+                // `_name.store` allocates a `Box<String>`, and allocating between
+                // acquireArrayRawData and releaseArrayRawData can deadlock GC, so the
+                // store runs before the array is pinned.
+                _name.store(newName)
+                // Assign the name to the underlying CJ thread if possible.
+                let handle: CPointerHandle<Byte> = unsafe { acquireArrayRawData(newName.rawData()) }
                 try {
-                    _name.store(newName)
-                    // Assign the name to the underlying CJ thread if possible.
                     // The handle is needed by the guard itself, so its scope is already
                     // the narrowest that works; G.VAR.02 cannot be satisfied here.
                     let rtCJThreadHandle = acquireCJThreadHandle() // cjlint-ignore !G.VAR.02
@@ -351,10 +353,10 @@ public class Thread {
                         releaseCJThreadHandle()
                     }
                 } finally {
-                    unlockName()
+                    unsafe { releaseArrayRawData(handle) }
                 }
             } finally {
-                unsafe { releaseArrayRawData(handle) }
+                unlockName()
             }
         }
     }
