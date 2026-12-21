@@ -343,7 +343,7 @@ public class ArrayList<T> <: List<T> {
             case arr: Array<T> => myData = arr.clone()
             case _ => myData = elements.toArray()
         }
-        mySize = elements.size
+        mySize = myData.size
     }
     @When[local_mode_api == "on"]
     @Frozen
