@@ -958,8 +958,7 @@ static ArrayRef GetAllThreadSnapshot(const TypeInfo* arraySnapshot, const TypeIn
                                      const TypeInfo* charArray)
 {
     std::vector<std::unique_ptr<RecordStackInfo>> records;
-    Mutator* currentMutator = Mutator::GetMutator();
-    MutatorManager::Instance().VisitAllMutatorsExceptFinalizer([&records, currentMutator](Mutator &mutator) {
+    MutatorManager::Instance().VisitAllMutatorsExceptFinalizer([&records](Mutator &mutator) {
         if (!mutator.IsVaildCJThread()) {
             return;
         }
@@ -977,12 +976,14 @@ static ArrayRef GetAllThreadSnapshot(const TypeInfo* arraySnapshot, const TypeIn
         }
 
         // Saferegion also includes CJThreads parked at a stable managed stack
-        // context. Preserve their stack traces, and skip only contexts that
-        // are not safe to unwind (for example, a thread in native code).
+        // context. Preserve their stack traces, but skip contexts that have
+        // not been initialized or do not have a usable top frame.
         const UnwindContextStatus contextStatus = mutator.GetUnwindContext().GetUnwindContextStatus();
-        const bool canWalkStack = &mutator == currentMutator ||
-            (contextStatus != UnwindContextStatus::RISKY && contextStatus != UnwindContextStatus::UNKNOWN);
-        const UnwindContext* context = canWalkStack ? &mutator.GetUnwindContext() : nullptr;
+        const UnwindContext& unwindContext = mutator.GetUnwindContext();
+        const bool hasTopFrame = unwindContext.frameInfo.mFrame.GetIP() != nullptr &&
+            unwindContext.frameInfo.mFrame.GetFA() != nullptr;
+        const bool canWalkStack = contextStatus != UnwindContextStatus::UNKNOWN && hasTopFrame;
+        const UnwindContext* context = canWalkStack ? &unwindContext : nullptr;
         auto record = std::make_unique<RecordStackInfo>(RecordStackInfo(context, threadId, threadName, state));
         if (canWalkStack) {
             record->FillInStackTrace();
