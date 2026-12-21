@@ -13,6 +13,7 @@ import std.fs.*
 import std.process.*
 import std.sync.Semaphore
 
+private let API_VERSION = 2
 private let OP_INTERNAL_TESTRUNNER_INPUT_PATH_NAME = camelCaseToKebabCase(KeyInternalTestrunnerInputPath().name)
 private let OP_INTERNAL_TESTRUNNER_INPUT_PATH = "--${OP_INTERNAL_TESTRUNNER_INPUT_PATH_NAME}"
 
@@ -104,7 +105,6 @@ class PackageExecutionResult {
 // Serialization should remain compatible with previous versions cause CJPM uses it.
 private struct ExecutableTestProject <: Serializable<ExecutableTestProject> {
     ExecutableTestProject(let testModules: Array<ExecutableTestModule>) {}
-    static let API_VERSION = 2
 
     public func serializeInternal(): DataModel {
         throw Exception("This functionality is implemented in CJPM and should not be used from std.unittest.")
