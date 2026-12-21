@@ -340,20 +340,25 @@ public class Thread {
                 // acquireArrayRawData and releaseArrayRawData can deadlock GC, so the
                 // store runs before the array is pinned.
                 _name.store(newName)
-                // Assign the name to the underlying CJ thread if possible.
-                let handle: CPointerHandle<Byte> = unsafe { acquireArrayRawData(newName.rawData()) }
-                try {
-                    // The handle is needed by the guard itself, so its scope is already
-                    // the narrowest that works; G.VAR.02 cannot be satisfied here.
-                    let rtCJThreadHandle = acquireCJThreadHandle() // cjlint-ignore !G.VAR.02
-                    if (!rtCJThreadHandle.isNull()) {
-                        unsafe {
-                            CJ_MRT_SetCJThreadName(rtCJThreadHandle, handle.pointer, UIntNative(newName.size))
+                // Assign the name to the underlying CJ thread if possible. The handle
+                // is acquired before the array is pinned because
+                // `acquireCJThreadHandle` throws on an invalid handle, and throwing
+                // allocates. The handle is needed by the guard itself, so its scope is
+                // already the narrowest that works; G.VAR.02 cannot be satisfied here.
+                let rtCJThreadHandle = acquireCJThreadHandle() // cjlint-ignore !G.VAR.02
+                if (!rtCJThreadHandle.isNull()) {
+                    try {
+                        let handle: CPointerHandle<Byte> = unsafe { acquireArrayRawData(newName.rawData()) }
+                        try {
+                            unsafe {
+                                CJ_MRT_SetCJThreadName(rtCJThreadHandle, handle.pointer, UIntNative(newName.size))
+                            }
+                        } finally {
+                            unsafe { releaseArrayRawData(handle) }
                         }
+                    } finally {
                         releaseCJThreadHandle()
                     }
-                } finally {
-                    unsafe { releaseArrayRawData(handle) }
                 }
             } finally {
                 unlockName()
