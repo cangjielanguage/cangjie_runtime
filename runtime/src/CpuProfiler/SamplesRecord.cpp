@@ -172,8 +172,9 @@ ProfileInfo* SamplesRecord::GetProfileInfo(uint64_t mutatorId)
 void SamplesRecord::AddSample(SampleTask& task)
 {
     ProfileInfo* info = GetProfileInfo(task.mutatorId);
-    if (info->nodeCount >= MAX_NODE_COUNT) {
-        LOG(RTLOG_WARNING, "CpuProfileNode counts over 20000.");
+    const uint64_t nodeCapacity = static_cast<uint64_t>(MAX_NODE_COUNT);
+    if (info->nodeCount >= nodeCapacity || task.frameCnt > nodeCapacity - info->nodeCount) {
+        LOG(RTLOG_WARNING, "CpuProfileNode capacity reached; sample dropped.");
         return;
     }
     // Construct the sampled data into an array of codeInfo.
