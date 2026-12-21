@@ -202,6 +202,10 @@ public interface Seekable {
 
 Function: Cursor positioning interface.
 
+> **Note:**
+>
+> The interface-default `remainLength` and `length` properties are computed by a seek round trip (`seek(End(0))` followed by `seek(Begin(oldPos))`), which requires the concrete `seek` implementation to be side-effect free. If a concrete type's `seek` has side effects (for example, a decorating stream that clears its internal buffer on read), it should override these two properties.
+
 ### prop length
 
 ```cangjie

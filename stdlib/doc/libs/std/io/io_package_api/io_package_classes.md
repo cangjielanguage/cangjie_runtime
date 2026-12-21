@@ -1549,6 +1549,8 @@ public class ByteBuffer <: IOStream & Seekable {
 
 功能：基于 [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> 数据类型，提供对字节流的写入、读取等操作。
 
+ByteBuffer 的底层数组在容量不足时自动扩容：按扩容前容量的约 1.5 倍（不足则按所需容量）分配新数组并整体拷贝，扩容瞬间新旧数组同时存在。因此持续写入 N 字节的过程中，瞬时内存峰值约为数据量的 2~2.5 倍，最终容量通常为数据量的 1~1.5 倍。若能预估数据量，建议通过 init(capacity) 指定足够初始容量，或预先调用 reserve，避免多次扩容带来的瞬时峰值。内存不足时将抛出 OutOfMemoryError（Error 类型，无法通过 catch (e: Exception) 捕获）。
+
 > **注意：**
 >
 > 本类非线程安全。多个线程并发调用同一实例的方法可能产生数据竞争（如数据丢失、状态不一致或异常），并发共享时需要外部同步保护。
@@ -1673,6 +1675,11 @@ public init(source: Array<Byte>)
 
 功能：根据传入的数组构造 [ByteBuffer](io_package_classes.md#class-bytebuffer) 实例。
 
+> **注意：**
+>
+> - ByteBuffer 直接持有传入的数组作为内部存储：对 `source` 的修改会反映到缓冲区中，对缓冲区内容的修改也会影响 `source`。
+> - 缓冲区扩容导致底层数组重新分配后，`source` 与缓冲区脱钩，此后两者的修改互不影响。
+
 参数：
 
 - source: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - 传入的数组。
@@ -1755,6 +1762,7 @@ public exclave init(this @local!, capacity: Int64)
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 该实验性构造器抛出的错误消息为独立文本，非标准消息模板，可能与标准构造器的错误消息不同。
 
 参数：
 
@@ -1816,6 +1824,7 @@ public func bytes(): Array<Byte>
 > **注意：**
 >
 > - 缓冲区进行读取，写入或重置等修改操作会导致这个切片失效。
+> - 缓冲区扩容（如 `reserve`、`setLength` 或写入触发底层数组重新分配）后，此切片与缓冲区脱钩，对缓冲区的后续修改不再反映到该切片中，也不会再随之更新，需重新调用 `bytes()` 获取新视图。
 > - 对切片的修改会影响缓冲区的内容。
 
 返回值：
@@ -2101,6 +2110,8 @@ public func reserve(additional: Int64): Unit
 > - 否则按以下两者计算最大者执行扩容：
 >     - 原始容量的 1.5 倍（结果向下取整）
 >     - 处于读模式（length ≥ 0）时为「原始容量 + additional」；处于写模式（length < 0，由 seek 越过现有数据尾部触发）时为「已使用容量 + additional」。
+> - 扩容时将分配新数组并整体拷贝，扩容瞬间新旧两块数组同时存在，瞬时内存约为扩容后容量的 2 倍。
+> - 内存不足时抛出 OutOfMemoryError（Error 类型，无法通过 catch (e: Exception) 捕获）。
 
 参数：
 
@@ -2173,6 +2184,7 @@ public exclave func reserve(this @local!, additional: Int64): Unit
 >     - 1.当前容量（扩容前缓冲区的容量）的 1.5 倍（结果向下取整）。
 >     - 2.所需最小容量：光标未越过数据末尾时为当前容量 + additional；光标已越过数据末尾时为光标位置 + additional。
 > - additional 为 0 不保证不扩容：若光标已被 seek 到超出当前容量的位置，即使 additional 为 0 也会按上述规则扩容。
+> - 扩容时将分配新数组并整体拷贝，扩容瞬间新旧两块数组同时存在，瞬时内存约为扩容后容量的 2 倍；内存不足时抛出 OutOfMemoryError（Error 类型，无法通过 catch (e: Exception) 捕获）。
 
 > **注意：**
 >
@@ -2365,7 +2377,7 @@ First byte: 86
 public func setLength(length: Int64): Unit
 ```
 
-功能：将当前数据修改为指定长度。该操作不会改变 seek 的偏移。
+功能：将当前数据修改为指定长度。当 `length` 不小于当前光标位置时，该操作不会改变光标的位置；当 `length` 收缩到小于当前光标位置时，光标位置会被重置为 `length`。
 
 参数：
 
@@ -2666,7 +2678,7 @@ Error: Invalid argument 'input': the array of input streams cannot be empty.
 public func read(buffer: Array<Byte>): Int64
 ```
 
-功能：依次从绑定 [InputStream](io_package_interfaces.md#interface-inputstream) 数组中读出数据到 buffer 中。
+功能：依次从绑定 [InputStream](io_package_interfaces.md#interface-inputstream) 数组中读出数据到 buffer 中。当所有输入流均已读取完毕时，返回 0 表示流结束（此时即使 `buffer` 为空也不会抛出异常）。
 
 > **注意：**
 >
@@ -2684,7 +2696,7 @@ public func read(buffer: Array<Byte>): Int64
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 buffer 为空时，抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `buffer` 为空且仍有输入流未读取完毕时，抛出异常。
 
 示例：
 

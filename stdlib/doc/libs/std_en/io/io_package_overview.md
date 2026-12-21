@@ -12,6 +12,15 @@ The stream types in std.io (ByteBuffer, BufferedInputStream, BufferedOutputStrea
 
 To share a stream instance across threads, protect it with external synchronization (such as the locks provided by std.sync), or use a separate stream instance for each thread.
 
+## Memory Usage Guidelines
+
+The APIs of std.io fall into two categories by how they carry data:
+
+- **Memory-resident**: ByteBuffer, the internal buffers of BufferedInputStream/BufferedOutputStream, the return values of readString/readToEnd, etc., keep data fully in memory.
+- **Streaming/chunked**: copy, line-by-line or character-by-character reading through StringReader, etc., process data in fixed-size chunks.
+
+For large streams, prefer streaming/chunked APIs (such as copying to a file stream or processing line by line through StringReader). When data must be resident in memory (such as carrying data in ByteBuffer or using readString), evaluate the runtime heap limit assuming peak memory of about 2 to 3 times the data size (queryable through getMaxHeapSize() in std.runtime). When memory is insufficient, OutOfMemoryError is thrown — it is an Error, cannot be caught with catch (e: Exception), and by default terminates the process.
+
 ## API List
 
 ### Functions

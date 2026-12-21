@@ -12,6 +12,7 @@ public func copy(from: InputStream, to!: OutputStream): Int64
 >
 > - 禁止将 `from` 与 `to` 指定为同一实例：自拷贝时读、写操作交替推进且数据无界增长，最终以 OutOfMemoryError（Error 类型，无法通过 `catch (e: Exception)` 捕获）终止进程，即使极小的输入流（如 2 字节）也会触发。
 > - `from` 与 `to` 共享底层存储时同样可能产生未定义行为，请确保两个流相互独立。
+> - copy 按固定块分块读写，函数本身不会整体驻留数据；但内存峰值取决于目标输出流的实现。当目标为 ByteBuffer 这类内存承载型流时，写入过程中的扩容会短暂同时持有新旧两块缓冲（见 ByteBuffer 类说明），峰值内存可达数据量的约 2.5 倍（含源流驻留量）。拷贝大流前，请结合目标类型与运行时堆上限（可通过 std.runtime 的 getMaxHeapSize() 函数查询）评估可用内存；内存不足时将抛出 OutOfMemoryError，其类型为 Error，无法通过 catch (e: Exception) 捕获。
 
 参数：
 
@@ -62,6 +63,10 @@ public func readString<T>(from: T): String where T <: InputStream & Seekable
 ```
 
 功能：读取入参中的所有剩余内容，并返回一个字符串。
+
+> **注意：**
+>
+> 本函数按剩余数据量一次性分配缓冲区并整体读入，随后构造字符串时内部还会产生一份拷贝，峰值内存约为剩余数据量的 2~3 倍。处理大流（接近或超过运行时堆上限）时可能抛出 OutOfMemoryError（Error 类型，无法通过 catch (e: Exception) 捕获）。如需避免整体驻留，请自行按块读取并逐块处理。
 
 参数：
 
@@ -127,6 +132,10 @@ public unsafe func readStringUnchecked<T>(from: T): String where T <: InputStrea
 
 功能：读取入参中的所有剩余内容，并返回一个字符串。该函数不会检查字符串的合法性。
 
+> **注意：**
+>
+> 本函数按剩余数据量一次性分配缓冲区并整体读入，随后构造字符串时内部还会产生一份拷贝，峰值内存约为剩余数据量的 2~3 倍。处理大流（接近或超过运行时堆上限）时可能抛出 OutOfMemoryError（Error 类型，无法通过 catch (e: Exception) 捕获）。如需避免整体驻留，请自行按块读取并逐块处理。
+
 参数：
 
 - from: T - 要读取数据的对象。
@@ -171,6 +180,11 @@ public func readToEnd<T>(from: T): Array<Byte> where T <: InputStream & Seekable
 ```
 
 功能：获取入参中未被读取的数据。
+
+> **注意：**
+>
+> - 剩余数据量不超过 1 GiB 时，按剩余数据量一次性分配读取缓冲并整体读入，返回时拷贝生成结果数组；超过 1 GiB 时按固定块读取，经由内部缓冲中转后拷贝返回。
+> - 两种路径的内存峰值均高于剩余数据量（约为剩余数据量的 2~3 倍，中转路径的瞬时峰值见 ByteBuffer 类说明）。处理大流前请结合运行时堆上限评估可用内存；内存不足时将抛出 OutOfMemoryError（Error 类型，无法通过 catch (e: Exception) 捕获）。
 
 参数：
 
@@ -219,6 +233,7 @@ public exclave func readToEnd<T>(from: T @local!): Array<Byte> @local! where T <
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 处理大流时内存峰值高于剩余数据量，内存不足时将抛出 OutOfMemoryError（Error 类型，无法通过 catch (e: Exception) 捕获）。
 
 参数：
 

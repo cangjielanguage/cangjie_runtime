@@ -44,6 +44,11 @@ Function: Constructs an [OpenMode](fs_package_enums.md#enum-openmode) instance s
 
 Files opened in this mode do not support seeking: calling `seek` or accessing `position` or `remainLength` will throw an [FSException](fs_package_exceptions.md#class-fsexception); the `length` property is not affected.
 
+> **Note:**
+>
+> - The append position is the end of the file as of the moment the handle is opened.
+> - The append semantics target a single handle: when multiple handles write to the same file concurrently in `OpenMode.Append` mode, each handle writes from the file end as of its own opening; data written later may overwrite data written earlier, and data integrity is not guaranteed.
+
 ### ReadWrite
 
 ```cangjie

@@ -1141,6 +1141,8 @@ public class ByteBuffer <: IOStream & Seekable {
 
 Function: Based on the [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> data type, provides operations for reading and writing byte streams.
 
+The underlying array of ByteBuffer is automatically expanded when capacity is insufficient: a new array of about 1.5 times the capacity before expansion (or the required capacity if larger) is allocated and all data is copied into it, so both the old and new arrays exist momentarily during expansion. As a result, when writing N bytes continuously, the transient peak memory is about 2 to 2.5 times the data size, and the final capacity is usually 1 to 1.5 times it. If the data size can be estimated, specify a sufficient initial capacity through init(capacity), or call reserve in advance, to avoid transient peaks caused by repeated expansions. When memory is insufficient, OutOfMemoryError is thrown (it is an Error and cannot be caught with catch (e: Exception)).
+
 > **Note:**
 >
 > This class is not thread-safe. Concurrent invocation of methods on the same instance from multiple threads may cause data races (such as data loss, inconsistent state, or exceptions); external synchronization is required when sharing an instance across threads.
@@ -1245,6 +1247,11 @@ public init(source: Array<Byte>)
 
 Function: Constructs a [ByteBuffer](io_package_classes.md#class-bytebuffer) instance from the provided array.
 
+> **Note:**
+>
+> - The ByteBuffer directly holds the provided array as its internal storage: modifications to `source` are reflected in the buffer, and modifications to the buffer's content also affect `source`.
+> - After the buffer grows and reallocates the underlying array, `source` becomes detached from the buffer; modifications to either no longer affect the other.
+
 Parameters:
 
 - source: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - The input array.
@@ -1325,6 +1332,7 @@ Function: Creates a [ByteBuffer](io_package_classes.md#class-bytebuffer) instanc
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - The error message thrown by this experimental constructor is an independent text, not the standard message template, and may differ from that of the standard constructor.
 
 Parameters:
 
@@ -1386,6 +1394,7 @@ Function: Gets a slice of the unread data in the current [ByteBuffer](io_package
 > **Note:**
 >
 > - Modifying operations on the buffer such as reading, writing, or resetting will invalidate this slice.
+> - After the buffer grows (for example, `reserve`, `setLength`, or a write that triggers reallocation of the underlying array), this slice becomes detached from the buffer; subsequent modifications to the buffer are no longer reflected in the slice. Call `bytes()` again to obtain a fresh view.
 > - Modifications to the slice will affect the buffer's content.
 
 Returns:
@@ -1668,6 +1677,8 @@ Function: Expands the buffer by the specified size.
 >
 > - No expansion occurs when the remaining bytes in the buffer are greater than or equal to `additional`.
 > - When the remaining bytes in the buffer are less than `additional`, the buffer is expanded to the maximum value between (`additional` + `capacity`) and (1.5 times `capacity` rounded down).
+> - During expansion, a new array is allocated and all data is copied into it; both the old and new arrays exist momentarily, so the transient memory usage is about twice the capacity after expansion.
+> - When memory is insufficient, OutOfMemoryError is thrown (it is an Error and cannot be caught with catch (e: Exception)).
 
 Parameters:
 
@@ -1740,6 +1751,7 @@ Function: Grows the buffer by the specified size.
 >     1. 1.5 times the current capacity (the capacity of the buffer before growth), rounded down.
 >     2. The minimum required capacity: the current capacity + additional if the cursor has not passed the end of the data; the cursor position + additional if the cursor has passed the end of the data.
 > - additional being 0 does not guarantee no growth: if the cursor has been seeked to a position beyond the current capacity, the buffer is still grown by the rules above even when additional is 0.
+> - During growth, a new array is allocated and all data is copied into it; both the old and new arrays exist momentarily, so the transient memory usage is about twice the capacity after growth. When memory is insufficient, OutOfMemoryError is thrown (it is an Error and cannot be caught with catch (e: Exception)).
 >
 > **Note:**
 >
@@ -1932,7 +1944,7 @@ First byte: 86
 public func setLength(length: Int64): Unit
 ```
 
-Function: Modifies the current data to the specified length. This operation does not change the seek offset.
+Function: Modifies the current data to the specified length. When `length` is greater than or equal to the current position, this operation does not change the position; when `length` is less than the current position, the position is reset to `length`.
 
 Parameters:
 
@@ -2200,7 +2212,7 @@ Exceptions:
 public func read(buffer: Array<Byte>): Int64
 ```
 
-Function: Sequentially reads data from the bound [InputStream](io_package_interfaces.md#interface-inputstream) array into the buffer.
+Function: Sequentially reads data from the bound [InputStream](io_package_interfaces.md#interface-inputstream) array into the buffer. Returns 0 to indicate the end of the stream once all input streams have been fully read (in that case, an empty `buffer` does not raise an exception).
 
 > **Note:**
 >
@@ -2218,7 +2230,7 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception when buffer is empty.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception when `buffer` is empty and some input streams are not fully read yet.
 
 Example:
 

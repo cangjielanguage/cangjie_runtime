@@ -12,6 +12,7 @@ Function: Copies unread data from an input stream to an output stream.
 >
 > - Do not specify `from` and `to` as the same instance: during a self-copy, reads and writes alternate and the data grows without bound, finally terminating the process with an OutOfMemoryError (an Error type that cannot be caught with `catch (e: Exception)`); even a tiny input stream (for example, 2 bytes) triggers this.
 > - When `from` and `to` share the underlying storage, the behavior may also be undefined; make sure the two streams are independent of each other.
+> - copy reads and writes in fixed-size chunks and does not hold all data in memory by itself; however, the peak memory usage depends on the implementation of the target output stream. When the target is a memory-backed stream such as ByteBuffer, buffer expansion during writing briefly holds both the old and new buffers (see the ByteBuffer class description), and the peak memory can reach about 2.5 times the data size (including the source stream's residency). Before copying large streams, evaluate available memory against the target type and the runtime heap limit (queryable through getMaxHeapSize() in std.runtime); when memory is insufficient, OutOfMemoryError is thrown — it is an Error and cannot be caught with catch (e: Exception).
 
 Parameters:
 
@@ -62,6 +63,10 @@ public func readString<T>(from: T): String where T <: InputStream & Seekable
 ```
 
 Function: Reads all remaining content from the parameter and returns a string.
+
+> **Note:**
+>
+> This function allocates a buffer for all remaining data at once and reads it in; constructing the string internally produces another copy, so the peak memory usage is about 2 to 3 times the size of the remaining data. When processing large streams (close to or exceeding the runtime heap limit), OutOfMemoryError may be thrown (it is an Error and cannot be caught with catch (e: Exception)). To avoid holding all data in memory, read in chunks and process block by block.
 
 Parameters:
 
@@ -127,6 +132,10 @@ public unsafe func readStringUnchecked<T>(from: T): String where T <: InputStrea
 
 Function: Reads all remaining content from the parameter and returns a string without validation.
 
+> **Note:**
+>
+> This function allocates a buffer for all remaining data at once and reads it in; constructing the string internally produces another copy, so the peak memory usage is about 2 to 3 times the size of the remaining data. When processing large streams (close to or exceeding the runtime heap limit), OutOfMemoryError may be thrown (it is an Error and cannot be caught with catch (e: Exception)). To avoid holding all data in memory, read in chunks and process block by block.
+
 Parameters:
 
 - from: T - The object to read data from.
@@ -176,6 +185,11 @@ public func readToEnd<T>(from: T): Array<Byte> where T <: InputStream & Seekable
 
 Function: Retrieves all unread data from the parameter.
 
+> **Note:**
+>
+> - When the remaining data does not exceed 1 GiB, a read buffer is allocated at once for all remaining data and the result array is copied on return; when it exceeds 1 GiB, data is read in fixed-size chunks, relayed through an internal buffer, and copied on return.
+> - The peak memory usage of both paths is higher than the remaining data size (about 2 to 3 times it; for the transient peak of the relay path, see the ByteBuffer class description). Before processing large streams, evaluate available memory against the runtime heap limit; when memory is insufficient, OutOfMemoryError is thrown (it is an Error and cannot be caught with catch (e: Exception)).
+
 Parameters:
 
 - from: T - The object to read data from.
@@ -222,6 +236,7 @@ Function: Obtains the unread data from the input; the returned byte array is loc
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - When processing large streams, the peak memory usage is higher than the remaining data size; when memory is insufficient, OutOfMemoryError is thrown (it is an Error and cannot be caught with catch (e: Exception)).
 
 Parameters:
 
