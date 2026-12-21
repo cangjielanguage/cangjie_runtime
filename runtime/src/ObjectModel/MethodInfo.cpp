@@ -546,7 +546,7 @@ void* MethodInfo::RetValueToAny(Value ret, void* sret, TypeInfo* retType)
         if (typeSize == 0) {
             return obj;
         }
-        if (HasSRetNotGeneric()) {
+        if (HasSRetNotGeneric() || HasSRetWithKnowGenericStruct()) {
             Heap::GetBarrier().WriteStruct(obj, reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE,
                                            typeSize, reinterpret_cast<Uptr>(sret), typeSize);
         } else if (retType->IsEnum() && !HasSRetWithKnowGenericStruct()) {
