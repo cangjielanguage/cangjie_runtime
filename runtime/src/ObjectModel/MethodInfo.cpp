@@ -23,9 +23,13 @@ static bool IsKnownLayoutStruct(TypeInfo* type)
 ScopedAllocBuffer::~ScopedAllocBuffer()
 {
     if (mutator != nullptr) {
-        for (ObjectRef* nativeFrameRoot : nativeFrameRoots) {
-            mutator->RemoveNativeFrameRoot(nativeFrameRoot);
+        for (auto root = nativeFrameRoots.rbegin(); root != nativeFrameRoots.rend(); ++root) {
+            mutator->RemoveNativeFrameRoot(*root);
         }
+    }
+    // Every pin registration has one matching removal. Keep duplicates paired.
+    for (BaseObject* obj : pinnedObjects) {
+        Heap::GetHeap().GetCollector().RemoveRawPointerObject(obj);
     }
     AllocBuffer* buffer = AllocBuffer::GetAllocBuffer();
     if (buffer != nullptr) {
@@ -47,6 +51,16 @@ void ScopedAllocBuffer::AddNativeFrameRoot(BaseObject* obj)
     }
     CHECK_DETAIL(mutator != nullptr, "reflected invocation has no mutator");
     nativeFrameRoots.emplace_back(mutator->AddNativeFrameRoot(obj));
+}
+
+void ScopedAllocBuffer::AddNativeFrameRootAndPin(BaseObject* obj)
+{
+    if (obj == nullptr) {
+        return;
+    }
+    pinnedObjects.emplace_back(obj);
+    Heap::GetHeap().GetCollector().AddRawPointerObject(obj);
+    AddNativeFrameRoot(obj);
 }
 
 void* ParameterInfo::GetAnnotations(TypeInfo* arrayTi)
@@ -689,7 +703,7 @@ void* MethodInfo::ApplyCJMethod(ObjRef instanceObj, void* genericArgs, void* act
         }
         PrepareSRet(&argValues, sretSlot, retType);
         if ((HasSRetWithGeneric() || HasSRetWithUnknowGenericStruct()) && sretSlot != nullptr && *sretSlot != nullptr) {
-            scopedAllocBuffer.AddNativeFrameRoot(static_cast<BaseObject*>(*sretSlot));
+            scopedAllocBuffer.AddNativeFrameRootAndPin(static_cast<BaseObject*>(*sretSlot));
         }
     }
     if (instanceObj != nullptr) {
@@ -839,6 +853,7 @@ void* DynamicMethodInfo::ApplyCangjieMethod(void* argsArray)
         VLOG(REPORT, "ApplyCangjieMethod: new object failed and throw OutOfMemoryError");
         ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
     }
+    scopedAllocBuffer.AddNativeFrameRootAndPin(retObj);
 #if defined(__aarch64__)
 #else
     argValues.AddInt64(reinterpret_cast<I64>(&retObj));
