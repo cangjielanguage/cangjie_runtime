@@ -1518,15 +1518,6 @@ void CJThreadReady(CJThreadHandle readyCJThread)
     }
 }
 
-static bool WakeForeignScheduleIfNeeded(Schedule *schedule)
-{
-    if (schedule->scheduleType != SCHEDULE_FOREIGN_THREAD) {
-        return false;
-    }
-    ProcessorWake(schedule, nullptr);
-    return true;
-}
-
 static void WakeScheduleProcessors(Schedule *schedule, unsigned int num)
 {
     for (unsigned int i = 0; i < num; i++) {
@@ -1550,7 +1541,8 @@ int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
     // A foreign-thread CJThread parks on its owner OS thread. Its processor->cjthreadNext
     // entry remains for scheduler lifecycle management, so Netpoll must wake the owner
     // directly rather than publishing that intrusive node to a run queue a second time.
-    if (WakeForeignScheduleIfNeeded(schedule)) {
+    if (schedule->scheduleType == SCHEDULE_FOREIGN_THREAD) {
+        ProcessorWake(schedule, nullptr);
         return 0;
     }
     cjthread = CJThreadGet();
