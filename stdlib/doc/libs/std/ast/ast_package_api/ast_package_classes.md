@@ -2798,12 +2798,12 @@ public func getAttrs(): Tokens
 
 - [Tokens](ast_package_classes.md#class-tokens) - 当前节点的属性。
 
-说明：
-
-- 属性以词法单元的形式返回。标识符形态的属性（如 `@Attribute[attr1]` 中的 `attr1`）为 [IDENTIFIER](ast_package_enums.md#identifier) 类型的词法单元，value 即属性文本。
-- 双引号字符串字面量形态的属性（如 `@Attribute["a.b"]`）为 [STRING_LITERAL](ast_package_enums.md#string_literal) 类型的词法单元，value 为去引号后的原始文本，且源码中的转义序列原样保留。例如 `@Attribute["a\nb"]` 对应词法单元的 value 为文本 `a\nb`（字符 `\` 和 `n`），而不是换行符。
-- 单引号字符串字面量形态的属性（如 `@Attribute['a"b']`）为 [SINGLE_QUOTED_STRING_LITERAL](ast_package_enums.md#single_quoted_string_literal) 类型的词法单元，value 同样为去引号后的原始文本。
-- [hasAttr](#func-hasattrstring) 按属性词法单元的 value 进行比较，因此字符串字面量属性应使用引号内的文本进行查询。
+> **说明：**
+>
+> - 属性以词法单元的形式返回。标识符形态的属性（如 `@Attribute[attr1]` 中的 `attr1`）为 [IDENTIFIER](ast_package_enums.md#identifier) 类型的词法单元，value 即属性文本。
+> - 双引号字符串字面量形态的属性（如 `@Attribute["a.b"]`）为 [STRING_LITERAL](ast_package_enums.md#string_literal) 类型的词法单元，value 为去引号后的原始文本，且源码中的转义序列原样保留。例如 `@Attribute["a\nb"]` 对应词法单元的 value 为文本 `a\nb`（字符 `\` 和 `n`），而不是换行符。
+> - 单引号字符串字面量形态的属性（如 `@Attribute['a"b']`）为 [SINGLE_QUOTED_STRING_LITERAL](ast_package_enums.md#single_quoted_string_literal) 类型的词法单元，value 同样为去引号后的原始文本。
+> - [hasAttr](#func-hasattrstring) 按属性词法单元的 value 进行比较，因此字符串字面量属性应使用引号内的文本进行查询。
 
 示例：
 
@@ -2842,9 +2842,9 @@ public func hasAttr(attr: String): Bool
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 当前节点具有该属性时，返回 true；反之，返回 false。
 
-说明：
-
-- 属性按 [getAttrs](#func-getattrs) 返回的属性词法单元的 value 进行比较。标识符属性的 value 即属性文本；双引号或单引号字符串字面量属性的 value 均为去引号后的原始文本（转义序列原样保留）。例如 `@Attribute["a.b"]` 需使用 `hasAttr("a.b")` 查询，`@Attribute['a"b']` 需使用 `hasAttr("a\"b")` 查询，`@Attribute["a\nb"]` 需使用文本 `a\nb`（字符 `\` 和 `n`）查询。
+> **说明：**
+>
+> - 属性按 [getAttrs](#func-getattrs) 返回的属性词法单元的 value 进行比较。标识符属性的 value 即属性文本；双引号或单引号字符串字面量属性的 value 均为去引号后的原始文本（转义序列原样保留）。例如 `@Attribute["a.b"]` 需使用 `hasAttr("a.b")` 查询，`@Attribute['a"b']` 需使用 `hasAttr("a\"b")` 查询，`@Attribute["a\nb"]` 需使用文本 `a\nb`（字符 `\` 和 `n`）查询。
 
 示例：
 
