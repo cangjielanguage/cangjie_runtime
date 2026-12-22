@@ -12,7 +12,7 @@ package std.runtime
 import std.fs.*
 
 @When[os == "Windows"]
-foreign func CJ_Runtime_OpenFileForFd(path: CString): Int32
+foreign func CJ_Runtime_OpenFileForFd(path: CString, truncate: Bool): Int32
 
 @When[os == "Windows"]
 foreign func CJ_Runtime_CloseFd(fd: Int32): Int32
@@ -170,16 +170,19 @@ func validateAndResolvePath(path: Path, invalidPathMsg: String): Path {
 }
 
 @When[backend == "cjnative" && os == "Windows"]
-func executeWithWindowsFd(path: Path, action: (Int32) -> Bool): Bool {
+func executeWithWindowsFd(path: Path, action: (Int32) -> Bool, truncate: Bool): Bool {
     unsafe {
         var success = false
         try (cPath = LibC.mallocCString(path.toString()).asResource()) {
-            let fd = CJ_Runtime_OpenFileForFd(cPath.value)
+            let fd = CJ_Runtime_OpenFileForFd(cPath.value, truncate)
             if (fd == -1) {
                 return false
             }
-            success = action(fd)
-            CJ_Runtime_CloseFd(fd)
+            try {
+                success = action(fd)
+            } finally {
+                CJ_Runtime_CloseFd(fd)
+            }
         }
         return success
     }
@@ -189,11 +192,34 @@ func executeWithWindowsFd(path: Path, action: (Int32) -> Bool): Bool {
 public func dumpHeapData(path: Path): Unit {
     let resolvedPath = validateAndResolvePath(path,
         "Invalid argument 'path': path is invalid or contains forbidden characters.")
-    try (file = File(resolvedPath, ReadWrite)) {
-        let success = dumpCjHeapData(Int32(file.fileDescriptor.fileHandle))
-        if (!success) {
-            throw MemoryInfoException("Failed to dump heap data.")
+    if (exists(resolvedPath)) {
+        // The file already exists: its permissions are the file creator's responsibility.
+        // Truncate it before writing so that no previous content is left behind.
+        try (file = File(resolvedPath, Write)) {
+            if (!dumpCjHeapData(Int32(file.fileDescriptor.fileHandle))) {
+                throw MemoryInfoException("Failed to dump heap data.")
+            }
         }
+        return
+    }
+    // The file does not exist: write the snapshot into a temporary file that only the
+    // owner can read and write, then rename it into place atomically.
+    var tmpPath = resolvedPath
+    var tmpCreated = false
+    try {
+        try (tmpFile = File.createTemp(resolvedPath.parent)) {
+            tmpCreated = true
+            tmpPath = tmpFile.info.path
+            if (!dumpCjHeapData(Int32(tmpFile.fileDescriptor.fileHandle))) {
+                throw MemoryInfoException("Failed to dump heap data.")
+            }
+        }
+        rename(tmpPath, to: resolvedPath, overwrite: true)
+    } catch (e: Exception) {
+        if (tmpCreated) {
+            removeIfExists(tmpPath)
+        }
+        throw e
     }
 }
 
@@ -201,7 +227,7 @@ public func dumpHeapData(path: Path): Unit {
 public func dumpHeapData(path: Path): Unit {
     let resolvedPath = validateAndResolvePath(path,
         "Invalid argument 'path': path is invalid or contains forbidden characters.")
-    let success = executeWithWindowsFd(resolvedPath, boxDumpCjHeapData)
+    let success = executeWithWindowsFd(resolvedPath, boxDumpCjHeapData, true)
     if (!success) {
         throw MemoryInfoException("Failed to dump heap data.")
     }
