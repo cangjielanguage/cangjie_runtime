@@ -185,6 +185,10 @@ public class Future<T> {
             eprintln("    Out of memory")
         } catch (er: Error) {
             er.printStackTrace()
+        } finally {
+            if (isThreadObjectInited()) {
+                getThreadObject().clearRuntimeCJThreadHandle()
+            }
         }
         return
     }
