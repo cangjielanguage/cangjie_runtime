@@ -449,7 +449,15 @@ class HNode<K, V> where K <: Hashable & Equatable<K> {
      * previous fix attempt (PR !1820) proved that adding even ONE internal
      * field to HNode breaks forward dynamic compatibility (new-compiled
      * binary + old std .so segfaults), and that the full fix minus the
-     * field is green in all four dynamic/static scenarios. */
+     * field is green in all four dynamic/static scenarios. The sentinel is
+     * sticky (success paths only fetchAdd non-negative counts, so
+     * Int64.Min + k stays negative): this table never publishes a
+     * successor, its capacity stays frozen at the current size, and
+     * 'pre = Some(P)' is retained for its lifetime so the frozen snapshot
+     * is not GC-reclaimable. Reads stay correct via the one-level 'pre'
+     * fallback and writes via tryGetBucket on-demand migration. Per-round
+     * reset would need a new field (forbidden above); recovering the
+     * counter is left as future work. */
     /**
      * The reference of the previous hash table,
      * which is the current hash table before the latest size extension.
@@ -1182,14 +1190,18 @@ public class ConcurrentHashMap<K, V> <: ConcurrentMap<K, V> & Collection<(K, V)>
             migrateCnt++
             i = curHT.migratingIndex.fetchAdd(1)
         }
-        curHT.migratedIndex.fetchAdd(migrateCnt)
-        /* Elect only after all stripes report. An early reporter can finish
-         * its write on the current table instead of spinning or sleeping.
-         * The last reporter observes completion and can publish without
-         * waiting for another write. Later callers can also contend, including
-         * when an earlier publisher failed to allocate the successor.
-         * A negative count is sticky: an aborted table retains its fallback
-         * and remains usable, but never elects a publisher again. */
+        if (migrateCnt > 0) {
+            curHT.migratedIndex.fetchAdd(migrateCnt)
+        }
+        /* Elect only after all stripes report. A caller that claimed no
+         * stripes reports nothing; the SeqCst load below still observes other
+         * reporters' completions. An early reporter can finish its write on
+         * the current table instead of spinning or sleeping. The last
+         * reporter observes completion and can publish without waiting for
+         * another write. Later callers can also contend, including when an
+         * earlier publisher failed to allocate the successor. A negative
+         * count is sticky: an aborted table retains its fallback and remains
+         * usable, but never elects a publisher again (see HNode.migratedIndex). */
         if (curHT.migratedIndex.load() < concurrencyLevel) {
             return
         }
