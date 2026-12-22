@@ -692,14 +692,46 @@ void* MethodInfo::ApplyCJMethod(ObjRef instanceObj, void* genericArgs, void* act
         PrepareSRet(&argValues, sretSlot, retType);
     }
     if (instanceObj != nullptr) {
-        // Unknown-size structs and enums receive the complete managed object, including its TypeInfo header.
+        // Generic enum metadata lacks the receiver's unknown-size ABI flag. Keep the managed
+        // object header so methods compiled for a type-dependent layout can read it safely.
         // For backward compatibility, version 0 uses IsGenericTypeInfo() instead of IsUnknownSize().
-        if ((declaringTi->IsStruct() ||
-            ((declaringTi->IsEnum() || declaringTi->IsTempEnum()) && !declaringTi->IsEnumKind1())) &&
-            ((reflectVersion == 0) ? !declaringTi->IsGenericTypeInfo() : !declaringTi->IsUnknownSize())) {
+        bool isUnknownSize = (reflectVersion == 0) ? declaringTi->IsGenericTypeInfo() : declaringTi->IsUnknownSize();
+        bool isEnum = declaringTi->IsEnum() || declaringTi->IsTempEnum();
+        if (isEnum && !isUnknownSize &&
+            (!declaringTi->IsGenericTypeInfo() || declaringTi->IsEnumKind0())) {
+            // Enum receiver ABI depends on the enum representation. EnumKind0 is passed as its
+            // i32 tag, option-like reference enums are passed as their associated reference,
+            // and the remaining known-size value layouts use a copied payload pointer.
+            if (declaringTi->IsZeroSizedEnum()) {
+                argValues.AddInt64(0);
+            } else if (declaringTi->IsEnumKind0()) {
+                argValues.AddInt64(instanceObj->Load<I32>(TYPEINFO_PTR_SIZE));
+            } else if (declaringTi->IsOptionLikeRefEnum()) {
+                ObjRef associatedRef = static_cast<ObjRef>(Heap::GetBarrier().ReadReference(
+                    instanceObj, instanceObj->GetRefField(TYPEINFO_PTR_SIZE)));
+                argValues.AddReference(associatedRef);
+            } else if (declaringTi->IsEnumKind1()) {
+                argValues.AddReference(instanceObj);
+            } else {
+                MSize thisSize = declaringTi->GetInstanceSize();
+                void* thisDst = MemoryAlloc(1, thisSize);
+                PRINT_FATAL_IF(thisDst == nullptr, "ApplyCJMethod enum this MemoryAlloc failed");
+                argBuffers.push_back(thisDst);
+                Heap::GetBarrier().ReadStruct(
+                    reinterpret_cast<MAddress>(thisDst),
+                    instanceObj,
+                    reinterpret_cast<MAddress>(reinterpret_cast<Uptr>(instanceObj) + TYPEINFO_PTR_SIZE),
+                    thisSize);
+                argValues.AddInt64(reinterpret_cast<Uptr>(thisDst));
+            }
+        } else if (declaringTi->IsStruct() && !isUnknownSize) {
+            bool needsBasePtr = static_cast<bool>(modifier & MODIFIER_MUT);
             MSize thisSize = declaringTi->GetInstanceSize();
             if (thisSize == 0) {
                 argValues.AddInt64(0);
+                if (needsBasePtr) {
+                    argValues.AddInt64(0);
+                }
             } else {
                 void* thisDst = MemoryAlloc(1, thisSize);
                 PRINT_FATAL_IF(thisDst == nullptr, "ApplyCJMethod struct this MemoryAlloc failed");
@@ -710,6 +742,11 @@ void* MethodInfo::ApplyCJMethod(ObjRef instanceObj, void* genericArgs, void* act
                     reinterpret_cast<MAddress>(reinterpret_cast<Uptr>(instanceObj) + TYPEINFO_PTR_SIZE),
                     thisSize);
                 argValues.AddInt64(reinterpret_cast<Uptr>(thisDst));
+                if (needsBasePtr) {
+                    // thisDst is a native value snapshot, not a managed BaseObject. The
+                    // write barrier treats a null base pointer as a value-type owner.
+                    argValues.AddInt64(0);
+                }
             }
         } else {
             argValues.AddReference(instanceObj);
