@@ -502,6 +502,7 @@ void TypeInfo::TraverseOuterExtensionDefs(const std::function<void(TypeInfo*)> g
 void TypeInfo::GetInterfaces(std::vector<TypeInfo*> &itfs)
 {
     TryInitMTable();
+    std::lock_guard<std::recursive_mutex> lock(mTableDesc->mTableMutex);
     TraverseInnerExtensionDefs();
     if (IsGenericTypeInfo()) {
         TraverseOuterExtensionDefs();
