@@ -196,6 +196,7 @@ bool CjHeapData::DumpHeap(int fd, bool needStopTheWorld)
     int copyfd = dup(fd);
     if (copyfd == -1) {
         LOG(RTLOG_ERROR, "Failed to open heap dump file, stop dumping heap info, %s", strerror(errno));
+        return false;
     }
     fp = fdopen(copyfd, "wb");
     if (fp == nullptr) {
@@ -222,17 +223,14 @@ bool CjHeapData::DumpHeap(int fd, bool needStopTheWorld)
         WriteHeap();
     }
 
-    // fclose will close fd
-    // if fclose success, no need to close fd.
-    // if fclose failed, close fd to prevent resource leakage.
+    bool writeFailed = ferror(fp) != 0;
     int ret = fclose(fp);
     fp = nullptr;
     if (ret) {
-        close(copyfd);
         LOG(RTLOG_ERROR, "Fail to close file when dump heap data finished, %s", strerror(errno));
         return false;
     }
-    return true;
+    return !writeFailed;
 }
 
 void CjHeapData::ProcessHeapObject(BaseObject* obj)
