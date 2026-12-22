@@ -922,6 +922,38 @@ private:
     Mutator* mutator;
 };
 
+static ArrayRef BuildThreadSnapshots(const std::vector<std::unique_ptr<RecordStackInfo>>& records,
+                                     const TypeInfo* arraySnapshot, const TypeInfo* arrayStackTrace,
+                                     const TypeInfo* charArray)
+{
+    ArrayRef allRecords = ObjectManager::NewArray(records.size(), arraySnapshot, AllocType::RAW_POINTER_OBJECT);
+    if (allRecords == nullptr) {
+        ExceptionManager::CheckAndThrowPendingException("GetAllThreadSnapshot: nullptr array");
+        return nullptr;
+    }
+    int recordIndex = 0;
+    for (const auto &record : records) {
+        ThreadSnapshot snapshot = {nullptr, 0, nullptr, 0};
+        snapshot.name = CreateCharArrayFromCString(charArray, record->GetThreadName());
+        if (snapshot.name == nullptr) {
+            return nullptr;
+        }
+        snapshot.id = record->GetStackTid();
+        snapshot.stackTrace = CreateStackTrace(arrayStackTrace, charArray, record->stacks);
+        if (snapshot.stackTrace == nullptr) {
+            return nullptr;
+        }
+        snapshot.state = record->GetThreadState();
+
+        MSize elementSize = allRecords->GetElementSize();
+        MAddress dstAddr = reinterpret_cast<Uptr>(allRecords) + MArray::GetContentOffset() + elementSize * recordIndex;
+        Heap::GetBarrier().WriteStruct(allRecords, dstAddr, elementSize,
+                                       reinterpret_cast<MAddress>(&snapshot), elementSize);
+        recordIndex++;
+    }
+    return allRecords;
+}
+
 static ArrayRef GetAllThreadSnapshot(const TypeInfo* arraySnapshot, const TypeInfo* arrayStackTrace,
                                      const TypeInfo* charArray)
 {
@@ -943,42 +975,24 @@ static ArrayRef GetAllThreadSnapshot(const TypeInfo* arraySnapshot, const TypeIn
             threadName = CString(mutator.GetCJThreadName());
         }
 
-        auto record = std::make_unique<RecordStackInfo>(
-            RecordStackInfo(&(mutator.GetUnwindContext()), threadId, threadName, state));
-        record->FillInStackTrace();
+        // Saferegion also includes CJThreads parked at a stable managed stack
+        // context. Preserve their stack traces, but skip contexts that have
+        // not been initialized or do not have a usable top frame.
+        const UnwindContextStatus contextStatus = mutator.GetUnwindContext().GetUnwindContextStatus();
+        const UnwindContext& unwindContext = mutator.GetUnwindContext();
+        const bool hasTopFrame = unwindContext.frameInfo.mFrame.GetIP() != nullptr &&
+            unwindContext.frameInfo.mFrame.GetFA() != nullptr;
+        const bool canWalkStack = contextStatus != UnwindContextStatus::UNKNOWN && hasTopFrame;
+        const UnwindContext* context = canWalkStack ? &unwindContext : nullptr;
+        auto record = std::make_unique<RecordStackInfo>(RecordStackInfo(context, threadId, threadName, state));
+        if (canWalkStack) {
+            record->FillInStackTrace();
+        }
         records.emplace_back(std::move(record));
     });
 
     RawPointerCommitGuard commitGuard;
-    ArrayRef allRecords = ObjectManager::NewArray(records.size(), arraySnapshot, AllocType::RAW_POINTER_OBJECT);
-    if (allRecords == nullptr) {
-        ExceptionManager::CheckAndThrowPendingException("GetAllThreadSnapshot: nullptr array");
-        return nullptr;
-    }
-    int recordIndex = 0;
-    for (const auto &record : records) {
-        ThreadSnapshot snapshot = {nullptr, 0, nullptr, 0};
-        // fill thread snapshot
-        snapshot.name = CreateCharArrayFromCString(charArray, record->GetThreadName());
-        if (snapshot.name == nullptr) {
-            return nullptr;
-        }
-        snapshot.id = record->GetStackTid();
-        snapshot.stackTrace = CreateStackTrace(arrayStackTrace, charArray, record->stacks);
-        if (snapshot.stackTrace == nullptr) {
-            return nullptr;
-        }
-        snapshot.state = record->GetThreadState();
-
-        // push snapshot to record array
-        MSize elementSize = allRecords->GetElementSize();
-        MAddress dstAddr =
-            reinterpret_cast<Uptr>(allRecords) + MArray::GetContentOffset() + elementSize * recordIndex;
-        Heap::GetBarrier().WriteStruct(allRecords, dstAddr, elementSize,
-                                       reinterpret_cast<MAddress>(&snapshot), elementSize);
-        recordIndex++;
-    }
-    return allRecords;
+    return BuildThreadSnapshots(records, arraySnapshot, arrayStackTrace, charArray);
 }
 
 extern "C" ArrayRef MCC_GetAllThreadSnapshotImpl(const TypeInfo* arraySnapshot, const TypeInfo* arrayStackTrace,
