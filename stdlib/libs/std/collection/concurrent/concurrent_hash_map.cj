@@ -1161,10 +1161,8 @@ public class ConcurrentHashMap<K, V> <: ConcurrentMap<K, V> & Collection<(K, V)>
                  * the failed claim (the CLAIM can be re-taken by a later
                  * resize round and the idempotent re-migration is safe, but
                  * this table version can never be published again once its
-                 * migratedIndex is negative - see the FAIL-SAFE DEGRADATION
-                 * note in the publish-wait loop below), and stop the thread
-                 * elected to publish the next table from waiting for
-                 * convergence. The new table is NOT published this round, so
+                 * migratedIndex is negative - see the publication check
+                 * below). The new table is NOT published this round, so
                  * the invariant that the previous table is fully migrated
                  * before 'head' advances stays intact (one-level read
                  * fallback remains correct). The exception still propagates
@@ -1185,53 +1183,19 @@ public class ConcurrentHashMap<K, V> <: ConcurrentMap<K, V> & Collection<(K, V)>
             i = curHT.migratingIndex.fetchAdd(1)
         }
         curHT.migratedIndex.fetchAdd(migrateCnt)
+        /* Elect only after all stripes report. An early reporter can finish
+         * its write on the current table instead of spinning or sleeping.
+         * The last reporter observes completion and can publish without
+         * waiting for another write. Later callers can also contend, including
+         * when an earlier publisher failed to allocate the successor.
+         * A negative count is sticky: an aborted table retains its fallback
+         * and remains usable, but never elects a publisher again. */
+        if (curHT.migratedIndex.load() < concurrencyLevel) {
+            return
+        }
         let newVersion = curHT.version + 1
         if (!curHNodeVersion.compareAndSwap(curHT.version, newVersion)) {
-            return // There exists a thread allocating new hashtable, returns
-        }
-        var idleSpins = 0 // cjlint-ignore !G.VAR.02
-        while (curHT.migratedIndex.load() < concurrencyLevel) {
-            /* A stripe migration failed mid-transfer and its claim was
-             * consumed: migratedIndex can never reach concurrencyLevel.
-             * The negative sentinel marks that round as dead; give up
-             * instead of spinning forever. FAIL-SAFE DEGRADATION (not
-             * recovery): the sentinel is sticky - success paths only
-             * fetchAdd non-negative counts, so from Int64.Min the counter
-             * can never return to a non-negative value, and it is only
-             * zeroed on a NEW HNode whose publication itself depends on
-             * this round succeeding. This table version therefore NEVER
-             * publishes a successor table; the map stays fully usable
-             * (correct reads via the one-level 'pre' fallback, correct
-             * writes via tryGetBucket on-demand migration) but its capacity
-             * is frozen at the current size and later size-eligible writes
-             * repeat a claim-CAS-abort round. Per-round reset would need a
-             * new field, which the !1820 compatibility analysis forbids for
-             * this class layout; recovering the counter is left as future
-             * work. Additionally, the publication path below never runs
-             * after the sentinel, so this table keeps 'pre = Some(P)' for
-             * its whole lifetime: the frozen pre-table P (holding entries
-             * removed from this table after the freeze, potentially
-             * sensitive values) stays strongly referenced and is not GC
-             * reclaimable. Bounded by the table size at freeze time; the
-             * same no-new-field constraint applies to any freeze-time
-             * snapshot cleanup. The version CAS roll-back here only restores the
-             * invariant that a winning publisher either publishes or
-             * visibly gives up - it does NOT make the resize retriable. */
-            if (curHT.migratedIndex.load() < 0) {
-                curHNodeVersion.compareAndSwap(newVersion, curHT.version)
-                return
-            }
-            idleSpins++
-            /* The elected resize publisher spins this many iterations before it
-             * parks on the timer. This is a spin COUNT, not a duration: in this
-             * runtime any positive sleep blocks for about one 10 ms scheduler
-             * tick (schmon CYCLE_TIME). */
-            const RESIZE_WAIT_SPIN_LIMIT: Int64 = 1024
-            if (idleSpins > RESIZE_WAIT_SPIN_LIMIT) {
-                /* Do not burn a core while a stripe claimant is stalled (a slow
-                 * entryView callback holds the stripe mutex): park instead. */
-                sleep(Duration.millisecond) // one scheduler tick, ~10 ms
-            }
+            return // Another thread owns publication for this version.
         }
         /* Publish in the original order (detach the fallback chain first,
          * then allocate and store the new table): migration is fully
