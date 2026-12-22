@@ -68,7 +68,7 @@ void FrameInfo::PrintFrameInfo(uint32_t frameIdx) const
             outputStr.Append(CString::FormatString(" from %s", fileName.Str()));
         }
     }
-    LOG(RTLOG_ERROR, outputStr.Str());
+    LOG(RTLOG_ERROR, "%s", outputStr.Str());
 }
 
 #if defined(__IOS__)
@@ -147,7 +147,7 @@ void SigHandlerFrameinfo::PrintFrameInfo(uint32_t frameIdx) const
     } else {
         PrintNativeFrame(methodName, fileName, outputStr);
     }
-    FLOG(RTLOG_ERROR, outputStr);
+    FLOG(RTLOG_ERROR, "%s", outputStr);
 }
 
 void SigHandlerFrameinfo::PrintManagedFrame(char* methodName, char* fileName, char* outputStr,
