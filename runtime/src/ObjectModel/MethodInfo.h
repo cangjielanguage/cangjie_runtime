@@ -68,8 +68,9 @@ public:
     ScopedAllocBuffer() {}
     ~ScopedAllocBuffer();
     std::vector<void*>& GetArgBuffers() { return argBuffers; }
-    void AddNativeFrameRoot(BaseObject* obj);
+    ObjectRef* AddNativeFrameRoot(BaseObject* obj);
     void AddNativeFrameRootAndPin(BaseObject* obj);
+    void AddNativeValueRootsAndPin(TypeInfo* typeInfo, void* value);
 private:
     std::vector<void*> argBuffers;
     Mutator* mutator = nullptr;
