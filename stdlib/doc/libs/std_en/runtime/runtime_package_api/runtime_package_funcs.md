@@ -8,6 +8,10 @@ public func dumpHeapData(path: Path): Unit
 
 Function: Generates heap memory snapshot information and writes it to a file at the specified path.
 
+> **Note:**
+>
+> - Store the snapshot file in a directory that you trust.
+
 Parameters:
 
 - path: [Path](../../fs/fs_package_api/fs_package_structs.md#struct-path) - The file path where the heap memory snapshot will be written.

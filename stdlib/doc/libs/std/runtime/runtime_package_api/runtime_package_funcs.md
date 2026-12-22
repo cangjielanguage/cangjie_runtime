@@ -48,6 +48,10 @@ public func dumpHeapData(path: Path): Unit
 
 功能：生成堆内存快照信息，写入指定路径的文件。
 
+> **注意：**
+>
+> - 请将快照文件保存在自己信任的目录中。
+
 参数：
 
 - path: [Path](../../fs/fs_package_api/fs_package_structs.md#struct-path) - 生成堆内存快照文件的文件路径。
