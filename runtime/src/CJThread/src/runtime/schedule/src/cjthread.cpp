@@ -1518,13 +1518,6 @@ void CJThreadReady(CJThreadHandle readyCJThread)
     }
 }
 
-static void WakeScheduleProcessors(Schedule *schedule, unsigned int num)
-{
-    for (unsigned int i = 0; i < num; i++) {
-        ProcessorWake(schedule, nullptr);
-    }
-}
-
 /* Add cjthreads to the running queue in batches. Cjthreads have been set to the ready
  * state before calling this function. */
 int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
@@ -1533,6 +1526,7 @@ int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
     struct CJThread *cjthread;
     struct Schedule *schedule;
     unsigned int proNum;
+    unsigned int i;
 
     if (num == 0) {
         return 0;
@@ -1553,7 +1547,9 @@ int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
             LOG_ERROR(error, "ScheduleGlobalWrite failed");
             return error;
         }
-        WakeScheduleProcessors(schedule, num);
+        for (i = 0; i < num; i++) {
+            ProcessorWake(schedule, nullptr);
+        }
     } else {
         proNum = schedule->schdProcessor.freeNum;
         if (proNum >= num) {
@@ -1564,7 +1560,9 @@ int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
                 LOG_ERROR(error, "ScheduleGlobalWrite failed");
                 return error;
             }
-            WakeScheduleProcessors(schedule, num);
+            for (i = 0; i < num; i++) {
+                ProcessorWake(schedule, nullptr);
+            }
         } else {
             // If the number of free processors is less than the number of cjthreads, n cjthreads
             // are selected to enter the global queue (n indicates the number of idle processors
@@ -1579,7 +1577,9 @@ int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
                 LOG_ERROR(error, "ProcessorLocalWriteBatch failed");
                 return error;
             }
-            WakeScheduleProcessors(schedule, proNum);
+            for (i = 0; i < proNum; i++) {
+                ProcessorWake(schedule, nullptr);
+            }
         }
     }
     return 0;
