@@ -69,10 +69,12 @@ public:
     ~ScopedAllocBuffer();
     std::vector<void*>& GetArgBuffers() { return argBuffers; }
     void AddNativeFrameRoot(BaseObject* obj);
+    void AddNativeFrameRootAndPin(BaseObject* obj);
 private:
     std::vector<void*> argBuffers;
     Mutator* mutator = nullptr;
     std::vector<ObjectRef*> nativeFrameRoots;
+    std::vector<BaseObject*> pinnedObjects;
 };
 
 class ATTR_PACKED(4) MethodInfo {
