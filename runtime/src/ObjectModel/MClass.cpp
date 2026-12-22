@@ -702,6 +702,43 @@ TypeInfo* TypeInfo::GetMethodOuterTI(TypeInfo* itf, U64 index)
     return this;
 }
 
+static bool IsVariantSubType(TypeInfo* source, TypeInfo* target)
+{
+    // Tuple elements and function signatures cannot rely on boxing a value as an interface.
+    if (target->IsInterface() && !source->IsClass() && !source->IsInterface()) {
+        return false;
+    }
+    return source->IsSubType(target);
+}
+
+static bool IsFunctionSubType(TypeInfo* source, TypeInfo* target)
+{
+    // A closure instance stores its function type in its super type.
+    TypeInfo* sourceFunc = source->IsFunc() ? source : source->GetSuperTypeInfo();
+    if (sourceFunc == nullptr || !sourceFunc->IsFunc()) {
+        return false;
+    }
+    // The first type argument of the function type holds the signature.
+    TypeInfo* sourceSignature = sourceFunc->GetTypeArgs()[0];
+    TypeInfo* targetSignature = target->GetTypeArgs()[0];
+    U16 typeArgNum = sourceSignature->GetTypeArgNum();
+    if (typeArgNum != targetSignature->GetTypeArgNum()) {
+        return false;
+    }
+    // The return type is covariant, and the parameters are contravariant.
+    constexpr U16 returnTypeIdx = 0;
+    if (!IsVariantSubType(sourceSignature->GetTypeArgs()[returnTypeIdx],
+                          targetSignature->GetTypeArgs()[returnTypeIdx])) {
+        return false;
+    }
+    for (U16 idx = returnTypeIdx + 1; idx < typeArgNum; ++idx) {
+        if (!IsVariantSubType(targetSignature->GetTypeArgs()[idx], sourceSignature->GetTypeArgs()[idx])) {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool TypeInfo::IsSubType(TypeInfo* typeInfo)
 {
     if (GetUUID() == typeInfo->GetUUID()) {
@@ -712,42 +749,13 @@ bool TypeInfo::IsSubType(TypeInfo* typeInfo)
     }
     if ((IsTuple() && typeInfo->IsTuple()) && (GetFieldNum() == typeInfo->GetFieldNum())) {
         for (U16 idx = 0; idx < GetFieldNum(); ++idx) {
-            if (!GetFieldType(idx)->IsSubType(typeInfo->GetFieldType(idx))) {
+            if (!IsVariantSubType(GetFieldType(idx), typeInfo->GetFieldType(idx))) {
                 return false;
             }
         }
         return true;
     } else if (typeInfo->IsFunc()) {
-        // The function type information is stored in the `SuperClass` of the closure instance.
-        // Therefore, having SuperClass and SuperClass->IsFunc are prerequisites for the instance
-        // to be of the function type.
-        auto super = this->GetSuperTypeInfo();
-        if (!super || !super->IsFunc()) {
-            return false;
-        }
-        // Now, `super` and `typeInfo` both are Closure type.
-        // Get function type from Closure type, i.e., typeArgs[0]:
-        TypeInfo* thisFuncType = super->GetTypeArgs()[0];
-        TypeInfo* thatFuncType = typeInfo->GetTypeArgs()[0];
-        // In addition, it is necessary to have the same number of TypeArgNum.
-        U16 typeArgNum = thisFuncType->GetTypeArgNum();
-        if (typeArgNum != thatFuncType->GetTypeArgNum()) {
-            return false;
-        }
-        // Note: the first TypeArg is the return value type.
-        constexpr U16 returnTypeIdx = 0;
-        // The parameter type of a function is contra-variant, and the return type of a function is covariant.
-        // Assume that the type of the f1 function is S1 -> T1 and the type of the f2 function is S2 -> T2,
-        // f1 is a subtype of f2 if S2 <: S1 and T1 <: T2.
-        if (!thisFuncType->GetTypeArgs()[returnTypeIdx]->IsSubType(thatFuncType->GetTypeArgs()[returnTypeIdx])) {
-            return false;
-        }
-        for (U16 idx = returnTypeIdx + 1; idx < typeArgNum; ++idx) {
-            if (!thatFuncType->GetTypeArgs()[idx]->IsSubType(thisFuncType->GetTypeArgs()[idx])) {
-                return false;
-            }
-        }
-        return true;
+        return IsFunctionSubType(this, typeInfo);
     } else if (IsClass() && typeInfo->IsClass()) {
         TypeInfo* super = GetSuperTypeInfo();
         // closure instance's super class store the func type,
@@ -758,7 +766,8 @@ bool TypeInfo::IsSubType(TypeInfo* typeInfo)
         TypeInfo* objectTi = TypeInfoManager::GetTypeInfoManager().GetObjectTypeInfo();
         CHECK(objectTi != nullptr);
         if (typeInfo == objectTi) {
-            return true;
+            // Reference-backed enums still follow enum subtyping rules.
+            return !IsTempEnum();
         }
         while (super != nullptr) {
             if (super->GetUUID() == typeInfo->GetUUID()) {
