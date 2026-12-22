@@ -50,7 +50,7 @@ public func dumpHeapData(path: Path): Unit
 
 > **注意：**
 >
-> - 快照会写入 `path` 所指向的文件。`path` 是符号链接时，快照会写入该链接指向的文件；该文件已存在时，原有内容会被覆盖。
+> - `path` 是符号链接时，快照会写入该链接指向的文件；该文件已存在时，原有内容会被覆盖。
 > - 请将快照文件保存在自己信任且安全的目录中。
 
 参数：
@@ -810,7 +810,7 @@ public func stopCPUProfiling(path: Path): Unit
 > **注意：**
 >
 > - [startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling) 与 [stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath) 两个函数必须一一对应。
-> - `path` 是符号链接时，记录会写入该链接指向的文件。
+> - `path` 是符号链接时，记录会写入该链接指向的文件。若输出文件已存在，其原有内容会被覆盖。
 > - 请将记录文件保存在自己信任且安全的目录中。
 
 参数：

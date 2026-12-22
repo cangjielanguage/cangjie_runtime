@@ -10,7 +10,7 @@ Function: Generates heap memory snapshot information and writes it to a file at 
 
 > **Note:**
 >
-> - The snapshot is written to the file that `path` refers to. If `path` is a symbolic link, the snapshot is written to the file that the link points to. If that file already exists, its previous content is overwritten.
+> - If `path` is a symbolic link, the snapshot is written to the file that the link points to. If that file already exists, its previous content is overwritten.
 > - Store the snapshot file in a secure directory that you trust.
 
 Parameters:
@@ -287,7 +287,7 @@ Function: Stops CPU profiler tracing and writes the records to a file at the spe
 > **Note:**
 >
 > - [startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling) and [stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath) must be called in pairs.
-> - If `path` is a symbolic link, the records are written to the file that the link points to.
+> - If `path` is a symbolic link, the records are written to the file that the link points to. If the output file already exists, its previous content is overwritten.
 > - Store the record file in a secure directory that you trust.
 
 Parameters:
