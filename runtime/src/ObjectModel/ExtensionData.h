@@ -29,6 +29,7 @@ public:
         return tt;
     }
     TypeInfo* GetInterfaceTypeInfo(U32 argsNum = 0U, TypeInfo** args = nullptr) const;
+    TypeInfo* GetFixedInterfaceTypeInfo() const { return isInterfaceTypeInfo ? interfaceTypeInfo : nullptr; }
     FuncPtr GetWhereCondFn() const { return whereCondFn; }
     FuncPtr* GetFuncTable() const { return funcTable; }
     void UpdateFuncTable(U16 ftSize, FuncPtr* newFt) { funcTableSize  = ftSize; funcTable = newFt; }
