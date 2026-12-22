@@ -332,6 +332,13 @@ ObjectRef* Mutator::AddNativeFrameRoot(BaseObject* obj)
 
 void Mutator::RemoveNativeFrameRoot(ObjectRef* root)
 {
+    // ScopedAllocBuffer removes roots in reverse registration order, which
+    // normally makes the requested root the list tail. Keep a search fallback
+    // for callers that remove roots out of order.
+    if (!nativeFrameRoots.empty() && &nativeFrameRoots.back() == root) {
+        nativeFrameRoots.pop_back();
+        return;
+    }
     for (auto it = nativeFrameRoots.begin(); it != nativeFrameRoots.end(); ++it) {
         if (&(*it) == root) {
             nativeFrameRoots.erase(it);
