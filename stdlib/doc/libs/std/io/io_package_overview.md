@@ -12,6 +12,15 @@ std.io 中的流类型（ByteBuffer、BufferedInputStream、BufferedOutputStream
 
 如需在多线程环境中共享流实例，请通过外部同步手段（如 std.sync 提供的锁）保护，或为每个线程使用独立的流实例。
 
+## 内存使用说明
+
+std.io 的 API 按数据承载方式分为两类：
+
+- **整体驻留型**：ByteBuffer、BufferedInputStream/BufferedOutputStream 的内部缓冲、readString/readToEnd 的返回值等，会把数据完整保存在内存中。
+- **流式分块型**：copy、StringReader 的按行/按字符读取等，按固定块处理数据。
+
+处理大流时建议：优先使用流式分块型 API（如 copy 到文件流、StringReader 按行处理）；必须整体驻留时（如 ByteBuffer 承载数据、readString），按峰值内存约为数据量的 2~3 倍评估运行时堆上限（可通过 std.runtime 的 getMaxHeapSize() 函数查询）。内存不足时抛出的 OutOfMemoryError 类型为 Error，无法通过 catch (e: Exception) 捕获，默认将导致进程终止。
+
 ## API 列表
 
 ### 函数

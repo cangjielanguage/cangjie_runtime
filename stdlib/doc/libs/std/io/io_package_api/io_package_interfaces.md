@@ -202,6 +202,10 @@ public interface Seekable {
 
 功能：移动光标接口。
 
+> **注意：**
+>
+> 接口默认提供的 `remainLength` 与 `length` 属性通过 `seek(End(0))` 与 `seek(Begin(原位置))` 的往返计算得到，要求具体类型的 `seek` 实现没有副作用；若具体类型的 `seek` 存在副作用（例如读取时清空内部缓冲的装饰流），应覆写这两个属性。
+
 ### prop length
 
 ```cangjie

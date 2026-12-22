@@ -28,6 +28,11 @@ Append
 
 以该模式打开的文件不支持定位操作：调用 `seek` 或访问 `position`、`remainLength` 时将抛出 [FSException](fs_package_exceptions.md#class-fsexception) 异常；`length` 属性不受影响。
 
+> **注意：**
+>
+> - 追加写入的起始位置为该句柄打开时的文件末尾。
+> - 追加语义面向单句柄：多个句柄以 `OpenMode.Append` 并发写入同一文件时，各句柄均从各自打开时的文件末尾写入，后写入的数据可能覆盖先写入的数据，数据完整性不作保证。
+
 ### Read
 
 ```cangjie
