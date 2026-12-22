@@ -1527,6 +1527,13 @@ static bool WakeForeignScheduleIfNeeded(Schedule *schedule)
     return true;
 }
 
+static void WakeScheduleProcessors(Schedule *schedule, unsigned int num)
+{
+    for (unsigned int i = 0; i < num; i++) {
+        ProcessorWake(schedule, nullptr);
+    }
+}
+
 /* Add cjthreads to the running queue in batches. Cjthreads have been set to the ready
  * state before calling this function. */
 int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
@@ -1535,14 +1542,17 @@ int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
     struct CJThread *cjthread;
     struct Schedule *schedule;
     unsigned int proNum;
-    unsigned int i;
 
-    if (num == 0) return 0;
+    if (num == 0) {
+        return 0;
+    }
     schedule = ((struct CJThread **)list)[0]->schedule;
     // A foreign-thread CJThread parks on its owner OS thread. Its processor->cjthreadNext
     // entry remains for scheduler lifecycle management, so Netpoll must wake the owner
     // directly rather than publishing that intrusive node to a run queue a second time.
-    if (WakeForeignScheduleIfNeeded(schedule)) return 0;
+    if (WakeForeignScheduleIfNeeded(schedule)) {
+        return 0;
+    }
     cjthread = CJThreadGet();
     if (cjthread == nullptr) {
         // The current context is not a cjthread. All are put into the global queue.
@@ -1551,9 +1561,7 @@ int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
             LOG_ERROR(error, "ScheduleGlobalWrite failed");
             return error;
         }
-        for (i = 0; i < num; i++) {
-            ProcessorWake(schedule, nullptr);
-        }
+        WakeScheduleProcessors(schedule, num);
     } else {
         proNum = schedule->schdProcessor.freeNum;
         if (proNum >= num) {
@@ -1564,9 +1572,7 @@ int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
                 LOG_ERROR(error, "ScheduleGlobalWrite failed");
                 return error;
             }
-            for (i = 0; i < num; i++) {
-                ProcessorWake(schedule, nullptr);
-            }
+            WakeScheduleProcessors(schedule, num);
         } else {
             // If the number of free processors is less than the number of cjthreads, n cjthreads
             // are selected to enter the global queue (n indicates the number of idle processors
@@ -1581,9 +1587,7 @@ int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
                 LOG_ERROR(error, "ProcessorLocalWriteBatch failed");
                 return error;
             }
-            for (i = 0; i < proNum; i++) {
-                ProcessorWake(schedule, nullptr);
-            }
+            WakeScheduleProcessors(schedule, proNum);
         }
     }
     return 0;
