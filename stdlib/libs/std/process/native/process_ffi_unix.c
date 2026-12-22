@@ -6,14 +6,18 @@
  * See https://cangjie-lang.cn/pages/LICENSE for license information.
  */
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <pwd.h>
 #include <signal.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
+#include <sys/syscall.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -204,6 +208,35 @@ static int32_t HandleFileDescriptor(int32_t infoFd, int32_t* filedes)
     return 0;
 }
 
+/*
+ * Keep the exec error pipe above the standard numbers when the parent runs
+ * with closed stdio (daemons): pipe() could hand out 0/1/2, which the
+ * Redirect dup2 calls would then clobber. Best effort on failure (no fd
+ * slot left above STDERR): keep the low number and spawn exactly like the
+ * legacy implementation did, including its degraded error reporting in
+ * this corner (the error pipe stays on a low number; Redirect dup2 or the
+ * FD_CLOEXEC mark may clobber it, mirroring pre-fix behavior). This is a
+ * deliberate compatibility trade: a slot-exhausted parent keeps the spawn
+ * it could always perform instead of gaining an EMFILE failure. Verified
+ * by the three-variant native harness: exec-success children run
+ * identically (exit code and streams) and exec failures still report
+ * errno through the pipe on the observed layouts.
+ * F_DUPFD preserves the flags without FD_CLOEXEC, which the child sets
+ * itself on the write end.
+ */
+static void MoveFdAboveStderr(int32_t* fd)
+{
+    if (*fd > STDERR) {
+        return;
+    }
+    int32_t newFd = fcntl(*fd, F_DUPFD, STDERR + 1);
+    if (newFd < 0) {
+        return; /* keep the low number; the child-side close logic copes */
+    }
+    (void)close(*fd);
+    *fd = newFd;
+}
+
 static int32_t Redirect(const ProcessStartInfo* info, int32_t filedes[STD_COUNT][WR_COUNT], int32_t error[WR_COUNT])
 {
     // Close redundant file descriptors in pipe mode.
@@ -269,9 +302,183 @@ static int32_t UnBlockSignals(void)
     return 0;
 }
 
+/*
+ * close_fds semantics for the child: after the three standard streams are
+ * redirected, close every descriptor inherited from the parent except
+ * keepFd (the exec error pipe), which must survive a failed exec to report
+ * errno and self-closes on success through FD_CLOEXEC. keepFd is kept
+ * above STDERR on a best-effort basis (see MoveFdAboveStderr, which
+ * relocates the error pipe when the parent runs with closed stdio, e.g.
+ * daemons); when relocation cannot get a free slot this function still
+ * copes with keepFd <= STDERR: the close_range lower bound is clamped and
+ * the sweeps skip the standard descriptors.
+ *
+ * This matches the default of other managed runtimes (Python close_fds=True
+ * since 3.2, Java childproc closeDescriptors, Go/Rust close-on-exec
+ * discipline) and keeps untrusted child processes away from parent files,
+ * sockets and sibling pipes (issue 1310). Explicit hand-off of a file is
+ * still available by redirecting it to a standard stream (FromFile).
+ *
+ * Strategy chain, most preferred first:
+ *   1) close_range(2) syscall (Linux >= 5.9): race-free and signal-safe;
+ *   2) the exact fd list enumerated by the parent before fork(), the shape
+ *      CPython uses on /proc-less systems, plus a bounded sweep up to the
+ *      fd ceiling for concurrently opened descriptors.
+ *
+ * opendir/readdir/strtol/getrlimit/sysconf are not async-signal-safe, so
+ * the enumeration and the ceiling are resolved in the parent before fork().
+ */
+/* Only trust the fallback number on architectures whose syscall numbering
+ * follows the asm-generic table, where close_range is 436. */
+#if defined(__linux__) && !defined(SYS_close_range)
+#if defined(__x86_64__) || defined(__aarch64__) || defined(__arm__) || defined(__riscv) || \
+    defined(__powerpc__) || defined(__powerpc64__) || defined(__s390x__) || defined(__loongarch__)
+#define SYS_close_range 436
+#endif
+#endif
+
+#if defined(__linux__)
+#define CJ_FD_DIR_NAME "/proc/self/fd"
+#else
+#define CJ_FD_DIR_NAME "/dev/fd"
+#endif
+
+/* Cap the parent-side fd list; overflow falls back to ceiling-only sweeping. */
+#define CJ_FD_LIST_CAP 256
+
+/*
+ * Fallback plan, resolved in the parent: the exact descriptor list (empty
+ * if enumeration failed or overflowed, see collectExact) and a conservative
+ * ceiling that covers every descriptor the kernel could have handed out,
+ * including ones inherited above a later-lowered soft limit.
+ */
+typedef struct FdCleanupPlan {
+    int32_t fds[CJ_FD_LIST_CAP];
+    size_t fdCount;      /* 0 with hasExactList=false when enumeration failed */
+    bool hasExactList;
+    int32_t ceiling;     /* INT32_MAX guarded, see ResolveFdCeiling */
+} FdCleanupPlan;
+
+/* Largest fd number covered by the fallback sweep. rlim_max covers
+ * descriptors opened before a soft-limit drop; sysconf/_SC_OPEN_MAX only
+ * reflects the (lowered) soft limit, so it is a lower bound, not the truth.
+ * An unlimited or absurdly large (>= INT32_MAX) rlim_max is capped the same
+ * way: sweeping to INT32_MAX would hang the spawn behind ~2^31 close()
+ * calls, trading a rare high-fd fail-open for a guaranteed denial of
+ * service. The cap only narrows the rare enumeration-failed fallback path;
+ * the exact list and close_range paths are unaffected. */
+#define CJ_SWEEP_CAP 1048576
+
+static int32_t ResolveFdCeiling(void)
+{
+    long ceiling = -1;
+    struct rlimit lim;
+    if (getrlimit(RLIMIT_NOFILE, &lim) == 0) {
+        if (lim.rlim_max != RLIM_INFINITY) {
+            ceiling = (long)lim.rlim_max;
+        }
+    }
+    if (ceiling < 0) {
+        ceiling = sysconf(_SC_OPEN_MAX);
+    }
+    if (ceiling <= 0) {
+        ceiling = CJ_SWEEP_CAP;
+    }
+    if (ceiling > CJ_SWEEP_CAP) { /* uniform bound for every source, see above */
+        ceiling = CJ_SWEEP_CAP;
+    }
+    return (int32_t)ceiling;
+}
+
+/* Parent side, before fork(): enumerate the descriptors actually open
+ * above STDERR, skipping keepFd (the error pipe write end). Only the parent
+ * touches directory streams here; the child just closes numbers. */
+static void CollectInheritedFds(FdCleanupPlan* plan, int32_t keepFd)
+{
+    plan->fdCount = 0;
+    plan->hasExactList = false;
+    plan->ceiling = ResolveFdCeiling();
+
+    DIR* dir = opendir(CJ_FD_DIR_NAME);
+    if (dir == NULL) {
+        return; /* hasExactList stays false: ceiling-only sweep in the child */
+    }
+    bool complete = true;
+    struct dirent* entry;
+    errno = 0;
+    entry = readdir(dir);
+    while (entry != NULL) {
+        if (entry->d_name[0] >= '0' && entry->d_name[0] <= '9') {
+            long fd = strtol(entry->d_name, NULL, 10);
+            if (fd > STDERR && fd != keepFd) {
+                if (plan->fdCount == CJ_FD_LIST_CAP) {
+                    complete = false; /* too many fds: drop the list, sweep instead */
+                    break;
+                }
+                plan->fds[plan->fdCount] = (int32_t)fd;
+                plan->fdCount++;
+            }
+        }
+        errno = 0;
+        entry = readdir(dir);
+    }
+    if (errno != 0) { /* readdir failed mid-way: the list is incomplete */
+        complete = false;
+    }
+    (void)closedir(dir);
+    /* hasExactList stays false on an incomplete listing: the child must
+     * sweep to the ceiling (fail-closed) instead of missing descriptors. */
+    plan->hasExactList = complete;
+}
+
+/* Child side, after fork(): only async-signal-safe calls (close, syscall).
+ * The exact list is a pre-fork snapshot: on M:N multithreaded parents a
+ * descriptor opened by another thread between the enumeration and fork()
+ * is missed. Mitigations: the race-free close_range primary path on
+ * Linux 5.9+ (kernel-atomic, no window), and the full O_CLOEXEC rollout
+ * tracked by MR !2138, which makes concurrently opened library fds
+ * non-inheritable by default; user fds opened concurrently keep the same
+ * exposure the pre-fix implementation had for every descriptor. The
+ * ceiling sweep (enumeration unavailable) has no snapshot, hence no
+ * window of this kind. */
+static void CloseInheritedFds(const FdCleanupPlan* plan, int32_t keepFd)
+{
+#if defined(SYS_close_range)
+    /* Raw syscall: works on musl/OHOS and glibc without a close_range
+     * wrapper. An inverted range fails with EINVAL, hence the emptiness
+     * guard; the second lower bound is clamped defensively so a keepFd
+     * below the standard descriptors can never close the child's stdio. */
+    bool rangeOk = true;
+    if (keepFd > STDERR + 1) { /* non-empty range [STDERR + 1, keepFd - 1] */
+        rangeOk = syscall(SYS_close_range, (unsigned int)(STDERR + 1), (unsigned int)(keepFd - 1), 0U) == 0;
+    }
+    if (rangeOk) {
+        unsigned int upperFrom = (keepFd > STDERR) ? (unsigned int)(keepFd + 1) : (unsigned int)(STDERR + 1);
+        rangeOk = syscall(SYS_close_range, upperFrom, UINT_MAX, 0U) == 0;
+    }
+    if (rangeOk) {
+        return;
+    }
+#endif
+    if (plan->hasExactList) {
+        for (size_t i = 0; i < plan->fdCount; i++) {
+            (void)close(plan->fds[i]); /* fd 0/1/2 are never in the list */
+        }
+        return;
+    }
+    /* Fallback: sweep to the parent-resolved ceiling. The forked child is
+     * single-threaded, so the loop itself has no race window. */
+    for (int32_t fd = STDERR + 1; fd <= plan->ceiling; fd++) {
+        if (fd != keepFd) {
+            (void)close(fd);
+        }
+    }
+}
+
 static void ChildProcess(
-    ProcessStartInfo* info, char** arguments, char** environment, 
-    int32_t filedes[STD_COUNT][WR_COUNT], int32_t* error, int32_t errorSize)
+    ProcessStartInfo* info, char** arguments, char** environment,
+    int32_t filedes[STD_COUNT][WR_COUNT], int32_t* error, int32_t errorSize,
+    const FdCleanupPlan* fdPlan)
 {
     if (errorSize < WR_COUNT) {
         return;
@@ -300,6 +507,8 @@ static void ChildProcess(
         WriteError(error[WRITE], &errno);
         return;
     }
+
+    CloseInheritedFds(fdPlan, error[WRITE]);
 
     Execvpe(info->command, arguments, environment);
     WriteError(error[WRITE], &errno);
@@ -388,6 +597,8 @@ extern ProcessRtnData* CJ_OS_StartProcess(ProcessStartInfo* info)
         processData->errCode = errno;
         return processData;
     }
+    MoveFdAboveStderr(&error[READ]);
+    MoveFdAboveStderr(&error[WRITE]);
 
     (void)fflush(stdout);
     (void)fflush(stderr);
@@ -417,6 +628,12 @@ extern ProcessRtnData* CJ_OS_StartProcess(ProcessStartInfo* info)
         }
     }
 
+    /* Collect the exact fd list and the fallback ceiling before fork():
+     * opendir/readdir/strtol/getrlimit are not async-signal-safe in the
+     * forked child. */
+    FdCleanupPlan fdPlan;
+    CollectInheritedFds(&fdPlan, error[WRITE]);
+
     // Create a child process.
     pid_t pid = fork();
     if (pid < 0) {
@@ -431,7 +648,7 @@ extern ProcessRtnData* CJ_OS_StartProcess(ProcessStartInfo* info)
     }
 
     if (pid == 0) { // Child process.
-        ChildProcess(info, arguments, environment, filedes, error, WR_COUNT);
+        ChildProcess(info, arguments, environment, filedes, error, WR_COUNT, &fdPlan);
         (void)close(error[WRITE]);
         _exit(-1); // Child process should not return to Cangjie.
     } else {       // Parents process.
