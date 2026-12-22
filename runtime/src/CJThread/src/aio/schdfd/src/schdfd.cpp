@@ -274,7 +274,7 @@ int SchdfdRegister(SignedSocket fd)
 }
 
 /* Dispatch a ready cjthread back to its owning scheduler before running it */
-static inline void SchdfdDispatchReadyCJThread(struct CJThread *cjthread)
+static void SchdfdDispatchReadyCJThread(struct CJThread *cjthread)
 {
     if (cjthread == nullptr) {
         return;
