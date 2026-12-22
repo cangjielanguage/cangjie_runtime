@@ -13,6 +13,9 @@
 #include "Heap/Allocator/AllocBuffer.h"
 #include "ObjectModel/RefField.inline.h"
 
+#include <cmath>
+#include <limits>
+
 namespace MapleRuntime {
 const size_t TracingCollector::MAX_MARKING_WORK_SIZE = 16; // fork task if bigger
 const size_t TracingCollector::MIN_MARKING_WORK_SIZE = 8;  // forbid forking task if smaller
@@ -882,8 +885,15 @@ void TracingCollector::UpdateGCStats()
 #else
     double heapGrowth = 1 + (CangjieRuntime::GetHeapParam().heapGrowth);
 #endif
-    size_t threshold1 = static_cast<size_t>(liveBytes * heapGrowth);
-    size_t threshold2 = static_cast<size_t>(oldThreshold * heapGrowth);
+    auto scaleThreshold = [heapGrowth](size_t bytes) {
+        // Reserve headroom for the largest weighted sum below (total weight 8).
+        constexpr size_t maxThreshold = std::numeric_limits<size_t>::max() / 8;
+        double scaled = bytes * heapGrowth;
+        return !std::isfinite(scaled) || scaled >= static_cast<double>(maxThreshold)
+            ? maxThreshold : static_cast<size_t>(scaled);
+    };
+    size_t threshold1 = scaleThreshold(liveBytes);
+    size_t threshold2 = scaleThreshold(oldThreshold);
     size_t threshold3 = static_cast<size_t>(liveBytes * 1.2 / (1.0 + gcStats.garbageRatio));
     size_t threshold4 = space.GetTargetSize();
     size_t newThreshold = 0;
