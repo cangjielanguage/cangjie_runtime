@@ -1396,7 +1396,7 @@ static bool CheckGenericConstraint(GenericTypeInfo* genericTi, TypeInfo* ti, voi
             constraintTi =
                 GetActualTypeFromGenericType(reinterpret_cast<GenericTypeInfo*>(constraintTi), args, genericArgs);
         }
-        if (constraintTi == nullptr || !ti->IsSubType(constraintTi)) {
+        if (ti == nullptr || !ti->IsGenericConstraintSatisfied(constraintTi)) {
             return false;
         }
     }

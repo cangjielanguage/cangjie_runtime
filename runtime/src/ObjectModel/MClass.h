@@ -689,6 +689,7 @@ public:
     void SetComponentTypeInfo(TypeInfo* ti) { this->componentTypeInfo = ti; }
     void SetValidInheritNum(U16 num) { this->validInheritNum = num | (1 << 15); }
     bool IsSubType(TypeInfo* superTypeInfo);
+    bool IsGenericConstraintSatisfied(TypeInfo* upperBound);
     void SetFlagHasRefField();
     void SetReflectInfo(ReflectInfo* info) { this->reflectInfo = info; }
     void SetvExtensionDataStart(ExtensionData **ptr) { this->vExtensionDataStart = ptr; }

@@ -7,6 +7,8 @@
 
 #include "ObjectModel/MClass.h"
 
+#include <unordered_set>
+
 #include "Base/Globals.h"
 #include "Common/TypeDef.h"
 #include "ExceptionManager.inline.h"
@@ -514,6 +516,38 @@ void TypeInfo::GetInterfaces(std::vector<TypeInfo*> &itfs)
             itfs.emplace_back(super);
         }
     }
+}
+
+bool TypeInfo::IsGenericConstraintSatisfied(TypeInfo* upperBound)
+{
+    if (upperBound == nullptr || !IsSubType(upperBound)) {
+        return false;
+    }
+    if (!IsNothing() || (!upperBound->IsClass() && !upperBound->IsInterface())) {
+        return true;
+    }
+
+    // Nothing is a subtype of every type, but it cannot supply static members.
+    std::vector<TypeInfo*> bounds{upperBound};
+    std::unordered_set<TypeInfo*> visited;
+    while (!bounds.empty()) {
+        TypeInfo* bound = bounds.back();
+        bounds.pop_back();
+        if (!visited.insert(bound).second) {
+            continue;
+        }
+        // A missing reflection table cannot establish that the bound has no static methods.
+        if (bound->ReflectInfoIsNull() || !bound->ReflectIsEnable() ||
+            (bound->IsGenericTypeInfo() && !bound->GetSourceGeneric()->ReflectIsEnable()) ||
+            bound->GetNumOfStaticMethodInfos() != 0) {
+            return false;
+        }
+        if (auto* super = bound->GetSuperTypeInfo()) {
+            bounds.push_back(super);
+        }
+        bound->GetInterfaces(bounds);
+    }
+    return true;
 }
 
 ExtensionData* TypeInfo::FindExtensionDataRecursively(TypeInfo* itf)

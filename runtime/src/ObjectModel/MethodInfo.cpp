@@ -211,7 +211,7 @@ bool MethodInfo::CheckGenericConstraint(GenericTypeInfo* genericTi, TypeInfo* ti
             genericConstraintTi =
                 GetActualTypeFromGenericType(reinterpret_cast<GenericTypeInfo*>(genericConstraintTi), genericArgsArray);
         }
-        if (genericConstraintTi == nullptr || !ti->IsSubType(genericConstraintTi)) {
+        if (ti == nullptr || !ti->IsGenericConstraintSatisfied(genericConstraintTi)) {
             return false;
         }
     }
