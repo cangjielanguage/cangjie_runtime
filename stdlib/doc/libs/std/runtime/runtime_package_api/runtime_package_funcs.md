@@ -50,6 +50,7 @@ public func dumpHeapData(path: Path): Unit
 
 > **注意：**
 >
+> - 如果 `path` 处已经存在文件，该文件由创建方创建和维护，请确保该文件的权限符合安全要求。
 > - `path` 是符号链接时，快照会写入该链接指向的文件；该文件已存在时，原有内容会被覆盖。
 > - 请将快照文件保存在自己信任且安全的目录中。
 
@@ -61,6 +62,7 @@ public func dumpHeapData(path: Path): Unit
 
 - MemoryInfoException - 生成堆内存快照失败时，抛出此异常。
 - [IllegalArgumentException](./../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当路径验证失败时，抛出此异常。
+- [FSException](../../fs/fs_package_api/fs_package_exceptions.md#class-fsexception) - 当目录或文件无法访问时，会抛出此异常。
 
 示例：
 
