@@ -232,7 +232,7 @@ void ExceptionManager::DumpException()
             exceptionInfo += ": ";
             exceptionInfo += exceptionMsg;
         }
-        LOG(RTLOG_ERROR, exceptionInfo.Str());
+        LOG(RTLOG_ERROR, "%s", exceptionInfo.Str());
 #endif
         CString exceptionStack;
         const int strLen = 10;
@@ -254,7 +254,7 @@ void ExceptionManager::DumpException()
             exceptionStack += str;
             exceptionStack += ")\n";
 #if defined(__APPLE__) || defined(__ANDROID__)
-            LOG(RTLOG_ERROR, exceptionStack.Str());
+            LOG(RTLOG_ERROR, "%s", exceptionStack.Str());
             exceptionStack = "";
 #endif
         }
@@ -266,7 +266,7 @@ void ExceptionManager::DumpException()
 #ifdef __APPLE__
         PRINT_ERROR("%s", clsName.Str());
 #endif
-        LOG(RTLOG_ERROR, clsName.Str());
+        LOG(RTLOG_ERROR, "%s", clsName.Str());
         if (eWrapper.GetExceptionMessage() != nullptr && eWrapper.GetExceptionMessageLength() != 0) {
             const char* linkStr = ": ";
 #ifdef __APPLE__
@@ -274,7 +274,7 @@ void ExceptionManager::DumpException()
             PRINT_ERROR("%s", eWrapper.GetExceptionMessage());
 #endif
             LOG(RTLOG_ERROR, linkStr);
-            LOG(RTLOG_ERROR, eWrapper.GetExceptionMessage());
+            LOG(RTLOG_ERROR, "%s", eWrapper.GetExceptionMessage());
         }
 #ifdef __APPLE__
         PRINT_ERROR("\n");

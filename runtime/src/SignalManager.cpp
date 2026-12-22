@@ -145,7 +145,7 @@ void PrintSignalHandlerStack(int sig, const siginfo_t* info, void* context)
                 CHECK_IN_SIG(sprintf_s(simpleSigStr, simpleSigStrSize,
                             "Thread \"%s\" catched unhandled %s (%s) from %s frame. Please report to us.", threadName,
                             SignalManager::GetSignalName(sig), strsignal(sig), frameTypeStr) != -1);
-                FLOG(RTLOG_ERROR, simpleSigStr);
+                FLOG(RTLOG_ERROR, "%s", simpleSigStr);
                 return;
             }
             uwContext =
@@ -161,7 +161,7 @@ void PrintSignalHandlerStack(int sig, const siginfo_t* info, void* context)
         if (sig == SIGSEGV) {
             CHECK_IN_SIG(sprintf_s(simpleSigStr, simpleSigStrSize, "%s, addr: %p", simpleSigStr, info->si_addr) != -1);
         }
-        FLOG(RTLOG_ERROR, simpleSigStr);
+        FLOG(RTLOG_ERROR, "%s", simpleSigStr);
 #if defined(ENABLE_BACKWARD_PTRAUTH_CFI)
         SigHandlerFrameinfo frameInfo(MachineFrame(reinterpret_cast<FrameAddress*>(sigFa),
             reinterpret_cast<uint32_t*>(sigPc), nullptr), FrameType::NATIVE);
@@ -180,7 +180,7 @@ void PrintSignalHandlerStack(int sig, const siginfo_t* info, void* context)
     if (sig == SIGSEGV) {
         CHECK_IN_SIG(sprintf_s(simpleSigStr, simpleSigStrSize, "%s, addr: %p", simpleSigStr, info->si_addr) != -1);
     }
-    FLOG(RTLOG_ERROR, simpleSigStr);
+    FLOG(RTLOG_ERROR, "%s", simpleSigStr);
     StackManager::PrintSignalStackTrace(&uwContext, sigPc, sigFa);
 }
 
