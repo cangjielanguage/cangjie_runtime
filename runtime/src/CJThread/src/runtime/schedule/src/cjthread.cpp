@@ -1119,6 +1119,7 @@ int CJThreadParkInForeignThread(CJThread* cjthread, ParkCallbackFunc func, void 
     atomic_store_explicit(&cjthread->state, CJTHREAD_PENDING, std::memory_order_relaxed);
     int error = func(arg, (CJThreadHandle)cjthread);
     if (error != 0) {
+        HILOG_ERROR(error, "CJThreadParkInForeignThread callback failed, error %d", error);
         return cjthread->result;
     }
 
