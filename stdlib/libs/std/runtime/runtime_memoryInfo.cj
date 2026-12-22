@@ -188,6 +188,11 @@ func executeWithWindowsFd(path: Path, action: (Int32) -> Bool, truncate: Bool): 
     }
 }
 
+/**
+ * @throws IllegalArgumentException - If the path is invalid.
+ * @throws FSException - If resolving the path or handling the output file fails.
+ * @throws MemoryInfoException - If the heap snapshot cannot be written.
+ */
 @When[backend == "cjnative" && os != "Windows"]
 public func dumpHeapData(path: Path): Unit {
     let resolvedPath = validateAndResolvePath(path,
