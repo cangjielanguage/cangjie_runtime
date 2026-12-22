@@ -51,7 +51,7 @@ public func dumpHeapData(path: Path): Unit
 > **注意：**
 >
 > - 快照会写入 `path` 所指向的文件。`path` 是符号链接时，快照会写入该链接指向的文件；该文件已存在时，原有内容会被覆盖。
-> - 请将快照文件保存在自己信任的目录中。
+> - 请将快照文件保存在自己信任且安全的目录中。
 
 参数：
 
@@ -770,7 +770,7 @@ public func startCPUProfiling(): Unit
 
 异常：
 
-- ProfilingInfoException - 若调用了[startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling)后，没有调用[stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath)，而是又调用了[startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling)则抛出异常。
+- [Exception](../../core/core_package_api/core_package_exceptions.md#class-exception) - 若调用了[startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling)后，没有调用[stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath)，而是又调用了[startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling)则抛出异常。
 
 示例：
 
@@ -811,7 +811,7 @@ public func stopCPUProfiling(path: Path): Unit
 >
 > - [startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling) 与 [stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath) 两个函数必须一一对应。
 > - `path` 是符号链接时，记录会写入该链接指向的文件。
-> - 请将记录文件保存在自己信任的目录中。
+> - 请将记录文件保存在自己信任且安全的目录中。
 
 参数：
 
@@ -819,7 +819,7 @@ public func stopCPUProfiling(path: Path): Unit
 
 异常：
 
-- ProfilingInfoException - 若没有调用了 [startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling)，直接调用[stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath) 则抛出异常。
+- [Exception](../../core/core_package_api/core_package_exceptions.md#class-exception) - 若没有调用了 [startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling)，直接调用[stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath) 则抛出异常。
 
 示例：
 <!-- associated_example -->
