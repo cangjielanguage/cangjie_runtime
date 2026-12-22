@@ -739,12 +739,75 @@ static bool IsFunctionSubType(TypeInfo* source, TypeInfo* target)
     return true;
 }
 
-bool TypeInfo::IsSubType(TypeInfo* typeInfo)
+namespace {
+bool IsOpenGenericInterfaceSubType(GenericTypeInfo* source, TypeInfo* target)
 {
-    if (GetUUID() == typeInfo->GetUUID()) {
+    if (!target->IsInterface()) {
+        return false;
+    }
+    TypeTemplate* typeTemplate = source->GetSourceGeneric();
+    if (typeTemplate == nullptr) {
+        return false;
+    }
+    auto* extensions = typeTemplate->GetvExtensionDataStart();
+    if (extensions == nullptr) {
+        return false;
+    }
+
+    // Scan the template's own records. The table can also contain records owned by other types.
+    for (auto** entry = extensions; *entry != nullptr; ++entry) {
+        auto* extension = *entry;
+        if (extension->TargetIsTypeInfo() || extension->GetTargetType() != typeTemplate) {
+            break;
+        }
+        // Open arguments cannot be passed to where-clause functions or interface factories.
+        if (extension->GetWhereCondFn() != nullptr) {
+            continue;
+        }
+        auto* interfaceType = extension->GetFixedInterfaceTypeInfo();
+        if (interfaceType != nullptr && interfaceType->IsSubType(target)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool IsOpenGenericSubType(GenericTypeInfo* source, TypeInfo* target)
+{
+    if (target == TypeInfoManager::GetTypeInfoManager().GetAnyTypeInfo()) {
         return true;
     }
-    if (IsNothing()) {
+    if (source->IsGenericCustom()) {
+        return IsOpenGenericInterfaceSubType(source, target);
+    }
+    // Only a formal type parameter stores declared upper bounds here.
+    for (U32 idx = 0; idx < source->GetGenericConstraintNum(); ++idx) {
+        TypeInfo* constraint = source->GetGenericConstraint(idx);
+        if (constraint != nullptr && constraint->IsSubType(target)) {
+            return true;
+        }
+    }
+    return false;
+}
+} // namespace
+
+bool TypeInfo::IsSubType(TypeInfo* typeInfo)
+{
+    if (typeInfo == nullptr) {
+        return false;
+    }
+    if (this == typeInfo) {
+        return true;
+    }
+    // Open generic descriptors do not have the concrete TypeInfo layout.
+    if (IsGeneric()) {
+        return IsOpenGenericSubType(reinterpret_cast<GenericTypeInfo*>(this), typeInfo);
+    }
+    // An open generic target has no concrete UUID. Nothing is still a subtype of it.
+    if (typeInfo->IsGeneric()) {
+        return IsNothing();
+    }
+    if (GetUUID() == typeInfo->GetUUID() || IsNothing()) {
         return true;
     }
     if ((IsTuple() && typeInfo->IsTuple()) && (GetFieldNum() == typeInfo->GetFieldNum())) {
@@ -933,6 +996,10 @@ void* ReflectInfo::GetAnnotations(TypeInfo* arrayTi)
 
 U32 TypeInfo::GetModifier() const
 {
+    // Open generic descriptors do not contain the fields read below.
+    if (IsGeneric()) {
+        return MODIFIER_INVALID;
+    }
     if ((IsGenericTypeInfo() && !GetSourceGeneric()->ReflectIsEnable()) || !ReflectIsEnable()) {
         return MODIFIER_INVALID;
     }
