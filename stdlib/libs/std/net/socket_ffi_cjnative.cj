@@ -55,21 +55,13 @@ const ERRNO_SOCK_CREATE: Int32 = 0x100C0006
 const ERRNO_SOCK_EAGAIN: Int32 = 0x100C0007
 const ERRNO_SOCK_CLOSED: Int32 = 269484036
 
-func localAddrGet(handle: Int64, addr: CPointer<SockAddr>): Int32 {
-    unsafe { CJ_MRT_SockLocalAddrGet(handle, addr) }
-}
-
-func peerAddrGet(handle: Int64, addr: CPointer<SockAddr>): Int32 {
-    unsafe { CJ_MRT_SockPeerAddrGet(handle, addr) }
-}
-
 /*
  * @throws SocketException while some system errors are happened.
  * @throws SocketException while malloc socket address is failed.
  */
-func getAddress(handle: Int64, getAddressFunc: (Int64, CPointer<SockAddr>) -> Int32, msg: String): SockAddr {
+func getAddress(handle: Int64, getAddressFunc: CFunc<(Int64, CPointer<SockAddr>) -> Int32>, msg: String): SockAddr {
     var addr = SockAddr()
-    let res: Int32 = getAddressFunc(handle, inout addr)
+    let res: Int32 = unsafe { getAddressFunc(handle, inout addr) }
     if (res < 0) {
         let errno: Int32 = unsafe { CJ_SockErrnoGet() }
         unsafe { addr.free() }
@@ -79,14 +71,14 @@ func getAddress(handle: Int64, getAddressFunc: (Int64, CPointer<SockAddr>) -> In
 }
 
 func getLocalAddress(handle: Int64): SocketAddress {
-    let addr = getAddress(handle, localAddrGet, "local")
+    let addr = getAddress(handle, CJ_MRT_SockLocalAddrGet, "local")
     let local = unsafe { addr.toSocketAddress() }
     unsafe { addr.free() }
     return local
 }
 
 func getRemoteAddress(handle: Int64): SocketAddress {
-    let addr = getAddress(handle, peerAddrGet, "remote")
+    let addr = getAddress(handle, CJ_MRT_SockPeerAddrGet, "remote")
     let local = unsafe { addr.toSocketAddress() }
     unsafe { addr.free() }
     return local

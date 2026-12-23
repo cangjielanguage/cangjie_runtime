@@ -342,7 +342,7 @@ public class RawSocket {
 
     private func getLocalAddress(): RawAddress {
         throwIfClosed()
-        let addr = getAddress(this.sockFd, localAddrGet, "local")
+        let addr = getAddress(this.sockFd, CJ_MRT_SockLocalAddrGet, "local")
         let localAddr = unsafe { addr.toRawAddress() }
         unsafe { addr.free() }
         return localAddr
@@ -350,7 +350,7 @@ public class RawSocket {
 
     private func getPeerAddress(): RawAddress {
         throwIfClosed()
-        let addr = getAddress(this.sockFd, peerAddrGet, "remote")
+        let addr = getAddress(this.sockFd, CJ_MRT_SockPeerAddrGet, "remote")
         let peerAddr = unsafe { addr.toRawAddress() }
         unsafe { addr.free() }
         return peerAddr
