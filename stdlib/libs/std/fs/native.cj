@@ -39,7 +39,8 @@ foreign {
     func CJ_FS_DirCreate(path: CString): CPointer<FsError> // false: errCode < 0, true: errCode == 0
     func CJ_FS_DirCreateRecursive(path: CString): CPointer<FsError> // false: errCode < 0, true: errCode == 0
     func CJ_FS_CreateTempDir(path: CPointer<Byte>): Bool // false: Failed, true: Success
-    func CJ_FS_CopyREF(srcPath: CString, destPath: CString): Int8 // -1: failed, 0: success
+    func CJ_FS_CopyREF(srcPath: CString, destPath: CString): CPointer<FsError> // rtnCode < 0: failed
+    func CJ_FS_CopySTREAM(srcPath: CString, destPath: CString): CPointer<FsError> // rtnCode < 0: failed
     func CJ_FS_CopyLink(srcPath: CString, destPath: CString): Int8 // -1: failed, 0: success
     func CJ_FS_GetDirHandleAndFirstFile(path: CString, hd: CPointer<UIntNative>): CString
     func CJ_FS_ReadDirHandle(hd: UIntNative): CString

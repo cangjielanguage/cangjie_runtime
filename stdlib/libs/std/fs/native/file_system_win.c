@@ -845,23 +845,80 @@ extern int8_t CJ_FS_CopyLink(char* linkName1, char* linkName2)
 }
 
 /* Copy file */
-extern int8_t CJ_FS_CopyREF(char* dir1, char* dir2)
+extern FsError* CJ_FS_CopyREF(char* dir1, char* dir2)
 {
     wchar_t* source = (wchar_t*)Char2Widechar(dir1);
     if (source == NULL) {
-        return -1;
+        errno = ENOMEM;
+        return GetErrnoResult();
     }
     wchar_t* destination = (wchar_t*)Char2Widechar(dir2);
     if (destination == NULL) {
         free((void*)source);
-        return -1;
+        errno = ENOMEM;
+        return GetErrnoResult();
     }
     bool ret = CopyFileW(source, destination, false);
+
+    if (!ret) {
+        // Capture the last error before any free() can overwrite it, and
+        // fall back to a definite failure code when it reads as zero.
+        FsError* result = GetLastErrorResult();
+        free((void*)source);
+        free((void*)destination);
+        if (result == NULL) {
+            return NULL;
+        }
+        if (result->rtnCode == 0) {
+            result->rtnCode = -ERROR_GEN_FAILURE;
+        }
+        return result;
+    }
 
     free((void*)source);
     free((void*)destination);
 
-    return ret ? 0 : -1;
+    return GetDefaultResult();
+}
+
+/* Copy file (stream path). Currently unused on Windows: file.cj keeps the
+ * overwrite:false path on the File stream implementation there, because
+ * CopyFileW would preserve the source modification time and propagate the
+ * read-only attribute, which the documented copy contract excludes for the
+ * default path. Kept as a live export for platform-semantics parity with
+ * the Unix CJ_FS_CopySTREAM (atomic no-overwrite via bFailIfExists). */
+extern FsError* CJ_FS_CopySTREAM(char* dir1, char* dir2)
+{
+    wchar_t* source = (wchar_t*)Char2Widechar(dir1);
+    if (source == NULL) {
+        errno = ENOMEM;
+        return GetErrnoResult();
+    }
+    wchar_t* destination = (wchar_t*)Char2Widechar(dir2);
+    if (destination == NULL) {
+        free((void*)source);
+        errno = ENOMEM;
+        return GetErrnoResult();
+    }
+    bool ret = CopyFileW(source, destination, true);
+
+    if (!ret) {
+        FsError* result = GetLastErrorResult();
+        free((void*)source);
+        free((void*)destination);
+        if (result == NULL) {
+            return NULL;
+        }
+        if (result->rtnCode == 0) {
+            result->rtnCode = -ERROR_GEN_FAILURE;
+        }
+        return result;
+    }
+
+    free((void*)source);
+    free((void*)destination);
+
+    return GetDefaultResult();
 }
 
 /*

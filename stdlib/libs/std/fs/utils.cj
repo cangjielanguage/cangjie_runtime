@@ -630,25 +630,38 @@ func fixLongPath(path: String @local?): String @local? {
     path
 }
 
-func callNativeFunc(path: String, nativeFunc: CFunc<(CString) -> CPointer<FsError>>, errMsgPrefix: String): Unit {
+/// Validate the `FsError` returned by a native call and throw `FSException`
+/// with the native error details (error code and message) when it reports a
+/// failure.
+///
+/// # Throws
+/// - [FSException](fs_package_exceptions.md#class-fsexception): if the
+///   native result is null, or reports `rtnCode < 0`.
+func throwOnFsError(resultptr: CPointer<FsError>, msg: String): Unit {
     unsafe {
-        let cPath = LibC.mallocCString(path)
-        let resultptr = nativeFunc(cPath)
         if (resultptr.isNull()) {
-            LibC.free(cPath)
             throw FSException("Memory allocation failed in native code.")
         }
         let result = resultptr.read()
         LibC.free(resultptr)
-        LibC.free(cPath)
         if (result.rtnCode < 0) {
             try {
                 let errMessage = result.msg.toString()
-                throw FSException("${errMsgPrefix}: error code '${result.rtnCode}', ${errMessage.trimAscii()}.")
+                throw FSException("${msg}: error code '${result.rtnCode}', ${errMessage.trimAscii()}.")
             } finally {
                 LibC.free(result.msg)
             }
         }
+        LibC.free(result.msg)
+    }
+}
+
+func callNativeFunc(path: String, nativeFunc: CFunc<(CString) -> CPointer<FsError>>, errMsgPrefix: String): Unit {
+    unsafe {
+        let cPath = LibC.mallocCString(path)
+        let resultptr = nativeFunc(cPath)
+        LibC.free(cPath)
+        throwOnFsError(resultptr, errMsgPrefix)
     }
 }
 
@@ -664,6 +677,29 @@ func callNativeFunc(
             if (ret < 0) {
                 throw FSException("${msg} for paths '${path1}' and '${path2}': native function returned error code '${ret}'.")
             }
+        }
+    }
+}
+
+/**
+ * Invoke a native function that takes two paths and reports failures
+ * through `FsError`, throwing `FSException` with the native error details
+ * (error code and message) when the native call fails or reports an error.
+ *
+ * # Throws
+ * - [FSException](fs_package_exceptions.md#class-fsexception): if the
+ *   native function cannot be invoked, or reports `rtnCode < 0`.
+ */
+func callNativeFunc(
+    path1: String,
+    path2: String,
+    nativeFunction: CFunc<(CString, CString) -> CPointer<FsError>>,
+    msg: String
+): Unit {
+    unsafe {
+        try (cPath1 = LibC.mallocCString(path1).asResource(), cPath2 = LibC.mallocCString(path2).asResource()) {
+            let resultptr = nativeFunction(cPath1.value, cPath2.value)
+            throwOnFsError(resultptr, msg)
         }
     }
 }

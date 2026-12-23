@@ -266,14 +266,14 @@ public func copy(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit
 > - Windows 上，源路径为目录联接（junction）等非 NTFS 符号链接的重解析点时，拷贝需要读取符号链接的目标，将因重解析点类型不是 IO_REPARSE_TAG_SYMLINK 而抛出 FSException 异常。
 > - `copy` 不会跟随符号链接：当 `sourcePath` 或 `to` 指向符号链接（包括末尾带 `/` 或 `/.` 的路径）时，仅拷贝链接本身，不拷贝链接指向的内容；路径末尾的 `/` 或 `/.` 不会改变 `copy` 的行为（例如 `copy("dir/", to: "out")` 仍按目录递归拷贝，`copy("link/", to: "out")` 仅拷贝链接本身）。上述不跟随符号链接的语义适用于类 Unix 平台（如 Linux）。
 
-源为常规文件时，拷贝的元数据（修改时间、只读属性）语义取决于 `overwrite` 参数与运行平台（与目标是否已存在无关），同一 API 的两条路径不保证一致：
+源为常规文件时，拷贝的元数据（修改时间、只读属性）语义取决于 `overwrite` 参数与运行平台，Linux 上还取决于目标是否已存在；同一 API 的两条路径不保证一致：
 
 | 场景 | Windows | Linux |
 | --- | --- | --- |
-| `overwrite: false`（流式拷贝） | mtime 为当前时间，不保留源 mtime；只读属性不传播 | mtime 为当前时间，不保留源 mtime；只读属性不传播 |
-| `overwrite: true`（原生拷贝） | 保留源 mtime 与文件属性（底层调用 `CopyFileW`），只读属性传播 | mtime 为当前时间，不保留源 mtime；只读属性（权限位）传播（底层 `fchmod` 复制源权限） |
+| `overwrite: false`（流式拷贝） | mtime 为当前时间，不保留源 mtime；只读属性不传播 | mtime 为当前时间，不保留源 mtime；目标以源文件的权限位经 umask 收窄创建，只读属性随之传播；目标已存在时复制失败，不会截断既有目标 |
+| `overwrite: true`（原生拷贝） | 保留源 mtime 与文件属性（底层调用 `CopyFileW`），只读属性传播 | mtime 为当前时间，不保留源 mtime。目标不存在时以源文件的权限位经 umask 收窄创建；目标已存在时清空旧内容、写入新内容，并将权限收敛为源文件的权限位 |
 
-上表仅适用于源为常规文件的场景。源为目录时，目录本身按新建目录处理，目录内每个常规文件始终按原生拷贝处理（与顶层 `overwrite` 参数无关）：Windows 保留源 mtime 与文件属性，Linux 传播权限位、mtime 为拷贝时刻。源为符号链接时按链接自身的语义处理，上表不适用。
+源为常规文件时，Linux 上目标的权限继承源文件的权限位（含 set-user-ID、set-group-ID 与 sticky 位）：新建目标受 umask 约束，覆盖既有目标时收敛为源权限位。上表仅适用于源为常规文件的场景。源为目录时，目录本身按新建目录处理，目录内每个常规文件始终按原生拷贝处理（与顶层 `overwrite` 参数无关）：Windows 保留源 mtime 与文件属性，Linux 传播源文件的权限位（新建目标经 umask 收窄，覆盖既有目标时收敛为源权限位）、mtime 为拷贝时刻。源为符号链接时按链接自身的语义处理，上表不适用。
 
 参数：
 
