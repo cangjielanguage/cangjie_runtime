@@ -188,11 +188,14 @@ static char* GetWorkingDirectory(int32_t pid)
         return NULL;
     }
 
-    ssize_t readLen = readlink(filename, workingDirectory, MAX_PATH_LEN);
+    // Reserve one byte for '\0': a full-length readlink would fill the buffer completely
+    // and leave the string unterminated, causing out-of-bounds reads by strlen callers.
+    ssize_t readLen = readlink(filename, workingDirectory, MAX_PATH_LEN - 1);
     if (readLen == -1) {
         free(workingDirectory);
         return NULL;
     }
+    workingDirectory[readLen] = '\0';
 
     return workingDirectory;
 }
