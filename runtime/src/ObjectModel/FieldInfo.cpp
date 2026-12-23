@@ -12,6 +12,7 @@
 #include "Heap/Heap.h"
 #include "ExceptionManager.inline.h"
 #include "ObjectModel/MObject.inline.h"
+#include "ObjectModel/MethodInfo.h"
 #include "ObjectManager.inline.h"
 namespace MapleRuntime {
 
@@ -44,12 +45,24 @@ TypeInfo* InstanceFieldInfo::GetFieldType(TypeInfo* declaringTypeInfo)
 void* InstanceFieldInfo::GetValue(TypeInfo* declaringTi, ObjRef instanceObj)
 {
     CHECK(!(fieldIdx > declaringTi->GetFieldNum()));
-    Uptr fieldAddr = reinterpret_cast<Uptr>(instanceObj) + TYPEINFO_PTR_SIZE + GetOffset(declaringTi);
     TypeInfo* fieldTi = GetFieldType(declaringTi);
     if (fieldTi->IsRef()) {
         return Heap::GetBarrier().ReadReference(instanceObj,
             instanceObj->GetRefField(GetOffset(declaringTi) + TYPEINFO_PTR_SIZE));
-    } else if (fieldTi->IsStruct() || fieldTi->IsTuple() || fieldTi->IsEnum()) {
+    }
+
+    // Boxing may move the receiver. Refresh both the receiver and its field address after allocation.
+    const U32 offset = TYPEINFO_PTR_SIZE + GetOffset(declaringTi);
+    ScopedAllocBuffer roots;
+    ObjectRef* sourceRoot = Heap::IsHeapAddress(instanceObj) ? roots.AddNativeFrameRoot(instanceObj) : nullptr;
+    auto getFieldAddr = [&instanceObj, sourceRoot, offset]() {
+        if (sourceRoot != nullptr) {
+            instanceObj = static_cast<ObjRef>(sourceRoot->object);
+        }
+        return reinterpret_cast<Uptr>(instanceObj) + offset;
+    };
+
+    if (fieldTi->IsStruct() || fieldTi->IsTuple() || fieldTi->IsEnum()) {
         MSize size = MRT_ALIGN(fieldTi->GetInstanceSize() + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MSize fieldSize = fieldTi->GetInstanceSize();
         MObject* obj = ObjectManager::NewObject(fieldTi, size);
@@ -60,6 +73,7 @@ void* InstanceFieldInfo::GetValue(TypeInfo* declaringTi, ObjRef instanceObj)
         if (fieldSize == 0) {
             return obj;
         }
+        Uptr fieldAddr = getFieldAddr();
         void* tmp = malloc(fieldSize);
         Heap::GetBarrier().ReadStruct(reinterpret_cast<MAddress>(tmp), instanceObj, fieldAddr, fieldSize);
         Heap::GetBarrier().WriteStruct(obj, reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE, fieldSize,
@@ -76,6 +90,7 @@ void* InstanceFieldInfo::GetValue(TypeInfo* declaringTi, ObjRef instanceObj)
         if (fieldTi->GetInstanceSize() == 0) {
             return obj;
         }
+        Uptr fieldAddr = getFieldAddr();
         if (memcpy_s(reinterpret_cast<void*>(reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE),
                      fieldTi->GetInstanceSize(),
                      reinterpret_cast<void*>(fieldAddr),
@@ -96,6 +111,7 @@ void* InstanceFieldInfo::GetValue(TypeInfo* declaringTi, ObjRef instanceObj)
         if (vArraySize == 0) {
             return obj;
         }
+        Uptr fieldAddr = getFieldAddr();
         if (memcpy_s(reinterpret_cast<void*>(reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE), vArraySize,
                      reinterpret_cast<void*>(fieldAddr), vArraySize) != EOK) {
             LOG(RTLOG_ERROR, "GetValue memcpy_s fail");
