@@ -245,10 +245,14 @@ func generateRefExpr(ref: Option<ASTFormat_RefExpr>) {
             case "this" => Token(TokenKind.THIS).addPosition(v.GetIdentifierPos())
             case "super" => Token(TokenKind.SUPER).addPosition(v.GetIdentifierPos())
             case _ =>
+                let refIdent = v.GetIdentifier()
                 if (refExpr.GetIsQuoteDollar()) {
-                    Token(TokenKind.DOLLAR_IDENTIFIER, "$" + v.GetIdentifier()).addPosition(v.GetIdentifierPos())
+                    // The '$' prefix renders verbatim ahead of the identifier;
+                    // gate the identifier part with the same injection check.
+                    checkIdentifierText(refIdent)
+                    Token(TokenKind.DOLLAR_IDENTIFIER, "$" + refIdent).addPosition(v.GetIdentifierPos())
                 } else {
-                    Token(TokenKind.IDENTIFIER, v.GetIdentifier()).addPosition(v.GetIdentifierPos())
+                    createIdentToken(refIdent).addPosition(v.GetIdentifierPos())
                 }
         }
         case None => throw ParseASTException("'RefExpr' has no reference.")
@@ -347,7 +351,7 @@ func createMemberAccess(expr: ASTFormat_Expr): Expr {
     }
     var postfixExpr = generateExprAST(ma.GetBaseExpr())
     var dot = Token(TokenKind.DOT).addPosition(ma.GetDotPos())
-    var ident = Token(TokenKind.IDENTIFIER, ma.GetField()).addPosition(ma.GetFieldPos())
+    var ident = createIdentToken(ma.GetField()).addPosition(ma.GetFieldPos())
     var lAngle = Token(TokenKind.LT).addPosition(ma.GetLeftAnglePos())
     var typeArgs: ArrayList<TypeNode> = ArrayList<TypeNode>()
     var typeArgument = ma.GetTypeArguments()

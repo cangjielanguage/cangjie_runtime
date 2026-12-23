@@ -155,6 +155,90 @@ func generateNode(n: Option<ASTFormat_Node>): Node {
     return astNode
 }
 
+// Attribute payloads travel through flatbuffers without token-kind
+// information. The compiler legitimately produces identifier text or the
+// de-quoted content of STRING_LITERAL attributes (e.g. @Attribute["12"]
+// arrives as "12" and renders back as the plain token 12, which re-lexes as a
+// single numeric literal). Identifier-like payloads are
+// re-materialized as IDENTIFIER tokens — they always re-lex as one token and
+// cannot break out of the attribute syntax. For the remaining payloads,
+// lexesToVerbatimStringLiteral accepts those that are exactly the de-quoted
+// content of a double-quoted string literal, and
+// lexesToSingleQuotedVerbatimStringLiteral those of a single-quoted one: their
+// text is stored in the token value unchanged, which preserves the historical
+// value (and thus Decl.hasAttr matching) for previously successful inputs such
+// as @Attribute["a.b"], @Attribute["a\nb"] and @Attribute['a"b']. Only
+// payloads that neither form accepts — the truly malicious ones — are
+// re-serialized through escapeQuotedStringBody, keeping them inside the
+// attribute brackets at render time and closing the injection.
+func isValidAttributeText(s: String): Bool {
+    if (s.size == 0) {
+        return false
+    }
+    let runes = s.toRuneArray()
+    if (containsNonAscii(runes)) {
+        // Non-ASCII attribute names are plain identifiers; the real lexer is
+        // the ground truth for XID membership (see lexesToSingleToken). A
+        // payload that cannot come back as one identifier falls through to
+        // the STRING_LITERAL path, which keeps it confined anyway.
+        return lexesToSingleToken(s, TokenKind.IDENTIFIER)
+    }
+    for (i in 0..runes.size) {
+        let c = runes[i]
+        let valid = (c >= r'a' && c <= r'z') || (c >= r'A' && c <= r'Z') ||
+            c == r'_' || (i > 0 && c >= r'0' && c <= r'9')
+        if (!valid) {
+            return false
+        }
+    }
+    return true
+}
+
+// Last-resort escaping for attribute payloads rejected by both the
+// identifier and the verbatim string-literal paths (see
+// lexesToVerbatimStringLiteral): the token stores the ESCAPED body, so that
+// rendering (which re-wraps the value in quotes without further escaping,
+// see tokens.cj) re-lexes to a single STRING_LITERAL and cannot break out of
+// the attribute syntax.
+func escapeQuotedStringBody(s: String): String {
+    let out = StringBuilder()
+    let runes = s.toRuneArray()
+    var i = 0
+    while (i < runes.size) {
+        let c = runes[i]
+        i++
+        if (c == r'\\') {
+            out.append(c)
+            if (i < runes.size && (runes[i] == r'\\' || runes[i] == r'"')) {
+                out.append(runes[i])
+                i++
+            } else {
+                out.append(c)
+            }
+        } else if (c == r'"') {
+            out.append("\\\"")
+        } else if (c == r'\n') {
+            out.append("\\n")
+        } else if (c == r'\r') {
+            out.append("\\r")
+        } else {
+            out.append(c)
+        }
+    }
+    return out.toString()
+}
+
+// Creates an [Annotation] node from its flatbuffer representation. The
+// annotation identifier is validated so it can only be re-materialized as an
+// IDENTIFIER token; attribute payloads keep the historical IDENTIFIER token
+// when identifier-like, keep their text verbatim as a string-literal token
+// value when it is exactly the de-quoted content of a double- or
+// single-quoted string literal (see lexesToVerbatimStringLiteral and
+// lexesToSingleQuotedVerbatimStringLiteral), and are safely escaped as a
+// STRING_LITERAL body otherwise (see escapeQuotedStringBody).
+//
+// @throws ParseASTException if the annotation is missing, or if the annotation
+// identifier is not a valid identifier.
 func createAnnotation(anno: Option<ASTFormat_Annotation>): Annotation {
     var annotation = match (anno) {
         case Some(v) => v
@@ -166,7 +250,7 @@ func createAnnotation(anno: Option<ASTFormat_Annotation>): Annotation {
         TokenKind.AT
     }
     var at = Token(atKind).addPosition(getNodeBeginPos(annotation.GetBase()))
-    var identifier = Token(TokenKind.IDENTIFIER, annotation.GetIdentifier()).addPosition(annotation.GetIdentPos())
+    var identifier = createIdentToken(annotation.GetIdentifier()).addPosition(annotation.GetIdentPos())
     var lSquare = Token(TokenKind.LSQUARE).addPosition(annotation.GetLeftSquarePos())
     var rSquare = Token(TokenKind.RSQUARE).addPosition(annotation.GetRightSquarePos())
     var args: ArrayList<Argument> = ArrayList<Argument>()
@@ -175,7 +259,34 @@ func createAnnotation(anno: Option<ASTFormat_Annotation>): Annotation {
     }
     var attrs: Tokens = Tokens()
     for (attr in annotation.GetAttrs()) {
-        attrs.append(Token(TokenKind.IDENTIFIER, attr.getOrThrow()))
+        // The attribute arrives as a bare string from the (possibly untrusted)
+        // flatbuffer without token-kind information. Identifier-like payloads
+        // keep the historical IDENTIFIER token. Payloads that lex back as the
+        // de-quoted content of one double- or single-quoted string literal are
+        // stored as a string-literal token value unchanged, so the token value
+        // (and thus Decl.hasAttr matching) and toTokens() rendering are
+        // identical to the historical behavior for previously successful
+        // inputs such as @Attribute["a.b"], @Attribute["a\nb"] and
+        // @Attribute['a"b']. Anything else would break out of the attribute
+        // syntax when rendered back via toTokens() and is instead materialized
+        // as an escaped STRING_LITERAL token, which stays inside quotes and
+        // re-lexes to a single literal.
+        let attrText = attr.getOrThrow()
+        attrs.append(
+            if (isValidAttributeText(attrText)) {
+                Token(TokenKind.IDENTIFIER, attrText)
+            } else if (lexesToVerbatimStringLiteral(attrText)) {
+                Token(TokenKind.STRING_LITERAL, attrText)
+            } else if (lexesToSingleQuotedVerbatimStringLiteral(attrText)) {
+                // The payload contains a double quote (e.g. @Attribute['a"b']),
+                // but lexes back as one single-quoted literal; storing it as a
+                // SINGLE_QUOTED_STRING_LITERAL keeps the token value identical
+                // to the historical IDENTIFIER value, so Decl.hasAttr matching
+                // and toTokens() rendering (single quote marks) stay compatible.
+                Token(TokenKind.SINGLE_QUOTED_STRING_LITERAL, attrText)
+            } else {
+                Token(TokenKind.STRING_LITERAL, escapeQuotedStringBody(attrText))
+            })
     }
     var cond = match (annotation.GetCondExpr()) {
         case Some(v) => Some<Expr>(generateExprAST(annotation.GetCondExpr()))
@@ -206,7 +317,7 @@ func createArgument(arg: Option<ASTFormat_FuncArg>): Argument {
     if (argument.GetWithInout()) {
         inout_ = Token(TokenKind.INOUT).addPosition(nodeBase.GetBegin())
     }
-    var identifier: Token = Token(TokenKind.IDENTIFIER, argument.GetName()).addPosition(argument.GetNamePos())
+    var identifier: Token = createIdentToken(argument.GetName()).addPosition(argument.GetNamePos())
     var colon: Token = Token()
     if (isValidPosition(argument.GetColonPos())) {
         colon = Token(TokenKind.COLON).addPosition(argument.GetColonPos())
@@ -227,7 +338,7 @@ func generateGenericParamTk(gp: Option<ASTFormat_GenericParamDecl>): (Token, Tok
         case None => throw ParseASTException()
     }
     var ident = match (genericParam.GetBase()) {
-        case Some(v) => Token(TokenKind.IDENTIFIER, v.GetIdentifier()).addPosition(v.GetIdentifierPos())
+        case Some(v) => createIdentToken(v.GetIdentifier()).addPosition(v.GetIdentifierPos())
         case None => throw ParseASTException()
     }
     var comma: Token = Token()
@@ -298,9 +409,9 @@ func createMacroExpand(nodeInvocation: Option<ASTFormat_MacroInvocation>, isDecl
     }
     var pos = invocation.GetAtPos()
     var key = Token(TokenKind.AT).addPosition(pos)
-    var packageIdentifier: Token = Token(TokenKind.IDENTIFIER, invocation.GetFullName()).addPosition(
+    var packageIdentifier: Token = createQualifiedIdentToken(invocation.GetFullName()).addPosition(
         invocation.GetIdentifierPos())
-    var identifier = Token(TokenKind.IDENTIFIER, invocation.GetIdentifier()).addPosition(invocation.GetIdentifierPos())
+    var identifier = createIdentToken(invocation.GetIdentifier()).addPosition(invocation.GetIdentifierPos())
     var lSquare: Token = Token()
     var rSquare: Token = Token()
     var lParen: Token = Token()
@@ -366,7 +477,19 @@ func processCustomAnnotationLikeMacro(macroInputDecl: Option<Decl>, macroNode: D
     }
 }
 
+/**
+ * Build the package-name token for macro/package materialization. The value
+ * arrives from the (possibly untrusted) flatbuffer and renders verbatim; a
+ * non-package-lexical body could break out of the package path when re-lexed,
+ * so it is rejected at the deserialization boundary.
+ *
+ * @throws ParseASTException when the text cannot re-lex as one package
+ * identifier.
+ */
 func getPackageIdentToken(s: String): Token {
+    if (!isValidPackageIdentifierText(s)) {
+        throw ParseASTException("Invalid identifier: '${truncateForMessage(s)}'.")
+    }
     let isPkgIdent = s.contains(".") || s.contains("-") || s.contains(" ")
     Token(if (isPkgIdent) {
         TokenKind.PACKAGE_IDENTIFIER
@@ -426,6 +549,12 @@ func createFeaturesSet(ftrSet: Option<ASTFormat_FeaturesSet>): FeaturesSet {
     }
 }
  
+/**
+ * Materialize the feature identifiers of a feature header from the
+ * flatbuffer payload.
+ *
+ * @throws ParseASTException when a feature payload entry is missing.
+ */
 func createFeatureContent(ftrContent: Array<Option<ASTFormat_FeatureId>>): ArrayList<FeatureId> {
     let ret = ArrayList<FeatureId>(ftrContent.size)
     for (item in ftrContent) {
@@ -437,7 +566,7 @@ func createFeatureContent(ftrContent: Array<Option<ASTFormat_FeatureId>>): Array
                 let identifiers = Tokens()
                 let dots = Tokens()
                 for (idx in 0..idents.size) {
-                    identifiers.append(Token(TokenKind.IDENTIFIER, idents[idx] ?? throw ParseASTException()).addPosition(identPoses[idx]))
+                    identifiers.append(createIdentToken(idents[idx] ?? throw ParseASTException()).addPosition(identPoses[idx]))
                     if (idx < dotPoses.size) {
                         let pos = nodePositionToPosition(dotPoses[idx])
                         dots.append(Token(TokenKind.DOT).addPosition(pos))
@@ -514,7 +643,7 @@ func createImportContent(content: Option<ASTFormat_ImportContent>): ImportConten
                 importAlias.append(Token(TokenKind.AS, "as", asPos.fileId, asPos.line, asPos.column))
                 let asIdentPos = v.GetAsIdentifierPos()
                 importAlias.append(
-                    Token(TokenKind.IDENTIFIER, v.GetAsIdentifier(), asIdentPos.fileId, asIdentPos.line,
+                    createIdentToken(v.GetAsIdentifier()).addPosition(asIdentPos.fileId, asIdentPos.line,
                         asIdentPos.column))
             }
             var items: ArrayList<ImportContent> = ArrayList<ImportContent>()
@@ -604,7 +733,7 @@ func createConstructor(decl: Option<ASTFormat_Decl>): Constructor {
     if (astKind == "macro_expand_decl") {
         return createConstructorLikeMacroExpand(d)
     }
-    var ident = Token(TokenKind.IDENTIFIER, db.GetIdentifier()).addPosition(db.GetIdentifierPos())
+    var ident = createDeclIdentToken(db.GetIdentifier()).addPosition(db.GetIdentifierPos())
     for (anno in db.GetAnnotations()) {
         annos.add(createAnnotation(anno))
     }

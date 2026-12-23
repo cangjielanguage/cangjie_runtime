@@ -90,7 +90,7 @@ func createVarPattern(pattern: ASTFormat_Pattern): VarPattern {
         case Some(v) => v
         case None => throw ParseASTException("Failed to get the base of the var declaration.")
     }
-    var indentifier = Token(TokenKind.IDENTIFIER, declBase.GetIdentifier()).addPosition(declBase.GetIdentifierPos())
+    var indentifier = createIdentToken(declBase.GetIdentifier()).addPosition(declBase.GetIdentifierPos())
     return VarPattern(indentifier)
 }
 
@@ -117,7 +117,7 @@ func createVarOrEnumPattern(pattern: ASTFormat_Pattern, pos: ASTFormat_Position)
         case Some(v) => v
         case None => throw ParseASTException("Failed to get the var or enum pattern.")
     }
-    var identifier = Token(TokenKind.IDENTIFIER, varOrEnumPattern.GetIdentifier()).addPosition(pos)
+    var identifier = createIdentToken(varOrEnumPattern.GetIdentifier()).addPosition(pos)
     /* Need to support? generatePatternAST(varOrEnumPattern.GetPattern()) */
     return VarOrEnumPattern(identifier)
 }

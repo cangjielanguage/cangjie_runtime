@@ -155,6 +155,288 @@ func checkKindValue(k: TokenKind, v: String): Bool {
     return kv == v
 }
 
+// Historical compiler-produced identifier payloads that render verbatim and
+// cannot break out of the token syntax: the empty identifier token (an empty
+// string carries no characters to inject), and quoted identifiers (e.g.
+// "`Int8`") whose body carries no backquote or line break, so the rendered
+// text re-lexes as exactly one quoted identifier token. Macro plugins (e.g.
+// std.deriving) materialize such tokens through flatbuffers, so rejecting
+// them breaks macro expansion.
+func isHistoricalSafeIdentifierText(s: String): Bool {
+    if (s.isEmpty()) {
+        return true
+    }
+    if (s.size >= 2 && s.startsWith("`") && s.endsWith("`")) {
+        let runes = s.toRuneArray()
+        for (i in 1..runes.size - 1) {
+            let c = runes[i]
+            if (c == r'`' || c == r'\n' || c == r'\r') {
+                return false
+            }
+        }
+        return true
+    }
+    return false
+}
+
+// The real lexer is the ground truth for identifier rules: the ASCII
+// alphabet, digit-leading restrictions and Unicode XID_Start/XID_Continue
+// membership. Lexing the payload and requiring it to come back as exactly one
+// token of `kind` with the identical value validates all of them without
+// replicating Unicode tables, and matches the compiler byte for byte. Lexing
+// diagnostics (illegal unicode, unrecognized symbol, ...) throw, which also
+// counts as rejection.
+func lexesToSingleToken(s: String, kind: TokenKind): Bool {
+    let ts: Tokens
+    try {
+        ts = cangjieLex(s)
+    } catch (e: Exception) {
+        return false
+    }
+    if (ts.size != 1) {
+        return false
+    }
+    return ts[0].kind == kind && ts[0].value == s
+}
+
+// Returns true if `s` is exactly the de-quoted content of a single-line
+// STRING_LITERAL token: quoting the payload and lexing it must come back as
+// exactly one STRING_LITERAL whose value equals `s`. Because the lexer stores
+// the de-quoted raw text (escape sequences are preserved verbatim in the
+// value), a payload accepted here can be stored as the STRING_LITERAL value
+// unchanged — rendering it re-wraps the quotes and re-lexes to the identical
+// token, so repeated quote/render round-trips are value-stable. Payloads whose
+// quoting breaks the token structure (embedded quotes, odd trailing
+// backslashes, raw line breaks, ...) do not lex back to one literal and are
+// rejected.
+func lexesToVerbatimStringLiteral(s: String): Bool {
+    if (s.isEmpty()) {
+        return false
+    }
+    let ts: Tokens
+    try {
+        ts = cangjieLex("\"" + s + "\"")
+    } catch (e: Exception) {
+        return false
+    }
+    if (ts.size != 1) {
+        return false
+    }
+    return ts[0].kind == TokenKind.STRING_LITERAL && ts[0].value == s
+}
+
+// Single-quoted variant: the payload must be exactly the de-quoted content of
+// a single-quoted string literal, e.g. the value of @Attribute['a"b']. Storing
+// it as a SINGLE_QUOTED_STRING_LITERAL token renders with single quote marks
+// (see tokenToString), re-lexes to one literal of the same value and keeps
+// Decl.hasAttr matching the original attribute text. Payloads whose quoting
+// breaks the token structure (embedded single quotes, odd trailing
+// backslashes, raw line breaks, ...) do not lex back to one literal and are
+// rejected.
+func lexesToSingleQuotedVerbatimStringLiteral(s: String): Bool {
+    if (s.isEmpty()) {
+        return false
+    }
+    let ts: Tokens
+    try {
+        ts = cangjieLex("'" + s + "'")
+    } catch (e: Exception) {
+        return false
+    }
+    if (ts.size != 1) {
+        return false
+    }
+    return ts[0].kind == TokenKind.SINGLE_QUOTED_STRING_LITERAL && ts[0].value == s
+}
+
+func containsNonAscii(runes: Array<Rune>): Bool {
+    for (c in runes) {
+        if (c >= r'\u{80}') {
+            return true
+        }
+    }
+    return false
+}
+
+// Returns true if `s` is safe to re-materialize as an IDENTIFIER token without
+// changing the surrounding token syntax. ASCII characters are restricted to the
+// identifier alphabet (letters, digits, underscores; a digit may not lead, so
+// the rendered token re-lexes as exactly one IDENTIFIER instead of a numeric
+// literal plus identifier). Non-ASCII runes are delegated to the real lexer
+// (see lexesToSingleToken): a rune outside XID_Continue — or a whitespace or
+// punctuation rune outside the ASCII alphabet — cannot come back as one
+// identifier and is rejected.
+func isValidIdentifierText(s: String): Bool {
+    if (isHistoricalSafeIdentifierText(s)) {
+        return true
+    }
+    let runes = s.toRuneArray()
+    if (containsNonAscii(runes)) {
+        return lexesToSingleToken(s, TokenKind.IDENTIFIER)
+    }
+    for (i in 0..runes.size) {
+        let c = runes[i]
+        let valid = (c >= r'a' && c <= r'z') || (c >= r'A' && c <= r'Z') ||
+            c == r'_' || (i > 0 && c >= r'0' && c <= r'9')
+        if (!valid) {
+            return false
+        }
+    }
+    return true
+}
+
+// Decl names are not always plain identifiers: the compiler serializes
+// `~init` (finalizer), `[]` (index operator) and operator-overload names
+// (e.g. `==`, `!=`, `<<`) as the DECL identifier text. Accept a single lexing
+// mode — identifier alphabet (no digit lead) or a non-empty run of operator
+// symbols — plus the fixed mixed special names; every other ASCII rune
+// (quotes, whitespace, brackets, `$`, `#`, ...) cannot lex as a decl name and
+// is rejected. Non-ASCII decl names are plain identifiers, so they are
+// delegated to the real lexer (see lexesToSingleToken); a mixed payload such
+// as `汉==` cannot come back as one identifier and is rejected.
+func isValidDeclIdentifierText(s: String): Bool {
+    if (isHistoricalSafeIdentifierText(s)) {
+        return true
+    }
+    // Compiler-produced operator overload names: subscript "[]" and call "()".
+    // They render verbatim and re-lex as exactly one operator token each.
+    if (s == "~init" || s == "[]" || s == "()") {
+        return true
+    }
+    let runes = s.toRuneArray()
+    if (containsNonAscii(runes)) {
+        return lexesToSingleToken(s, TokenKind.IDENTIFIER)
+    }
+    var mode: Int64 = 0 // 1 = identifier, 2 = operator name
+    for (i in 0..runes.size) {
+        let c = runes[i]
+        let isAlpha = (c >= r'a' && c <= r'z') || (c >= r'A' && c <= r'Z') || c == r'_'
+        let isDigit = c >= r'0' && c <= r'9'
+        let isOper = c == r'=' || c == r'!' || c == r'<' || c == r'>' || c == r'+' ||
+            c == r'-' || c == r'*' || c == r'/' || c == r'%' || c == r'&' ||
+            c == r'|' || c == r'^'
+        if (mode == 0 && isAlpha) {
+            mode = 1
+        } else if (mode == 0 && isOper) {
+            mode = 2
+        } else if (mode == 0) {
+            // Digit-leading identifiers re-lex as numeric literals.
+            return false
+        } else if (mode == 1 && !(isAlpha || isDigit)) {
+            return false
+        } else if (mode == 2 && !isOper) {
+            return false
+        }
+    }
+    return true
+}
+
+// Package/qualified-name variant: the payload must be identifier segments
+// joined by '.' or '-' separators, every separator strictly between segments
+// (the shape the real lexer accepts as a package path). This rejects
+// digit-leading (`123`), separator-leading (`-foo`, `.foo`) and
+// separator-doubling (`a..b`, `a--b`) payloads that would re-lex into a
+// different token structure. Every other ASCII rune (notably whitespace) can
+// split or corrupt the token stream and is rejected; non-ASCII segments are
+// delegated to the real lexer segment by segment (see lexesToSingleToken).
+func isValidPackageIdentifierText(s: String): Bool {
+    if (isHistoricalSafeIdentifierText(s)) {
+        return true
+    }
+    let runes = s.toRuneArray()
+    var segStart = 0
+    var i = 0
+    while (i <= runes.size) {
+        if (i == runes.size || runes[i] == r'.' || runes[i] == r'-') {
+            if (i == segStart) {
+                // Leading, doubled or trailing separator.
+                return false
+            }
+            var seg = StringBuilder()
+            for (k in segStart..i) {
+                seg.append(runes[k])
+            }
+            if (!isValidIdentifierText(seg.toString())) {
+                return false
+            }
+            segStart = i + 1
+        }
+        i += 1
+    }
+    return true
+}
+
+// Rejected payloads are echoed back in the exception message; cap them so a
+// huge forged payload cannot bloat the diagnostic itself.
+func truncateForMessage(s: String): String {
+    if (s.size <= 64) {
+        return s
+    }
+    let out = StringBuilder()
+    let runes = s.toRuneArray()
+    let count = if (runes.size < 64) {
+        runes.size
+    } else {
+        64
+    }
+    for (i in 0..count) {
+        out.append(runes[i])
+    }
+    out.append("...")
+    return out.toString()
+}
+
+/**
+ * Single gate for re-materializing a flatbuffer string as an IDENTIFIER token:
+ * a value that cannot re-lex as one identifier would change the surrounding
+ * token syntax when the AST is rendered back via toTokens(), so it is rejected
+ * at the deserialization boundary. Compiler-produced identifiers always pass.
+ *
+ * @throws ParseASTException when the text cannot re-lex as one identifier.
+ */
+func checkIdentifierText(s: String): Unit {
+    if (!isValidIdentifierText(s)) {
+        throw ParseASTException("Invalid identifier: '${truncateForMessage(s)}'.")
+    }
+}
+
+/**
+ * Same gate for DECL name positions, whose lexical space is wider (see
+ * isValidDeclIdentifierText).
+ *
+ * @throws ParseASTException when the text cannot re-lex as one DECL name.
+ */
+func checkDeclIdentifierText(s: String): Unit {
+    if (!isValidDeclIdentifierText(s)) {
+        throw ParseASTException("Invalid identifier: '${truncateForMessage(s)}'.")
+    }
+}
+
+func createIdentToken(s: String): Token {
+    checkIdentifierText(s)
+    return Token(TokenKind.IDENTIFIER, s)
+}
+
+// DECL name variant keeping the historical IDENTIFIER kind.
+func createDeclIdentToken(s: String): Token {
+    checkDeclIdentifierText(s)
+    return Token(TokenKind.IDENTIFIER, s)
+}
+
+/**
+ * Qualified-name variant keeping the historical IDENTIFIER kind (the value may
+ * carry package qualifiers, e.g. "pkg.macro").
+ *
+ * @throws ParseASTException when the text cannot re-lex as one package
+ * identifier.
+ */
+func createQualifiedIdentToken(s: String): Token {
+    if (!isValidPackageIdentifierText(s)) {
+        throw ParseASTException("Invalid identifier: '${truncateForMessage(s)}'.")
+    }
+    return Token(TokenKind.IDENTIFIER, s)
+}
+
 func getImportSpecTokens(imports: ArrayList<ImportList>): Tokens {
     var r: Tokens = Tokens()
     for (i in 0..imports.size) {
