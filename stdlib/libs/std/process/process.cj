@@ -581,17 +581,63 @@ func resolveExecutable(command: String, environment: ?Map<String, String>, snaps
 }
 
 @When[os == "Windows"]
-func checkCommandLineLength(command: String, arguments: Array<String>) {
-    // MAX_PATH check: refer from chapter: maximum-file-path-limitation
-    var length: Int64 = command.size
-    let maxLength = Int64(Int16.Max - 1)
-    if (length >= maxLength) {
+// CreateProcessW caps the command line at 32767 UTF-16 code units including
+// the terminating NUL.
+let CMD_LINE_MAX_UNITS: Int64 = Int64(Int16.Max)
+
+@When[os == "Windows"]
+// Counts the UTF-16 code units of text: characters outside the BMP count as
+// 2 units like the OS does, a raw UTF-8 byte count would overcount CJK text.
+func utf16UnitLength(text: String): Int64 {
+    var length: Int64 = 0
+    for (r in text.runes()) {
+        length += if (r >= r'\u{10000}') {
+            2
+        } else {
+            1
+        }
+    }
+    return length
+}
+
+@When[os == "Windows"]
+func checkCommandLineLengthLowerBound(command: String, arguments: Array<String>) {
+    // Cheap lower-bound precheck before executable resolution and any large
+    // allocation: sums the UTF-16 code units of the raw command and each
+    // argument (no inter-argument spaces, no escaping expansion). The escaped
+    // command line can only be longer, so reaching the limit here means the
+    // process cannot start anyway. Kept before resolveExecutable to preserve
+    // the legacy error priority: an overlong command reports "filename or
+    // extension is too long" even when it is also unresolvable, as existing
+    // testcases expect.
+    var length: Int64 = utf16UnitLength(command)
+    if (length >= CMD_LINE_MAX_UNITS) {
         throw ProcessException("Failed to create process: filename or extension is too long.")
     }
-
     for (arg in arguments) {
-        length += arg.size
-        if (length >= maxLength) {
+        length += utf16UnitLength(arg)
+        if (length >= CMD_LINE_MAX_UNITS) {
+            throw ProcessException("Failed to create process: filename or extension is too long.")
+        }
+    }
+}
+
+@When[os == "Windows"]
+func checkCommandLineLength(commandLine: String) {
+    // CreateProcessW limits the command line to 32767 UTF-16 code units
+    // (including the null terminator). Checked on the escaped command line so
+    // that quoting/backslash expansion and the inter-argument spaces are
+    // counted. Measured per UTF-16 code units via a rune stream (no
+    // intermediate array), bailing out at the first overrun instead of using
+    // utf16UnitLength to avoid walking an overlong command line to the end.
+    var length: Int64 = 0
+    for (r in commandLine.runes()) {
+        length += if (r >= r'\u{10000}') {
+            2
+        } else {
+            1
+        }
+        if (length >= CMD_LINE_MAX_UNITS) {
             throw ProcessException("Failed to create process: filename or extension is too long.")
         }
     }
@@ -600,7 +646,10 @@ func checkCommandLineLength(command: String, arguments: Array<String>) {
 @When[os == "Windows"]
 func buildSubProcess(command: String, arguments: Array<String>, workingDir_c: CString,
     envPair: (?Map<String, String>, ?Array<(String, String)>), std_redirects: Array<ProcessRedirect>): SubProcess {
-    checkCommandLineLength(command, arguments)
+    // Cheap lower-bound length precheck must run before resolveExecutable to
+    // keep the legacy error priority (overlong beats "file not found") and to
+    // reject oversized arguments before any large allocation.
+    checkCommandLineLengthLowerBound(command, arguments)
     let (environment, environmentSnapshot) = envPair
     // If no valid path is found, preemptively throw an exception with the error message
     // that would be returned by CreateProcessW when it fails to find the specified file.
@@ -687,7 +736,9 @@ func buildCommandLine(command: String, arguments: Array<String>): CStringResourc
         cmdLineBuilder.append(escapeArgument(arg))
     }
 
-    return unsafe { LibC.mallocCString(cmdLineBuilder.toString()).asResource() }
+    let cmdLine = cmdLineBuilder.toString()
+    checkCommandLineLength(cmdLine)
+    return unsafe { LibC.mallocCString(cmdLine).asResource() }
 }
 
 @When[os == "Windows"]
@@ -696,28 +747,31 @@ func escapeArgument(arg: String): String {
         return "\"\""
     }
 
-    var needBackslash: Bool = false
-    var hasSpace: Bool = false
+    var needEscape: Bool = false
+    var needQuote: Bool = false
     let argRuneArr: Array<Rune> = arg.toRuneArray()
     for (argRune in argRuneArr) {
         if (argRune == r'"' || argRune == r'\\') {
-            needBackslash = true
+            needEscape = true
         }
 
-        if (argRune == r' ' || argRune == r'\t') {
-            hasSpace = true
+        // Whitespace characters beyond ' ' and '\t' also require quoting:
+        // cmd-style parsers split on \r/\n/\v/\f even without plain spaces.
+        // A quote always requires quoting too: a bare quote would toggle the
+        // child's quoting mode at parse time.
+        if (argRune == r'"' || argRune == r' ' || argRune == r'\t' || argRune == r'\r'
+            || argRune == r'\n' || argRune == r'\v' || argRune == r'\f') {
+            needQuote = true
         }
     }
 
-    if (!needBackslash && !hasSpace) {
+    // Quote only when whitespace/control-whitespace or a quote is present.
+    // Backslashes without quotes or whitespace pass through unchanged: the
+    // MSVCRT parser keeps them literal, and cmd does not treat them as quote
+    // escapes either, so quoting plain path arguments would only alter their
+    // visible form for parsers that echo the raw command line.
+    if (!needQuote) {
         return arg
-    }
-
-    if (!needBackslash && hasSpace) {
-        let sb = StringBuilder(r'"')
-        sb.append(arg)
-        sb.append(r'"')
-        return sb.toString()
     }
 
     var escapeArgBuilder: StringBuilder = StringBuilder()
@@ -726,28 +780,40 @@ func escapeArgument(arg: String): String {
         match (argRune) {
             case r'\\' => slashCount++
             case r'"' =>
-                while (slashCount > 0) {
+                // Emit 2n backslashes (doubling the run) plus one escaping the
+                // quote: the MSVCRT parser then yields n literal backslashes
+                // and a literal quote for any run length n.
+                var i = 0
+                while (i < 2 * slashCount) {
                     escapeArgBuilder.append(r'\\')
-                    slashCount--
+                    i++
                 }
                 escapeArgBuilder.append(r'\\')
-            case _ => slashCount = 0
+                escapeArgBuilder.append(r'"')
+                slashCount = 0
+            case _ =>
+                // Backslashes not followed by a quote pass through unchanged.
+                var i = 0
+                while (i < slashCount) {
+                    escapeArgBuilder.append(r'\\')
+                    i++
+                }
+                escapeArgBuilder.append(argRune)
+                slashCount = 0
         }
-        escapeArgBuilder.append(argRune)
     }
 
-    var escapeArg = escapeArgBuilder.toString()
-    if (hasSpace) {
-        while (slashCount > 0) {
-            escapeArgBuilder.append(r'\\')
-            slashCount--
-        }
-        let sb = StringBuilder(r'"')
-        sb.append(escapeArgBuilder)
-        sb.append(r'"')
-        escapeArg = sb.toString()
+    // Trailing backslashes must be doubled inside quotes (2n, an even run), or
+    // they would swallow the closing quote at parse time.
+    var i = 0
+    while (i < 2 * slashCount) {
+        escapeArgBuilder.append(r'\\')
+        i++
     }
-    return escapeArg
+    let sb = StringBuilder(r'"')
+    sb.append(escapeArgBuilder)
+    sb.append(r'"')
+    return sb.toString()
 }
 
 @When[os == "Windows"]
