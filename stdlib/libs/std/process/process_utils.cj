@@ -218,20 +218,3 @@ func readToByteBuffer(inputStream: InputStream): ByteBuffer {
 
     return buffer
 }
-
-func collectCStringArray(it: Iterable<CString>): Array<CString> {
-    let collector: ArrayList<CString> = ArrayList<CString>()
-    try {
-        for (item in it) {
-            collector.add(item)
-        }
-    } catch (e: Exception) {
-        for (element in collector) {
-            unsafe {
-                LibC.free(element)
-            }
-        }
-        throw e
-    }
-    return collector.toArray()
-}
