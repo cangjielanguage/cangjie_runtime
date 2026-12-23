@@ -773,7 +773,7 @@ public struct Decimal <: Comparable<Decimal> & Hashable & ToString {
      */
     public func divWithPrecision(d: Decimal, precision: Int64, roundingMode!: RoundingMode = HalfEven): Decimal {
         if (precision < 0) {
-            throw IllegalArgumentException("precision must not be negative, but got ${precision}")
+            throw IllegalArgumentException("Invalid argument 'precision': expected a non-negative value, got ${precision}.")
         }
         // if precision is 0, process same with without precision paramter.
         if (precision == 0) {
@@ -872,7 +872,7 @@ public struct Decimal <: Comparable<Decimal> & Hashable & ToString {
      */
     public func roundWithPrecision(precision: Int64, roundingMode!: RoundingMode = RoundingMode.HalfEven): Decimal {
         if (precision < 0) {
-            throw IllegalArgumentException("precision must not be negative, but got ${precision}")
+            throw IllegalArgumentException("Invalid argument 'precision': expected a non-negative value, got ${precision}.")
         }
         if (precision == 0 || precision >= this.precision) {
             return this
@@ -1094,7 +1094,7 @@ public struct Decimal <: Comparable<Decimal> & Hashable & ToString {
      */
     public func powWithPrecision(n: Int64, precision: Int64, roundingMode!: RoundingMode = RoundingMode.HalfEven): Decimal {
         if (precision < 0) {
-            throw IllegalArgumentException("precision must not be negative, but got ${precision}")
+            throw IllegalArgumentException("Invalid argument 'precision': expected a non-negative value, got ${precision}.")
         }
         if (n == 0) {
             return Decimal(BIGINT_ONE, 0)
