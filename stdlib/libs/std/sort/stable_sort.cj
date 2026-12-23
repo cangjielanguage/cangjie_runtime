@@ -10,6 +10,277 @@ package std.sort
 
 import std.math.*
 
+// Keep this helper in sync with std.collection/array_list.cj (std.sort imports std.collection, so
+// the package-level duplicate cannot be shared without a dependency cycle).
+// Comparator-based sorts receive arbitrary user comparators. A degenerate
+// comparator (for example Float.compare, which reports EQ for NaN against
+// everything) cannot position NaN, but the sorting loop must still terminate
+// without losing elements. When the comparator cannot order NaN, move NaN to
+// the end for ascending comparators or to the head for descending comparators,
+// then sort only the non-NaN part with the caller's comparator. The direction
+// is inferred from how the comparator orders two distinct non-NaN Float values.
+// This keeps descending Float NaN placement without changing @Frozen wrappers.
+func collectFloatNaNInfo<T>(data: Array<T>): (Array<Bool>, Int64, Int64) {
+    if (let Some(d) <- (data as Array<Float16>)) {
+        return collectFloat16NaNInfo(d)
+    }
+    if (let Some(d) <- (data as Array<Float32>)) {
+        return collectFloat32NaNInfo(d)
+    }
+    if (let Some(d) <- (data as Array<Float64>)) {
+        return collectFloat64NaNInfo(d)
+    }
+    return (Array<Bool>(), -1, -1)
+}
+
+func collectFloat16NaNInfo(data: Array<Float16>): (Array<Bool>, Int64, Int64) {
+    var hasNaN = false
+    for (i in 0..data.size) {
+        if (data[i].isNaN()) {
+            hasNaN = true
+            break
+        }
+    }
+    if (!hasNaN) {
+        return (Array<Bool>(), -1, -1)
+    }
+    let masks = Array<Bool>(data.size, repeat: false)
+    var firstNonNaN = -1 // cjlint-ignore !G.VAR.02 anchor for the first distinct non-NaN pair
+    var smallIdx = -1
+    var largeIdx = -1
+    for (i in 0..data.size) {
+        masks[i] = data[i].isNaN()
+        if (!masks[i]) {
+            if (firstNonNaN < 0) {
+                firstNonNaN = i
+            } else if (smallIdx < 0 && largeIdx < 0) {
+                if (data[firstNonNaN] < data[i]) {
+                    smallIdx = firstNonNaN
+                    largeIdx = i
+                } else if (data[i] < data[firstNonNaN]) {
+                    smallIdx = i
+                    largeIdx = firstNonNaN
+                }
+            }
+        }
+    }
+    return (masks, smallIdx, largeIdx)
+}
+
+func collectFloat32NaNInfo(data: Array<Float32>): (Array<Bool>, Int64, Int64) {
+    var hasNaN = false
+    for (i in 0..data.size) {
+        if (data[i].isNaN()) {
+            hasNaN = true
+            break
+        }
+    }
+    if (!hasNaN) {
+        return (Array<Bool>(), -1, -1)
+    }
+    let masks = Array<Bool>(data.size, repeat: false)
+    var firstNonNaN = -1 // cjlint-ignore !G.VAR.02 anchor for the first distinct non-NaN pair
+    var smallIdx = -1
+    var largeIdx = -1
+    for (i in 0..data.size) {
+        masks[i] = data[i].isNaN()
+        if (!masks[i]) {
+            if (firstNonNaN < 0) {
+                firstNonNaN = i
+            } else if (smallIdx < 0 && largeIdx < 0) {
+                if (data[firstNonNaN] < data[i]) {
+                    smallIdx = firstNonNaN
+                    largeIdx = i
+                } else if (data[i] < data[firstNonNaN]) {
+                    smallIdx = i
+                    largeIdx = firstNonNaN
+                }
+            }
+        }
+    }
+    return (masks, smallIdx, largeIdx)
+}
+
+func collectFloat64NaNInfo(data: Array<Float64>): (Array<Bool>, Int64, Int64) {
+    var hasNaN = false
+    for (i in 0..data.size) {
+        if (data[i].isNaN()) {
+            hasNaN = true
+            break
+        }
+    }
+    if (!hasNaN) {
+        return (Array<Bool>(), -1, -1)
+    }
+    let masks = Array<Bool>(data.size, repeat: false)
+    var firstNonNaN = -1 // cjlint-ignore !G.VAR.02 anchor for the first distinct non-NaN pair
+    var smallIdx = -1
+    var largeIdx = -1
+    for (i in 0..data.size) {
+        masks[i] = data[i].isNaN()
+        if (!masks[i]) {
+            if (firstNonNaN < 0) {
+                firstNonNaN = i
+            } else if (smallIdx < 0 && largeIdx < 0) {
+                if (data[firstNonNaN] < data[i]) {
+                    smallIdx = firstNonNaN
+                    largeIdx = i
+                } else if (data[i] < data[firstNonNaN]) {
+                    smallIdx = i
+                    largeIdx = firstNonNaN
+                }
+            }
+        }
+    }
+    return (masks, smallIdx, largeIdx)
+}
+
+// Infer the comparator direction for degenerate Float comparators even when
+// the input has only one non-NaN element or all non-NaN elements are equal.
+// A probe pair is needed because Float.compare-style comparators report EQ for
+// NaN against everything and cannot expose their direction on equal values.
+// Returns None when even the probe yields EQ (for example an all-EQ comparator),
+// in which case the normal stable/unstable sort path must run unchanged.
+func floatComparatorIsDescending<T>(data: Array<T>, comparator: (T, T) -> Ordering, smallIdx: Int64, largeIdx: Int64): Option<Bool> {
+    if (smallIdx >= 0 && largeIdx >= 0) {
+        match (comparator(data[smallIdx], data[largeIdx])) {
+            case GT => return Some(true)
+            case LT => return Some(false)
+            case _ => ()
+        }
+    }
+    if (let Some(_) <- (data as Array<Float16>)) {
+        let probe: Array<Float16> = [Float16.fromBits(0x3c00), Float16.fromBits(0x4000)]
+        if (let Some(pt) <- (probe as Array<T>)) {
+            return match (comparator(pt[0], pt[1])) {
+                case GT => Some(true)
+                case LT => Some(false)
+                case _ => None
+            }
+        }
+    }
+    if (let Some(_) <- (data as Array<Float32>)) {
+        let probe: Array<Float32> = [Float32.fromBits(0x3f800000), Float32.fromBits(0x40000000)]
+        if (let Some(pt) <- (probe as Array<T>)) {
+            return match (comparator(pt[0], pt[1])) {
+                case GT => Some(true)
+                case LT => Some(false)
+                case _ => None
+            }
+        }
+    }
+    if (let Some(_) <- (data as Array<Float64>)) {
+        let probe: Array<Float64> = [Float64.fromBits(0x3ff0000000000000), Float64.fromBits(0x4000000000000000)]
+        if (let Some(pt) <- (probe as Array<T>)) {
+            return match (comparator(pt[0], pt[1])) {
+                case GT => Some(true)
+                case LT => Some(false)
+                case _ => None
+            }
+        }
+    }
+    return None
+}
+
+func comparatorCanOrderNaN<T>(data: Array<T>, comparator: (T, T) -> Ordering, firstNan: Int64): Bool {
+    for (i in 0..data.size) {
+        if (firstNan != i) {
+            if (comparator(data[firstNan], data[i]) != Ordering.EQ ||
+                comparator(data[i], data[firstNan]) != Ordering.EQ) {
+                return true
+            }
+        }
+    }
+    return false
+}
+
+func partitionFloatNaNStable<T>(data: Array<T>, masks: Array<Bool>, nanCount: Int64, nanAtHead: Bool): Unit {
+    let tmp = Array<T>(data.size, repeat: data[0])
+    var nanPos = if (nanAtHead) { 0 } else { data.size - nanCount } // cjlint-ignore !G.VAR.02 loop-carried write position
+    var nonNanPos = if (nanAtHead) { nanCount } else { 0 } // cjlint-ignore !G.VAR.02 loop-carried write position
+    for (i in 0..data.size) {
+        if (masks[i]) {
+            tmp[nanPos] = data[i]
+            nanPos++
+        } else {
+            tmp[nonNanPos] = data[i]
+            nonNanPos++
+        }
+    }
+    for (i in 0..data.size) {
+        data[i] = tmp[i]
+    }
+}
+
+func partitionFloatNaNUnstable<T>(data: Array<T>, masks: Array<Bool>, nanAtHead: Bool): Unit {
+    var left = 0 // cjlint-ignore !G.VAR.02 two-pointer partition state
+    var right = data.size - 1 // cjlint-ignore !G.VAR.02 two-pointer partition state
+    while (left < right) {
+        if (masks[left] == nanAtHead) {
+            left++
+        } else if (masks[right] != nanAtHead) {
+            right--
+        } else {
+            let tmp = data[left]
+            data[left] = data[right]
+            data[right] = tmp
+            left++
+            right--
+        }
+    }
+}
+
+func sortFloatNonNaNPart<T>(data: Array<T>, nanCount: Int64, nanAtHead: Bool,
+    comparator: (T, T) -> Ordering, stable: Bool): Unit {
+    if (stable) {
+        if (nanAtHead) {
+            stableSort(data[nanCount..data.size], comparator)
+        } else {
+            stableSort(data[0..data.size - nanCount], comparator)
+        }
+    } else {
+        if (nanAtHead) {
+            unstableSort(data[nanCount..data.size], comparator)
+        } else {
+            unstableSort(data[0..data.size - nanCount], comparator)
+        }
+    }
+}
+
+func trySortFloatDegenerateComparator<T>(data: Array<T>, comparator: (T, T) -> Ordering, stable!: Bool): Bool {
+    let (masks, smallIdx, largeIdx) = collectFloatNaNInfo(data)
+    if (masks.size == 0) {
+        return false
+    }
+    var nanCount = 0
+    var firstNan = 0
+    for (i in 0..masks.size) {
+        if (masks[i]) {
+            if (nanCount == 0) {
+                firstNan = i
+            }
+            nanCount++
+        }
+    }
+    if (comparatorCanOrderNaN(data, comparator, firstNan)) {
+        return false
+    }
+    if (nanCount == data.size) {
+        return true
+    }
+    let direction = floatComparatorIsDescending(data, comparator, smallIdx, largeIdx)
+    if (let Some(nanAtHead) <- direction) {
+        if (stable) {
+            partitionFloatNaNStable(data, masks, nanCount, nanAtHead)
+        } else {
+            partitionFloatNaNUnstable(data, masks, nanAtHead)
+        }
+        sortFloatNonNaNPart(data, nanCount, nanAtHead, comparator, stable)
+        return true
+    }
+    return false
+}
+
 /*
  * Stable ascending sort
  *
@@ -43,6 +314,9 @@ public func stableSort<T>(data: Array<T>): Unit where T <: Comparable<T> {
 @Deprecated[message: "Use global function `public func sort<T>(data: Array<T>, by!: (T, T) -> Ordering, stable!: Bool = false, descending!: Bool = false): Unit` instead."]
 public func stableSort<T>(data: Array<T>, comparator: (T, T) -> Ordering): Unit {
     if (data.size < 2) {
+        return
+    }
+    if (trySortFloatDegenerateComparator(data, comparator, stable: true)) {
         return
     }
     data.timSort(comparator)
