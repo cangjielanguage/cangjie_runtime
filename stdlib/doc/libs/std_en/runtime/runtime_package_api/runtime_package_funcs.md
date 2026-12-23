@@ -10,6 +10,7 @@ Function: Generates heap memory snapshot information and writes it to a file at 
 
 > **Note:**
 >
+> - If a file already exists at `path`, it is created and maintained by the file's creator, who should ensure that its permissions meet security requirements.
 > - If `path` is a symbolic link, the snapshot is written to the file that the link points to. If that file already exists, its previous content is overwritten.
 > - Store the snapshot file in a secure directory that you trust.
 
@@ -20,6 +21,7 @@ Parameters:
 Exceptions:
 
 - MemoryInfoException - Thrown when heap memory snapshot generation fails.
+- [FSException](../../fs/fs_package_api/fs_package_exceptions.md#class-fsexception) - Thrown when the directory or file cannot be accessed.
 
 ## func GC(Bool) <sup>(deprecated)</sup>
 

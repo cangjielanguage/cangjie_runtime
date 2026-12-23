@@ -7,6 +7,7 @@
  */
 
 #include <stdint.h>
+#include <stdbool.h>
 #include <stdlib.h>
 
 #if defined(__linux__) || defined(__APPLE__)
@@ -58,7 +59,7 @@ extern int64_t CJ_OS_ProcessorCount(void)
     return (int64_t)sysInfo.dwNumberOfProcessors;
 }
 
-extern int32_t CJ_Runtime_OpenFileForFd(const char* path)
+extern int32_t CJ_Runtime_OpenFileForFd(const char* path, bool truncate)
 {
     if (path == NULL) {
         return -1;
@@ -79,7 +80,11 @@ extern int32_t CJ_Runtime_OpenFileForFd(const char* path)
         return -1;
     }
 
-    int fd = _wopen(wPath, _O_RDWR | _O_CREAT | _O_BINARY, _S_IREAD | _S_IWRITE);
+    int flags = _O_RDWR | _O_CREAT | _O_BINARY;
+    if (truncate) {
+        flags |= _O_TRUNC;
+    }
+    int fd = _wopen(wPath, flags, _S_IREAD | _S_IWRITE);
     free(wPath);
     
     return fd;

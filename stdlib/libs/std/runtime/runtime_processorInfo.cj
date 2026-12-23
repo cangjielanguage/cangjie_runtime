@@ -72,7 +72,7 @@ public func stopCPUProfiling(path: Path): Unit {
 
 @When[backend == "cjnative" && os == "Windows"]
 public func stopCPUProfiling(path: Path): Unit {
-    let success = executeWithWindowsFd(path, boxStopCjCPUProfiling)
+    let success = executeWithWindowsFd(path, boxStopCjCPUProfiling, false)
     if (!success) {
         throw ProfilingInfoException("Failed to stop cpu profiling.")
     }
