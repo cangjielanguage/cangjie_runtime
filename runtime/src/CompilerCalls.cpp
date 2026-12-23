@@ -905,23 +905,6 @@ public:
     }
 };
 
-class SnapshotSaferegionGuard {
-public:
-    explicit SnapshotSaferegionGuard(Mutator* mutator) : mutator(mutator) {}
-
-    ~SnapshotSaferegionGuard()
-    {
-        AllocBuffer* buffer = AllocBuffer::GetAllocBuffer();
-        if (buffer != nullptr) {
-            buffer->CommitRawPointerRegions();
-        }
-        mutator->LeaveSaferegion();
-    }
-
-private:
-    Mutator* mutator;
-};
-
 static ArrayRef BuildThreadSnapshots(const std::vector<std::unique_ptr<RecordStackInfo>>& records,
                                      const TypeInfo* arraySnapshot, const TypeInfo* arrayStackTrace,
                                      const TypeInfo* charArray)
@@ -991,13 +974,14 @@ static ArrayRef GetAllThreadSnapshot(const TypeInfo* arraySnapshot, const TypeIn
         records.emplace_back(std::move(record));
     });
 
-    RawPointerCommitGuard commitGuard;
     return BuildThreadSnapshots(records, arraySnapshot, arrayStackTrace, charArray);
 }
 
 extern "C" ArrayRef MCC_GetAllThreadSnapshotImpl(const TypeInfo* arraySnapshot, const TypeInfo* arrayStackTrace,
                                                  const TypeInfo* charArray)
 {
+    // Destruct in reverse order: LeaveSaferegion may suspend before the result reaches managed code.
+    RawPointerCommitGuard commitGuard;
     ScopedEnterSaferegion enterSaferegion(false);
     ArrayRef allRecords = nullptr;
     if (MutatorManager::Instance().WorldStopped()) {
@@ -1018,7 +1002,9 @@ extern "C" ThreadSnapshot MCC_GetCurrentThreadSnapshotImpl(const TypeInfo* array
         LOG(RTLOG_WARNING, "Current thread is an internal finalizer thread, not a user thread. "
                            "Thread snapshot output may be difficult to interpret.");
     }
-    mutator->EnterSaferegion(true);
+    // Keep raw pointer regions private until LeaveSaferegion returns.
+    RawPointerCommitGuard commitGuard;
+    ScopedEnterSaferegion enterSaferegion(false);
 
     uint32_t threadId = static_cast<uint32_t>(mutator->GetCJThreadId());
     CString threadName;
@@ -1032,7 +1018,6 @@ extern "C" ThreadSnapshot MCC_GetCurrentThreadSnapshotImpl(const TypeInfo* array
 
     RecordStackInfo record(&(mutator->GetUnwindContext()), threadId, threadName, state);
     record.FillInStackTrace();
-    SnapshotSaferegionGuard saferegionGuard(mutator);
 
     ThreadSnapshot snapshot = {nullptr, 0, nullptr, 0};
     // fill thread snapshot
