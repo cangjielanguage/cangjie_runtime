@@ -24,7 +24,8 @@ MAddress RegionSpace::TryAllocateOnce(size_t allocSize, AllocType allocType)
     if (UNLIKELY(allocType == AllocType::PINNED_OBJECT)) {
         return GetRegionManager().AllocPinned(allocSize);
     }
-    if (UNLIKELY(allocSize >= GetRegionManager().GetLargeObjectThreshold())) {
+    if (UNLIKELY(allocSize >= GetRegionManager().GetLargeObjectThreshold() &&
+                 allocType != AllocType::RAW_POINTER_OBJECT)) {
         return GetRegionManager().AllocLarge(allocSize);
     }
     AllocBuffer* allocBuffer = AllocBuffer::GetOrCreateAllocBuffer();
@@ -251,16 +252,18 @@ MAddress AllocBuffer::AllocateImpl(size_t totalSize, AllocType allocType)
 
 MAddress AllocBuffer::AllocateRawPointerObject(size_t totalSize)
 {
-    RegionInfo* region = tlRawPointerRegions.GetHeadRegion();
+    RegionManager& manager = reinterpret_cast<RegionSpace&>(Heap::GetHeap().GetAllocator()).GetRegionManager();
+    // Large raw pointer objects need a dedicated region until CommitRawPointerRegions.
+    const bool isLarge = totalSize >= manager.GetLargeObjectThreshold();
+    RegionInfo* region = isLarge ? nullptr : tlRawPointerRegions.GetHeadRegion();
     if (region != nullptr) {
         MAddress allocAddr = region->Alloc(totalSize);
         if (allocAddr != 0) {
             return allocAddr;
         }
     }
-    RegionManager& manager = reinterpret_cast<RegionSpace&>(Heap::GetHeap().GetAllocator()).GetRegionManager();
     size_t needUnitNum = AlignUp(totalSize, RegionInfo::UNIT_SIZE) / RegionInfo::UNIT_SIZE;
-    if (totalSize <= manager.GetThreadLocalRegionSize()) {
+    if (!isLarge) {
         region = manager.TakeRegion(needUnitNum, RegionInfo::UnitRole::SMALL_SIZED_UNITS);
         if (region == nullptr) {
             return 0;
