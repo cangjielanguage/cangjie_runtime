@@ -281,6 +281,12 @@ static inline void SchdfdDispatchReadyCJThread(struct CJThread *cjthread)
     }
 
     struct Schedule *schedule = cjthread->schedule;
+    // A foreign-thread CJThread parks on its owner OS thread. Keep its lifecycle entry in
+    // the scheduler, but do not publish the intrusive node to a run queue on wakeup.
+    if (schedule->scheduleType == SCHEDULE_FOREIGN_THREAD) {
+        ProcessorWake(schedule, nullptr);
+        return;
+    }
     if (ScheduleGet() != schedule || CJThreadGet() == nullptr) {
         ScheduleGlobalWrite(&cjthread, 1);
     } else {

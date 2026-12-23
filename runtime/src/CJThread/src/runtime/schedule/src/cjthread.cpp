@@ -1533,6 +1533,13 @@ int CJThreadAddBatch(CJThreadHandle *list, unsigned int num)
         return 0;
     }
     schedule = ((struct CJThread **)list)[0]->schedule;
+    // A foreign-thread CJThread parks on its owner OS thread. Its processor->cjthreadNext
+    // entry remains for scheduler lifecycle management, so Netpoll must wake the owner
+    // directly rather than publishing that intrusive node to a run queue a second time.
+    if (schedule->scheduleType == SCHEDULE_FOREIGN_THREAD) {
+        ProcessorWake(schedule, nullptr);
+        return 0;
+    }
     cjthread = CJThreadGet();
     if (cjthread == nullptr) {
         // The current context is not a cjthread. All are put into the global queue.
