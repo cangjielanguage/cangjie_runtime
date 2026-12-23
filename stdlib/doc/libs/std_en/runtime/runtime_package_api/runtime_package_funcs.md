@@ -8,6 +8,11 @@ public func dumpHeapData(path: Path): Unit
 
 Function: Generates heap memory snapshot information and writes it to a file at the specified path.
 
+> **Note:**
+>
+> - If `path` is a symbolic link, the snapshot is written to the file that the link points to. If that file already exists, its previous content is overwritten.
+> - Store the snapshot file in a secure directory that you trust.
+
 Parameters:
 
 - path: [Path](../../fs/fs_package_api/fs_package_structs.md#struct-path) - The file path where the heap memory snapshot will be written.
@@ -269,7 +274,7 @@ Function: Starts CPU profiler tracing.
 
 Exceptions:
 
-- ProfilingInfoException - Thrown if [startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling) is called again without first calling [stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath).
+- [Exception](../../core/core_package_api/core_package_exceptions.md#class-exception) - Thrown if [startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling) is called again without first calling [stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath).
 
 ## func stopCPUProfiling(Path)
 
@@ -281,7 +286,9 @@ Function: Stops CPU profiler tracing and writes the records to a file at the spe
 
 > **Note:**
 >
-> [startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling) and [stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath) must be called in pairs.
+> - [startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling) and [stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath) must be called in pairs.
+> - If `path` is a symbolic link, the records are written to the file that the link points to. If the output file already exists, its previous content is overwritten.
+> - Store the record file in a secure directory that you trust.
 
 Parameters:
 
@@ -289,4 +296,4 @@ Parameters:
 
 Exceptions:
 
-- ProfilingInfoException - Thrown if [stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath) is called without first calling [startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling).
+- [Exception](../../core/core_package_api/core_package_exceptions.md#class-exception) - Thrown if [stopCPUProfiling(Path)](./runtime_package_funcs.md#func-stopcpuprofilingpath) is called without first calling [startCPUProfiling](./runtime_package_funcs.md#func-startcpuprofiling).
