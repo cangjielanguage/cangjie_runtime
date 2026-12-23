@@ -286,12 +286,14 @@ function(make_cangjie_lib target_name)
         # All shared libraries of standard library are placed in the same location. Adding $ORIGIN into RPATH so
         # standard libraries can find each other.
         if(NOT CMAKE_SKIP_RPATH AND ${CMAKE_SYSTEM_NAME} MATCHES "Linux")
-            if(target_name STREQUAL "std-regex")
-                # pcre2 is shipped under the pcre2/ subdirectory (issue 2932/3519):
+            if(target_name STREQUAL "std-regex" AND NOT OHOS)
+                # Linux ships pcre2 under the pcre2/ subdirectory (issue 2932/3519):
                 # the shipped libpcre2-8.so.0 no longer sits in runtime/lib/<triple>/,
                 # so std-regex needs its own RPATH entry to locate the subdirectory.
                 # $ORIGIN stays as the last entry so a flattened layout (all libs
                 # copied into one directory) still works.
+                # OHOS ships pcre2 flat next to the std libraries (like
+                # Android/macOS/Windows), so the plain $ORIGIN entry suffices.
                 list(APPEND flags_to_compile
                     ${LINKER_OPTION_PREFIX}--disable-new-dtags
                     ${LINKER_OPTION_PREFIX}-rpath="\\$$ORIGIN/pcre2"
@@ -397,19 +399,19 @@ function(make_cangjie_lib target_name)
     if(CANGJIE_LIBRARY_IS_SHARED)
         install(FILES ${target_lib_full_name} DESTINATION runtime/lib/${output_cj_lib_dir})
         if(target_name STREQUAL "std-regex")
-            # Linux (including OHOS, whose toolchains also set
-            # CMAKE_SYSTEM_NAME=Linux) keeps the untouched pcre2 files (links +
-            # real file) in a subdirectory: runtime/lib/<triple>/ itself is
-            # exported via LD_LIBRARY_PATH by envsetup.sh, and a
-            # libpcre2-8.so.0 there shadows the distribution's system library
-            # for every system program; std-regex reaches the subdirectory via
-            # its own RPATH.
-            # Android/macOS/Windows keep the original flat layout: their
+            # Linux keeps the untouched pcre2 files (links + real file) in a
+            # subdirectory: runtime/lib/<triple>/ itself is exported via
+            # LD_LIBRARY_PATH by envsetup.sh, and a libpcre2-8.so.0 there
+            # shadows the distribution's system library for every system
+            # program; std-regex reaches the subdirectory via its own RPATH.
+            # OHOS/Android/macOS/Windows keep the original flat layout: their
             # loaders have no LD_LIBRARY_PATH-style global search path, so
             # the flat copy resolves within their own delivery layout (the
             # glob below is harmless on macOS/Windows: the .so* names only
-            # exist in the Android/Linux build tree).
-            if(CMAKE_SYSTEM_NAME MATCHES "Linux")
+            # exist in the Android/OHOS build tree). Note that the OHOS
+            # toolchains also set CMAKE_SYSTEM_NAME=Linux, so OHOS must be
+            # excluded explicitly.
+            if(CMAKE_SYSTEM_NAME MATCHES "Linux" AND NOT OHOS)
                 file(GLOB PCRE2_DYNAMIC_LIB
                     ${CMAKE_BINARY_DIR}/third_party/pcre2/lib/libpcre2-8.so*
                 )
