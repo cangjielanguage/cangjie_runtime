@@ -45,48 +45,82 @@ TypeInfo* InstanceFieldInfo::GetFieldType(TypeInfo* declaringTypeInfo)
 void* InstanceFieldInfo::GetValue(TypeInfo* declaringTi, ObjRef instanceObj)
 {
     CHECK(!(fieldIdx > declaringTi->GetFieldNum()));
-    const U32 offset = TYPEINFO_PTR_SIZE + GetOffset(declaringTi);
     TypeInfo* fieldTi = GetFieldType(declaringTi);
     if (fieldTi->IsRef()) {
-        return Heap::GetBarrier().ReadReference(instanceObj, instanceObj->GetRefField(offset));
+        return Heap::GetBarrier().ReadReference(instanceObj,
+            instanceObj->GetRefField(GetOffset(declaringTi) + TYPEINFO_PTR_SIZE));
     }
 
-    const bool isAggregate = fieldTi->IsStruct() || fieldTi->IsTuple() || fieldTi->IsEnum();
-    MSize fieldSize;
-    if (isAggregate || fieldTi->IsPrimitiveType()) {
-        fieldSize = fieldTi->GetInstanceSize();
-    } else if (fieldTi->IsVArray()) {
-        fieldSize = fieldTi->GetFieldNum() * fieldTi->GetComponentTypeInfo()->GetInstanceSize();
-    } else {
-        LOG(RTLOG_FATAL, "%s not to supported", fieldTi->GetName());
-        return nullptr;
-    }
-
-    // Boxing may move the receiver. Keep a GC-visible root and derive the field address only after allocation.
+    // Boxing may move the receiver. Refresh both the receiver and its field address after allocation.
+    const U32 offset = TYPEINFO_PTR_SIZE + GetOffset(declaringTi);
     ScopedAllocBuffer roots;
     ObjectRef* sourceRoot = Heap::IsHeapAddress(instanceObj) ? roots.AddNativeFrameRoot(instanceObj) : nullptr;
-    MSize size = MRT_ALIGN(fieldSize + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
-    MObject* obj = ObjectManager::NewObject(fieldTi, size);
-    if (obj == nullptr) {
-        ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
-        return nullptr;
-    }
-    if (fieldSize == 0) {
-        return obj;
-    }
-    BaseObject* source = sourceRoot == nullptr ? instanceObj : sourceRoot->object;
-    Uptr fieldAddr = reinterpret_cast<Uptr>(source) + offset;
-    Uptr dst = reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE;
-    if (isAggregate) {
+    auto getFieldAddr = [&instanceObj, sourceRoot, offset]() {
+        if (sourceRoot != nullptr) {
+            instanceObj = static_cast<ObjRef>(sourceRoot->object);
+        }
+        return reinterpret_cast<Uptr>(instanceObj) + offset;
+    };
+
+    if (fieldTi->IsStruct() || fieldTi->IsTuple() || fieldTi->IsEnum()) {
+        MSize size = MRT_ALIGN(fieldTi->GetInstanceSize() + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
+        MSize fieldSize = fieldTi->GetInstanceSize();
+        MObject* obj = ObjectManager::NewObject(fieldTi, size);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
+        if (fieldSize == 0) {
+            return obj;
+        }
+        Uptr fieldAddr = getFieldAddr();
         void* tmp = malloc(fieldSize);
-        Heap::GetBarrier().ReadStruct(reinterpret_cast<MAddress>(tmp), source, fieldAddr, fieldSize);
-        Heap::GetBarrier().WriteStruct(obj, dst, fieldSize, reinterpret_cast<MAddress>(tmp), fieldSize);
+        Heap::GetBarrier().ReadStruct(reinterpret_cast<MAddress>(tmp), instanceObj, fieldAddr, fieldSize);
+        Heap::GetBarrier().WriteStruct(obj, reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE, fieldSize,
+            reinterpret_cast<MAddress>(tmp), fieldSize);
         free(tmp);
-    } else if (memcpy_s(reinterpret_cast<void*>(dst), fieldSize,
-                        reinterpret_cast<void*>(fieldAddr), fieldSize) != EOK) {
-        LOG(RTLOG_ERROR, "GetValue memcpy_s fail");
+        return obj;
+    } else if (fieldTi->IsPrimitiveType()) {
+        MSize size = MRT_ALIGN(fieldTi->GetInstanceSize() + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
+        MObject* obj = ObjectManager::NewObject(fieldTi, size);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
+        if (fieldTi->GetInstanceSize() == 0) {
+            return obj;
+        }
+        Uptr fieldAddr = getFieldAddr();
+        if (memcpy_s(reinterpret_cast<void*>(reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE),
+                     fieldTi->GetInstanceSize(),
+                     reinterpret_cast<void*>(fieldAddr),
+                     fieldTi->GetInstanceSize()) != EOK) {
+            LOG(RTLOG_ERROR, "GetValue memcpy_s fail");
+        }
+        return obj;
+    } else if (fieldTi->IsVArray()) {
+        // VArray is only used to store value types,
+        // so we can copy the memory directly
+        MSize vArraySize = fieldTi->GetFieldNum() * fieldTi->GetComponentTypeInfo()->GetInstanceSize();
+        MSize size = MRT_ALIGN(vArraySize + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
+        MObject* obj = ObjectManager::NewObject(fieldTi, size);
+        if (obj == nullptr) {
+            ExceptionManager::CheckAndThrowPendingException("ObjectManager::NewObject return nullptr");
+            return nullptr;
+        }
+        if (vArraySize == 0) {
+            return obj;
+        }
+        Uptr fieldAddr = getFieldAddr();
+        if (memcpy_s(reinterpret_cast<void*>(reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE), vArraySize,
+                     reinterpret_cast<void*>(fieldAddr), vArraySize) != EOK) {
+            LOG(RTLOG_ERROR, "GetValue memcpy_s fail");
+        }
+        return obj;
+    } else {
+        LOG(RTLOG_FATAL, "%s not to supported", fieldTi->GetName());
     }
-    return obj;
+    return nullptr;
 }
 
 void InstanceFieldInfo::SetValue(TypeInfo* declaringTypeInfo, ObjRef instanceObj, ObjRef newValue)
