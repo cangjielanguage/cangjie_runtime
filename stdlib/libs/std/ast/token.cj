@@ -17,6 +17,9 @@ public struct Token <: ToBytes {
     public let pos: Position
     public var delimiterNum: UInt16 = 1 // Delimiter r'#' number for raw string.
     private var isSingleQuote_ = false
+    /**
+     * Whether the string-family token is rendered between single quotes.
+     */
     public mut prop isSingleQuote: Bool {
         get() {
             isSingleQuote_
@@ -26,6 +29,12 @@ public struct Token <: ToBytes {
                 throw IllegalArgumentException(
                 "TokenKind '${getTokenKindValue(kind)}' does not match 'isSingleQuote'.")
             }
+            // The setter deliberately performs no value validation: a flipped
+            // quote style is safe because the breakout hazard is closed at
+            // the single render sink (tokenToString), which escapes any body
+            // it cannot render verbatim in the target quote context. This
+            // keeps the historical setter behavior (never throws on value
+            // content) while confining rendered output.
             isSingleQuote_ = v
         }
     }
@@ -50,7 +59,12 @@ public struct Token <: ToBytes {
         }
     }
 
-    // Create a new token with empty position from token kind and token value.
+    /**
+     * Create a new token with empty position from token kind and token value.
+     *
+     * @throws IllegalArgumentException if the token kind does not match the token value
+     * (e.g. Token(TokenKind.ADD, "foo")).
+     */
     public init(kind: TokenKind, value: String) {
         // Forbid illegal init such as Token(TokenKind.ADD, "foo")
         if (!checkKindValue(kind, value)) {

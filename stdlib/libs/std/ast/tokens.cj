@@ -225,7 +225,20 @@ public open class Tokens <: ToString & Iterable<Token> & ToBytes {
     }
 
     /**
-     * Convert Tokens to String.
+     * Convert Tokens to source text.
+     *
+     * String-family token bodies are confined at this rendering boundary: a
+     * body that cannot re-lex to the same token inside its quotes (a value
+     * carrying a bare quote mark, a raw line break, an unescaped triple-quote
+     * run (including a trailing quote run joining the appended closing
+     * quotes), an unterminated `${`, or a raw-string value whose
+     * closing-delimiter sequence appears in the value — none of which real
+     * lexing can produce) is escaped here, and MULTILINE_RAW_STRING rendering
+     * picks a delimiter long enough that no quote-mark + '#' run inside the
+     * value can close the literal. Tokens
+     * produced by real lexing render byte for byte as before. This keeps
+     * regenerated fragments free of content injection; code that compares the
+     * rendered text of such hand-constructed values verbatim needs to adapt.
      *
      * @throws IllegalMemoryException when the native byte buffer or the
      * space-flag buffer cannot be allocated.
@@ -342,6 +355,130 @@ public open class Tokens <: ToString & Iterable<Token> & ToBytes {
     }
 }
 
+// Renders a single-line string-family token body between quote marks. Bodies
+// that cannot break out of the literal on re-lex — the case for every token
+// produced by real lexing — are rendered verbatim; interpolation holes are
+// mirrored exactly like the real lexer when `aware` is set, so real
+// interpolated tokens keep rendering byte for byte. Otherwise the minimal set
+// of breakout runes is escaped (backslash, quote, CR/LF), while escape
+// sequences the real lexer accepts are kept verbatim so they still re-lex to
+// the same content; such values cannot come from a legal token stream, so
+// rendering them never breaks out of the literal.
+func appendBodyEscape(runes: Array<Rune>, start: Int64, out: StringBuilder): Int64 {
+    if (start + 1 < runes.size && isLegalEscapeStart(runes[start + 1])) {
+        if (runes[start + 1] == r'u') {
+            let end = skipUnicodeEscape(runes, start + 2)
+            if (end > 0) {
+                for (k in start..end) {
+                    out.append(runes[k])
+                }
+                return end
+            }
+        } else {
+            out.append(runes[start])
+            out.append(runes[start + 1])
+            return start + 2
+        }
+    }
+    // A lone trailing backslash would escape the closing quote, and an
+    // unrecognized escape would fail to re-lex; two backslashes re-lex to
+    // the same single backslash.
+    out.append(r'\\')
+    out.append(r'\\')
+    return start + 1
+}
+
+func appendQuoteRun(runes: Array<Rune>, start: Int64, out: StringBuilder): Int64 {
+    var runEnd = start + 1
+    while (runEnd < runes.size && runes[runEnd] == runes[start]) {
+        runEnd += 1
+    }
+    // A run touching the body end joins the appended closing triple, so every
+    // quote of a trailing run must be escaped; interior runs only need every
+    // second quote escaped to break triples up.
+    for (j in start..runEnd) {
+        if (runEnd == runes.size || (j - start) % 2 == 1) {
+            out.append(r'\\')
+        }
+        out.append(runes[j])
+    }
+    return runEnd
+}
+
+func safeQuotedBody(v: String, quoteMark: Rune, aware: Bool): String {
+    if (checkStringBody(v, quoteMark, aware)) {
+        return v
+    }
+    let runes: Array<Rune> = v.toRuneArray()
+    let out = StringBuilder()
+    var i = 0
+    while (i < runes.size) {
+        let c = runes[i]
+        if (c == r'\\') {
+            // Well-formed escape sequences are kept verbatim; only
+            // unrecognized escapes and a trailing lone backslash are doubled.
+            i = appendBodyEscape(runes, i, out)
+        } else if (c == quoteMark) {
+            out.append(r'\\')
+            out.append(c)
+            i += 1
+        } else if (c == r'\n' || c == r'\r') {
+            // A raw line break corrupts a single-line literal; the escape
+            // sequences re-lex to the same characters.
+            out.append(r'\\')
+            out.append(if (c == r'\n') { r'n' } else { r'r' })
+            i += 1
+        } else if (aware && c == r'$') {
+            // An unpaired `${` in a fallback body would open an interpolation
+            // hole the re-lexer cannot close; `\$` is a legal escape
+            // (Lexer.cpp ProcessEscape) and never starts a hole.
+            out.append(r'\\')
+            out.append(c)
+            i += 1
+        } else {
+            out.append(c)
+            i += 1
+        }
+    }
+    return out.toString()
+}
+
+// Renders a multiline string token body inside triple quotes. Bodies without
+// an unescaped run of three quote marks and without a trailing lone backslash
+// — the case for every token produced by real lexing — are rendered verbatim;
+// interpolation holes are mirrored like the real lexer when `aware` is set.
+// Otherwise every second quote mark of each unescaped run is escaped so no
+// terminator sequence can form, and the trailing backslash is doubled.
+func safeMultilineBody(v: String, quoteMark: Rune, aware: Bool): String {
+    if (checkMultilineStringBody(v, quoteMark, aware)) {
+        return v
+    }
+    let runes: Array<Rune> = v.toRuneArray()
+    let out = StringBuilder()
+    var i = 0
+    while (i < runes.size) {
+        let c = runes[i]
+        if (c == r'\\') {
+            // Well-formed escape sequences are kept verbatim; only
+            // unrecognized escapes and a trailing lone backslash are doubled.
+            i = appendBodyEscape(runes, i, out)
+        } else if (aware && c == r'$') {
+            // An unpaired `${` in a fallback body would open an interpolation
+            // hole the re-lexer cannot close; `\$` is a legal escape
+            // (Lexer.cpp ProcessEscape) and never starts a hole.
+            out.append(r'\\')
+            out.append(c)
+            i += 1
+        } else if (c == quoteMark) {
+            i = appendQuoteRun(runes, i, out)
+        } else {
+            out.append(c)
+            i += 1
+        }
+    }
+    return out.toString()
+}
+
 func tokenToString(tk: Token): String {
     var ret: String = " "
     let quoteMark: String = if (tk.isSingleQuote) {
@@ -349,9 +486,26 @@ func tokenToString(tk: Token): String {
     } else {
         "\""
     }
+    let quoteRune: Rune = if (tk.isSingleQuote) {
+        r'\''
+    } else {
+        r'"'
+    }
     if (tk.kind == TokenKind.MULTILINE_RAW_STRING) {
+        // The value is rendered verbatim between quote marks followed by
+        // delimiterNum '#' characters. Pick a delimiter count no
+        // quoteMark + '#' run inside the value can terminate, so a forged or
+        // stale value (including delimiterNum zero) cannot break out of the
+        // literal when re-lexed. Values produced by real lexing already
+        // satisfy this invariant and keep rendering with their own
+        // delimiterNum, byte for byte as before. A trailing backslash keeps
+        // the historical shielded rendering: the shielded text cannot re-lex
+        // (the `#\` prefix is not a valid raw-string opening), so it fails
+        // closed and never injects; preserving it keeps every legal token's
+        // rendering byte for byte as before.
+        let need = maxRawStringRun(tk.value, quoteRune) + 1
+        var cnt: Int64 = if (Int64(tk.delimiterNum) > need) { Int64(tk.delimiterNum) } else { need }
         var delimiter: String = ""
-        var cnt = tk.delimiterNum
         while (cnt > 0) {
             delimiter += "#"
             cnt--
@@ -362,17 +516,38 @@ func tokenToString(tk: Token): String {
             ret = delimiter + quoteMark + tk.value + quoteMark + delimiter
         }
     } else if (tk.kind == TokenKind.MULTILINE_STRING) {
-        ret = quoteMark + quoteMark + quoteMark + "\n" + tk.value + quoteMark + quoteMark + quoteMark
+        // Interpolation-hole mirroring only for the real-lexer configuration
+        // (double-quote style); flipped multiline tokens take the
+        // conservative path.
+        ret = quoteMark + quoteMark + quoteMark + "\n" +
+            safeMultilineBody(tk.value, quoteRune, !tk.isSingleQuote) +
+            quoteMark + quoteMark + quoteMark
     } else if (tk.kind == TokenKind.STRING_LITERAL || tk.kind == TokenKind.SINGLE_QUOTED_STRING_LITERAL) {
-        ret = quoteMark + tk.value + quoteMark
+        // Both single-line string kinds mirror interpolation holes for both
+        // quote styles (the lexer scans `${` for every non-J quote), so
+        // real-lexed bodies — including single-quoted strings that reached
+        // this kind through byte-stream deserialization — keep rendering
+        // byte for byte; only bodies the mirror cannot consume with certainty
+        // take the escaping fallback.
+        ret = quoteMark + safeQuotedBody(tk.value, quoteRune, true) + quoteMark
     } else if (tk.kind == TokenKind.JSTRING_LITERAL) {
-        if (tk.value.endsWith("\\")) {
+        // Values ending with a backslash keep the historical shielded
+        // rendering (including its `J\` / `\"` shields) only when the body is
+        // escape-consistent — every quote and newline escaped, every
+        // backslash part of an escape the real lexer accepts, as in `J"a\\"`
+        // whose raw text ends with the second backslash of an escape pair —
+        // so real-lexer bodies keep rendering byte for byte. A body carrying
+        // a bare quote or newline can never come from real lexing, and the
+        // verbatim historical path would let it terminate the literal early,
+        // so it takes the safe rendering instead. J-strings never
+        // interpolate, so no hole mirroring.
+        if (tk.value.endsWith("\\") && checkStringBody(tk.value, quoteRune, false)) {
             ret = "J\\" + quoteMark + tk.value + "\\" + quoteMark
         } else {
-            ret = "J" + quoteMark + tk.value + quoteMark
+            ret = "J" + quoteMark + safeQuotedBody(tk.value, quoteRune, false) + quoteMark
         }
     } else if (tk.kind == TokenKind.RUNE_LITERAL) {
-        ret = "r" + quoteMark + tk.value + quoteMark
+        ret = "r" + quoteMark + safeQuotedBody(tk.value, quoteRune, false) + quoteMark
     } else {
         ret = tk.value
     }

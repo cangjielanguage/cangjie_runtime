@@ -18144,6 +18144,13 @@ public func toString(): String
 
 - [String](../../core/core_package_api/core_package_structs.md#struct-string) - 转化后的字符串。
 
+> **说明：**
+>
+> - 由真实词法分析产出的 [Tokens](ast_package_classes.md#class-tokens)（例如 `parseTokens`、`cangjieLex` 的结果或宏展开得到的词法单元）在转换时逐字节保持原样。
+> - 通过公开构造接口手工构造的字符串族词法单元（如 `STRING_LITERAL`、`MULTILINE_STRING`、`MULTILINE_RAW_STRING`、`JSTRING_LITERAL`、`RUNE_LITERAL`），若其 value 无法在引号内重新词法出同一词法单元（例如 value 中含有裸引号、裸换行、未配对的 `${`、未转义的三连引号，或 raw 字符串 value 中出现了闭合定界符序列），转换时会在渲染边界对最小必要的字符做转义，使输出文本再次经过词法分析时仍还原为单个语义等价的词法单元，避免内容注入。
+> - 对 `MULTILINE_RAW_STRING` 类型的词法单元，若 `delimiterNum` 不足以避免 value 中的引号 + `#` 序列构成闭合定界符，转换会自动增加两侧 `#` 的数量。
+> - 依赖上述手工构造值的原样渲染文本进行逐字节比较的调用方需要适配该行为。
+
 示例：
 
 <!-- verify -->
