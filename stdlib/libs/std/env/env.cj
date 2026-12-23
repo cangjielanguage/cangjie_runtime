@@ -101,6 +101,12 @@ public func getVariables(): Array<(String, String)> {
     }
 }
 
+// A valid environment variable key is non-empty and contains no '=' character,
+// which would otherwise be interpreted as a key/value separator by the native layer.
+func isValidEnvKey(key: String): Bool {
+    return !key.isEmpty() && !key.contains("=")
+}
+
 public func setVariable(key: String, value: String): Unit {
     if (key.contains(NULL_BYTE) || value.contains(NULL_BYTE)) {
         throw IllegalArgumentException("Invalid argument 'key' or 'value': contains null character.")
@@ -109,7 +115,11 @@ public func setVariable(key: String, value: String): Unit {
     unsafe {
         try (ck = LibC.mallocCString(key).asResource(), cv = LibC.mallocCString(value).asResource()) {
             let errno = synchronized(mtx) {
-                nativeSetEnv(ck.value, cv.value, Int32(1))
+                if (!isValidEnvKey(key)) {
+                    Int32(-1)
+                } else {
+                    nativeSetEnv(ck.value, cv.value, Int32(1))
+                }
             }
             if (errno != 0) {
                 throw EnvException("Failed to set variable '${key}'.")
@@ -126,7 +136,11 @@ public func removeVariable(key: String): Unit {
     unsafe {
         try (ck = LibC.mallocCString(key).asResource()) {
             let errno = synchronized(mtx) {
-                nativeRemoveEnv(ck.value)
+                if (!isValidEnvKey(key)) {
+                    Int32(-1)
+                } else {
+                    nativeRemoveEnv(ck.value)
+                }
             }
             if (errno != 0) {
                 throw EnvException("Failed to remove variable '${key}'.")
@@ -254,9 +268,11 @@ func getEnvirments(env: CPointer<CString>): ?Array<(String, String)> {
 func homeDirectory(): Path {
     unsafe {
         let homeDir: CString = CJ_OS_HomeDir()
-        let dir: Path = Path(homeDir.toString())
-        LibC.free(homeDir)
-        dir
+        try {
+            Path(homeDir.toString())
+        } finally {
+            LibC.free(homeDir)
+        }
     }
 }
 
@@ -309,7 +325,13 @@ func nativeSetEnv(name: CString, value: CString, overwrite: Int32): Int32 {
 
 @When[os == "Windows"]
 func nativeSetEnv(name: CString, value: CString, _: Int32): Int32 {
-    let envstr: CString = unsafe { LibC.mallocCString(name.toString() + "=" + value.toString()) }
+    // Defense in depth: reject empty names and names containing '=' again at the
+    // native boundary, in case a future caller bypasses the validating wrappers.
+    let nameStr = name.toString()
+    if (!isValidEnvKey(nameStr)) {
+        return Int32(-1)
+    }
+    let envstr: CString = unsafe { LibC.mallocCString(nameStr + "=" + value.toString()) }
     let ret = unsafe { CJ_OS_SetEnvEntry(envstr) }
     unsafe { LibC.free(envstr) }
     ret
@@ -332,7 +354,12 @@ func nativeRemoveEnv(name: CString): Int32 {
 
 @When[os == "Windows"]
 func nativeRemoveEnv(name: CString): Int32 {
-    let envstr: CString = unsafe { LibC.mallocCString(name.toString() + "=") }
+    // Defense in depth: see nativeSetEnv.
+    let nameStr = name.toString()
+    if (!isValidEnvKey(nameStr)) {
+        return Int32(-1)
+    }
+    let envstr: CString = unsafe { LibC.mallocCString(nameStr + "=") }
     let ret = unsafe { CJ_OS_SetEnvEntry(envstr) }
     unsafe { LibC.free(envstr) }
     ret
