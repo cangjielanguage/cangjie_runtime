@@ -67,7 +67,7 @@ if(CANGJIE_CODEGEN_CJNATIVE_BACKEND AND NOT TRIPLE STREQUAL "arm-linux-ohos" AND
         # stdFFI is installed under CANGJIE_HOME/lib/, which envsetup.sh does
         # not export via LD_LIBRARY_PATH. It used to rely on the shipped
         # libpcre2-8.so.0 in runtime/lib/<triple>/ being reachable through that
-        # variable; that library now lives in the pcre2/ subdirectory
+        # variable; on Linux that library now lives in the pcre2/ subdirectory
         # (issue 2932/3519), so link pcre2 statically here instead.
         # cangjie-std-regexFFIwithoutPCRE2 is the regexFFI archive without the
         # pcre2 objects baked in.
@@ -79,7 +79,8 @@ if(CANGJIE_CODEGEN_CJNATIVE_BACKEND AND NOT TRIPLE STREQUAL "arm-linux-ohos" AND
         # archive plus --exclude-libs, the pcre2 symbols stay private to
         # libstdFFI.so.
         # The OHOS toolchains also set CMAKE_SYSTEM_NAME=Linux, so the OHOS
-        # aarch64/x86_64 builds take this branch too.
+        # aarch64/x86_64 builds take this branch too (there the shipped pcre2
+        # is flat, but the static link is kept as-is).
         target_link_libraries(${libname}
             cangjie-std-regexFFIwithoutPCRE2
             ${CMAKE_BINARY_DIR}/third_party/pcre2/lib/libpcre2-8.a
