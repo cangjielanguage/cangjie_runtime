@@ -18,11 +18,20 @@
 extern "C" {
 #endif
 
+/* Wrapper: epoll_create1 with close-on-exec so the runtime epoll fd is
+ * never inherited across exec (issue 1310). The registered createFn takes
+ * a size parameter that epoll_create1 does not accept, so adapt here. */
+static int EpollCreateCloexec(int size)
+{
+    (void)size;
+    return epoll_create1(EPOLL_CLOEXEC);
+}
+
 /* g_epollRegister Prevent concurrent registration and initialization processes */
 struct NetpollRegister g_epollRegister = {
     .mutex = PTHREAD_MUTEX_INITIALIZER,
     .epoll = {
-        .createFn  = epoll_create,
+        .createFn  = EpollCreateCloexec,
         .ctlFn = epoll_ctl,
         .waitFn = epoll_wait,
         .closeFn = close
@@ -77,7 +86,7 @@ int NetpollFnRegister(NetpollCreateFn createFn, NetpollCtlFn ctlFn, NetpollWaitF
 void NetpollFnUnregister(void)
 {
     pthread_mutex_lock(&g_epollRegister.mutex);
-    g_epollRegister.epoll.createFn = epoll_create;
+    g_epollRegister.epoll.createFn = EpollCreateCloexec;
     g_epollRegister.epoll.ctlFn = epoll_ctl;
     g_epollRegister.epoll.waitFn = epoll_wait;
     g_epollRegister.epoll.closeFn = close;
