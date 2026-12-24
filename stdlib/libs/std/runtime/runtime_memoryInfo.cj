@@ -12,7 +12,7 @@ package std.runtime
 import std.fs.*
 
 @When[os == "Windows"]
-foreign func CJ_Runtime_OpenFileForFd(path: CString, truncate: Bool): Int32
+foreign func CJ_Runtime_OpenFileForFd(path: CString, truncate: Bool, ownerOnly: Bool): Int32
 
 @When[os == "Windows"]
 foreign func CJ_Runtime_CloseFd(fd: Int32): Int32
@@ -170,11 +170,11 @@ func validateAndResolvePath(path: Path, invalidPathMsg: String): Path {
 }
 
 @When[backend == "cjnative" && os == "Windows"]
-func executeWithWindowsFd(path: Path, action: (Int32) -> Bool, truncate: Bool): Bool {
+func executeWithWindowsFd(path: Path, action: (Int32) -> Bool, truncate: Bool, ownerOnly: Bool): Bool {
     unsafe {
         var success = false
         try (cPath = LibC.mallocCString(path.toString()).asResource()) {
-            let fd = CJ_Runtime_OpenFileForFd(cPath.value, truncate)
+            let fd = CJ_Runtime_OpenFileForFd(cPath.value, truncate, ownerOnly)
             if (fd == -1) {
                 return false
             }
@@ -232,7 +232,7 @@ public func dumpHeapData(path: Path): Unit {
 public func dumpHeapData(path: Path): Unit {
     let resolvedPath = validateAndResolvePath(path,
         "Invalid argument 'path': path is invalid or contains forbidden characters.")
-    let success = executeWithWindowsFd(resolvedPath, boxDumpCjHeapData, true)
+    let success = executeWithWindowsFd(resolvedPath, boxDumpCjHeapData, true, true)
     if (!success) {
         throw MemoryInfoException("Failed to dump heap data.")
     }
