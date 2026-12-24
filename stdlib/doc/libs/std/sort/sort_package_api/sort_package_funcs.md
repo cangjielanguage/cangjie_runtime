@@ -75,7 +75,7 @@ public func sort<T, K>(data: ArrayList<T>, key!: (T) -> K, stable!: Bool = false
 
 > **注意：**
 >
-> 键映射函数的调用次数不作保证。键映射函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
+> 键映射函数的调用次数不作保证。键映射函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果不会写回原列表，回调自身对列表的修改会保留。若键映射函数在排序过程中对同一 `ArrayList` 发生结构性修改（增删元素等使内部版本号递增的操作），排序完成后将抛出 [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) 异常，排序结果不会写回。
 
 参数：
 
@@ -431,7 +431,7 @@ public func sort<T>(data: ArrayList<T>, lessThan!: (T, T) -> Bool, stable!: Bool
 
 > **注意：**
 >
-> 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
+> 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果不会写回原列表，回调自身对列表的修改会保留。若比较函数在排序过程中对同一 `ArrayList` 发生结构性修改（增删元素等使内部版本号递增的操作），排序完成后将抛出 [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) 异常，排序结果不会写回。
 
 参数：
 
@@ -506,7 +506,7 @@ public func sort<T>(data: ArrayList<T>, by!: (T, T) -> Ordering, stable!: Bool =
 
 > **注意：**
 >
-> 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
+> 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果不会写回原列表，回调自身对列表的修改会保留。若比较函数在排序过程中对同一 `ArrayList` 发生结构性修改（增删元素等使内部版本号递增的操作），排序完成后将抛出 [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) 异常，排序结果不会写回。
 
 参数：
 
@@ -576,6 +576,10 @@ public func sort<T>(data: ArrayList<T>, stable!: Bool = false, descending!: Bool
 功能：对 `ArrayList` 进行排序。可根据入参指定是否要进行稳定排序，是升序还是降序。
 
 如果元素类型为浮点类型（Float16、Float32、Float64），其中 NaN 与任何值的比较结果均为 `false`，不满足全序关系。对包含 NaN 的浮点数组进行升序排序时，非 NaN 元素按升序排列，所有 NaN 排在末尾；进行降序排序时，非 NaN 元素按降序排列，所有 NaN 排在开头；稳定排序下 NaN 之间的相对顺序保持不变。
+
+> **注意：**
+>
+> 排序过程中元素的比较操作对同一 `ArrayList` 发生结构性修改（增删元素等使内部版本号递增的操作），排序完成后将抛出 [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) 异常，排序结果不会写回。
 
 参数：
 

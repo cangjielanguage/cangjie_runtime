@@ -4218,7 +4218,8 @@ Using the provided comparator function, the array can be custom-sorted based on 
 > **Note:**
 >
 > - This method will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
-> - The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+> - The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is not written back and modifications made by the callback itself are preserved.
+> - If the comparison function structurally modifies the same [ArrayList](collection_package_class.md#class-arraylistt) during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
 > - The comparison function must satisfy a total order (antisymmetry, transitivity, and consistency); violating these requirements may lead to undefined behavior.
 
 Parameters:
@@ -4277,7 +4278,8 @@ Using the provided comparator function, the array can be custom-sorted based on 
 > **Note:**
 >
 > - This method will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
-> - The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+> - The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is not written back and modifications made by the callback itself are preserved.
+> - If the comparison function structurally modifies the same [ArrayList](collection_package_class.md#class-arraylistt) during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
 > - The comparison function must satisfy a total order (antisymmetry, transitivity, and consistency); violating these requirements may lead to undefined behavior.
 
 Parameters:
@@ -5573,7 +5575,8 @@ Function: Sorts the elements in the current array in descending order using an u
 
 > **Note:**
 >
-> This will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
+> - This will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
+> - If element comparison structurally modifies the same [ArrayList](collection_package_class.md#class-arraylistt) during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
 
 Example:
 
@@ -5620,7 +5623,8 @@ Parameters:
 
 > **Note:**
 >
-> This will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
+> - This will be deprecated in future versions. Use [sort](../../sort/sort_package_api/sort_package_funcs.md#func-sorttlistt-bool-bool-where-t--comparablet) instead.
+> - If element comparison structurally modifies the same [ArrayList](collection_package_class.md#class-arraylistt) during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
 
 Example:
 
