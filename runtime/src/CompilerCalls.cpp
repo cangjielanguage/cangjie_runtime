@@ -1985,6 +1985,10 @@ extern "C" void CJ_MCC_WriteGenericPayload(ObjectPtr dst, MAddress srcField, siz
                      "MCC_WriteGenericPayload memcpy_s failed");
     } else {
         MAddress dstAddr = reinterpret_cast<MAddress>(dst) + TYPEINFO_PTR_SIZE;
+        if (IsLocalObjectForBarrier(dst)) {
+            MCC_MaybeLocalWriteStruct(dst, dstAddr, srcSize, srcField, srcSize, dst->GetGCTib());
+            return;
+        }
         Heap::GetBarrier().WriteStruct(dst, dstAddr, srcSize, srcField, srcSize);
     }
 }
