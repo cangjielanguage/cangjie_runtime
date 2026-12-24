@@ -640,13 +640,21 @@ class ConcurrentLinkedQueueIterator<E> <: Iterator<E> {
             if (curCommitted != BUF_SIZE && curCommitted != curAllocatedRead) {
                 continue
             }
-            let curElement = curBlock.buffer[curIndex]
+            // Read-order fix: re-check reserved AFTER the view refresh and
+            // BEFORE reading the view slot. When a pop consumed the slot
+            // during the copy, getAllocated() clears the view slot and
+            // stores the latest reserved, so a value past curIndex here
+            // means the slot was consumed and its view copy cleared - skip
+            // it. A pop after this load only clears the SOURCE slot, never
+            // this view slot, so the read below observes a valid copy.
             let reserved = curBlock.reserved.load()
-            if (curIndex >= reserved) {
-                curIndex++
-                return curElement
+            if (curIndex < reserved) {
+                curIndex = reserved
+                continue
             }
-            curIndex = reserved
+            let curElement = curBlock.buffer[curIndex]
+            curIndex++
+            return curElement
         }
         return None
     }
