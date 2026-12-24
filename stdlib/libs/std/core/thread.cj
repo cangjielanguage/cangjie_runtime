@@ -311,22 +311,58 @@ public class Thread {
         }
     }
 
+    // The stdlib name and the runtime name are two stores: `_name.store` and the
+    // `CJ_MRT_SetCJThreadName` call. Concurrent setters can interleave them, and
+    // then the last stdlib store is not the last runtime store, so `Thread.name`
+    // and `ThreadSnapshot.dumpAllThreads()` disagree. Both writes run under this
+    // lock; a static member keeps the change ABI-compatible.
+    private static let NAME_LOCK = AtomicInt64(0)
+
+    private func lockName(): Unit {
+        // compareAndSwap returns true on success: the negation is load-bearing.
+        while (!NAME_LOCK.compareAndSwap(0, 1)) {
+            intrinsicSleep(0) // yield so spinners reach safepoints during STW
+        }
+    }
+
+    private func unlockName(): Unit {
+        NAME_LOCK.store(0)
+    }
+
     public mut prop name: String {
         get() {
             _name.load()
         }
         set(newName) {
-            _name.store(newName)
-            // Assign the name to the underlying CJ thread if possible.
-            let handle: CPointerHandle<Byte> = unsafe { acquireArrayRawData(newName.rawData()) }
-            let rtCJThreadHandle = acquireCJThreadHandle()
-            if (!rtCJThreadHandle.isNull()) {
-                unsafe {
-                    CJ_MRT_SetCJThreadName(rtCJThreadHandle, handle.pointer, UIntNative(newName.size))
+            lockName()
+            try {
+                // `_name.store` allocates a `Box<String>`, and allocating between
+                // acquireArrayRawData and releaseArrayRawData can deadlock GC, so the
+                // store runs before the array is pinned.
+                _name.store(newName)
+                // Assign the name to the underlying CJ thread if possible. The handle
+                // is acquired before the array is pinned because
+                // `acquireCJThreadHandle` throws on an invalid handle, and throwing
+                // allocates. The handle is needed by the guard itself, so its scope is
+                // already the narrowest that works; G.VAR.02 cannot be satisfied here.
+                let rtCJThreadHandle = acquireCJThreadHandle() // cjlint-ignore !G.VAR.02
+                if (!rtCJThreadHandle.isNull()) {
+                    try {
+                        let handle: CPointerHandle<Byte> = unsafe { acquireArrayRawData(newName.rawData()) }
+                        try {
+                            unsafe {
+                                CJ_MRT_SetCJThreadName(rtCJThreadHandle, handle.pointer, UIntNative(newName.size))
+                            }
+                        } finally {
+                            unsafe { releaseArrayRawData(handle) }
+                        }
+                    } finally {
+                        releaseCJThreadHandle()
+                    }
                 }
-                releaseCJThreadHandle()
+            } finally {
+                unlockName()
             }
-            unsafe { releaseArrayRawData(handle) }
         }
     }
 
