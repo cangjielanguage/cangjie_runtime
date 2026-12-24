@@ -3591,7 +3591,9 @@ public func toIPv4(): ?IPv4Address
 
 > **注意：**
 >
-> 本接口同时接受 IPv4 兼容形式（`::a.b.c.d`）与 IPv4 映射形式（`::ffff:a.b.c.d`）。其中 IPv4 兼容形式已在 RFC 4291 中弃用，建议避免构造或依赖该形式的地址；如需严格匹配 IPv4 映射地址（`::ffff:a.b.c.d`），请使用 [toIPv4Mapped](net_package_classes.md#func-toipv4mapped)。
+> - 本接口同时接受 IPv4 兼容形式（`::a.b.c.d`）与 IPv4 映射形式（`::ffff:a.b.c.d`）。其中 IPv4 兼容形式已在 RFC 4291 中弃用，建议避免构造或依赖该形式的地址；如需严格匹配 IPv4 映射地址（`::ffff:a.b.c.d`），请使用 [toIPv4Mapped](net_package_classes.md#func-toipv4mapped)。
+> - 本接口仅按 128 位地址位转换，忽略 `scopeId`（zone-id）；带 `scopeId` 的地址（如 `::1%1`）也按上述规则转换。
+> - `::1` 转换得到的 `0.0.0.1` 仅为低位 32 位的截取结果，不代表 IPv4 回环地址，也不同于 `127.0.0.1`。本接口不做地址分类，请勿使用其返回值做 ACL/黑名单比对（例如与 `127.0.0.1` 比较）；判断地址类别请在原 [IPv6Address](net_package_classes.md#class-ipv6address) 上调用 `isLoopback()`、`isUnspecified()`、`isGlobalUnicast()` 等方法，需要严格匹配 IPv4 映射地址的语义请使用 [toIPv4Mapped](net_package_classes.md#func-toipv4mapped)。
 
 返回值：
 
