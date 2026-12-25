@@ -9,6 +9,15 @@
 #include "process_ffi.h"
 #include <stdint.h>
 #include <stdbool.h>
+
+// PROC_THREAD_ATTRIBUTE_HANDLE_LIST and the attribute-list APIs require Windows Vista+
+// declarations; the runtime toolchain already targets _WIN32_WINNT_VISTA.
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0600
+#endif
+#ifndef WINVER
+#define WINVER 0x0600
+#endif
 #include <windows.h>
 #include <processenv.h>
 #include <wchar.h>
@@ -263,10 +272,10 @@ static bool InitHandle(ProcessStartInfo* info, HANDLE stdIOE[STD_COUNT][WR_COUNT
         pipe[STDIN][READ] = stdIOE[STDIN][READ];
         pipe[STDIN][WRITE] = stdIOE[STDIN][WRITE];
         // Marking these per-launch ends inheritable touches no shared handle, so the
-        // shared-flag race of the previous design cannot recur. Note: with bInheritHandles=TRUE
-        // other inheritable handles of the parent (including these fresh ends during a
-        // concurrent launch's window) can still reach children; a handle whitelist
-        // (PROC_THREAD_ATTRIBUTE_HANDLE_LIST) is tracked as a follow-up in issue #1567.
+        // shared-flag race of the previous design cannot recur. CreateProcessW also passes
+        // PROC_THREAD_ATTRIBUTE_HANDLE_LIST containing only this launch's stdio handles, so
+        // other inheritable handles in the parent (including a concurrent launch's fresh
+        // ends during its window) are never inherited by this child.
         if (SetHandleInformation(stdIOE[STDIN][READ], HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT) == 0) {
             return false;
         }
@@ -361,8 +370,103 @@ static bool InitHandle(ProcessStartInfo* info, HANDLE stdIOE[STD_COUNT][WR_COUNT
     return true;
 }
 
+static bool CollectInheritHandles(HANDLE stdIOE[STD_COUNT][WR_COUNT], HANDLE inheritHandles[STD_COUNT],
+    DWORD* inheritCount)
+{
+    HANDLE used[STD_COUNT] = {
+        stdIOE[STDIN][READ],
+        stdIOE[STDOUT][WRITE],
+        stdIOE[STDERR][WRITE]
+    };
+    *inheritCount = 0;
+    for (int32_t i = 0; i < STD_COUNT; i++) {
+        if (used[i] == NULL) {
+            continue;
+        }
+        bool alreadyListed = false;
+        for (DWORD j = 0; j < *inheritCount; j++) {
+            if (inheritHandles[j] == used[i]) {
+                alreadyListed = true;
+                break;
+            }
+        }
+        if (!alreadyListed) {
+            inheritHandles[(*inheritCount)++] = used[i];
+        }
+    }
+    return *inheritCount > 0;
+}
+
+typedef enum StartupInfoExStatus {
+    STARTUP_INFO_EX_OK = 0,
+    STARTUP_INFO_EX_UNSUPPORTED = 1,
+    STARTUP_INFO_EX_FAILED = 2
+} StartupInfoExStatus;
+
+// Restrict CreateProcessW inheritance to this launch's stdio handles. With bInheritHandles=TRUE
+// alone, a concurrently launching sibling's fresh pipe ends/duplicates and any other inheritable
+// handle in the parent would also reach this child (CWE-403). The handle array passed to
+// UpdateProcThreadAttribute must outlive CreateProcessW, so the caller owns it.
+// STARTUP_INFO_EX_UNSUPPORTED is returned only when the attribute-list API is unavailable
+// (attrSize stays 0), allowing the caller to fall back to legacy inheritance. Allocation,
+// initialization and update failures return STARTUP_INFO_EX_FAILED so the launch fails closed
+// instead of silently reverting to unchecked inheritance.
+static StartupInfoExStatus InitStartupInfoEx(STARTUPINFOEXW* si, HANDLE stdIOE[STD_COUNT][WR_COUNT],
+    HANDLE inheritHandles[STD_COUNT], DWORD* inheritCount)
+{
+    ZeroMemory(si, sizeof(STARTUPINFOEXW));
+    si->StartupInfo.cb = sizeof(STARTUPINFOEXW);
+    si->StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+    si->StartupInfo.hStdInput = stdIOE[STDIN][READ];
+    si->StartupInfo.hStdOutput = stdIOE[STDOUT][WRITE];
+    si->StartupInfo.hStdError = stdIOE[STDERR][WRITE];
+
+    if (!CollectInheritHandles(stdIOE, inheritHandles, inheritCount)) {
+        SetLastError(ERROR_INVALID_HANDLE);
+        return STARTUP_INFO_EX_FAILED;
+    }
+
+    SIZE_T attrSize = 0;
+    (void)InitializeProcThreadAttributeList(NULL, 1, 0, &attrSize);
+    if (attrSize == 0) {
+        return STARTUP_INFO_EX_UNSUPPORTED;
+    }
+    si->lpAttributeList = (LPPROC_THREAD_ATTRIBUTE_LIST)malloc(attrSize);
+    if (si->lpAttributeList == NULL) {
+        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+        return STARTUP_INFO_EX_FAILED;
+    }
+    if (!InitializeProcThreadAttributeList(si->lpAttributeList, 1, 0, &attrSize)) {
+        DWORD err = GetLastError();
+        free(si->lpAttributeList);
+        si->lpAttributeList = NULL;
+        SetLastError(err != 0 ? err : ERROR_GEN_FAILURE);
+        return STARTUP_INFO_EX_FAILED;
+    }
+    if (!UpdateProcThreadAttribute(si->lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
+        inheritHandles, (*inheritCount) * sizeof(HANDLE), NULL, NULL)) {
+        DWORD err = GetLastError();
+        DeleteProcThreadAttributeList(si->lpAttributeList);
+        free(si->lpAttributeList);
+        si->lpAttributeList = NULL;
+        SetLastError(err != 0 ? err : ERROR_GEN_FAILURE);
+        return STARTUP_INFO_EX_FAILED;
+    }
+    return STARTUP_INFO_EX_OK;
+}
+
+static void FreeStartupInfoEx(STARTUPINFOEXW* si)
+{
+    if (si->lpAttributeList != NULL) {
+        DeleteProcThreadAttributeList(si->lpAttributeList);
+        free(si->lpAttributeList);
+        si->lpAttributeList = NULL;
+    }
+}
+
 static void InitStartUpInfoW(STARTUPINFOW* si, HANDLE stdIOE[STD_COUNT][WR_COUNT])
 {
+    ZeroMemory(si, sizeof(STARTUPINFOW));
     si->cb = sizeof(STARTUPINFOW);
     si->dwFlags = STARTF_USESTDHANDLES;
     si->hStdInput = stdIOE[STDIN][READ];
@@ -504,11 +608,39 @@ extern ProcessRtnData* CJ_OS_StartProcess(ProcessStartInfo* info)
 
     PROCESS_INFORMATION pi;
     ZeroMemory(&pi, sizeof(PROCESS_INFORMATION));
-    STARTUPINFOW si;
-    ZeroMemory(&si, sizeof(STARTUPINFOW));
-    InitStartUpInfoW(&si, stdIOE);
-    BOOL ret = CreateProcessW(programeNameW, commandLineW, NULL, NULL, TRUE, CREATE_UNICODE_ENVIRONMENT, environmentW,
-        workingDirectoryW, &si, &pi);
+    STARTUPINFOEXW si;
+    HANDLE inheritHandles[STD_COUNT];
+    DWORD inheritCount = 0;
+    StartupInfoExStatus startupStatus = InitStartupInfoEx(&si, stdIOE, inheritHandles, &inheritCount);
+    if (startupStatus == STARTUP_INFO_EX_FAILED) {
+        HandleError(processData);
+        free(programeNameW);
+        free(commandLineW);
+        free(environmentW);
+        free(workingDirectoryW);
+        CloseInheritedDups(info, stdIOE);
+        ClosePipe(pipe);
+        return processData;
+    }
+    DWORD creationFlags = CREATE_UNICODE_ENVIRONMENT;
+    STARTUPINFOW* startupInfo = &si.StartupInfo;
+    bool useHandleList = startupStatus == STARTUP_INFO_EX_OK;
+    if (useHandleList) {
+        creationFlags |= EXTENDED_STARTUPINFO_PRESENT;
+    } else {
+        // Attribute-list API unavailable (e.g. pre-Windows 7): best-effort fallback to the
+        // legacy call to preserve the previous spawn behavior on those systems.
+        ZeroMemory(&si, sizeof(STARTUPINFOEXW));
+        InitStartUpInfoW(&si.StartupInfo, stdIOE);
+    }
+    BOOL ret = CreateProcessW(programeNameW, commandLineW, NULL, NULL, TRUE, creationFlags, environmentW,
+        workingDirectoryW, startupInfo, &pi);
+    // Capture the launch error before cleanup calls (DeleteProcThreadAttributeList/free) can
+    // overwrite the thread's last-error value used by HandleError.
+    DWORD createErr = ret ? 0 : GetLastError();
+    if (useHandleList) {
+        FreeStartupInfoEx(&si);
+    }
     free(programeNameW);
     free(commandLineW);
     free(environmentW);
@@ -516,6 +648,7 @@ extern ProcessRtnData* CJ_OS_StartProcess(ProcessStartInfo* info)
     if (ret) {
         AfterCreate(info, processData, stdIOE, &pi);
     } else {
+        SetLastError(createErr);
         HandleError(processData);
         CloseInheritedDups(info, stdIOE);
         ClosePipe(pipe);
