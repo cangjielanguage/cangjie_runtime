@@ -49,17 +49,37 @@ public class ConsoleReader <: InputStream {
     /** Read one line */
     public func readln(): ?String {
         if (let Some(line) <- readUntil(r'\n')) {
-            // not including CR character
-            let size = line.size
-            if (line.endsWith("\r\n")) {
-                return line[..size - 2]
-            } else if (line.endsWith('\n')) {
-                return line[..size - 1]
-            }
-            return line
+            return withoutLineEnding(line)
         }
 
         return None
+    }
+
+    /*
+     * Strips a trailing "\r\n" or "\n" without rejecting a leading continuation byte,
+     * which String slicing rejects even though invalid bytes pass through unchanged (#669).
+     */
+    private func withoutLineEnding(line: String): String {
+        // not including CR character
+        let endingSize = if (line.endsWith("\r\n")) {
+            2
+        } else if (line.endsWith('\n')) {
+            1
+        } else {
+            0
+        }
+        if (endingSize == 0) {
+            return line
+        }
+        if (line.size == endingSize) {
+            return String.empty
+        }
+        // 0b10 means the first byte is not a code point boundary.
+        if ((line[0] >> 6) != 0b10) {
+            return line[..line.size - endingSize]
+        }
+        let bytes = unsafe { line.rawData() }
+        return unsafe { String.fromUtf8Unchecked(bytes[..bytes.size - endingSize]) }
     }
 
     /** Read all line */
