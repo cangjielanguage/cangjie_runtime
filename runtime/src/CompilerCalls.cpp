@@ -856,7 +856,7 @@ static ArrayRef CreateStackTrace(const TypeInfo* arrayStackTrace, const TypeInfo
         ExceptionManager::CheckAndThrowPendingException("CreateStackTrace: nullptr array");
         return nullptr;
     }
-    int stackIndex = 0;
+    MIndex stackIndex = 0;
     for (auto frame : srcSracks) {
         // skip native frame
         if (frame->GetFrameType() == FrameType::NATIVE) {
@@ -914,7 +914,7 @@ static ArrayRef BuildThreadSnapshots(const std::vector<std::unique_ptr<RecordSta
         ExceptionManager::CheckAndThrowPendingException("GetAllThreadSnapshot: nullptr array");
         return nullptr;
     }
-    int recordIndex = 0;
+    MIndex recordIndex = 0;
     for (const auto &record : records) {
         ThreadSnapshot snapshot = {nullptr, 0, nullptr, 0};
         snapshot.name = CreateCharArrayFromCString(charArray, record->GetThreadName());

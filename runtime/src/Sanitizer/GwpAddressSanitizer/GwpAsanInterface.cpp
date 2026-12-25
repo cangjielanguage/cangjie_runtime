@@ -64,7 +64,7 @@ static void PrintGwpAsanHelpMessage()
     PRINT_INFO(
         "\t\t- The probability (1 / SampleRate) that an array which "
         "is acquired by using std.core.acquireArrayRawData is selected for GWP-ASan sampling.\n"
-        "\t\t  Default is 5000. Sample rates up to (2^31 - 1) are supported. (Current Value: %lu)\n",
+        "\t\t  Default is 5000. Sample rates up to (2^31 - 1) are supported. (Current Value: %ld)\n",
         g_samplingRate);
 
     PRINT_INFO("\tcjGwpAsanHelp\n");
@@ -87,7 +87,7 @@ void SetupGwpAsanAsNeeded()
             LOG(RTLOG_FATAL, "Unsupported cjGwpAsanSampleRate parameter. Valid sample rates range is (0, 2^31 - 1].\n");
             BUILTIN_UNREACHABLE();
         }
-        g_samplingRate = static_cast<int>(val);
+        g_samplingRate = val;
     }
 
     // to show the configured value correctly, this must be the last one to do
@@ -197,7 +197,7 @@ void* ArrayAcquireMemoryRegion(ArrayRef, void* addr, size_t size)
     }
 
     // Select sampling once per active borrow epoch, not once per handle.
-    bool sampled = g_counter.fetch_add(1) % g_samplingRate == 0;
+    bool sampled = g_counter.fetch_add(1U) % static_cast<unsigned int>(g_samplingRate) == 0U;
     (void)shard.borrows.emplace(addr, GwpAsanBorrowRecord { size, 1, sampled });
     if (!sampled) {
         shard.lock.unlock();

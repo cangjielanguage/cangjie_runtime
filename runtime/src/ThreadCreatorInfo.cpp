@@ -40,8 +40,11 @@ public:
         while (!uwContext.frameInfo.mFrame.IsAnchorFrame(anchorFA)) {
             // The fast-path dispatcher adds one runtime frame to the old path.
             // Do not charge that implementation frame to the original budget.
-            if (uwContext.frameInfo.mFrame.GetFA() != dispatcherFA && steps++ >= kMaxUnwindSteps) {
-                return; // give up
+            if (uwContext.frameInfo.mFrame.GetFA() != dispatcherFA) {
+                if (steps >= kMaxUnwindSteps) {
+                    return; // give up
+                }
+                ++steps;
             }
             AnalyseAndSetFrameType(uwContext);
             FrameType currentFrameType = uwContext.frameInfo.GetFrameType();
@@ -57,9 +60,9 @@ public:
             UnwindContext caller;
             lastFrameType = uwContext.frameInfo.GetFrameType();
 #ifndef _WIN64
-            if (uwContext.UnwindToCallerContext(caller) == false) {
+            if (!uwContext.UnwindToCallerContext(caller)) {
 #else
-            if (uwContext.UnwindToCallerContext(caller, uwCtxStatus) == false) {
+            if (!uwContext.UnwindToCallerContext(caller, uwCtxStatus)) {
 #endif
                 return; // give up
             }
