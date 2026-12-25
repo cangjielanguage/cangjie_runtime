@@ -226,7 +226,7 @@ extern uint8_t* CJ_TIME_GetTzDataById(const char* id, int64_t* len)
     if (id == NULL || len == NULL) {
         return NULL;
     }
-    int fd = open(OH_TZ_PATH, O_RDONLY);
+    int fd = open(OH_TZ_PATH, O_RDONLY | O_CLOEXEC);
     if (fd < 0) {
         return NULL;
     }

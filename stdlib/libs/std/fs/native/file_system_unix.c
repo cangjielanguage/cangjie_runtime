@@ -831,7 +831,7 @@ static FsError* CopyFileWithSourceMode(const char* srcPath, const char* dstPath,
 
     // O_NONBLOCK keeps a FIFO swapped in for the source (TOCTOU) from
     // blocking the open; the regular-file check below rejects it.
-    int fd1 = open(srcPath, O_RDONLY | O_NONBLOCK | (noFollowSrc ? O_NOFOLLOW : 0));
+    int fd1 = open(srcPath, O_RDONLY | O_NONBLOCK | O_CLOEXEC | (noFollowSrc ? O_NOFOLLOW : 0));
     if (fd1 < 0) {
         return GetErrnoResult();
     }
@@ -864,7 +864,7 @@ static FsError* CopyFileWithSourceMode(const char* srcPath, const char* dstPath,
     //   set-id bits — the umask narrowing from open(2) stays in effect and
     //   only the special bits are restored.
     bool overwritten = false;
-    int fd2 = open(dstPath, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, mode);
+    int fd2 = open(dstPath, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode);
     if (fd2 < 0) {
         if (exclusive || errno != EEXIST) {
             return CopyFailResult(fd1, -1, errno);
@@ -873,7 +873,7 @@ static FsError* CopyFileWithSourceMode(const char* srcPath, const char* dstPath,
         // Overwrite mode: reopen the pre-existing destination without
         // O_CREAT. O_NONBLOCK keeps a FIFO destination from blocking the
         // open; the regular-file check below rejects it either way.
-        fd2 = open(dstPath, O_WRONLY | O_NOFOLLOW | O_NONBLOCK);
+        fd2 = open(dstPath, O_WRONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
         if (fd2 < 0) {
             return CopyFailResult(fd1, -1, errno);
         }
@@ -1045,7 +1045,7 @@ extern FsInfo* CJ_FS_OpenFile(const char* path, int32_t openMode)
     if (useOriginPath && (access & O_CREAT)) {
         access |= O_EXCL;
     }
-    int32_t fd = open(filePath, (int)(access), DEFFILEMODE);
+    int32_t fd = open(filePath, (int)(access) | O_CLOEXEC, DEFFILEMODE);
 
     result->fd = (intptr_t)fd;
     if (fd == -1) {
@@ -1131,9 +1131,46 @@ extern FsError* CJ_FS_Rename(const char* sourcePath, const char* destinationPath
     return result;
 }
 
+/* Set FD_CLOEXEC on fd, retrying EINTR; returns -1 with errno on failure. */
+static int MarkFdCloexec(int fd)
+{
+    int flags;
+    do {
+        flags = fcntl(fd, F_GETFD);
+    } while (flags < 0 && errno == EINTR);
+    if (flags < 0) {
+        return -1;
+    }
+    if (flags & FD_CLOEXEC) {
+        return 0;
+    }
+    do {
+        flags = fcntl(fd, F_SETFD, flags | FD_CLOEXEC);
+    } while (flags < 0 && errno == EINTR);
+    return flags;
+}
+
 extern intptr_t CJ_FS_CreateTempFile(char* path)
 {
-    return mkstemp(path);
+    int fd = mkstemp(path);
+    if (fd < 0) {
+        return fd;
+    }
+    /* No portable C standard defines an mkstemp variant with O_CLOEXEC
+     * (glibc/BSD mkostemp is a vendor extension, unavailable on some
+     * targets), so mark the descriptor right after creation; the brief
+     * window between the two calls cannot be closed portably at C level
+     * (Python builds the same semantics from open(2) instead). Fail
+     * closed: a temporary file that survives exec would leak to every
+     * child (issue 1310). */
+    if (MarkFdCloexec(fd) < 0) {
+        int savedErrno = errno;
+        (void)close(fd);
+        (void)unlink(path);
+        errno = savedErrno;
+        return -1;
+    }
+    return fd;
 }
 
 /*

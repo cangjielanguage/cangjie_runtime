@@ -6,6 +6,9 @@
  * See https://cangjie-lang.cn/pages/LICENSE for license information.
  */
 
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE 1 /* pipe2: glibc feature-test macro; the __APPLE__ branch of CreatePipeCloexec never references pipe2 */
+#endif
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -23,6 +26,9 @@
 #include <unistd.h>
 #include <stddef.h>
 #include <stdint.h>
+#if defined(__APPLE__) && !defined(__ios__) /* libproc.h: iOS SDK does not ship it (see process_impl_macos.c) */
+#include <libproc.h>
+#endif
 #include "securec.h"
 #include "process_ffi_unix.h"
 
@@ -194,14 +200,83 @@ static int32_t ChangeDir(ProcessStartInfo* info)
     return 0;
 }
 
+/* Set FD_CLOEXEC on fd, retrying EINTR; returns -1 with errno on failure. */
+static int SetFdCloexec(int fd)
+{
+    int flags;
+    do {
+        flags = fcntl(fd, F_GETFD);
+    } while (flags < 0 && errno == EINTR);
+    if (flags < 0) {
+        return -1;
+    }
+    if (flags & FD_CLOEXEC) {
+        return 0;
+    }
+    do {
+        flags = fcntl(fd, F_SETFD, flags | FD_CLOEXEC);
+    } while (flags < 0 && errno == EINTR);
+    return flags;
+}
+
+/*
+ * Create a pipe whose both ends carry FD_CLOEXEC from birth, so the ends
+ * held by the parent never leak through a concurrent raw fork/exec that
+ * bypasses std.process (issue 1310), and the exec error pipe write end
+ * self-closes at exec success. Linux and the BSDs expose atomic
+ * pipe2(O_CLOEXEC); Darwin's libc has no pipe2 symbol at all (a runtime
+ * errno check cannot recover from a missing symbol, so the __APPLE__ build
+ * must not reference it) and uses pipe() + fcntl() only. The fcntl path is
+ * fail-closed: if the flag cannot be set, both ends are closed and the
+ * error surfaces to the caller instead of silently degrading.
+ */
+static int CreatePipeCloexec(int pipefd[2])
+{
+    int savedErrno;
+#if defined(__APPLE__)
+    if (pipe(pipefd) < 0) {
+        return -1;
+    }
+#else
+    if (pipe2(pipefd, O_CLOEXEC) == 0) {
+        return 0;
+    }
+    /* Fall back only when the syscall or the flag is unsupported; other
+     * failures (EMFILE, ...) are real and must surface. */
+    if (errno != ENOSYS && errno != EINVAL) {
+        return -1;
+    }
+    if (pipe(pipefd) < 0) {
+        return -1;
+    }
+#endif
+    if (SetFdCloexec(pipefd[0]) < 0 || SetFdCloexec(pipefd[1]) < 0) {
+        savedErrno = errno;
+        (void)close(pipefd[0]);
+        (void)close(pipefd[1]);
+        errno = savedErrno;
+        return -1;
+    }
+    return 0;
+}
+
 /* Put the information in info into filedes. */
 static int32_t HandleFileDescriptor(int32_t infoFd, int32_t* filedes)
 {
     if (infoFd == -1) { // Pipe mode
-        if (pipe(filedes) < 0) {
+        /* Both ends are close-on-exec from birth (issue 1310): the parent's
+         * end never leaks through a concurrent raw fork/exec, and the
+         * child's end keeps the flag until Redirect installs it on a stdio
+         * slot and clears the flag there (child-side only). */
+        if (CreatePipeCloexec(filedes) < 0) {
             return -1;
         }
-    } else { // File mode
+    } else { // File mode: Inherit (0/1/2), Discard (/dev/null) or FromFile.
+        /* Never touch the flag here: the descriptor belongs to the parent
+         * and may be user-owned (FromFile) or cached (Discard); clearing it
+         * before fork would permanently leak it through the parent's later
+         * raw fork/exec and undo the O_CLOEXEC discipline of std.fs.
+         * Redirect clears the flag on the child's stdio slots only. */
         filedes[0] = infoFd;
         filedes[1] = infoFd;
     }
@@ -221,20 +296,59 @@ static int32_t HandleFileDescriptor(int32_t infoFd, int32_t* filedes)
  * by the three-variant native harness: exec-success children run
  * identically (exit code and streams) and exec failures still report
  * errno through the pipe on the observed layouts.
- * F_DUPFD preserves the flags without FD_CLOEXEC, which the child sets
- * itself on the write end.
+ * The relocated copies keep FD_CLOEXEC through F_DUPFD_CLOEXEC; the legacy
+ * F_DUPFD fallback restores it best-effort (see below).
  */
 static void MoveFdAboveStderr(int32_t* fd)
 {
     if (*fd > STDERR) {
         return;
     }
-    int32_t newFd = fcntl(*fd, F_DUPFD, STDERR + 1);
+    /* Prefer F_DUPFD_CLOEXEC: the duplicate carries FD_CLOEXEC atomically,
+     * so concurrently spawned children (bypassing this module) never
+     * inherit the relocated descriptor. F_DUPFD drops the flag and needs a
+     * separate, non-atomic restore. */
+    int32_t newFd = fcntl(*fd, F_DUPFD_CLOEXEC, STDERR + 1);
+    if (newFd < 0 && (errno == EINVAL || errno == ENOSYS)) {
+        newFd = fcntl(*fd, F_DUPFD, STDERR + 1);
+        if (newFd >= 0) {
+            (void)fcntl(newFd, F_SETFD, FD_CLOEXEC); /* best-effort restore */
+        }
+    }
     if (newFd < 0) {
         return; /* keep the low number; the child-side close logic copes */
     }
     (void)close(*fd);
     *fd = newFd;
+}
+
+/*
+ * A standard stream must survive exec, so its slot must not carry
+ * FD_CLOEXEC. dup2(src, slot) already clears the flag on the destination
+ * when src differs; this covers the no-op case src == slot (dup2(fd, fd)
+ * preserves flags), which now happens by design: pipe ends, FromFile
+ * handles and inherited descriptors are close-on-exec from birth and may
+ * already sit on the target number. Runs in the forked child only, so the
+ * parent's own descriptors keep their flags (issue 1310).
+ */
+static int32_t ClearStdioCloexec(int32_t slot)
+{
+    int flags;
+    do {
+        flags = fcntl(slot, F_GETFD);
+    } while (flags < 0 && errno == EINTR);
+    if (flags < 0) {
+        return -1;
+    }
+    if (flags & FD_CLOEXEC) {
+        do {
+            flags = fcntl(slot, F_SETFD, flags & ~FD_CLOEXEC);
+        } while (flags < 0 && errno == EINTR);
+        if (flags < 0) {
+            return -1;
+        }
+    }
+    return 0;
 }
 
 static int32_t Redirect(const ProcessStartInfo* info, int32_t filedes[STD_COUNT][WR_COUNT], int32_t error[WR_COUNT])
@@ -255,6 +369,10 @@ static int32_t Redirect(const ProcessStartInfo* info, int32_t filedes[STD_COUNT]
         WriteError(error[WRITE], &errno);
         return -1;
     }
+    if (ClearStdioCloexec(STDIN) < 0) {
+        WriteError(error[WRITE], &errno);
+        return -1;
+    }
 
     if (info->stdOut == -1) {
         if (close(filedes[STDOUT][READ]) < 0) {
@@ -271,6 +389,10 @@ static int32_t Redirect(const ProcessStartInfo* info, int32_t filedes[STD_COUNT]
         WriteError(error[WRITE], &errno);
         return -1;
     }
+    if (ClearStdioCloexec(STDOUT) < 0) {
+        WriteError(error[WRITE], &errno);
+        return -1;
+    }
 
     if (info->stdErr == -1) {
         if (close(filedes[STDERR][READ]) < 0) {
@@ -284,6 +406,10 @@ static int32_t Redirect(const ProcessStartInfo* info, int32_t filedes[STD_COUNT]
     }
 #endif
     if (dup2(filedes[STDERR][WRITE], STDERR) < 0) { // Redirect stdErr.
+        WriteError(error[WRITE], &errno);
+        return -1;
+    }
+    if (ClearStdioCloexec(STDERR) < 0) {
         WriteError(error[WRITE], &errno);
         return -1;
     }
@@ -311,7 +437,10 @@ static int32_t UnBlockSignals(void)
  * relocates the error pipe when the parent runs with closed stdio, e.g.
  * daemons); when relocation cannot get a free slot this function still
  * copes with keepFd <= STDERR: the close_range lower bound is clamped and
- * the sweeps skip the standard descriptors.
+ * the sweeps skip the standard descriptors. The error pipe is created
+ * close-on-exec on both ends (CreatePipeCloexec: pipe2 on Linux/BSD, pipe +
+ * checked fcntl on Darwin), so its write end closes at exec success
+ * automatically and its parent-held read end never leaks.
  *
  * This matches the default of other managed runtimes (Python close_fds=True
  * since 3.2, Java childproc closeDescriptors, Go/Rust close-on-exec
@@ -339,8 +468,6 @@ static int32_t UnBlockSignals(void)
 
 #if defined(__linux__)
 #define CJ_FD_DIR_NAME "/proc/self/fd"
-#else
-#define CJ_FD_DIR_NAME "/dev/fd"
 #endif
 
 /* Cap the parent-side fd list; overflow falls back to ceiling-only sweeping. */
@@ -392,13 +519,31 @@ static int32_t ResolveFdCeiling(void)
 
 /* Parent side, before fork(): enumerate the descriptors actually open
  * above STDERR, skipping keepFd (the error pipe write end). Only the parent
- * touches directory streams here; the child just closes numbers. */
+ * collects the list; the child just closes numbers.
+ *
+ * Linux reads /proc/self/fd, an ordinary procfs directory, safe under
+ * concurrency. Darwin and the BSDs must not enumerate /dev/fd here: that
+ * directory is generated by the kernel on demand from the live descriptor
+ * table (devfs fdesc), and concurrently forking while readdir walks it has
+ * crashed the macOS kernel with a PAC panic (nine cjpm HLT failures on the
+ * 2026-12-23/24 mac gates after !2408). Probe fcntl(F_GETFD) per number
+ * instead: a plain descriptor-table lookup that never enters the devfs
+ * code path, the same approach CPython uses on Darwin.
+ *
+ * Residual race, both platforms alike: a descriptor opened by another
+ * thread after the list (or snapshot) is taken but before fork() is not in
+ * the exact list, and CloseInheritedFds does not sweep when it has one.
+ * Such descriptors are close to never without FD_CLOEXEC (this module and
+ * std.fs now set it on everything they open), which closes them at exec
+ * anyway; a raw open on a racing thread is the only escape, same window
+ * CPython documents for its /proc-less fallback. */
 static void CollectInheritedFds(FdCleanupPlan* plan, int32_t keepFd)
 {
     plan->fdCount = 0;
     plan->hasExactList = false;
     plan->ceiling = ResolveFdCeiling();
 
+#if defined(__linux__)
     DIR* dir = opendir(CJ_FD_DIR_NAME);
     if (dir == NULL) {
         return; /* hasExactList stays false: ceiling-only sweep in the child */
@@ -429,6 +574,91 @@ static void CollectInheritedFds(FdCleanupPlan* plan, int32_t keepFd)
     /* hasExactList stays false on an incomplete listing: the child must
      * sweep to the ceiling (fail-closed) instead of missing descriptors. */
     plan->hasExactList = complete;
+#else
+    /* Descriptor-table probe for Darwin/BSD. Never bound the probe by the
+     * rlimit: macOS reports rlim_max == RLIM_INFINITY and
+     * sysconf(_SC_OPEN_MAX) == 1048576 == CJ_SWEEP_CAP, so an
+     * "enumeration covers only what the sweep could" guard silently skips
+     * probing and the child pays a bare million-close sweep with no list.
+     * On Darwin, libproc's proc_pidinfo(PROC_PIDLISTFDS) enumerates the
+     * process's descriptors in one call — the public equivalent of reading
+     * /proc/self/fd — and is safe to use concurrently: it reports the
+     * table state without walking devfs (no /dev/fd readdir, which
+     * triggered the macOS kernel PAC panics behind this rework). When the
+     * list does not fit the buffer we keep the rlimit-bound loop below as
+     * the fallback: slow but correct, and the child still gets the list
+     * as its fast path. Non-Darwin BSDs (no libproc.h) go there directly. */
+    bool probeOk = false;
+    int32_t probeLimit = plan->ceiling;
+#if defined(__APPLE__) && !defined(__ios__) /* proc_pidinfo: macOS only, iOS has no libproc.h */
+    int listed = proc_pidinfo(getpid(), PROC_PIDLISTFDS, 0, NULL, 0);
+    if (listed > 0) {
+        size_t want = (size_t)listed + 32 * sizeof(struct proc_fdinfo); /* re-run headroom */
+        struct proc_fdinfo* info = (struct proc_fdinfo*)malloc(want);
+        if (info != NULL) {
+            int got = proc_pidinfo(getpid(), PROC_PIDLISTFDS, 0, info, (int)want);
+            if (got > 0 && ((size_t)got % sizeof(struct proc_fdinfo)) == 0) {
+                size_t n = (size_t)got / sizeof(struct proc_fdinfo);
+                probeOk = true;
+                for (size_t i = 0; i < n; i++) {
+                    int32_t fd = (int32_t)info[i].proc_fd;
+                    if (fd <= STDERR || fd == keepFd) {
+                        continue;
+                    }
+                    if (plan->fdCount == CJ_FD_LIST_CAP) {
+                        probeOk = false; /* too many descriptors: sweep instead */
+                        break;
+                    }
+                    plan->fds[plan->fdCount] = fd;
+                    plan->fdCount++;
+                }
+                if (!probeOk) {
+                    plan->fdCount = 0; /* drop the partial list before the fallback probe */
+                }
+            }
+            free(info);
+        }
+    }
+    if (probeOk) {
+        /* One libc call produced the full exact list; nothing left to probe. */
+        plan->hasExactList = true;
+        return;
+    }
+    /* Fall through: an O(rlimit) probe loop, the last-resort path for
+     * Darwin (proc_pidinfo refused), iOS, and the non-Darwin BSDs. */
+#endif
+    /* The fallback probe starts from a clean, trusted state: probeOk was
+     * only reset to false above, so re-arm it here — a loop that runs to
+     * completion without overflow or a non-EBADF error has produced a
+     * complete list, and the child must take the exact-list fast path. */
+    probeOk = true;
+    plan->fdCount = 0;
+    for (int32_t fd = STDERR + 1; fd <= probeLimit; fd++) {
+        if (fd == keepFd) {
+            continue;
+        }
+        int flags;
+        do {
+            flags = fcntl(fd, F_GETFD);
+        } while (flags < 0 && errno == EINTR);
+        if (flags >= 0) {
+            if (plan->fdCount == CJ_FD_LIST_CAP) {
+                /* more than the list cap: stop trusting the list */
+                probeOk = false;
+                break;
+            }
+            plan->fds[plan->fdCount] = fd;
+            plan->fdCount++;
+        } else if (errno != EBADF) {
+            /* not "descriptor closed": treat the table as unreadable */
+            probeOk = false;
+            break;
+        }
+    }
+    /* A probed empty table is a valid complete list (the child closes
+     * nothing); only a failed probe falls back to the sweep. */
+    plan->hasExactList = probeOk;
+#endif
 }
 
 /* Child side, after fork(): only async-signal-safe calls (close, syscall).
@@ -499,11 +729,6 @@ static void ChildProcess(
     }
 
     if (ChangeDir(info) < 0) {
-        WriteError(error[WRITE], &errno);
-        return;
-    }
-
-    if (fcntl(error[WRITE], F_SETFD, FD_CLOEXEC) < 0) {
         WriteError(error[WRITE], &errno);
         return;
     }
@@ -591,7 +816,11 @@ extern ProcessRtnData* CJ_OS_StartProcess(ProcessStartInfo* info)
     }
 
     int32_t error[WR_COUNT] = {INVALID_FD, INVALID_FD};
-    if (pipe(error) < 0) {
+    /* Both ends close-on-exec: the write end must self-close at exec
+     * success (the parent's ReadError then sees EOF instead of waiting for
+     * the child to exit), and the parent-held read end must not leak
+     * through a concurrent raw fork/exec. */
+    if (CreatePipeCloexec(error) < 0) {
         CloseFiledes(filedes);
         processData->errMessage = GetErrMessage(errno);
         processData->errCode = errno;
