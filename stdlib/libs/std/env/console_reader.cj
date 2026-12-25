@@ -57,7 +57,7 @@ public class ConsoleReader <: InputStream {
 
     /*
      * Strips a trailing "\r\n" or "\n" without rejecting a leading continuation byte,
-     * which String slicing rejects even though invalid bytes pass through unchanged (#669).
+     * which String slicing rejects even though invalid bytes pass through unchanged.
      */
     private func withoutLineEnding(line: String): String {
         // not including CR character
@@ -78,8 +78,10 @@ public class ConsoleReader <: InputStream {
         if ((line[0] >> 6) != 0b10) {
             return line[..line.size - endingSize]
         }
-        let bytes = unsafe { line.rawData() }
-        return unsafe { String.fromUtf8Unchecked(bytes[..bytes.size - endingSize]) }
+        return unsafe {
+            let bytes = line.rawData()
+            String.fromUtf8Unchecked(bytes[..bytes.size - endingSize])
+        }
     }
 
     /** Read all line */
@@ -168,9 +170,8 @@ public class ConsoleReader <: InputStream {
 
     /*
      * Returns the length of the valid UTF-8 sequence at `byteOffset`, or `None` if
-     * `buffer[byteOffset..endIndex]` does not start with one. The checks are the acceptance
-     * rules of Rune.fromUtf8 restated without throwing, so an invalid byte is rejected
-     * without an exception (issue #669).
+     * `buffer[byteOffset..buffer.size]` does not start with one. The checks are the acceptance
+     * rules of Rune.fromUtf8 restated without throwing.
      */
     private func isValidUtf8SequenceAt(byteOffset: Int64): ?Int64 {
         let lead = buffer[byteOffset]
@@ -207,7 +208,10 @@ public class ConsoleReader <: InputStream {
         } else {
             0xbf
         }
-        if (byteOffset + length > endIndex || buffer[byteOffset + 1] < secondLow ||
+        // Bound by buffer.size, not endIndex: a sequence that started before endIndex may be
+        // completed by stale bytes in the buffer, and that previously successful result must
+        // stay unchanged.
+        if (byteOffset + length > buffer.size || buffer[byteOffset + 1] < secondLow ||
             buffer[byteOffset + 1] > secondHigh) {
             return None
         }
@@ -222,8 +226,7 @@ public class ConsoleReader <: InputStream {
     /*
      * Decodes the rune starting at `byteOffset`, or returns `None` if the bytes there are
      * not valid UTF-8. The scan must never throw: readln/readToEnd/readUntil document that
-     * they return a String even for non-UTF-8 input, equivalent to String.fromUtf8Unchecked
-     * (issue #669).
+     * they return a String even for non-UTF-8 input, equivalent to String.fromUtf8Unchecked.
      */
     private func tryDecodeRune(byteOffset: Int64): ?(Rune, Int64) {
         if (let Some(_) <- isValidUtf8SequenceAt(byteOffset)) {
@@ -245,7 +248,7 @@ public class ConsoleReader <: InputStream {
                         return byteOffset
                     }
                 case None =>
-                    // an undecodable byte is one byte; the scan must never throw (issue #669)
+                    // an undecodable byte is one byte; the scan must never throw
                     byteOffset += 1
             }
         }
