@@ -342,6 +342,98 @@ func getRootLen(path: String): Int64 {
 }
 
 @When[os == "Windows" && local_mode_api == "on"]
+func countUncRootSegments(raw: Array<Byte> @local?, start: Int64): Int64 {
+    // Root boundary for UNC-shaped inputs: skip separators, recognize an
+    // embedded verbatim prefix (Windows folds redundant leading separators
+    // into "\\?\UNC\" / "\\?\" / "\\.\", e.g. "\\\?\UNC\server\share"), then
+    // take the non-empty segments: two (server and share) after a UNC device
+    // prefix or a plain UNC shape, one (volume-name slot) after a
+    // single-component verbatim prefix. With fewer segments than required
+    // (malformed input) the whole tail stays inside the root, so ".." can
+    // never cross the share boundary (issue #1658 follow-up).
+    var i = start
+    while (i < raw.size && isSlash(raw[i])) {
+        i++
+    }
+    var needed = 2
+    if (i < raw.size && (raw[i] == b'?' || raw[i] == b'.') && i + 1 < raw.size && isSlash(raw[i + 1])) {
+        // "<c>\<sep>UNC\<sep>" (slash-insensitive): device UNC prefix
+        if (i + 5 < raw.size && (raw[i + 2] == b'U' || raw[i + 2] == b'u') &&
+            (raw[i + 3] == b'N' || raw[i + 3] == b'n') &&
+            (raw[i + 4] == b'C' || raw[i + 4] == b'c') && isSlash(raw[i + 5])) {
+            i += 5
+        } else {
+            // single-component verbatim prefix: the next component is the
+            // volume-name slot and stays inside the root
+            i += 2
+            needed = 1
+        }
+    }
+    var seg = 0
+    while (i < raw.size && seg < needed) {
+        if (isSlash(raw[i])) {
+            i++
+            continue
+        }
+        while (i < raw.size && !isSlash(raw[i])) {
+            i++
+        }
+        seg++
+    }
+    if (seg < needed) {
+        return raw.size
+    }
+    // include the separator after the share so the root ends with a slash
+    return if (i < raw.size) { i + 1 } else { raw.size }
+}
+
+@When[os == "Windows" && local_mode_api != "on"]
+func countUncRootSegments(raw: Array<Byte>, start: Int64): Int64 {
+    // Root boundary for UNC-shaped inputs: skip separators, recognize an
+    // embedded verbatim prefix (Windows folds redundant leading separators
+    // into "\\?\UNC\" / "\\?\" / "\\.\", e.g. "\\\?\UNC\server\share"), then
+    // take the non-empty segments: two (server and share) after a UNC device
+    // prefix or a plain UNC shape, one (volume-name slot) after a
+    // single-component verbatim prefix. With fewer segments than required
+    // (malformed input) the whole tail stays inside the root, so ".." can
+    // never cross the share boundary (issue #1658 follow-up).
+    var i = start
+    while (i < raw.size && isSlash(raw[i])) {
+        i++
+    }
+    var needed = 2
+    if (i < raw.size && (raw[i] == b'?' || raw[i] == b'.') && i + 1 < raw.size && isSlash(raw[i + 1])) {
+        // "<c>\<sep>UNC\<sep>" (slash-insensitive): device UNC prefix
+        if (i + 5 < raw.size && (raw[i + 2] == b'U' || raw[i + 2] == b'u') &&
+            (raw[i + 3] == b'N' || raw[i + 3] == b'n') &&
+            (raw[i + 4] == b'C' || raw[i + 4] == b'c') && isSlash(raw[i + 5])) {
+            i += 5
+        } else {
+            // single-component verbatim prefix: the next component is the
+            // volume-name slot and stays inside the root
+            i += 2
+            needed = 1
+        }
+    }
+    var seg = 0
+    while (i < raw.size && seg < needed) {
+        if (isSlash(raw[i])) {
+            i++
+            continue
+        }
+        while (i < raw.size && !isSlash(raw[i])) {
+            i++
+        }
+        seg++
+    }
+    if (seg < needed) {
+        return raw.size
+    }
+    // include the separator after the share so the root ends with a slash
+    return if (i < raw.size) { i + 1 } else { raw.size }
+}
+
+@When[os == "Windows" && local_mode_api == "on"]
 func getRootLen(path: String @local?): Int64 {
     let raw = unsafe { path.rawData() }
     // "c:" || "c:\\"
@@ -354,10 +446,10 @@ func getRootLen(path: String @local?): Int64 {
     // "\\\\?\\UNC\\" || "\\\\.\\UNC\\"
     if (raw.size > 7 && (raw[..8].equalsIgnoreCaseAndSlash("\\\\?\\UNC\\") ||
         raw[..8].equalsIgnoreCaseAndSlash("\\\\.\\UNC\\"))) {
-        // Keep legacy (non-folding) counting for the device/UNC prefixes: in
-        // "\\\\.\\UNC\\\\\\xx" the separators right after the prefix close the root,
-        // so "xx" remains a normal part (LLT test_path_windows.cj).
-        return countSeparator(raw, idx: 8, cnt: 2, fold: false)
+        // The root spans two non-empty segments (server and share) regardless of
+        // redundant separators after the prefix, so ".." can never cross the
+        // share boundary (issue #1658 follow-up).
+        return countUncRootSegments(raw, 8)
     }
     // "\\\\?\\" || "\\\\.\\"
     if (raw.size > 3 && (raw[..4].equalsIgnoreCaseAndSlash("\\\\?\\") || raw[..4].equalsIgnoreCaseAndSlash("\\\\.\\"))) {
@@ -366,14 +458,27 @@ func getRootLen(path: String @local?): Int64 {
     if (isSlash(raw[0])) {
         if (raw.size > 1 && isSlash(raw[1])) {
             if (raw.size > 2 && isSlash(raw[2])) {
-                // Three or more leading separators: collapse to a single root only when
-                // the leading run is '/' only (e.g. "///a/b", issue #1658); runs
-                // containing '\\' keep the legacy counting fixed by existing tests
-                // (e.g. "\\\\\\\\server\\\\share", "\\\\\\?\\C:").
-                if (raw[0] == b'/' && raw[1] == b'/' && raw[2] == b'/') {
+                // Three or more leading separators: a pure-'/' leading run
+                // collapses to a single root slash (e.g. "///a/b", issue #1658);
+                // a run containing '\\' keeps the UNC shape (Windows folds the
+                // redundant separators into an embedded verbatim prefix if one
+                // is present) and the root spans server + share, so ".." cannot
+                // cross the share boundary (issue #1658 follow-up).
+                var lead = 0
+                while (lead < raw.size && isSlash(raw[lead])) {
+                    lead++
+                }
+                var pureSlashRun = true
+                for (j in 0..lead) {
+                    if (raw[j] != b'/') {
+                        pureSlashRun = false
+                        break
+                    }
+                }
+                if (pureSlashRun) {
                     return 1
                 }
-                return countSeparator(raw, idx: 2, cnt: 2, fold: false)
+                return countUncRootSegments(raw, 0)
             }
             // "\\\\server\\share": fold redundant separators after the server name,
             // so that "\\\\server\\\\share\\..\\x" keeps "share" inside the root.
@@ -398,10 +503,10 @@ func getRootLen(path: String): Int64 {
     // "\\\\?\\UNC\\" || "\\\\.\\UNC\\"
     if (raw.size > 7 && (raw[..8].equalsIgnoreCaseAndSlash("\\\\?\\UNC\\") ||
         raw[..8].equalsIgnoreCaseAndSlash("\\\\.\\UNC\\"))) {
-        // Keep legacy (non-folding) counting for the device/UNC prefixes: in
-        // "\\\\.\\UNC\\\\\\xx" the separators right after the prefix close the root,
-        // so "xx" remains a normal part (LLT test_path_windows.cj).
-        return countSeparator(raw, idx: 8, cnt: 2, fold: false)
+        // The root spans two non-empty segments (server and share) regardless of
+        // redundant separators after the prefix, so ".." can never cross the
+        // share boundary (issue #1658 follow-up).
+        return countUncRootSegments(raw, 8)
     }
     // "\\\\?\\" || "\\\\.\\"
     if (raw.size > 3 && (raw[..4].equalsIgnoreCaseAndSlash("\\\\?\\") || raw[..4].equalsIgnoreCaseAndSlash("\\\\.\\"))) {
@@ -410,14 +515,27 @@ func getRootLen(path: String): Int64 {
     if (isSlash(raw[0])) {
         if (raw.size > 1 && isSlash(raw[1])) {
             if (raw.size > 2 && isSlash(raw[2])) {
-                // Three or more leading separators: collapse to a single root only when
-                // the leading run is '/' only (e.g. "///a/b", issue #1658); runs
-                // containing '\\' keep the legacy counting fixed by existing tests
-                // (e.g. "\\\\\\\\server\\\\share", "\\\\\\?\\C:").
-                if (raw[0] == b'/' && raw[1] == b'/' && raw[2] == b'/') {
+                // Three or more leading separators: a pure-'/' leading run
+                // collapses to a single root slash (e.g. "///a/b", issue #1658);
+                // a run containing '\\' keeps the UNC shape (Windows folds the
+                // redundant separators into an embedded verbatim prefix if one
+                // is present) and the root spans server + share, so ".." cannot
+                // cross the share boundary (issue #1658 follow-up).
+                var lead = 0
+                while (lead < raw.size && isSlash(raw[lead])) {
+                    lead++
+                }
+                var pureSlashRun = true
+                for (j in 0..lead) {
+                    if (raw[j] != b'/') {
+                        pureSlashRun = false
+                        break
+                    }
+                }
+                if (pureSlashRun) {
                     return 1
                 }
-                return countSeparator(raw, idx: 2, cnt: 2, fold: false)
+                return countUncRootSegments(raw, 0)
             }
             // "\\\\server\\share": fold redundant separators after the server name,
             // so that "\\\\server\\\\share\\..\\x" keeps "share" inside the root.
