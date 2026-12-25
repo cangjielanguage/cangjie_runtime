@@ -3599,6 +3599,7 @@ Function: Dynamically loads a Cangjie dynamic library module at runtime from the
 >
 > - For better compatibility, the shared library filename in the path `path` does not require an extension (e.g., `.so` or `.dll`).
 > - If a `package` has already been imported via static loading (e.g., `import`), dynamically loading it will throw an exception.
+> - If a dynamically loaded module adds an interface implementation to an existing type through an extension, avoid concurrent interface calls or interface information queries on that type while loading. Callers should serialize dynamic loading with those operations.
 
 Parameters:
 
