@@ -1406,7 +1406,9 @@ Function: Converts this [IPv6Address](net_package_classes.md#class-ipv6address) 
 
 > **Note:**
 >
-> This method accepts both the IPv4-compatible form (`::a.b.c.d`) and the IPv4-mapped form (`::ffff:a.b.c.d`). The IPv4-compatible form has been deprecated by RFC 4291; avoid constructing or relying on addresses of that form. To strictly match IPv4-mapped addresses (`::ffff:a.b.c.d`), use [toIPv4Mapped](net_package_classes.md#func-toipv4mapped).
+> - This method accepts both the IPv4-compatible form (`::a.b.c.d`) and the IPv4-mapped form (`::ffff:a.b.c.d`). The IPv4-compatible form has been deprecated by RFC 4291; avoid constructing or relying on addresses of that form. To strictly match IPv4-mapped addresses (`::ffff:a.b.c.d`), use [toIPv4Mapped](net_package_classes.md#func-toipv4mapped).
+> - This method converts only the 128 address bits and ignores `scopeId` (zone-id); scoped addresses such as `::1%1` are converted by the same rules.
+> - The `0.0.0.1` returned for `::1` is only the low 32 bits of the address. It does not represent the IPv4 loopback address and is not `127.0.0.1`. This method does not classify addresses; do not use its return value for ACL or denylist comparisons (for example, comparing against `127.0.0.1`). To classify an address, call `isLoopback()`, `isUnspecified()`, or `isGlobalUnicast()` on the original [IPv6Address](net_package_classes.md#class-ipv6address). For strict IPv4-mapped semantics, use [toIPv4Mapped](net_package_classes.md#func-toipv4mapped).
 
 Returns:
 
