@@ -28,7 +28,7 @@ public func canonicalize(path: Path): Path
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常；类 Unix 平台上，若解析得到的真实路径包含非 UTF-8 字节，也会抛出该异常，此类路径请使用平台原生接口处理。
 
 示例：
 
@@ -86,7 +86,7 @@ public func canonicalize(path: String): Path
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常；类 Unix 平台上，若解析得到的真实路径包含非 UTF-8 字节，也会抛出该异常，此类路径请使用平台原生接口处理。
 
 示例：
 
@@ -149,7 +149,7 @@ public func canonicalize(path: String @local!): Path @local!
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常；类 Unix 平台上，若解析得到的真实路径包含非 UTF-8 字节，也会抛出该异常，此类路径请使用平台原生接口处理。
 
 示例：
 
@@ -210,7 +210,7 @@ public func canonicalize(path: Path @local!): Path @local!
 异常：
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - 路径不存在、无权限访问、检查后消失或无法规范化时抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 路径为空或包含字符串结束符时抛出异常；类 Unix 平台上，若解析得到的真实路径包含非 UTF-8 字节，也会抛出该异常，此类路径请使用平台原生接口处理。
 
 示例：
 
@@ -260,7 +260,8 @@ public func copy(sourcePath: Path, to!: Path, overwrite!: Bool = false): Unit
 
 > **注意：**
 >
-> - `copy` 不是原子操作。当目标位于源目录子树内等场景导致拷贝失败时，可能已先创建目标目录再抛出异常（如 `FSException: Cannot copy: destination '...' is a subdirectory of source '...'.`），失败后可能残留本次调用创建的空目录或部分已复制的文件；源目录本身不受影响。调用方需在异常路径自行清理这些残留；若按 `overwrite: false` 重试，会先因残留的目标已存在而失败。
+> - `copy` 不是原子操作。失败时目标可能已被创建：拷贝目录时可能已先创建目标目录再抛出异常（如目标位于源目录子树内，抛 `FSException: Cannot copy: destination '...' is a subdirectory of source '...'.`）；拷贝文件时目标文件可能已创建但内容为空或不完整，流式拷贝路径（类 Unix 平台上两种 `overwrite` 取值、Windows 上 `overwrite: false`）在源读取中断时会残留部分内容，Windows 上 `overwrite: true` 由系统 `CopyFileW` 实现、失败时目标残留形态由系统决定。失败后可能残留本次调用创建的空目录或部分文件；源文件与源目录本身不受影响。调用方需在异常路径自行清理这些残留；若按 `overwrite: false` 重试，会先因残留的目标已存在而失败。
+> - 开启 `overwrite: true` 且目标已存在时，目标原有内容会被清空或覆盖，拷贝中途失败时原有数据已被破坏；需要保留原有数据时请先备份。
 > - 当 `overwrite` 为 `true` 且目标位置已存在为只读文件时，覆盖拷贝会失败并抛出 [FSException](fs_package_exceptions.md#class-fsexception)，目标文件保持不变（Windows 底层 `CopyFileW` 返回 `ERROR_ACCESS_DENIED`，Linux 底层 `open` 返回 `EACCES`）。需要覆盖只读文件时，请先通过 [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool) 清除目标文件的只读位后再拷贝。
 > - std.fs 未提供设置修改时间、创建时间或访问时间的公开 API；需要保留源时间戳时，请借助系统原生接口（如 Windows `SetFileTime`、POSIX `utimensat`）在拷贝后显式设置，只读属性可通过 [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool) 调整。时间戳精度为秒级，亚秒部分会被截断（见 [FileInfo.creationTime](./fs_package_structs.md#prop-creationtime) 等属性说明）。
 > - Windows 上，源路径为目录联接（junction）等非 NTFS 符号链接的重解析点时，拷贝需要读取符号链接的目标，将因重解析点类型不是 IO_REPARSE_TAG_SYMLINK 而抛出 FSException 异常。
@@ -414,7 +415,9 @@ public func exists(path: Path): Bool
 
 > **注意：**
 >
-> `exists` 在无权限访问或其他错误时也返回 `false`，与路径不存在不可区分。需要区分时，请使用系统原生接口检查错误码；这些接口仅用于错误分类，不应用于授权或安全判定。
+> - `exists` 按“目录项是否存在”判定：不跟随路径末端的符号链接去检查目标（中间路径组件仍会解析），悬空符号链接（链接条目存在但其指向的目标不存在）也返回 `true`；类 Unix 平台上路径末尾带 `/` 或 `/.` 时例外，此时系统要求末端解析为目录、会跟随末端符号链接，悬空符号链接返回 `false`。
+> - 需要判断链接目标是否存在时，可调用 [canonicalize](#func-canonicalizepath)（目标不存在时抛出 [FSException](fs_package_exceptions.md#class-fsexception)），或直接打开目标并捕获异常。
+> - `exists` 在无权限访问或其他错误时也返回 `false`，与路径不存在不可区分。需要区分时，请使用系统原生接口检查错误码；这些接口仅用于错误分类，不应用于授权或安全判定。
 
 示例：
 
@@ -472,7 +475,9 @@ public func exists(path: String): Bool
 
 > **注意：**
 >
-> `exists` 在无权限访问或其他错误时也返回 `false`，与路径不存在不可区分。需要区分时，请使用系统原生接口检查错误码；这些接口仅用于错误分类，不应用于授权或安全判定。
+> - `exists` 按“目录项是否存在”判定：不跟随路径末端的符号链接去检查目标（中间路径组件仍会解析），悬空符号链接（链接条目存在但其指向的目标不存在）也返回 `true`；类 Unix 平台上路径末尾带 `/` 或 `/.` 时例外，此时系统要求末端解析为目录、会跟随末端符号链接，悬空符号链接返回 `false`。
+> - 需要判断链接目标是否存在时，可调用 [canonicalize](#func-canonicalizepath)（目标不存在时抛出 [FSException](fs_package_exceptions.md#class-fsexception)），或直接打开目标并捕获异常。
+> - `exists` 在无权限访问或其他错误时也返回 `false`，与路径不存在不可区分。需要区分时，请使用系统原生接口检查错误码；这些接口仅用于错误分类，不应用于授权或安全判定。
 
 示例：
 
@@ -521,6 +526,8 @@ public func exists(path: Path @local?): Bool
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 按“目录项是否存在”判定：不跟随路径末端的符号链接去检查目标（中间路径组件仍会解析），悬空符号链接（链接条目存在但其指向的目标不存在）也返回 `true`；类 Unix 平台上路径末尾带 `/` 或 `/.` 时例外，此时系统要求末端解析为目录、会跟随末端符号链接，悬空符号链接返回 `false`。
+> - 需要判断链接目标是否存在时，可调用 [canonicalize](#func-canonicalizepath)（目标不存在时抛出 [FSException](fs_package_exceptions.md#class-fsexception)），或直接打开目标并捕获异常。
 
 参数：
 
@@ -587,6 +594,8 @@ public func exists(path: String @local?): Bool
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 按“目录项是否存在”判定：不跟随路径末端的符号链接去检查目标（中间路径组件仍会解析），悬空符号链接（链接条目存在但其指向的目标不存在）也返回 `true`；类 Unix 平台上路径末尾带 `/` 或 `/.` 时例外，此时系统要求末端解析为目录、会跟随末端符号链接，悬空符号链接返回 `false`。
+> - 需要判断链接目标是否存在时，可调用 [canonicalize](#func-canonicalizepath)（目标不存在时抛出 [FSException](fs_package_exceptions.md#class-fsexception)），或直接打开目标并捕获异常。
 
 参数：
 

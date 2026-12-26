@@ -263,6 +263,10 @@ public prop path: Path
 
 Function: Obtains the current file path, returned as a [Path](fs_package_structs.md#struct-path).
 
+> **Note:**
+>
+> For a [FileInfo](fs_package_structs.md#struct-fileinfo) obtained through directory enumeration (such as [Directory.readFrom](./fs_package_classes.md#static-func-readfrompath) or `Directory.walk`), the file name part of `path` may be replaced: on Windows, for an entry whose name contains UTF-16 sequences that cannot be mapped to UTF-8 (such as unpaired surrogates), the affected part is returned as U+FFFD, and the path can no longer address the real entry; see the note in [Directory.readFrom](./fs_package_classes.md#static-func-readfrompath).
+
 Type: [Path](fs_package_structs.md#struct-path)
 
 <!--Del_sink-->
@@ -278,6 +282,7 @@ Function: Obtains the current file path, returned as a [Path](fs_package_structs
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - For a [FileInfo](fs_package_structs.md#struct-fileinfo) obtained through directory enumeration, the file name part of `path` may be replaced (on Windows, names that cannot be mapped to UTF-8 are returned as U+FFFD), and the path can no longer address the real entry; see the note in [Directory.readFrom](./fs_package_classes.md#static-func-readfrompath).
 
 Type: [Path](fs_package_structs.md#struct-path) @local?
 
@@ -912,6 +917,7 @@ The entire path string is divided into parent and fileName parts; see [parent](.
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - With local mode enabled, each call retains the allocations used to materialize the result (such as the StringBuilder and its output) in the current local region until the region ends. When processing a large number of paths in batches, exit the region in time or increase `cjLocalRegionMaxSize` (256 MB by default, a budget shared by all mutators rather than a per-region limit) to avoid exhausting the region budget and triggering [LocalRegionOutOfMemoryError](../../core/core_package_api/core_package_exceptions.md#class-localregionoutofmemoryerror).
 
 Type: [String](../../core/core_package_api/core_package_structs.md#struct-string) @local?
 
@@ -1038,6 +1044,7 @@ This property does not access the file system and does not eliminate special nam
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - With local mode enabled, each call retains the allocations used to materialize the result (such as the StringBuilder and its output) in the current local region until the region ends. When processing a large number of paths in batches, exit the region in time or increase `cjLocalRegionMaxSize` (256 MB by default, a budget shared by all mutators rather than a per-region limit) to avoid exhausting the region budget and triggering [LocalRegionOutOfMemoryError](../../core/core_package_api/core_package_exceptions.md#class-localregionoutofmemoryerror).
 
 Type: [Path](fs_package_structs.md#struct-path) @local!
 
@@ -1346,6 +1353,7 @@ Function: Concatenates another path string after the current path to form a new 
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
 > - This method only performs string concatenation and does not handle path traversal components such as "..". For security verification, call [func canonicalize](./fs_package_funcs.md#func-canonicalizestring) first and check the path range.
+> - With local mode enabled, each call retains the allocations used to construct the result (such as the StringBuilder and its output) in the current local region until the region ends. When concatenating a large number of paths in batches, exit the region in time or increase `cjLocalRegionMaxSize` (256 MB by default, a budget shared by all mutators rather than a per-region limit) to avoid exhausting the region budget and triggering [LocalRegionOutOfMemoryError](../../core/core_package_api/core_package_exceptions.md#class-localregionoutofmemoryerror).
 
 Parameters:
 
@@ -1402,6 +1410,7 @@ Function: Concatenates another path string after the current path to form a new 
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
 > - This method only performs string concatenation and does not handle path traversal components such as "..". For security verification, call [func canonicalize](./fs_package_funcs.md#func-canonicalizepath) first and check the path range.
+> - With local mode enabled, each call retains the allocations used to construct the result (such as the StringBuilder and its output) in the current local region until the region ends. When concatenating a large number of paths in batches, exit the region in time or increase `cjLocalRegionMaxSize` (256 MB by default, a budget shared by all mutators rather than a per-region limit) to avoid exhausting the region budget and triggering [LocalRegionOutOfMemoryError](../../core/core_package_api/core_package_exceptions.md#class-localregionoutofmemoryerror).
 
 Parameters:
 

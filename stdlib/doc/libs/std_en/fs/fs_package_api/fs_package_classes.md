@@ -188,6 +188,12 @@ Exceptions:
 - [FSException](fs_package_exceptions.md#class-fsexception) - Throws an exception if the specified path does not exist, is not a directory, or fails to retrieve member information.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if the specified path is empty or contains null characters.
 
+> **Note:**
+>
+> - On Unix-like platforms (such as Linux and macOS), file names may contain arbitrary bytes: if the directory contains an entry whose name is not valid UTF-8, this function cannot convert it to a string and throws [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) during the strict UTF-8 validation (the entry is not skipped). Ensure the target directory contains only valid UTF-8 names, or catch the exception.
+> - On Windows, file names are stored as UTF-16 and are converted to UTF-8 before being returned: for an entry whose name contains UTF-16 sequences that cannot be mapped to UTF-8 (such as unpaired surrogates), the affected part of the name is replaced with U+FFFD. The returned name differs from the real file name, and the entry can no longer be addressed by that name through [exists](./fs_package_funcs.md#func-existspath), file opening, or removal; use platform-native interfaces to operate on such entries.
+> - Directory copy ([copy](./fs_package_funcs.md#func-copypath-path-bool)) throws [FSException](./fs_package_exceptions.md#class-fsexception) on such an entry and may leave already-copied sub-items behind.
+
 ### static func readFrom(String)
 
 ```cangjie
@@ -211,6 +217,10 @@ Exceptions:
 - [FSException](./fs_package_exceptions.md#class-fsexception) - Throws an exception if the specified path does not exist, is not a directory, or fails to retrieve member information.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if the specified path is empty or contains null characters.
 
+> **Note:**
+>
+> If the directory contains an entry whose name is not valid UTF-8: on Unix-like platforms, [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) is thrown; on Windows, the name is returned with U+FFFD replacing the unmappable part and the entry can no longer be addressed by that name. See the note in [Directory.readFrom(Path)](#static-func-readfrompath).
+
 ### static func walk(Path, (FileInfo)->Bool)
 
 ```cangjie
@@ -231,6 +241,10 @@ Exceptions:
 - [FSException](./fs_package_exceptions.md#class-fsexception) - Throws an exception if the specified path does not exist, is not a directory, or fails to retrieve member information.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if the specified path is empty or contains null characters.
 
+> **Note:**
+>
+> If the directory contains an entry whose name is not valid UTF-8: on Unix-like platforms, [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) is thrown; on Windows, the name is returned with U+FFFD replacing the unmappable part and the entry can no longer be addressed by that name. See the note in [Directory.readFrom(Path)](#static-func-readfrompath).
+
 ### static func walk(String, (FileInfo)->Bool)
 
 ```cangjie
@@ -250,6 +264,10 @@ Exceptions:
 
 - [FSException](./fs_package_exceptions.md#class-fsexception) - Throws an exception if the specified path does not exist, is not a directory, or fails to retrieve member information.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if the specified path is empty or contains null characters.
+
+> **Note:**
+>
+> If the directory contains an entry whose name is not valid UTF-8: on Unix-like platforms, [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) is thrown; on Windows, the name is returned with U+FFFD replacing the unmappable part and the entry can no longer be addressed by that name. See the note in [Directory.readFrom(Path)](#static-func-readfrompath).
 
 ## class File
 
@@ -624,6 +642,213 @@ Content: 74, 75, 76
 
 <!--DelEnd_sink-->
 
+### static func writeTo(Path, Array\<Byte>)
+
+```cangjie
+public static func writeTo(path: Path, buffer: Array<Byte>): Unit
+```
+
+Function: Opens the file at the specified path and writes `buffer` to it in overwrite mode: if the file exists, it is truncated to zero bytes; if it does not exist, a new file is created.
+
+Parameters:
+
+- path: [Path](fs_package_structs.md#struct-path) - The file path.
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - The bytes to write.
+
+Exceptions:
+
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if opening or writing the file fails.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the file path is empty or contains a null character.
+
+> **Note:**
+>
+> On macOS and iOS, a single write must not exceed `INT_MAX` (2147483647 bytes); larger calls throw [FSException](fs_package_exceptions.md#class-fsexception). Split larger data into multiple writes (for example, write the first chunk via `writeTo` and append the rest via `appendTo`).
+
+Example:
+
+<!-- verify -->
+```cangjie
+import std.fs.*
+
+main(): Unit {
+    // Delete first to avoid creation failure
+    removeIfExists("./test_write_file.txt", recursive: true)
+
+    // Create the file path to be written
+    let testFile = Path("./test_write_file.txt")
+
+    // Create the data to write
+    var data: Array<Byte> = [77, 78, 79] // MNO
+
+    // Write the data to the file via File.writeTo
+    File.writeTo(testFile, data)
+
+    // Verify the write result by reading the content back via File.readFrom
+    let readData = File.readFrom("./test_write_file.txt")
+
+    // Check whether the file content is correct
+    println("Is the file content correct? result: ${readData == data}")
+
+    // Delete; comment out the following line if you want to keep the file
+    removeIfExists("./test_write_file.txt", recursive: true)
+}
+```
+
+Output:
+
+```text
+Is the file content correct? result: true
+```
+
+### static func writeTo(String, Array\<Byte>)
+
+```cangjie
+public static func writeTo(path: String, buffer: Array<Byte>): Unit
+```
+
+Function: Opens the file at the specified path and writes `buffer` to it in overwrite mode: if the file exists, it is truncated to zero bytes; if it does not exist, a new file is created.
+
+Parameters:
+
+- path: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The file path string.
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - The bytes to write.
+
+Exceptions:
+
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if opening or writing the file fails.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the file path is an empty string or contains a null character.
+
+> **Note:**
+>
+> On macOS and iOS, a single write must not exceed `INT_MAX` (2147483647 bytes); larger calls throw [FSException](fs_package_exceptions.md#class-fsexception). Split larger data into multiple writes (for example, write the first chunk via `writeTo` and append the rest via `appendTo`).
+
+Example:
+
+<!-- verify -->
+```cangjie
+import std.fs.*
+
+main(): Unit {
+    // Delete first to avoid creation failure
+    removeIfExists("./test_write_file.txt", recursive: true)
+
+    // Create the data to write
+    var data: Array<Byte> = [77, 78, 79] // MNO
+
+    // Write the data to the file via File.writeTo
+    File.writeTo("./test_write_file.txt", data)
+
+    // Verify the write result by reading the content back via File.readFrom
+    let readData = File.readFrom("./test_write_file.txt")
+
+    // Check whether the file content is correct
+    println("Is the file content correct? result: ${readData == data}")
+
+    // Delete; comment out the following line if you want to keep the file
+    removeIfExists("./test_write_file.txt", recursive: true)
+}
+```
+
+Output:
+
+```text
+Is the file content correct? result: true
+```
+
+### func canRead()
+
+```cangjie
+public func canRead(): Bool
+```
+
+Function: Determines whether the current [File](fs_package_classes.md#class-file) object is readable.
+
+The return value is determined by the `openMode` used to create the file object; it returns false after the file object is closed.
+
+Returns:
+
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true means readable; false means not readable or the file object is closed.
+
+Example:
+
+<!-- verify -->
+```cangjie
+import std.fs.*
+
+main(): Unit {
+    // Delete first to avoid creation failure
+    removeIfExists("./test_canread_file.txt", recursive: true)
+
+    // Create a test file
+    let file = File("./test_canread_file.txt", OpenMode.ReadWrite)
+
+    // Check whether the file is readable
+    let readable = file.canRead()
+
+    // Print the result
+    println("File is readable: ${readable}")
+
+    // Close the file
+    file.close()
+
+    // Delete; comment out the following line if you want to keep the file
+    removeIfExists("./test_canread_file.txt", recursive: true)
+}
+```
+
+Output:
+
+```text
+File is readable: true
+```
+
+### func canWrite()
+
+```cangjie
+public func canWrite(): Bool
+```
+
+Function: Determines whether the current [File](fs_package_classes.md#class-file) object is writable.
+
+The return value is determined by the `openMode` used to create the file object; it returns false after the file object is closed.
+
+Returns:
+
+- [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - true means writable; false means not writable or the file object is closed.
+
+Example:
+
+<!-- verify -->
+```cangjie
+import std.fs.*
+
+main(): Unit {
+    // Delete first to avoid creation failure
+    removeIfExists("./test_canwrite_file.txt", recursive: true)
+
+    // Create a test file
+    let file = File.create("./test_canwrite_file.txt")
+
+    // Check whether the file is writable
+    let writable = file.canWrite()
+
+    // Print the result
+    println("File is writable: ${writable}")
+
+    // Close the file
+    file.close()
+
+    // Delete; comment out the following line if you want to keep the file
+    removeIfExists("./test_canwrite_file.txt", recursive: true)
+}
+```
+
+Output:
+
+```text
+File is writable: true
+```
+
 <!--Del_sink-->
 ### func close()
 
@@ -944,6 +1169,138 @@ First byte after seek: 65
 
 <!--DelEnd_sink-->
 
+### func setLength(Int64)
+
+```cangjie
+public func setLength(length: Int64): Unit
+```
+
+Function: Truncates the current file to the specified length. When `length` is greater than the current file length, the file is padded with zeros up to the target length. This method does not change the read/write position of the file.
+
+Parameters:
+
+- length: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The length to truncate the file to.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the specified length is negative.
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the file truncation operation fails.
+
+Example:
+
+<!-- verify -->
+```cangjie
+import std.fs.*
+import std.io.*
+
+main(): Unit {
+    // Delete first to avoid creation failure
+    removeIfExists("./test_setlength_file.txt", recursive: true)
+
+    // Create a test file and write data
+    var writeData: Array<Byte> = [65, 66, 67, 68, 69] // ABCDE
+    File.writeTo("./test_setlength_file.txt", writeData)
+
+    // Open the file
+    let file = File("./test_setlength_file.txt", OpenMode.ReadWrite)
+
+    // Get the original file length
+    let originalLength = file.length
+    println("Original file length: ${originalLength}")
+
+    // Truncate the file length to 3 bytes
+    file.setLength(3)
+
+    // Get the new file length
+    let newLength = file.length
+    println("New file length: ${newLength}")
+
+    // Read the file content after truncation
+    file.seek(SeekPosition.Begin(0))
+    var buffer: Array<Byte> = [0, 0, 0]
+    file.read(buffer)
+    println("File content after truncation: ${buffer}")
+
+    // Extend the file length to 6 bytes
+    file.setLength(6)
+
+    // Get the extended file length
+    let extendedLength = file.length
+    println("Extended file length: ${extendedLength}")
+
+    // Close the file
+    file.close()
+
+    // Delete; comment out the following line if you want to keep the file
+    removeIfExists("./test_setlength_file.txt", recursive: true)
+}
+```
+
+Output:
+
+```text
+Original file length: 5
+New file length: 3
+File content after truncation: [65, 66, 67]
+Extended file length: 6
+```
+
+### func write(Array\<Byte>)
+
+```cangjie
+public func write(buffer: Array<Byte>): Unit
+```
+
+Function: Writes the data in `buffer` to the file.
+
+> **Note:**
+>
+> On macOS and iOS, a single `write` call must not exceed `INT_MAX` (2147483647 bytes); larger calls throw [FSException](fs_package_exceptions.md#class-fsexception). Split larger data into multiple calls not exceeding this limit.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - The buffer of data to write; the function returns directly if `buffer` is empty.
+
+Exceptions:
+
+- [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the write fails, only part of the data is written, the file is closed, or the file is not writable.
+
+Example:
+
+<!-- verify -->
+```cangjie
+import std.fs.*
+
+main(): Unit {
+    // Delete first to avoid creation failure
+    removeIfExists("./test_write_file.txt", recursive: true)
+
+    // Create the data to write
+    var data: Array<Byte> = [77, 78, 79] // MNO
+
+    // Open the file and write the data via write
+    let file = File("./test_write_file.txt", OpenMode.ReadWrite)
+    file.write(data)
+
+    // Verify the write result by reading the content back via File.readFrom
+    let readData = File.readFrom("./test_write_file.txt")
+
+    // Check whether the file content is correct
+    println("Is the file content correct? result: ${readData == data}")
+
+    file.close()
+
+    // Delete; comment out the following line if you want to keep the file
+    removeIfExists("./test_write_file.txt", recursive: true)
+}
+```
+
+Output:
+
+```text
+Is the file content correct? result: true
+```
+
 ## class HardLink
 
 ```cangjie
@@ -1006,7 +1363,8 @@ Function: Creates a new symbolic link to an existing path.
 
 > **Note:**
 >
-> On Windows, when creating a symbolic link to a non-existent target, a file symbolic link will be created. If the target path is later created as a directory, the symbolic link will not function.
+> - On Windows, when creating a symbolic link to a non-existent target, a file symbolic link will be created. If the target path is later created as a directory, the symbolic link will not function.
+> - Ensure the target of the symbolic link is valid UTF-8. This function does not validate the target encoding: on Unix-like platforms, a link whose target contains non-UTF-8 bytes can still be created, but [readFrom](#static-func-readfrompath-bool) throws [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) when reading it back because the target cannot be converted to a string. On Windows, the link target is stored as UTF-16, and sequences that cannot be mapped to UTF-8 are replaced with U+FFFD when read back. Do not rely on non-UTF-8 targets.
 
 Parameters:
 
@@ -1028,7 +1386,8 @@ Function: Creates a new symbolic link to an existing path.
 
 > **Note:**
 >
-> On Windows, when creating a symbolic link to a non-existent target, a file symbolic link will be created. If the target path is later created as a directory, the symbolic link will not function.
+> - On Windows, when creating a symbolic link to a non-existent target, a file symbolic link will be created. If the target path is later created as a directory, the symbolic link will not function.
+> - Ensure the target of the symbolic link is valid UTF-8. This function does not validate the target encoding: on Unix-like platforms, a link whose target contains non-UTF-8 bytes can still be created, but [readFrom](#static-func-readfrompath-bool) throws [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) when reading it back because the target cannot be converted to a string. On Windows, the link target is stored as UTF-16, and sequences that cannot be mapped to UTF-8 are replaced with U+FFFD when read back. Do not rely on non-UTF-8 targets.
 
 Parameters:
 
@@ -1059,7 +1418,7 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path parameter is empty or contains null characters.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path parameter is empty or contains null characters, or when the path is not a symbolic link. On Unix-like platforms, also thrown when the symbolic link target contains non-UTF-8 bytes (on Windows, the unmappable parts are replaced with U+FFFD in the returned path and this exception is not thrown).
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when reading the symbolic link fails.
 
 > **Note:**
@@ -1085,7 +1444,7 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path parameter is empty or contains null characters.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path parameter is empty or contains null characters, or when the path is not a symbolic link. On Unix-like platforms, also thrown when the symbolic link target contains non-UTF-8 bytes (on Windows, the unmappable parts are replaced with U+FFFD in the returned path and this exception is not thrown).
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when reading the symbolic link fails.
 
 > **Note:**

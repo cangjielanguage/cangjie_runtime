@@ -444,6 +444,10 @@ public prop path: Path
 
 功能：获得当前文件路径，以 [Path](fs_package_structs.md#struct-path) 形式返回。
 
+> **注意：**
+>
+> 通过目录枚举得到的 [FileInfo](fs_package_structs.md#struct-fileinfo)（如 [Directory.readFrom](./fs_package_classes.md#static-func-readfrompath)、`Directory.walk`），其 `path` 中的文件名部分可能被替换：Windows 上名称含无法映射为 UTF-8 的 UTF-16 序列（如未配对代理项）的条目，对应部分以 U+FFFD 返回，此时该路径无法用于寻址真实条目，详见 [Directory.readFrom](./fs_package_classes.md#static-func-readfrompath) 的说明。
+
 类型：[Path](fs_package_structs.md#struct-path)
 
 示例：
@@ -488,6 +492,7 @@ public prop path: Path @local?
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 通过目录枚举得到的 [FileInfo](fs_package_structs.md#struct-fileinfo)，其 `path` 中的文件名部分可能被替换（Windows 上无法映射为 UTF-8 的名称以 U+FFFD 返回），此时该路径无法用于寻址真实条目，详见 [Directory.readFrom](./fs_package_classes.md#static-func-readfrompath) 的说明。
 
 类型：[Path](fs_package_structs.md#struct-path) @local?
 
@@ -1712,6 +1717,7 @@ public prop fileName: String @local?
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - local mode 下，本属性每次调用都会在当前 local region 内保留构造结果的分配（如 StringBuilder 及其产物），直至 region 结束才可回收。批量处理大量路径时，请及时退出 region 或调大 `cjLocalRegionMaxSize`（默认 256MB，该上限为所有 mutator 共享的预算，并非单个 region 独立），以免耗尽 region 预算触发 [LocalRegionOutOfMemoryError](../../core/core_package_api/core_package_exceptions.md#class-localregionoutofmemoryerror)。
 
 类型：[String](../../core/core_package_api/core_package_structs.md#struct-string) @local?
 
@@ -1877,6 +1883,7 @@ public prop parent: Path @local!
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - local mode 下，本属性每次调用都会在当前 local region 内保留构造结果的分配（如 StringBuilder 及其产物），直至 region 结束才可回收。批量处理大量路径时，请及时退出 region 或调大 `cjLocalRegionMaxSize`（默认 256MB，该上限为所有 mutator 共享的预算，并非单个 region 独立），以免耗尽 region 预算触发 [LocalRegionOutOfMemoryError](../../core/core_package_api/core_package_exceptions.md#class-localregionoutofmemoryerror)。
 
 类型：[Path](fs_package_structs.md#struct-path) @local!
 
@@ -2378,6 +2385,7 @@ public func join(this @local!, path: String @local!): Path @local!
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
 > - 本方法仅进行字符串拼接，不处理 ".." 等路径遍历组件。如需安全验证，请先调用 [func canonicalize](./fs_package_funcs.md#func-canonicalizestring) 并检查路径范围。
+> - local mode 下，本方法每次调用都会在当前 local region 内保留构造结果的分配（如 StringBuilder 及其产物），直至 region 结束才可回收。批量拼接大量路径时，请及时退出 region 或调大 `cjLocalRegionMaxSize`（默认 256MB，该上限为所有 mutator 共享的预算，并非单个 region 独立），以免耗尽 region 预算触发 [LocalRegionOutOfMemoryError](../../core/core_package_api/core_package_exceptions.md#class-localregionoutofmemoryerror)。
 
 参数：
 
@@ -2434,6 +2442,7 @@ public func join(this @local!, path: Path @local!): Path @local!
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
 > - 本方法仅进行字符串拼接，不处理 ".." 等路径遍历组件。如需安全验证，请先调用 [func canonicalize](./fs_package_funcs.md#func-canonicalizepath) 并检查路径范围。
+> - local mode 下，本方法每次调用都会在当前 local region 内保留构造结果的分配（如 StringBuilder 及其产物），直至 region 结束才可回收。批量拼接大量路径时，请及时退出 region 或调大 `cjLocalRegionMaxSize`（默认 256MB，该上限为所有 mutator 共享的预算，并非单个 region 独立），以免耗尽 region 预算触发 [LocalRegionOutOfMemoryError](../../core/core_package_api/core_package_exceptions.md#class-localregionoutofmemoryerror)。
 
 参数：
 

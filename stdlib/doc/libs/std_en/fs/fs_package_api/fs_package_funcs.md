@@ -28,7 +28,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when the path does not exist, cannot be accessed due to insufficient permissions, disappears after the existence pre-check, or cannot be canonicalized.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path is empty or contains a string terminator.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path is empty or contains a string terminator. On Unix-like platforms, if the resolved real path is not valid UTF-8, this exception is also thrown; use platform-native interfaces for such paths.
 
 ## func canonicalize(String)
 
@@ -51,7 +51,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown when the path does not exist, cannot be accessed due to insufficient permissions, disappears after the existence pre-check, or cannot be canonicalized.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path is empty or contains a string terminator.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the path is empty or contains a string terminator. On Unix-like platforms, if the resolved real path is not valid UTF-8, this exception is also thrown; use platform-native interfaces for such paths.
 
 <!--Del_sink-->
 ## func canonicalize(String)
@@ -78,7 +78,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the path does not exist, cannot be accessed due to insufficient permissions, disappears after the existence pre-check, or cannot be canonicalized.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the path is empty or contains a string terminator.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the path is empty or contains a string terminator. On Unix-like platforms, if the resolved real path is not valid UTF-8, this exception is also thrown; use platform-native interfaces for such paths.
 
 Example:
 
@@ -139,7 +139,7 @@ Returns:
 Exceptions:
 
 - [FSException](fs_package_exceptions.md#class-fsexception) - Thrown if the path does not exist, cannot be accessed due to insufficient permissions, disappears after the existence pre-check, or cannot be canonicalized.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the path is empty or contains a string terminator.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the path is empty or contains a string terminator. On Unix-like platforms, if the resolved real path is not valid UTF-8, this exception is also thrown; use platform-native interfaces for such paths.
 
 Example:
 
@@ -187,7 +187,8 @@ When the target location exists and `overwrite` is `true`, this function require
 
 > **Note:**
 >
-> - `copy` is not an atomic operation. When the copy fails, for example because the destination lies inside the source directory's subtree, the destination directory may already have been created before the exception is thrown (e.g. `FSException: Cannot copy: destination '...' is a subdirectory of source '...'.`). After such a failure, empty directories or partially copied files created by this call may be left behind; the source directory itself is unaffected. Callers must clean up these leftovers themselves on the exception path; retrying with `overwrite: false` will first fail because the leftover destination already exists.
+> - `copy` is not an atomic operation. When the copy fails, the destination may already have been created: when copying a directory, the destination directory may have been created before the exception is thrown (e.g. because the destination lies inside the source directory's subtree: `FSException: Cannot copy: destination '...' is a subdirectory of source '...'.`); when copying a file, the destination file may have been created with empty or partial content, and streaming-copy paths (on Unix-like platforms both `overwrite` values, and on Windows `overwrite: false`) leave partial content when the source read is interrupted; on Windows `overwrite: true` is implemented by the system `CopyFileW`, and the residual state of the destination after a failure is decided by the system. After such a failure, empty directories or partially copied files created by this call may be left behind; the source file and source directory themselves are unaffected. Callers must clean up these leftovers themselves on the exception path; retrying with `overwrite: false` will first fail because the leftover destination already exists.
+> - When `overwrite` is `true` and the destination already exists, the original content of the destination is overwritten; if the copy fails midway, the original data is destroyed. Back up important data beforehand.
 > - When `overwrite` is `true` and the destination already exists as a read-only file, the overwrite copy fails and throws an [FSException](fs_package_exceptions.md#class-fsexception), and the destination file remains unchanged (the underlying Windows `CopyFileW` returns `ERROR_ACCESS_DENIED`; the underlying Linux `open` returns `EACCES`). To overwrite a read-only file, first clear the read-only bit of the destination via [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool), then copy.
 > - std.fs provides no public API to set the modification, creation, or access time; to preserve the source timestamps, set them explicitly after copying via native system interfaces (e.g. Windows `SetFileTime`, POSIX `utimensat`). The read-only attribute can be adjusted via [FileInfo.setWritable](./fs_package_structs.md#func-setwritablebool). Timestamps have second-level precision; the sub-second part is truncated (see the property notes such as [FileInfo.creationTime](./fs_package_structs.md#prop-creationtime)).
 > - `copy` never follows symbolic links: when `sourcePath` or `to` refers to a symbolic link (including paths with a trailing `/` or `/.`), only the link itself is copied, never the content it points to; a trailing `/` or `/.` in the path does not change the behavior of `copy` (for example, `copy("dir/", to: "out")` still copies the directory recursively, while `copy("link/", to: "out")` copies only the link itself). The never-follow-links semantics above apply on Unix-like platforms (such as Linux).
@@ -261,7 +262,9 @@ Exceptions:
 
 > **Note:**
 >
-> `exists` also returns `false` when access is denied or another error occurs, which is indistinguishable from a nonexistent path. To distinguish them, check the error code with native system interfaces; use them only for error classification, not for authorization or security decisions.
+> - `exists` determines whether the directory entry itself exists: it does not follow the symbolic link at the end of the path to check its target (intermediate path components are still resolved), so a dangling symbolic link (the link entry exists but its target does not) also returns `true`; on Unix-like platforms, a path ending with `/` or `/.` is an exception, where the system requires the tail to resolve to a directory and follows the final symbolic link, so a dangling symbolic link returns `false` in that case.
+> - To check whether the link target exists, call [canonicalize](#func-canonicalizepath) (which throws [FSException](fs_package_exceptions.md#class-fsexception) when the target does not exist), or open the target directly and catch the exception.
+> - `exists` also returns `false` when access is denied or another error occurs, which is indistinguishable from a nonexistent path. To distinguish them, check the error code with native system interfaces; use them only for error classification, not for authorization or security decisions.
 
 ## func exists(String)
 
@@ -285,7 +288,9 @@ Exceptions:
 
 > **Note:**
 >
-> `exists` also returns `false` when access is denied or another error occurs, which is indistinguishable from a nonexistent path. To distinguish them, check the error code with native system interfaces; use them only for error classification, not for authorization or security decisions.
+> - `exists` determines whether the directory entry itself exists: it does not follow the symbolic link at the end of the path to check its target (intermediate path components are still resolved), so a dangling symbolic link (the link entry exists but its target does not) also returns `true`; on Unix-like platforms, a path ending with `/` or `/.` is an exception, where the system requires the tail to resolve to a directory and follows the final symbolic link, so a dangling symbolic link returns `false` in that case.
+> - To check whether the link target exists, call [canonicalize](#func-canonicalizepath) (which throws [FSException](fs_package_exceptions.md#class-fsexception) when the target does not exist), or open the target directly and catch the exception.
+> - `exists` also returns `false` when access is denied or another error occurs, which is indistinguishable from a nonexistent path. To distinguish them, check the error code with native system interfaces; use them only for error classification, not for authorization or security decisions.
 
 <!--Del_sink-->
 ## func exists(Path)
@@ -300,6 +305,8 @@ Function: Determines whether the target path exists.
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - Determines whether the directory entry itself exists: does not follow the symbolic link at the end of the path to check its target (intermediate path components are still resolved), so a dangling symbolic link (the link entry exists but its target does not) also returns `true`; on Unix-like platforms, a path ending with `/` or `/.` is an exception, where the system requires the tail to resolve to a directory and follows the final symbolic link, so a dangling symbolic link returns `false` in that case.
+> - To check whether the link target exists, call [canonicalize](#func-canonicalizepath) (which throws [FSException](fs_package_exceptions.md#class-fsexception) when the target does not exist), or open the target directly and catch the exception.
 
 Parameters:
 
@@ -366,6 +373,8 @@ Function: Determines whether the target path exists.
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - Determines whether the directory entry itself exists: does not follow the symbolic link at the end of the path to check its target (intermediate path components are still resolved), so a dangling symbolic link (the link entry exists but its target does not) also returns `true`; on Unix-like platforms, a path ending with `/` or `/.` is an exception, where the system requires the tail to resolve to a directory and follows the final symbolic link, so a dangling symbolic link returns `false` in that case.
+> - To check whether the link target exists, call [canonicalize](#func-canonicalizepath) (which throws [FSException](fs_package_exceptions.md#class-fsexception) when the target does not exist), or open the target directly and catch the exception.
 
 Parameters:
 
