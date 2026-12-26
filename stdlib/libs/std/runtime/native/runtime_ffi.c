@@ -51,6 +51,7 @@ extern int64_t CJ_OS_ProcessorCount(void)
 #include <io.h>
 #include <fcntl.h>
 #include <sys/stat.h>
+#include <sddl.h>
 
 extern int64_t CJ_OS_ProcessorCount(void)
 {
@@ -59,7 +60,46 @@ extern int64_t CJ_OS_ProcessorCount(void)
     return (int64_t)sysInfo.dwNumberOfProcessors;
 }
 
-extern int32_t CJ_Runtime_OpenFileForFd(const char* path, bool truncate)
+static int32_t OpenFileWithOwnerOnlyDacl(const wchar_t* wPath, bool truncate, bool ownerOnly)
+{
+    PSECURITY_DESCRIPTOR sd = NULL;
+    ULONG sdSize = 0;
+    int32_t fd = -1;
+    SECURITY_ATTRIBUTES sa;
+    SECURITY_ATTRIBUTES* psa = NULL;
+
+    if (ownerOnly) {
+        // "D:P" makes the DACL protected (no inheritance from the parent directory);
+        // "(A;;FA;;;OW)" grants full access only to the file owner (the current user).
+        if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(
+                L"D:P(A;;FA;;;OW)", SDDL_REVISION_1, &sd, &sdSize)) {
+            return -1;
+        }
+        ZeroMemory(&sa, sizeof(sa));
+        sa.nLength = sizeof(sa);
+        sa.lpSecurityDescriptor = sd;
+        sa.bInheritHandle = FALSE;
+        psa = &sa;
+    }
+
+    HANDLE h = CreateFileW(wPath, GENERIC_READ | GENERIC_WRITE,
+                           FILE_SHARE_READ | FILE_SHARE_WRITE, psa,
+                           truncate ? CREATE_ALWAYS : OPEN_ALWAYS,
+                           FILE_ATTRIBUTE_NORMAL, NULL);
+    if (h != INVALID_HANDLE_VALUE) {
+        fd = _open_osfhandle((intptr_t)h, _O_RDWR | _O_BINARY);
+        if (fd == -1) {
+            CloseHandle(h);
+        }
+    }
+
+    if (sd != NULL) {
+        LocalFree(sd);
+    }
+    return fd;
+}
+
+extern int32_t CJ_Runtime_OpenFileForFd(const char* path, bool truncate, bool ownerOnly)
 {
     if (path == NULL) {
         return -1;
@@ -80,13 +120,9 @@ extern int32_t CJ_Runtime_OpenFileForFd(const char* path, bool truncate)
         return -1;
     }
 
-    int flags = _O_RDWR | _O_CREAT | _O_BINARY;
-    if (truncate) {
-        flags |= _O_TRUNC;
-    }
-    int fd = _wopen(wPath, flags, _S_IREAD | _S_IWRITE);
+    int32_t fd = OpenFileWithOwnerOnlyDacl(wPath, truncate, ownerOnly);
     free(wPath);
-    
+
     return fd;
 }
 
