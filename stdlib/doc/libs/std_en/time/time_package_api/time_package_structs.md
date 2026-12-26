@@ -436,6 +436,12 @@ public static func parse(str: String, format: String): DateTime
 
 Function: Parses time from the input string `str` according to the specified time format `format` and returns a [DateTime](time_package_structs.md#struct-datetime) instance upon successful parsing.
 
+> **Note:**
+>
+> - When parsing by the pattern specified by `format`, the fractional part after seconds is not recognized automatically; to parse fractional seconds, explicitly include `S`/`SS`/`SSS` in the pattern.
+> - Only `DateTime.parse(String)` and `DateTime.tryParse(String)` accept an optional fractional part after seconds; parsing a string with fractional seconds using a pattern without a fractional-seconds field, such as [DateTimeFormat.RFC3339](./time_package_classes.md#static-const-rfc3339), throws a [TimeParseException](time_package_exceptions.md#class-timeparseexception).
+> - The pattern must contain the Gregorian year (y) and the month/day (M/d, or the day of the year D) information; the week-based year (Y), the ISO-8601 week (W), and the day of the week (w) serve only as auxiliary validation and cannot provide the year, month, and day. To parse an ISO-8601 week date, convert it to a Gregorian date first.
+
 Parameters:
 
 - str: [String](../../core/core_package_api/core_package_structs.md#struct-string) - Time string (e.g., "2023/04/10 08:00:00 +08:00").
@@ -510,7 +516,8 @@ Returns:
 
 Exceptions:
 
-- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the resulting date-time exceeds the representable range.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the resulting date-time exceeds the representable range, or when `n` exceeds `Int64.Max / 86400` (about 1.07×10^14) or falls below `Int64.Min / 86400`.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when an intermediate computation overflows even though the result is still within the representable range, which may happen when `n` approaches `Int64.Max / 86400` or `Int64.Min / 86400` and the time-zone offset of the [DateTime](time_package_structs.md#struct-datetime) instance is opposite in direction to `n`.
 
 ### func addHours(Int64)
 
@@ -584,6 +591,10 @@ public func addNanoseconds(n: Int64): DateTime
 
 Function: Returns a new [DateTime](time_package_structs.md#struct-datetime) instance representing the time `n` nanoseconds after the current [DateTime](time_package_structs.md#struct-datetime) instance.
 
+> **Note:**
+>
+> When the [DateTime](time_package_structs.md#struct-datetime) instance is at the lower bound of the representable range and `n` is negative, it is recommended to use subtraction ([operator func -](#operator-func--duration)) instead; otherwise an [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) may be thrown.
+
 Parameters:
 
 - n: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - Number of nanoseconds after the current [DateTime](time_package_structs.md#struct-datetime) instance.
@@ -594,7 +605,7 @@ Returns:
 
 Exceptions:
 
-- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the resulting date-time exceeds the representable range.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the resulting date-time exceeds the representable range; also thrown by the boundary validation even when the actual result is still within the representable range, which may happen when the [DateTime](time_package_structs.md#struct-datetime) instance is at the lower bound of the representable range (e.g., the year is -999999999 with the maximum positive time-zone offset) and `n` is negative.
 
 ### func addSeconds(Int64)
 
@@ -634,7 +645,8 @@ Returns:
 
 Exceptions:
 
-Function: Obtains a new [DateTime](time_package_structs.md#struct-datetime) instance representing the time `n` weeks after the input parameter.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the resulting date-time exceeds the representable range, or when `n` exceeds `Int64.Max / 604800` (about 1.53×10^13) or falls below `Int64.Min / 604800`.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when an intermediate computation overflows even though the result is still within the representable range, which may happen when `n` approaches `Int64.Max / 604800` or `Int64.Min / 604800` and the time-zone offset of the [DateTime](time_package_structs.md#struct-datetime) instance is opposite in direction to `n`.
 
 ### func addYears(Int64)
 
@@ -834,6 +846,10 @@ public operator func +(r: Duration): DateTime
 
 Function: Performs addition between a [DateTime](time_package_structs.md#struct-datetime) and a [Duration](../../core/core_package_api/core_package_structs.md#struct-duration), i.e., [DateTime](time_package_structs.md#struct-datetime) + [Duration](../../core/core_package_api/core_package_structs.md#struct-duration).
 
+> **Note:**
+>
+> When the [DateTime](time_package_structs.md#struct-datetime) instance is at the lower bound of the representable range and `r` is a negative [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) that is not a whole number of seconds, adding `r` may throw an [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) while subtracting an equivalent positive duration succeeds; it is recommended to use subtraction ([operator func -](#operator-func--duration)) instead.
+
 Parameters:
 
 - r: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The right-hand operand.
@@ -844,7 +860,7 @@ Returns:
 
 Exceptions:
 
-- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the result exceeds the representable range.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the result exceeds the representable range; also thrown by the boundary validation even when the actual result is still within the representable range, which may happen when the [DateTime](time_package_structs.md#struct-datetime) instance is at the lower bound of the representable range (e.g., the year is -999999999 with the maximum positive time-zone offset) and `r` is a negative [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) that is not a whole number of seconds.
 
 ### operator func -(DateTime)
 

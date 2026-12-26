@@ -57,6 +57,11 @@ public static const RFC3339: String = "yyyy-MM-ddTHH:mm:ssOOOO"
 
 功能：提供 RFC3339 时间格式，时间字符串格式为 `yyyy-MM-ddTHH:mm:ssOOOO`。
 
+> **注意：**
+>
+> - 该常量不含小数秒字段，用其解析带小数秒的字符串（如 `2025-12-16T15:28:29.5+08:00`）会抛出 [TimeParseException](./time_package_exceptions.md#class-timeparseexception)。
+> - 仅 [parse(String)](./time_package_structs.md#static-func-parsestring) 与 [tryParse(String)](./time_package_structs.md#static-func-tryparsestring) 接受秒后可选的小数部分；如需按模式解析小数秒，请在模式中显式包含 `S`/`SS`/`SSS`。
+
 类型：[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
 示例：
@@ -92,6 +97,11 @@ public static const RFC822: String = "ww dd MMM yy HH:mm:ss z"
 ```
 
 功能：提供 RFC822 时间格式，时间字符串格式为 `ww dd MMM yy HH:mm:ss z`。
+
+> **注意：**
+>
+> - 该常量使用两位数字表示周几（`ww`），不符合 RFC 822 标准定义的缩写周几格式（如 `Thu`），且 `ww` 后缺少标准格式中的逗号分隔，解析标准 RFC 822 格式的字符串（如 `Thu, 09 May 24 15:27:09 GMT`）会抛出 [TimeParseException](./time_package_exceptions.md#class-timeparseexception)。
+> - 如需解析标准 RFC 822 字符串，请使用自定义模式 `www, dd MMM yy HH:mm:ss z`（缩写周几 `www` 与其后的逗号对应标准格式）。
 
 类型：[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
