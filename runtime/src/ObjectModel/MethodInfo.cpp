@@ -40,7 +40,7 @@ ScopedAllocBuffer::~ScopedAllocBuffer()
     if (buffer != nullptr) {
         buffer->CommitRawPointerRegions();
     }
-    // Free off-heap struct snapshots created by AddCJArg via ReadStruct.
+    // Release argument and receiver snapshots after the reflected call.
     for (void* buf : argBuffers) {
         if (buf != nullptr) {
             free(buf);
@@ -397,6 +397,33 @@ TypeInfo* MethodInfo::GetActualTypeFromGenericType(GenericTypeInfo* genericTi, v
     return nullptr;
 }
 
+void* MethodInfo::PrepareEnumSnapshot(TypeInfo* enumType, ObjRef obj, ScopedAllocBuffer& allocBuffer)
+{
+    EnumInfo* enumInfo = enumType->GetEnumInfo();
+    if (enumInfo == nullptr && enumType->IsEnumCtor()) {
+        enumInfo = enumType->GetSuperTypeInfo()->GetEnumInfo();
+    }
+    CHECK_DETAIL(enumInfo != nullptr, "PrepareEnumSnapshot: enum info is null");
+    I32 tag = FieldInitializer::GetEnumTag(obj, enumType);
+    CHECK_DETAIL(tag >= 0 && static_cast<U32>(tag) < enumInfo->GetNumOfEnumCtor(),
+                 "PrepareEnumSnapshot: invalid enum tag");
+    TypeInfo* ctorType = enumInfo->GetCtorTypeInfo(static_cast<U32>(tag));
+    CHECK_DETAIL(ctorType != nullptr, "PrepareEnumSnapshot: constructor type is null");
+
+    // A reflected constructor can allocate only its own payload while the object
+    // header names the parent enum. Leave the unused part of the ABI snapshot zeroed.
+    MSize typeSize = enumType->GetInstanceSize();
+    MSize payloadSize = ctorType->GetInstanceSize();
+    MSize snapshotSize = payloadSize > typeSize ? payloadSize : typeSize;
+    void* dst = MemoryAlloc(1, snapshotSize);
+    CHECK_DETAIL(dst != nullptr, "PrepareEnumSnapshot: allocation failed");
+    allocBuffer.GetArgBuffers().push_back(dst);
+    Heap::GetBarrier().ReadStruct(reinterpret_cast<MAddress>(dst), obj,
+        reinterpret_cast<MAddress>(reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE), payloadSize);
+    allocBuffer.AddNativeValueRootsAndPin(ctorType, dst);
+    return dst;
+}
+
 void MethodInfo::AddCJArg(ArgValue *argValues, TypeInfo *argType, ObjRef argObj,
                           ScopedAllocBuffer& allocBuffer)
 {
@@ -458,31 +485,7 @@ void MethodInfo::AddCJArg(ArgValue *argValues, TypeInfo *argType, ObjRef argObj,
                     Heap::GetBarrier().ReadReference(argObj, argObj->GetRefField(offset)));
                 argValues->AddReference(innerRef);
             } else {
-                MSize typeSize = argType->GetInstanceSize();
-                // Enum constructor objects are allocated using the selected
-                // constructor's payload size, while their object header points
-                // at the parent enum TypeInfo, whose size is the largest case.
-                // Copy only the active constructor layout into a zeroed ABI
-                // snapshot large enough for both layouts.
-                EnumInfo* enumInfo = argType->GetEnumInfo();
-                if (enumInfo == nullptr && argType->IsEnumCtor()) {
-                    enumInfo = argType->GetSuperTypeInfo()->GetEnumInfo();
-                }
-                CHECK_DETAIL(enumInfo != nullptr, "MethodInfo::AddCJArg enum info is null");
-                I32 tag = FieldInitializer::GetEnumTag(argObj, argType);
-                CHECK_DETAIL(tag >= 0 && static_cast<U32>(tag) < enumInfo->GetNumOfEnumCtor(),
-                             "MethodInfo::AddCJArg enum tag is invalid");
-                TypeInfo* ctorType = enumInfo->GetCtorTypeInfo(static_cast<U32>(tag));
-                MSize payloadSize = ctorType->GetInstanceSize();
-                MSize snapshotSize = payloadSize > typeSize ? payloadSize : typeSize;
-                void* dst = MemoryAlloc(1, snapshotSize);
-                allocBuffer.GetArgBuffers().push_back(dst);
-                Heap::GetBarrier().ReadStruct(
-                    reinterpret_cast<MAddress>(dst),
-                    argObj,
-                    reinterpret_cast<MAddress>(reinterpret_cast<Uptr>(argObj) + TYPEINFO_PTR_SIZE),
-                    payloadSize);
-                allocBuffer.AddNativeValueRootsAndPin(ctorType, dst);
+                void* dst = PrepareEnumSnapshot(argType, argObj, allocBuffer);
                 argValues->AddInt64(reinterpret_cast<Uptr>(dst));
             }
             break;
@@ -728,9 +731,6 @@ void MethodInfo::PrepareSRet(ArgValue* argValues, void**& sretSlot, TypeInfo* re
 void* MethodInfo::ApplyCJMethod(ObjRef instanceObj, void* genericArgs, void* actualArgs, TypeInfo* thisTypeInfo)
 {
     ScopedAllocBuffer scopedAllocBuffer;
-    // Off-heap struct snapshots created by AddCJArg via ReadStruct; freed after
-    // ApplyCJMethodImpl returns since the cjc setter consumes them synchronously.
-    std::vector<void*>& argBuffers = scopedAllocBuffer.GetArgBuffers();
     ArgValue argValues;
     void** sretSlot = nullptr;
     TypeInfo* retType = GetReturnType();
@@ -769,15 +769,7 @@ void* MethodInfo::ApplyCJMethod(ObjRef instanceObj, void* genericArgs, void* act
             } else if (declaringTi->IsEnumKind1()) {
                 argValues.AddReference(instanceObj);
             } else {
-                MSize thisSize = declaringTi->GetInstanceSize();
-                void* thisDst = MemoryAlloc(1, thisSize);
-                PRINT_FATAL_IF(thisDst == nullptr, "ApplyCJMethod enum this MemoryAlloc failed");
-                argBuffers.push_back(thisDst);
-                Heap::GetBarrier().ReadStruct(
-                    reinterpret_cast<MAddress>(thisDst),
-                    instanceObj,
-                    reinterpret_cast<MAddress>(reinterpret_cast<Uptr>(instanceObj) + TYPEINFO_PTR_SIZE),
-                    thisSize);
+                void* thisDst = PrepareEnumSnapshot(declaringTi, instanceObj, scopedAllocBuffer);
                 argValues.AddInt64(reinterpret_cast<Uptr>(thisDst));
             }
         } else if (declaringTi->IsStruct() && !isUnknownSize) {

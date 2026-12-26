@@ -110,6 +110,7 @@ private:
     void PrepareCJMethodActualArgs(ArgValue* argValues, void* actualArgsArray, void *genericArgsArray,
                                    ScopedAllocBuffer& allocBuffer);
     void PrepareCJMethodGenericArgs(ArgValue* argValues, void *genericArgsArray);
+    void* PrepareEnumSnapshot(TypeInfo* enumType, ObjRef obj, ScopedAllocBuffer& allocBuffer);
     void AddCJArg(ArgValue* argValues, TypeInfo* argType, ObjRef argObj,
                   ScopedAllocBuffer& allocBuffer);
     bool IsStaticMethod() { return static_cast<bool>(modifier & MODIFIER_STATIC); }
