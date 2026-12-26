@@ -286,6 +286,10 @@ public func sort<T>(data: ArrayList<T>, stable!: Bool = false, descending!: Bool
 
 Function: Sorts an `ArrayList`. Can specify whether to perform stable sorting and whether to sort in ascending or descending order via parameters.
 
+> **Note:**
+>
+> If element comparison structurally modifies the same `ArrayList` during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
+
 Parameters:
 
 - data: [ArrayList](../../collection/collection_package_api/collection_package_class.md#class-arraylistt)\<T> - The `ArrayList` to be sorted.
@@ -360,7 +364,7 @@ Violating these requirements may result in undefined behavior.
 
 > **Note:**
 >
-> The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+> The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is not written back and modifications made by the callback itself are preserved. If the comparison function structurally modifies the same `ArrayList` during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
 
 Parameters:
 
@@ -441,7 +445,7 @@ Violating these requirements may result in undefined behavior.
 
 > **Note:**
 >
-> The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+> The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is not written back and modifications made by the callback itself are preserved. If the comparison function structurally modifies the same `ArrayList` during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
 
 Parameters:
 
@@ -508,7 +512,7 @@ The user must provide a mapping function from elements to keys.
 
 > **Note:**
 >
-> The number of key mapping function calls is not guaranteed. An exception thrown by the key mapping function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+> The number of key mapping function calls is not guaranteed. An exception thrown by the key mapping function propagates to the caller; if it is thrown during sorting, the sort result is not written back and modifications made by the callback itself are preserved. If the key mapping function structurally modifies the same `ArrayList` during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
 
 Parameters:
 

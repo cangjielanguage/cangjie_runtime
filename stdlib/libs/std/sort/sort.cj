@@ -204,8 +204,13 @@ public func sort<T, K>(data: List<T>, key!: (T) -> K, stable!: Bool = false, des
  */
 public func sort<T>(data: ArrayList<T>, stable!: Bool = false, descending!: Bool = false): Unit where T <: Comparable<T> {
     unsafe {
-        var dataArray = data.getRawArray()
-        sort(dataArray[0..data.size], stable: stable, descending: descending)
+        let snapshot = data.toArray()
+        let lockVersion = data.myVersion
+        sort(snapshot, stable: stable, descending: descending)
+        if (data.myVersion != lockVersion) {
+            throw ConcurrentModificationException("The comparator cannot contain a modify operation.")
+        }
+        snapshot.copyTo(data.getRawArray(), 0, 0, snapshot.size)
         data.updateVersion()
     }
 }
@@ -225,8 +230,13 @@ public func sort<T>(data: ArrayList<T>, stable!: Bool = false, descending!: Bool
  */
 public func sort<T>(data: ArrayList<T>, by!: (T, T) -> Ordering, stable!: Bool = false, descending!: Bool = false): Unit {
     unsafe {
-        var dataArray = data.getRawArray()
-        sort(dataArray[0..data.size], by: by, stable: stable, descending: descending)
+        let snapshot = data.toArray()
+        let lockVersion = data.myVersion
+        sort(snapshot, by: by, stable: stable, descending: descending)
+        if (data.myVersion != lockVersion) {
+            throw ConcurrentModificationException("The comparator cannot contain a modify operation.")
+        }
+        snapshot.copyTo(data.getRawArray(), 0, 0, snapshot.size)
         data.updateVersion()
     }
 }
@@ -246,8 +256,13 @@ public func sort<T>(data: ArrayList<T>, by!: (T, T) -> Ordering, stable!: Bool =
  */
 public func sort<T>(data: ArrayList<T>, lessThan!: (T, T) -> Bool, stable!: Bool = false, descending!: Bool = false): Unit {
     unsafe {
-        var dataArray = data.getRawArray()
-        sort(dataArray[0..data.size], lessThan: lessThan, stable: stable, descending: descending)
+        let snapshot = data.toArray()
+        let lockVersion = data.myVersion
+        sort(snapshot, lessThan: lessThan, stable: stable, descending: descending)
+        if (data.myVersion != lockVersion) {
+            throw ConcurrentModificationException("The comparator cannot contain a modify operation.")
+        }
+        snapshot.copyTo(data.getRawArray(), 0, 0, snapshot.size)
         data.updateVersion()
     }
 }
@@ -263,8 +278,13 @@ public func sort<T>(data: ArrayList<T>, lessThan!: (T, T) -> Bool, stable!: Bool
  */
 public func sort<T, K>(data: ArrayList<T>, key!: (T) -> K, stable!: Bool = false, descending!: Bool = false): Unit where K <: Comparable<K> {
     unsafe {
-        var dataArray = data.getRawArray()
-        sort(dataArray[0..data.size], key: key, stable: stable, descending: descending)
+        let snapshot = data.toArray()
+        let lockVersion = data.myVersion
+        sort(snapshot, key: key, stable: stable, descending: descending)
+        if (data.myVersion != lockVersion) {
+            throw ConcurrentModificationException("The comparator cannot contain a modify operation.")
+        }
+        snapshot.copyTo(data.getRawArray(), 0, 0, snapshot.size)
         data.updateVersion()
     }
 }
