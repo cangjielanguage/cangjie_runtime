@@ -10672,7 +10672,7 @@ func saturatingShl(y: UInt64): T
 
 功能：使用饱和策略的左移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数，当运算结果超出该类型的表示范围时，结果按该类型的位宽回绕（高位截断），不保证饱和到 MAX 值或 MIN 值。
 
 参数：
 
@@ -10690,7 +10690,7 @@ func saturatingShr(y: UInt64): T
 
 功能：使用饱和策略的右移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数。
 
 参数：
 
@@ -11144,7 +11144,7 @@ public func saturatingShl(y: UInt64): Int16
 
 功能：使用饱和策略的左移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数，当运算结果超出该类型的表示范围时，结果按该类型的位宽回绕（高位截断），不保证饱和到 MAX 值或 MIN 值。
 
 参数：
 
@@ -11161,17 +11161,17 @@ public func saturatingShl(y: UInt64): Int16
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个Int16值和一个移位位数，使左移运算会发生溢出
+    // 创建一个Int16值和一个大于等于操作数位数的移位位数
     let a1 = 100i16
-    let b1 = 16u64 // 移位位数大于等于操作数位数(16)
+    let b1 = 16u64
 
-    // 使用saturatingShl进行左移运算（溢出情况）
+    // 使用saturatingShl进行左移运算（边界情况）
     let result1 = a1.saturatingShl(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shl result: ${result1}")
+    println("Large shift case - Saturating shl result: ${result1}")
 
-    // 创建一个Int16值和一个移位位数，使左移运算不会发生溢出
+    // 创建一个Int16值和一个小于操作数位数的移位位数
     let a2 = 100i16
     let b2 = 2u64
 
@@ -11188,7 +11188,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shl result: 0
+Large shift case - Saturating shl result: 0
 Normal case - Saturating shl result: 400
 ```
 
@@ -11200,7 +11200,7 @@ public func saturatingShr(y: UInt64): Int16
 
 功能：使用饱和策略的右移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数。
 
 参数：
 
@@ -11217,17 +11217,17 @@ public func saturatingShr(y: UInt64): Int16
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个Int16值和一个移位位数，使右移运算会发生溢出
+    // 创建一个Int16值和一个大于等于操作数位数的移位位数
     let a1 = 100i16
-    let b1 = 16u64 // 移位位数大于等于操作数位数(16)
+    let b1 = 16u64
 
-    // 使用saturatingShr进行右移运算（溢出情况）
+    // 使用saturatingShr进行右移运算（边界情况）
     let result1 = a1.saturatingShr(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shr result: ${result1}")
+    println("Large shift case - Saturating shr result: ${result1}")
 
-    // 创建一个Int16值和一个移位位数，使右移运算不会发生溢出
+    // 创建一个Int16值和一个小于操作数位数的移位位数
     let a2 = 100i16
     let b2 = 2u64
 
@@ -11244,7 +11244,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shr result: 0
+Large shift case - Saturating shr result: 0
 Normal case - Saturating shr result: 25
 ```
 
@@ -11741,7 +11741,7 @@ public func saturatingShl(y: UInt64): Int32
 
 功能：使用饱和策略的左移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数，当运算结果超出该类型的表示范围时，结果按该类型的位宽回绕（高位截断），不保证饱和到 MAX 值或 MIN 值。
 
 参数：
 
@@ -11758,17 +11758,17 @@ public func saturatingShl(y: UInt64): Int32
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个Int32值和一个移位位数，使左移运算会发生溢出
+    // 创建一个Int32值和一个大于等于操作数位数的移位位数
     let a1 = 100i32
-    let b1 = 32u64 // 移位位数大于等于操作数位数(32)
+    let b1 = 32u64
 
-    // 使用saturatingShl进行左移运算（溢出情况）
+    // 使用saturatingShl进行左移运算（边界情况）
     let result1 = a1.saturatingShl(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shl result: ${result1}")
+    println("Large shift case - Saturating shl result: ${result1}")
 
-    // 创建一个Int32值和一个移位位数，使左移运算不会发生溢出
+    // 创建一个Int32值和一个小于操作数位数的移位位数
     let a2 = 100i32
     let b2 = 2u64
 
@@ -11785,7 +11785,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shl result: 0
+Large shift case - Saturating shl result: 0
 Normal case - Saturating shl result: 400
 ```
 
@@ -11797,7 +11797,7 @@ public func saturatingShr(y: UInt64): Int32
 
 功能：使用饱和策略的右移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数。
 
 参数：
 
@@ -11814,17 +11814,17 @@ public func saturatingShr(y: UInt64): Int32
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个Int32值和一个移位位数，使右移运算会发生溢出
+    // 创建一个Int32值和一个大于等于操作数位数的移位位数
     let a1 = 100i32
-    let b1 = 32u64 // 移位位数大于等于操作数位数(32)
+    let b1 = 32u64
 
-    // 使用saturatingShr进行右移运算（溢出情况）
+    // 使用saturatingShr进行右移运算（边界情况）
     let result1 = a1.saturatingShr(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shr result: ${result1}")
+    println("Large shift case - Saturating shr result: ${result1}")
 
-    // 创建一个Int32值和一个移位位数，使右移运算不会发生溢出
+    // 创建一个Int32值和一个小于操作数位数的移位位数
     let a2 = 100i32
     let b2 = 2u64
 
@@ -11841,7 +11841,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shr result: 0
+Large shift case - Saturating shr result: 0
 Normal case - Saturating shr result: 25
 ```
 
@@ -12406,7 +12406,7 @@ public func saturatingShl(y: UInt64): Int64
 
 功能：使用饱和策略的左移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数，当运算结果超出该类型的表示范围时，结果按该类型的位宽回绕（高位截断），不保证饱和到 MAX 值或 MIN 值。
 
 参数：
 
@@ -12423,17 +12423,17 @@ public func saturatingShl(y: UInt64): Int64
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个Int64值和一个移位位数，使左移运算会发生溢出
+    // 创建一个Int64值和一个大于等于操作数位数的移位位数
     let a1 = 100i64
-    let b1 = 64u64 // 移位位数大于等于操作数位数(64)
+    let b1 = 64u64
 
-    // 使用saturatingShl进行左移运算（溢出情况）
+    // 使用saturatingShl进行左移运算（边界情况）
     let result1 = a1.saturatingShl(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shl result: ${result1}")
+    println("Large shift case - Saturating shl result: ${result1}")
 
-    // 创建一个Int64值和一个移位位数，使左移运算不会发生溢出
+    // 创建一个Int64值和一个小于操作数位数的移位位数
     let a2 = 100i64
     let b2 = 2u64
 
@@ -12450,7 +12450,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shl result: 0
+Large shift case - Saturating shl result: 0
 Normal case - Saturating shl result: 400
 ```
 
@@ -12462,7 +12462,7 @@ public func saturatingShr(y: UInt64): Int64
 
 功能：使用饱和策略的右移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数。
 
 参数：
 
@@ -12479,17 +12479,17 @@ public func saturatingShr(y: UInt64): Int64
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个Int64值和一个移位位数，使右移运算会发生溢出
+    // 创建一个Int64值和一个大于等于操作数位数的移位位数
     let a1 = 100i64
-    let b1 = 64u64 // 移位位数大于等于操作数位数(64)
+    let b1 = 64u64
 
-    // 使用saturatingShr进行右移运算（溢出情况）
+    // 使用saturatingShr进行右移运算（边界情况）
     let result1 = a1.saturatingShr(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shr result: ${result1}")
+    println("Large shift case - Saturating shr result: ${result1}")
 
-    // 创建一个Int64值和一个移位位数，使右移运算不会发生溢出
+    // 创建一个Int64值和一个小于操作数位数的移位位数
     let a2 = 100i64
     let b2 = 2u64
 
@@ -12506,7 +12506,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shr result: 0
+Large shift case - Saturating shr result: 0
 Normal case - Saturating shr result: 25
 ```
 
@@ -13003,7 +13003,7 @@ public func saturatingShl(y: UInt64): Int8
 
 功能：使用饱和策略的左移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数，当运算结果超出该类型的表示范围时，结果按该类型的位宽回绕（高位截断），不保证饱和到 MAX 值或 MIN 值。
 
 参数：
 
@@ -13020,17 +13020,17 @@ public func saturatingShl(y: UInt64): Int8
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个Int8值和一个移位位数，使左移运算会发生溢出
+    // 创建一个Int8值和一个大于等于操作数位数的移位位数
     let a1 = 10i8
-    let b1 = 8u64 // 移位位数大于等于操作数位数(8)
+    let b1 = 8u64
 
-    // 使用saturatingShl进行左移运算（溢出情况）
+    // 使用saturatingShl进行左移运算（边界情况）
     let result1 = a1.saturatingShl(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shl result: ${result1}")
+    println("Large shift case - Saturating shl result: ${result1}")
 
-    // 创建一个Int8值和一个移位位数，使左移运算不会发生溢出
+    // 创建一个Int8值和一个小于操作数位数的移位位数
     let a2 = 10i8
     let b2 = 2u64
 
@@ -13047,7 +13047,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shl result: 0
+Large shift case - Saturating shl result: 0
 Normal case - Saturating shl result: 40
 ```
 
@@ -13059,7 +13059,7 @@ public func saturatingShr(y: UInt64): Int8
 
 功能：使用饱和策略的右移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数。
 
 参数：
 
@@ -13076,17 +13076,17 @@ public func saturatingShr(y: UInt64): Int8
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个Int8值和一个移位位数，使右移运算会发生溢出
+    // 创建一个Int8值和一个大于等于操作数位数的移位位数
     let a1 = 10i8
-    let b1 = 8u64 // 移位位数大于等于操作数位数(8)
+    let b1 = 8u64
 
-    // 使用saturatingShr进行右移运算（溢出情况）
+    // 使用saturatingShr进行右移运算（边界情况）
     let result1 = a1.saturatingShr(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shr result: ${result1}")
+    println("Large shift case - Saturating shr result: ${result1}")
 
-    // 创建一个Int8值和一个移位位数，使右移运算不会发生溢出
+    // 创建一个Int8值和一个小于操作数位数的移位位数
     let a2 = 10i8
     let b2 = 2u64
 
@@ -13103,7 +13103,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shr result: 0
+Large shift case - Saturating shr result: 0
 Normal case - Saturating shr result: 2
 ```
 
@@ -13600,7 +13600,7 @@ public func saturatingShl(y: UInt64): IntNative
 
 功能：使用饱和策略的左移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数，当运算结果超出该类型的表示范围时，结果按该类型的位宽回绕（高位截断），不保证饱和到 MAX 值或 MIN 值。
 
 参数：
 
@@ -13617,17 +13617,17 @@ public func saturatingShl(y: UInt64): IntNative
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个IntNative值和一个移位位数，使左移运算会发生溢出
+    // 创建一个IntNative值和一个大于等于操作数位数的移位位数
     let a1: IntNative = 1000000
-    let b1 = 64u64 // 移位位数大于等于操作数位数(64)
+    let b1 = 64u64
 
-    // 使用saturatingShl进行左移运算（溢出情况）
+    // 使用saturatingShl进行左移运算（边界情况）
     let result1 = a1.saturatingShl(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shl result: ${result1}")
+    println("Large shift case - Saturating shl result: ${result1}")
 
-    // 创建一个IntNative值和一个移位位数，使左移运算不会发生溢出
+    // 创建一个IntNative值和一个小于操作数位数的移位位数
     let a2: IntNative = 1000000
     let b2 = 2u64
 
@@ -13644,7 +13644,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shl result: 0
+Large shift case - Saturating shl result: 0
 Normal case - Saturating shl result: 4000000
 ```
 
@@ -13656,7 +13656,7 @@ public func saturatingShr(y: UInt64): IntNative
 
 功能：使用饱和策略的右移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数。
 
 参数：
 
@@ -13673,17 +13673,17 @@ public func saturatingShr(y: UInt64): IntNative
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个IntNative值和一个移位位数，使右移运算会发生溢出
+    // 创建一个IntNative值和一个大于等于操作数位数的移位位数
     let a1: IntNative = 1000000
-    let b1 = 64u64 // 移位位数大于等于操作数位数(64)
+    let b1 = 64u64
 
-    // 使用saturatingShr进行右移运算（溢出情况）
+    // 使用saturatingShr进行右移运算（边界情况）
     let result1 = a1.saturatingShr(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shr result: ${result1}")
+    println("Large shift case - Saturating shr result: ${result1}")
 
-    // 创建一个IntNative值和一个移位位数，使右移运算不会发生溢出
+    // 创建一个IntNative值和一个小于操作数位数的移位位数
     let a2: IntNative = 1000000
     let b2 = 2u64
 
@@ -13700,7 +13700,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shr result: 0
+Large shift case - Saturating shr result: 0
 Normal case - Saturating shr result: 250000
 ```
 
@@ -14163,7 +14163,7 @@ public func saturatingShl(y: UInt64): UInt16
 
 功能：使用饱和策略的左移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数，当运算结果超出该类型的表示范围时，结果按该类型的位宽回绕（高位截断），不保证饱和到 MAX 值或 MIN 值。
 
 参数：
 
@@ -14180,17 +14180,17 @@ public func saturatingShl(y: UInt64): UInt16
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个UInt16值和一个移位位数，使左移运算会发生溢出
+    // 创建一个UInt16值和一个大于等于操作数位数的移位位数
     let a1 = 100u16
-    let b1 = 16u64 // 移位位数大于等于操作数位数(16)
+    let b1 = 16u64
 
-    // 使用saturatingShl进行左移运算（溢出情况）
+    // 使用saturatingShl进行左移运算（边界情况）
     let result1 = a1.saturatingShl(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shl result: ${result1}")
+    println("Large shift case - Saturating shl result: ${result1}")
 
-    // 创建一个UInt16值和一个移位位数，使左移运算不会发生溢出
+    // 创建一个UInt16值和一个小于操作数位数的移位位数
     let a2 = 100u16
     let b2 = 2u64
 
@@ -14207,7 +14207,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shl result: 0
+Large shift case - Saturating shl result: 0
 Normal case - Saturating shl result: 400
 ```
 
@@ -14219,7 +14219,7 @@ public func saturatingShr(y: UInt64): UInt16
 
 功能：使用饱和策略的右移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数。
 
 参数：
 
@@ -14236,17 +14236,17 @@ public func saturatingShr(y: UInt64): UInt16
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个UInt16值和一个移位位数，使右移运算会发生溢出
+    // 创建一个UInt16值和一个大于等于操作数位数的移位位数
     let a1 = 100u16
-    let b1 = 16u64 // 移位位数大于等于操作数位数(16)
+    let b1 = 16u64
 
-    // 使用saturatingShr进行右移运算（溢出情况）
+    // 使用saturatingShr进行右移运算（边界情况）
     let result1 = a1.saturatingShr(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shr result: ${result1}")
+    println("Large shift case - Saturating shr result: ${result1}")
 
-    // 创建一个UInt16值和一个移位位数，使右移运算不会发生溢出
+    // 创建一个UInt16值和一个小于操作数位数的移位位数
     let a2 = 100u16
     let b2 = 2u64
 
@@ -14263,7 +14263,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shr result: 0
+Large shift case - Saturating shr result: 0
 Normal case - Saturating shr result: 25
 ```
 
@@ -14715,7 +14715,7 @@ public func saturatingShl(y: UInt64): UInt32
 
 功能：使用饱和策略的左移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数，当运算结果超出该类型的表示范围时，结果按该类型的位宽回绕（高位截断），不保证饱和到 MAX 值或 MIN 值。
 
 参数：
 
@@ -14732,17 +14732,17 @@ public func saturatingShl(y: UInt64): UInt32
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个UInt32值和一个移位位数，使左移运算会发生溢出
+    // 创建一个UInt32值和一个大于等于操作数位数的移位位数
     let a1 = 1000000u32
-    let b1 = 32u64 // 移位位数大于等于操作数位数(32)
+    let b1 = 32u64
 
-    // 使用saturatingShl进行左移运算（溢出情况）
+    // 使用saturatingShl进行左移运算（边界情况）
     let result1 = a1.saturatingShl(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shl result: ${result1}")
+    println("Large shift case - Saturating shl result: ${result1}")
 
-    // 创建一个UInt32值和一个移位位数，使左移运算不会发生溢出
+    // 创建一个UInt32值和一个小于操作数位数的移位位数
     let a2 = 1000000u32
     let b2 = 2u64
 
@@ -14759,7 +14759,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shl result: 0
+Large shift case - Saturating shl result: 0
 Normal case - Saturating shl result: 4000000
 ```
 
@@ -14771,7 +14771,7 @@ public func saturatingShr(y: UInt64): UInt32
 
 功能：使用饱和策略的右移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数。
 
 参数：
 
@@ -14788,17 +14788,17 @@ public func saturatingShr(y: UInt64): UInt32
 import std.overflow.*
 
 main(): Int64 {
-    // 创建一个UInt32值和一个移位位数，使右移运算会发生溢出
+    // 创建一个UInt32值和一个大于等于操作数位数的移位位数
     let a1 = 1000000u32
-    let b1 = 32u64 // 移位位数大于等于操作数位数(32)
+    let b1 = 32u64
 
-    // 使用saturatingShr进行右移运算（溢出情况）
+    // 使用saturatingShr进行右移运算（边界情况）
     let result1 = a1.saturatingShr(b1)
 
     // 直接打印结果
-    println("Overflow case - Saturating shr result: ${result1}")
+    println("Large shift case - Saturating shr result: ${result1}")
 
-    // 创建一个UInt32值和一个移位位数，使右移运算不会发生溢出
+    // 创建一个UInt32值和一个小于操作数位数的移位位数
     let a2 = 1000000u32
     let b2 = 2u64
 
@@ -14815,7 +14815,7 @@ main(): Int64 {
 运行结果：
 
 ```text
-Overflow case - Saturating shr result: 0
+Large shift case - Saturating shr result: 0
 Normal case - Saturating shr result: 250000
 ```
 
@@ -15269,7 +15269,7 @@ public func saturatingShl(y: UInt64): UInt64
 
 功能：使用饱和策略的左移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数，当运算结果超出该类型的表示范围时，结果按该类型的位宽回绕（高位截断），不保证饱和到 MAX 值或 MIN 值。
 
 参数：
 
@@ -15325,7 +15325,7 @@ public func saturatingShr(y: UInt64): UInt64
 
 功能：使用饱和策略的右移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数。
 
 参数：
 
@@ -15823,7 +15823,7 @@ public func saturatingShl(y: UInt64): UInt8
 
 功能：使用饱和策略的左移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数，当运算结果超出该类型的表示范围时，结果按该类型的位宽回绕（高位截断），不保证饱和到 MAX 值或 MIN 值。
 
 参数：
 
@@ -15879,7 +15879,7 @@ public func saturatingShr(y: UInt64): UInt8
 
 功能：使用饱和策略的右移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数。
 
 参数：
 
@@ -16377,7 +16377,7 @@ public func saturatingShl(y: UInt64): UIntNative
 
 功能：使用饱和策略的左移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数，当运算结果超出该类型的表示范围时，结果按该类型的位宽回绕（高位截断），不保证饱和到 MAX 值或 MIN 值。
 
 参数：
 
@@ -16433,7 +16433,7 @@ public func saturatingShr(y: UInt64): UIntNative
 
 功能：使用饱和策略的右移运算。
 
-当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。
+当移位位数大于等于操作数位数时，将移位位数置为操作数位数 - 1，返回运算结果。移位运算的饱和处理仅作用于移位位数。
 
 参数：
 

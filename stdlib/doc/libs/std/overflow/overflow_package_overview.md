@@ -11,7 +11,7 @@ overflow 包提供了四种溢出处理策略，并定义了对应的接口，�
 | 策略                   | 接口                          | 描述                                           |
 | ---------------------- | ----------------------------- | --------------------------------------------- |
 | 返回 Option         | [CheckedOp](./overflow_package_api/overflow_package_interfaces.md#interface-checkedopt)    | 当整数运算出现溢出，返回 `None`。                  |
-| 饱和                    | [SaturatingOp](./overflow_package_api/overflow_package_interfaces.md#interface-saturatingopt) | 当计算结果大于目标类型的 MAX 值，返回 MAX 值；当计算结果小于目标类型的 MIN 值，返回 MIN 值。 |
+| 饱和                    | [SaturatingOp](./overflow_package_api/overflow_package_interfaces.md#interface-saturatingopt) | 当计算结果大于目标类型的 MAX 值，返回 MAX 值；当计算结果小于目标类型的 MIN 值，返回 MIN 值。当运算为移位运算时，饱和处理仅作用于移位位数。 |
 | 抛出异常                | [ThrowingOp](./overflow_package_api/overflow_package_interfaces.md#interface-throwingopt)   | 当整数运算出现溢出，抛出异常。                              |
 | 高位截断                | [WrappingOp](./overflow_package_api/overflow_package_interfaces.md#interface-wrappingopt)   | 当整数运算出现溢出，将运算结果中超出目标类型位数的高位截断。                              |
 
@@ -39,4 +39,4 @@ overflow 包中通过扩展为所有的整数类型提供了这些接口的实�
 |                 类名              |                功能                 |
 | --------------------------------- | ---------------------------------- |
 | [OvershiftException](./overflow_package_api/overflow_package_exceptions.md#class-overshiftexception) | 移位运算时移位位数超过操作数位数时抛出的异常。       |
-| [UndershiftException](./overflow_package_api/overflow_package_exceptions.md#class-undershiftexception) | 移位运算时移位位数小于 0 时抛出的异常。          |
+| [UndershiftException](./overflow_package_api/overflow_package_exceptions.md#class-undershiftexception) | 移位运算时表示移位位数小于 0 的异常类。          |

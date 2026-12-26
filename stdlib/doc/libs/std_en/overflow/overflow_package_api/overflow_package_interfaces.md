@@ -2002,12 +2002,143 @@ Returns:
 
 - ([Bool](../../core/core_package_api/core_package_intrinsics.md#bool), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - Returns a tuple where the first element indicates whether truncation occurred during the operation (`true` if truncation occurred), and the second element is the operation result.
 
-- ?T - Left shift operation result.
-
-### func checkedShr(UInt64)
+## interface CheckedOp\<T>
 
 ```cangjie
-func checkedShr(y: UInt64): ?T
+public interface CheckedOp<T> {
+    func checkedAdd(y: T): ?T
+    func checkedSub(y: T): ?T
+    func checkedMul(y: T): ?T
+    func checkedDiv(y: T): ?T
+    func checkedMod(y: T): ?T
+    func checkedInc(): ?T
+    func checkedDec(): ?T
+    func checkedNeg(): ?T
+    func checkedShl(y: UInt64): ?T
+    func checkedShr(y: UInt64): ?T
+}
+```
+
+Function: Returns `None` when integer operations overflow.
+
+### func checkedAdd(T)
+
+```cangjie
+func checkedAdd(y: T): ?T
+```
+
+Function: Addition operation using the [Option](../../core/core_package_api/core_package_enums.md#enum-optiont) return strategy.
+
+Returns `?T.None` when overflow occurs; otherwise returns the operation result.
+
+Parameters:
+
+- y: T - Addend.
+
+Returns:
+
+- ?T - Addition operation result.
+
+### func checkedDec()
+
+```cangjie
+func checkedDec(): ?T
+```
+
+Function: Decrement operation using the [Option](../../core/core_package_api/core_package_enums.md#enum-optiont) return strategy.
+
+Returns `?T.None` when overflow occurs; otherwise returns the operation result.
+
+Returns:
+
+- ?T - Decrement operation result.
+
+### func checkedDiv(T)
+
+```cangjie
+func checkedDiv(y: T): ?T
+```
+
+Function: Division operation using the [Option](../../core/core_package_api/core_package_enums.md#enum-optiont) return strategy.
+
+Returns `?T.None` when overflow occurs; otherwise returns the operation result.
+
+Parameters:
+
+- y: T - Divisor.
+
+Returns:
+
+- ?T - Division operation result.
+
+### func checkedInc()
+
+```cangjie
+func checkedInc(): ?T
+```
+
+Function: Increment operation using the [Option](../../core/core_package_api/core_package_enums.md#enum-optiont) return strategy.
+
+Returns `?T.None` when overflow occurs; otherwise returns the operation result.
+
+Returns:
+
+- ?T - Increment operation result.
+
+### func checkedMod(T)
+
+```cangjie
+func checkedMod(y: T): ?T
+```
+
+Function: Modulo operation using the [Option](../../core/core_package_api/core_package_enums.md#enum-optiont) return strategy.
+
+Returns `?T.None` when overflow occurs; otherwise returns the operation result.
+
+Parameters:
+
+- y: T - Divisor.
+
+Returns:
+
+- ?T - Modulo operation result.
+
+### func checkedMul(T)
+
+```cangjie
+func checkedMul(y: T): ?T
+```
+
+Function: Multiplication operation using the [Option](../../core/core_package_api/core_package_enums.md#enum-optiont) return strategy.
+
+Returns `?T.None` when overflow occurs; otherwise returns the operation result.
+
+Parameters:
+
+- y: T - Multiplier.
+
+Returns:
+
+- ?T - Multiplication operation result.
+
+### func checkedNeg()
+
+```cangjie
+func checkedNeg(): ?T
+```
+
+Function: Negation operation using the [Option](../../core/core_package_api/core_package_enums.md#enum-optiont) return strategy.
+
+Returns `?T.None` when overflow occurs; otherwise returns the operation result.
+
+Returns:
+
+- ?T - Negation operation result.
+
+### func checkedShl(UInt64)
+
+```cangjie
+func checkedShl(y: UInt64): ?T
 ```
 
 Function: Left shift operation using the [Option](../../core/core_package_api/core_package_enums.md#enum-optiont) return strategy.
@@ -2021,24 +2152,6 @@ Parameters:
 Returns:
 
 - ?T - Left shift operation result.
-
-### func checkedSub(T)
-
-```cangjie
-func checkedSub(y: T): ?T
-```
-
-Function: Subtraction operation using the [Option](../../core/core_package_api/core_package_enums.md#enum-optiont) return strategy.
-
-Returns `?T.None` when overflow occurs; otherwise returns the operation result.
-
-Parameters:
-
-- y: T - Subtrahend.
-
-Returns:
-
-- ?T - Subtraction operation result.- ?T - Left shift operation result.
 
 ### func checkedShr(UInt64)
 
@@ -4050,7 +4163,7 @@ func saturatingShl(y: UInt64): T
 
 Function: Saturation-based left shift operation.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the computation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the computation result. The saturation handling of the shift operation applies only to the shift count. When the operation result is outside the representable range of the type, the result wraps around (higher bits are truncated according to the bit width) rather than being saturated to the MAX or MIN value.
 
 Parameters:
 
@@ -4068,7 +4181,7 @@ func saturatingShr(y: UInt64): T
 
 Function: Saturation-based right shift operation.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the computation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the computation result. The saturation handling of the shift operation applies only to the shift count.
 
 Parameters:
 
@@ -4230,7 +4343,7 @@ public func saturatingShl(y: UInt64): Int16
 
 Function: Saturating Left Shift Operation.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to the operand bit width - 1 and returns the operation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to the operand bit width - 1 and returns the operation result. The saturation handling of the shift operation applies only to the shift count. When the operation result is outside the representable range of the type, the result wraps around (higher bits are truncated according to the bit width) rather than being saturated to the MAX or MIN value.
 
 Parameters:
 
@@ -4248,7 +4361,7 @@ public func saturatingShr(y: UInt64): Int16
 
 Function: Saturating Right Shift Operation.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to the operand bit width - 1 and returns the operation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to the operand bit width - 1 and returns the operation result. The saturation handling of the shift operation applies only to the shift count.
 
 Parameters:
 
@@ -4410,7 +4523,7 @@ public func saturatingShl(y: UInt64): Int32
 
 Function: Saturation arithmetic left shift.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the operation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the operation result. The saturation handling of the shift operation applies only to the shift count. When the operation result is outside the representable range of the type, the result wraps around (higher bits are truncated according to the bit width) rather than being saturated to the MAX or MIN value.
 
 Parameters:
 
@@ -4428,7 +4541,7 @@ public func saturatingShr(y: UInt64): Int32
 
 Function: Saturation arithmetic right shift.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the operation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the operation result. The saturation handling of the shift operation applies only to the shift count.
 
 Parameters:
 
@@ -4607,7 +4720,7 @@ public func saturatingShl(y: UInt64): Int64
 
 Function: Saturating left shift operation.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the computation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the computation result. The saturation handling of the shift operation applies only to the shift count. When the operation result is outside the representable range of the type, the result wraps around (higher bits are truncated according to the bit width) rather than being saturated to the MAX or MIN value.
 
 Parameters:
 
@@ -4625,7 +4738,7 @@ public func saturatingShr(y: UInt64): Int64
 
 Function: Saturating right shift operation.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the computation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the computation result. The saturation handling of the shift operation applies only to the shift count.
 
 Parameters:
 
@@ -4787,7 +4900,7 @@ public func saturatingShl(y: UInt64): Int8
 
 Function: Saturating left shift operation.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to the operand bit width - 1 and returns the operation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to the operand bit width - 1 and returns the operation result. The saturation handling of the shift operation applies only to the shift count. When the operation result is outside the representable range of the type, the result wraps around (higher bits are truncated according to the bit width) rather than being saturated to the MAX or MIN value.
 
 Parameters:
 
@@ -4805,7 +4918,7 @@ public func saturatingShr(y: UInt64): Int8
 
 Function: Saturating right shift operation.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to the operand bit width - 1 and returns the operation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to the operand bit width - 1 and returns the operation result. The saturation handling of the shift operation applies only to the shift count.
 
 Parameters:
 
@@ -4967,7 +5080,7 @@ public func saturatingShl(y: UInt64): IntNative
 
 Function: Saturating left shift operation.
 
-When the shift count is greater than or equal to the operand bit width, sets the shift count to (operand bit width - 1) and returns the computation result.
+When the shift count is greater than or equal to the operand bit width, sets the shift count to (operand bit width - 1) and returns the computation result. The saturation handling of the shift operation applies only to the shift count. When the operation result is outside the representable range of the type, the result wraps around (higher bits are truncated according to the bit width) rather than being saturated to the MAX or MIN value.
 
 Parameters:
 
@@ -4985,7 +5098,7 @@ public func saturatingShr(y: UInt64): IntNative
 
 Function: Saturating right shift operation.
 
-When the shift count is greater than or equal to the operand bit width, sets the shift count to (operand bit width - 1) and returns the computation result.
+When the shift count is greater than or equal to the operand bit width, sets the shift count to (operand bit width - 1) and returns the computation result. The saturation handling of the shift operation applies only to the shift count.
 
 Parameters:
 
@@ -5145,7 +5258,7 @@ public func saturatingShl(y: UInt64): UInt16
 
 Function: Performs saturation arithmetic left shift.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the operation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the operation result. The saturation handling of the shift operation applies only to the shift count. When the operation result is outside the representable range of the type, the result wraps around (higher bits are truncated according to the bit width) rather than being saturated to the MAX or MIN value.
 
 Parameters:
 
@@ -5163,7 +5276,7 @@ public func saturatingShr(y: UInt64): UInt16
 
 Function: Right shift operation using saturation strategy.
 
-When the shift count is greater than or equal to the operand bit width, set the shift count to (operand bit width - 1) and return the operation result.
+When the shift count is greater than or equal to the operand bit width, set the shift count to (operand bit width - 1) and return the operation result. The saturation handling of the shift operation applies only to the shift count.
 
 Parameters:
 
@@ -5323,7 +5436,7 @@ public func saturatingShl(y: UInt64): UInt32
 
 Function: Left shift operation using saturation strategy.
 
-When the shift count is greater than or equal to the bit width of the operand, set the shift count to the operand bit width - 1 and return the operation result.
+When the shift count is greater than or equal to the bit width of the operand, set the shift count to the operand bit width - 1 and return the operation result. The saturation handling of the shift operation applies only to the shift count. When the operation result is outside the representable range of the type, the result wraps around (higher bits are truncated according to the bit width) rather than being saturated to the MAX or MIN value.
 
 Parameters:
 
@@ -5341,7 +5454,7 @@ public func saturatingShr(y: UInt64): UInt32
 
 Function: Right shift operation using saturation strategy.
 
-When the shift count is greater than or equal to the bit width of the operand, set the shift count to the operand bit width - 1 and return the operation result.
+When the shift count is greater than or equal to the bit width of the operand, set the shift count to the operand bit width - 1 and return the operation result. The saturation handling of the shift operation applies only to the shift count.
 
 Parameters:
 
@@ -5503,7 +5616,7 @@ public func saturatingShl(y: UInt64): UInt64
 
 Function: Performs saturating left shift.
 
-When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the operation result.
+When the shift count is greater than or equal to the bit width of the operand, sets the shift count to (operand bit width - 1) and returns the operation result. The saturation handling of the shift operation applies only to the shift count. When the operation result is outside the representable range of the type, the result wraps around (higher bits are truncated according to the bit width) rather than being saturated to the MAX or MIN value.
 
 Parameters:
 
@@ -5521,7 +5634,7 @@ public func saturatingShr(y: UInt64): UInt64
 
 Function: Right shift operation using saturation strategy.
 
-When the shift count is greater than or equal to the operand bit width, the shift count is set to (operand bit width - 1), and the operation result is returned.
+When the shift count is greater than or equal to the operand bit width, the shift count is set to (operand bit width - 1), and the operation result is returned. The saturation handling of the shift operation applies only to the shift count.
 
 Parameters:
 
@@ -5681,7 +5794,7 @@ public func saturatingShl(y: UInt64): UInt8
 
 Function: Left shift operation using saturation strategy.
 
-When the shift count is greater than or equal to the bit width of the operand, set the shift count to the operand bit width - 1 and return the operation result.
+When the shift count is greater than or equal to the bit width of the operand, set the shift count to the operand bit width - 1 and return the operation result. The saturation handling of the shift operation applies only to the shift count. When the operation result is outside the representable range of the type, the result wraps around (higher bits are truncated according to the bit width) rather than being saturated to the MAX or MIN value.
 
 Parameters:
 
@@ -5699,7 +5812,7 @@ public func saturatingShr(y: UInt64): UInt8
 
 Function: Right shift operation using saturation strategy.
 
-When the shift count is greater than or equal to the bit width of the operand, set the shift count to the operand bit width - 1 and return the operation result.
+When the shift count is greater than or equal to the bit width of the operand, set the shift count to the operand bit width - 1 and return the operation result. The saturation handling of the shift operation applies only to the shift count.
 
 Parameters:
 
@@ -5859,7 +5972,7 @@ public func saturatingShl(y: UInt64): UIntNative
 
 Function: Left shift operation using saturation strategy.
 
-When the shift count is greater than or equal to the operand bit width, the shift count is set to (operand bit width - 1), then returns the operation result.
+When the shift count is greater than or equal to the operand bit width, the shift count is set to (operand bit width - 1), then returns the operation result. The saturation handling of the shift operation applies only to the shift count. When the operation result is outside the representable range of the type, the result wraps around (higher bits are truncated according to the bit width) rather than being saturated to the MAX or MIN value.
 
 Parameters:
 
@@ -5877,7 +5990,7 @@ public func saturatingShr(y: UInt64): UIntNative
 
 Function: Right shift operation using saturation strategy.
 
-When the shift count is greater than or equal to the operand bit width, the shift count is set to (operand bit width - 1), then returns the operation result.
+When the shift count is greater than or equal to the operand bit width, the shift count is set to (operand bit width - 1), then returns the operation result. The saturation handling of the shift operation applies only to the shift count.
 
 Parameters:
 
