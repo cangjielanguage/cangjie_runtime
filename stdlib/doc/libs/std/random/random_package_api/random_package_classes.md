@@ -87,7 +87,7 @@ public init(seed: UInt64)
 
 参数：
 
-- seed: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - 随机数种子，如果设置相同随机种子，生成的伪随机数列表相同。
+- seed: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - 随机数种子，同一版本下设置相同随机种子，生成的伪随机数列表相同。
 
 示例：
 
@@ -112,9 +112,13 @@ main(): Unit {
 可能的运行结果：
 
 ```text
-random1的第一个随机数: 1861434509
-random2的第一个随机数: 1861434509
+random1的第一个随机数: -501084998
+random2的第一个随机数: -501084998
 ```
+
+> **说明：**
+>
+> 示例输出由随机数生成算法决定，不同版本的实现可能输出不同的值。
 
 ### func next(UInt64) <sup>(deprecated)</sup>
 
