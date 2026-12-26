@@ -1032,6 +1032,10 @@ Function: Computes the result of raising this [BigInt](math_numeric_package_stru
 
 The modulo operation follows the same rules as basic types, meaning the sign of the result matches the dividend.
 
+> **Note:**
+>
+> The operation time of this function is proportional to the square of the number of bits in the binary representation of the exponent `n`. When the exponent bit width is extremely large (e.g., more than 1,000,000 bits), the operation takes significant time. It is recommended that callers limit the bit width of the exponent.
+
 Parameters:
 
 - n: [BigInt](math_numeric_package_structs.md#struct-bigint) - The exponent, which must be non-negative.
@@ -3200,7 +3204,7 @@ Parameters:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the input string does not conform to the specified format.
-- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the constructed value scale overflows.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the exponent part of the string exceeds the range of [Int32](../../core/core_package_api/core_package_intrinsics.md#int32), or when the scale of the constructed value overflows.
 
 ### init(UInt16)
 
@@ -3489,6 +3493,10 @@ Returns:
 
 - [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - Returns the hash code of the current object.
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the object scale is [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MIN and the value has trailing zeros that can be removed, causing an internal scale decrement to overflow.
+
 Example:
 <!-- verify -->
 ```cangjie
@@ -3557,7 +3565,12 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `precision` is negative.
-- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the exponentiation result scale value overflows.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the current object (the base) is 0 and the exponent `n` is negative.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the exponentiation result scale value overflows, or when the input scale is greater than [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX/2, causing the intermediate squaring scale to overflow.
+
+> **Note:**
+>
+> It is recommended to avoid constructing objects with a scale greater than [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX/2 before performing the exponentiation.
 
 Example:
 <!-- verify -->
@@ -3583,7 +3596,9 @@ A.powWithPrecision(3, 0) = 15.625
 public func reScale(newScale: Int32, roundingMode!: RoundingMode = HalfEven): Decimal
 ```
 
-Function: Adjusts the scale value of the [Decimal](math_numeric_package_structs.md#struct-decimal) object, allowing specification of rounding rules. Returns a new [Decimal](math_numeric_package_structs.md#struct-decimal) object with the adjusted scale.Parameters:
+Function: Adjusts the scale value of the [Decimal](math_numeric_package_structs.md#struct-decimal) object, allowing specification of rounding rules. Returns a new [Decimal](math_numeric_package_structs.md#struct-decimal) object with the adjusted scale.
+
+Parameters:
 
 - newScale: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - The new scale value.
 - roundingMode!: [RoundingMode](../../math/math_package_api/math_package_enums.md#enum-roundingmode) - The rounding rule.
@@ -3591,6 +3606,14 @@ Function: Adjusts the scale value of the [Decimal](math_numeric_package_structs.
 Returns:
 
 - [Decimal](math_numeric_package_structs.md#struct-decimal) - A new [Decimal](math_numeric_package_structs.md#struct-decimal) object with the new scale value.
+
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the difference between the current scale and `newScale` is out of the representable range of [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).
+
+> **Note:**
+>
+> When the scale adjustment span is very large (e.g., on the order of 100,000), the adjustment involves big-integer multiplication and division and the operation time grows significantly. It is recommended not to pass an untrusted input's huge scale directly to this function.
 
 Example:
 <!-- verify -->
@@ -3751,6 +3774,8 @@ public func sqrtWithPrecision(precision: Int64, roundingMode!: RoundingMode = Ro
 
 Function: Square root operation with customizable precision and rounding mode. Returns the square root of the current object. If the result exceeds the specified `precision`, it will be rounded according to the given precision.
 
+When the object is 0, the result scale is half of the input scale (rounded down). For example, the square root of `Decimal(BigInt(0), -1)` still has scale -1.
+
 Parameters:
 
 - precision: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - Precision value.
@@ -3763,7 +3788,12 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the object for which the square root is being calculated is negative.
-- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the scale value of the square root operation result overflows.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the scale value of the square root operation result overflows, or when the input scale is an extreme value so that the internal scale operation overflows.
+
+> **Note:**
+>
+> - When the input scale is close to [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MIN, the internal scale operation overflows and [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) is thrown. It is recommended to avoid constructing objects with such extreme scales.
+> - When the input scale is a positive value close to [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX, the scale of the internal squaring operation may overflow and [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) may be thrown when `precision` is 0 (default precision). In this case, an explicit `precision` (e.g., 34) can be specified.
 
 Example:
 <!-- verify -->
@@ -4019,6 +4049,10 @@ Returns:
 
 - [String](../../core/core_package_api/core_package_structs.md#struct-string) - The [Decimal](math_numeric_package_structs.md#struct-decimal) string in non-exponential form.
 
+Exceptions:
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the object scale is [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MIN and the value is not 0, because negating the scale overflows internally.
+
 Example:
 <!-- verify -->
 ```cangjie
@@ -4253,7 +4287,8 @@ Function: Exponentiation operation, overloading the exponentiation operator to c
 
 > **Note:**
 >
-> When the exponent is negative and the result is an infinite decimal, IEEE 754-2019 decimal128 rounding is applied by default.
+> - When the exponent is negative and the result is an infinite decimal, IEEE 754-2019 decimal128 rounding is applied by default.
+> - When the exponent is a very large negative value (e.g., on the order of 100,000), the operation time of negative-exponent exponentiation grows significantly. It is recommended not to pass an untrusted input's huge exponent directly to this function.
 
 Parameters:
 
@@ -4265,6 +4300,7 @@ Returns:
 
 Exceptions:
 
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the current object is 0 and the exponent `n` is negative.
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the scale value of the exponentiation result overflows.
 
 Example:
@@ -4476,7 +4512,7 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the divisor is 0.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the divisor is 0.
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the division result exceeds the range [-(maxValue(precision) *(10 <sup>[Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX</sup>)), maxValue(precision)* (10 <sup>[Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX</sup>)].
 
 Example:
@@ -4590,7 +4626,7 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the input string does not conform to the specified format.
-- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the scale of the constructed value overflows.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the exponent part of the string exceeds the range of [Int32](../../core/core_package_api/core_package_intrinsics.md#int32), or when the scale of the constructed value overflows.
 
 #### static func tryParse(String)
 
