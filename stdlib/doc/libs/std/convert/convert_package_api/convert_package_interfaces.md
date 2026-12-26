@@ -50,6 +50,10 @@ public func format(fmt: String): String
 
 功能：根据格式化参数将当前 [Float16](../../core/core_package_api/core_package_intrinsics.md#float16) 类型实例格式化为对应格式的字符串。
 
+> **说明：**
+>
+> '#' 对 Float 类型无效果，传入后会被忽略且不抛出异常。详见[功能介绍](./../convert_package_overview.md#功能介绍)。
+
 参数：
 
 - fmt: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 格式化参数。
@@ -60,7 +64,7 @@ public func format(fmt: String): String
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 fmt 不合法时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 fmt 不合法时抛出异常；'#' 是合法标志，传入时被忽略、不抛出异常。
 
 示例：
 
@@ -111,6 +115,10 @@ public func format(fmt: String): String
 
 功能：根据格式化参数将当前 [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) 类型实例格式化为对应格式的字符串。
 
+> **说明：**
+>
+> '#' 对 Float 类型无效果，传入后会被忽略且不抛出异常。详见[功能介绍](./../convert_package_overview.md#功能介绍)。
+
 参数：
 
 - fmt: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 格式化参数。
@@ -121,7 +129,7 @@ public func format(fmt: String): String
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 fmt 不合法时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 fmt 不合法时抛出异常；'#' 是合法标志，传入时被忽略、不抛出异常。
 
 示例：
 
@@ -172,6 +180,10 @@ public func format(fmt: String): String
 
 功能：根据格式化参数将当前 [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) 类型实例格式化为对应格式的字符串。
 
+> **说明：**
+>
+> '#' 对 Float 类型无效果，传入后会被忽略且不抛出异常。详见[功能介绍](./../convert_package_overview.md#功能介绍)。
+
 参数：
 
 - fmt: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 格式化参数。
@@ -182,7 +194,7 @@ public func format(fmt: String): String
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 fmt 不合法时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 fmt 不合法时抛出异常；'#' 是合法标志，传入时被忽略、不抛出异常。
 
 示例：
 

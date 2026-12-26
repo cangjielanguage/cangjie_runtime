@@ -202,7 +202,7 @@ main() {
 
 ### convert 参数 flag 的语法 2
 
-'+' 适用于 Int，UInt 和 Float，如果数值为正数则打出 '+' 符号，如果数值为负数则忽略。来自[概述](./../convert_package_overview.md#功能介绍)。
+'+' 适用于 Int，UInt 和 Float，如果数值为正数则打出 '+' 符号，如果数值为负数则忽略；对于 Float，NaN 和正无穷这类特殊值同样会打出 '+' 符号。来自[概述](./../convert_package_overview.md#功能介绍)。
 
 示例：
 
@@ -213,6 +213,7 @@ import std.convert.*
 main() {
     var num: Int32 = 20
     println("\"${num.format("+10")}\"")
+    println("\"${Float64.NaN.format("+")}\"")
 }
 ```
 
@@ -220,11 +221,12 @@ main() {
 
 ```text
 "       +20"
+"+nan"
 ```
 
 ### convert 参数 flag 的语法 3
 
-'#' 是针对进制打印的，对于二进制打印会补充一个 '0b' 或者 '0B'，对于八进制打印会补充一个 '0o' 或者 '0O'，对于十六进制会补充 '0x' 或者 '0X'。来自[概述](./../convert_package_overview.md#功能介绍)。
+'#' 是针对进制打印的，对于二进制打印会补充一个 '0b' 或者 '0B'，对于八进制打印会补充一个 '0o' 或者 '0O'，对于十六进制会补充 '0x' 或者 '0X'；Float 类型没有进制前缀，传入的 '#' 会被忽略且不会抛出异常。来自[概述](./../convert_package_overview.md#功能介绍)。
 
 示例：
 
@@ -235,6 +237,7 @@ import std.convert.*
 main() {
     var num: Int32 = 1
     println("\"${num.format("#10x")}\"")
+    println("\"${Float64(3.0).format("#")}\"")
 }
 ```
 
@@ -242,21 +245,26 @@ main() {
 
 ```text
 "       0x1"
+"3.000000"
 ```
 
 ### convert 参数 flag 的语法 4
 
-'0' 适用于 Int，UInt 和 Float，在空位补充 0。来自[概述](./../convert_package_overview.md#功能介绍)。
+'0' 适用于 Int，UInt 和 Float，在空位补充 0；同时指定 '0' 与 precision 时，对于 Int 和 UInt，precision 的补零优先生效，'0' 被忽略，宽度改用空格补齐，对于 Float，'0' 与 precision 同时生效，对于 BigInt，precision 补零与宽度补零同时生效。来自[概述](./../convert_package_overview.md#功能介绍)。
 
 示例：
 
 <!-- verify -->
 ```cangjie
 import std.convert.*
+import std.math.numeric.*
 
 main() {
     var num: Int32 = -20
     println("\"${num.format("010")}\"")
+    println("\"${Int64(10).format("010.5")}\"")
+    println("\"${Float64(3.0).format("010.2")}\"")
+    println("\"${BigInt(10).format("010.5")}\"")
 }
 ```
 
@@ -264,6 +272,9 @@ main() {
 
 ```text
 "-000000020"
+"     00010"
+"0000003.00"
+"0000000010"
 ```
 
 ### convert 参数 width 的语法

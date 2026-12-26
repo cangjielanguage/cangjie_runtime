@@ -45,6 +45,8 @@ specifier := 'b' | 'B' | 'o' | 'O' | 'x' | 'X' | 'e' | 'E' | 'g' | 'G'
 
 - `'+'`: Applies to `Int`, `UInt`, and `Float`. Displays a `'+'` sign for positive numbers (negative numbers are unaffected).  
 
+    For `Float`, special values such as NaN and positive infinity also display the `'+'` sign: `Float64.NaN.format("+")` returns `"+nan"` and `Float64.Inf.format("+")` returns `"+inf"`.  
+
     Example code:  
 
     ```cangjie  
@@ -64,6 +66,8 @@ specifier := 'b' | 'B' | 'o' | 'O' | 'x' | 'X' | 'e' | 'E' | 'g' | 'G'
 
 - `'#'`: Used for base-specific formatting. Prepends `'0b'` or `'0B'` for binary, `'0o'` or `'0O'` for octal, and `'0x'` or `'0X'` for hexadecimal.  
 
+    `'#'` adds base prefixes for `Int` and `UInt` (also supported by `BigInt`). `Float` has no base prefix, so a passed-in `'#'` is ignored without throwing an exception (formatting of [Decimal](../math_numeric/math_numeric_package_api/math_numeric_package_structs.md#struct-decimal) delegates to `Float64` and behaves the same); `Rune` does not support `'#'`, and passing it throws an exception.  
+
     Example code:  
 
     ```cangjie  
@@ -82,6 +86,12 @@ specifier := 'b' | 'B' | 'o' | 'O' | 'x' | 'X' | 'e' | 'E' | 'g' | 'G'
     ```  
 
 - `'0'`: Applies to `Int`, `UInt`, and `Float`. Pads empty spaces with zeros.  
+
+    When both `'0'` and precision are specified:  
+
+    - For `Int` and `UInt`, precision zero-padding takes precedence and `'0'` is ignored; the width is padded with spaces, e.g. `Int64(10).format("010.5")` returns `"     00010"`.  
+    - For `Float`, both `'0'` and precision take effect, e.g. `Float64(3.0).format("010.2")` returns `"0000003.00"`.  
+    - For [BigInt](../math_numeric/math_numeric_package_api/math_numeric_package_structs.md#struct-bigint), precision zero-padding and width zero-padding both take effect, e.g. `BigInt(10).format("010.5")` returns `"0000000010"`.  
 
     Example code:  
 
