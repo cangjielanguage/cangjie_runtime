@@ -31,8 +31,8 @@
 
 namespace MapleRuntime {
 static bool g_oomIsTrigged = false;
-// Enable only after the heap-dump parser supports local-object records (1.0.3).
-static bool g_enableLocalObjectDump = false;
+// Keep local-object heap dumps disabled until cjprof supports format 1.0.3.
+static const bool g_enableLocalObjectDump = false;
 
 void CjHeapData::SerializedIdWrapper::Init(size_t maxCapacity, MAddress startAddr, bool force4Byte)
 {
