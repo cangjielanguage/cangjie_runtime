@@ -24,7 +24,6 @@ public:
     CString GetGCTibStr(TypeInfo* ti);
 private:
     void FillTypeGCInfo(TypeInfo* ti, CString &gcTibStr, U32 &curSize);
-    void FillArrayTypeGCInfo(TypeInfo* ti, CString &gcTibStr, U32 &curSize);
 };
 class TypeInfoManager {
     friend class TypeInfo;

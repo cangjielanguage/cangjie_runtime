@@ -24,28 +24,12 @@ void TypeGCInfo::FillTypeGCInfo(TypeInfo* ti, CString &gcTibStr, U32 &curSize)
     curSize = MRT_ALIGN(curSize, tiAlign);
     if (ti->IsRef()) {
         gcTibStr[curSize / ptrSize] = '1';
-    } else {
-        if (ti->HasRefField()) {
-            CString fieldGCTibStr = GetGCTibStr(ti);
-            gcTibStr.Replace(curSize / ptrSize, fieldGCTibStr);
-        }
+    } else if (!ti->IsVArray() && ti->HasRefField()) {
+        CString fieldGCTibStr = GetGCTibStr(ti);
+        gcTibStr.Replace(curSize / ptrSize, fieldGCTibStr);
     }
+    // VArray elements contain no managed references, so only advance by the full array size.
     curSize += TypeInfoManager::GetTypeSize(ti);
-}
-
-void TypeGCInfo::FillArrayTypeGCInfo(TypeInfo* ti, CString &gcTibStr, U32 &curSize)
-{
-    U16 eleNum = ti->GetFieldNum();
-    TypeInfo* componentTi = ti->GetComponentTypeInfo();
-    U16 idx = 0;
-    while (idx < eleNum) {
-        idx++;
-        if (componentTi->IsVArray()) {
-            FillArrayTypeGCInfo(componentTi, gcTibStr, curSize);
-            continue;
-        }
-        FillTypeGCInfo(componentTi, gcTibStr, curSize);
-    }
 }
 
 CString TypeGCInfo::GetGCTibStr(TypeInfo* ti)
@@ -65,11 +49,7 @@ CString TypeGCInfo::GetGCTibStr(TypeInfo* ti)
         if (fieldTi->IsNothing() || fieldTi->IsUnit()) {
             continue;
         }
-        if (fieldTi->IsVArray()) {
-            FillArrayTypeGCInfo(fieldTi, gcTibStr, curSize);
-        } else {
-            FillTypeGCInfo(fieldTi, gcTibStr, curSize);
-        }
+        FillTypeGCInfo(fieldTi, gcTibStr, curSize);
     }
     return gcTibStr;
 }
