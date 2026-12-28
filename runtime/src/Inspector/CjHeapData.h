@@ -82,7 +82,7 @@ public:
         TAG_ROOT_UNKNOWN = 0xFF,
         TAG_ROOT_GLOBAL = 0x01,
         TAG_ROOT_LOCAL = 0x02,
-        // 1.0.3: local allocator scan source and finalizer roots.  TAG_ROOT_LOCAL
+        // Local allocator scan source and finalizer roots. TAG_ROOT_LOCAL
         // remains reserved for managed thread/stack roots.
         TAG_ROOT_LOCAL_OBJECT = 0x03,
         TAG_LOCAL_FINALIZER = 0x06,
