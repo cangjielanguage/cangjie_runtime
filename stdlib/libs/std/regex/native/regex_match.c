@@ -38,7 +38,7 @@ typedef struct {
     uint8_t* nameTable;
 } NamedTableInfo;
 
-extern CompileResult* CJ_REGEX_Compile(const unsigned char* pattern, const uint32_t options)
+extern CompileResult* CJ_REGEX_Compile(const unsigned char* pattern, const PCRE2_SIZE length, const uint32_t options)
 {
     CompileResult* result = (CompileResult*)malloc(sizeof(CompileResult));
     if (result == NULL) {
@@ -48,7 +48,7 @@ extern CompileResult* CJ_REGEX_Compile(const unsigned char* pattern, const uint3
     int errorCode = INT_MIN; // PCRE2 error message will be `No text for error ...`
     PCRE2_SIZE errorOffset;
 
-    pcre2_code* re = pcre2_compile(pattern, PCRE2_ZERO_TERMINATED, options, &errorCode, &errorOffset, NULL);
+    pcre2_code* re = pcre2_compile(pattern, length, options, &errorCode, &errorOffset, NULL);
 
     result->re = re;
     result->errorCode = errorCode;

@@ -98,7 +98,7 @@ public class Regex {
                 throw RegexException("Failed to allocate memory for pattern.")
             }
 
-            let resultCPointer: CPointer<CompileResult> = CJ_REGEX_Compile(patternCString, options)
+            let resultCPointer: CPointer<CompileResult> = CJ_REGEX_Compile(patternCString, UIntNative(pattern.size), options)
             LibC.free(patternCString)
             if (resultCPointer.isNull()) {
                 throw RegexException("Failed to compile pattern '${pattern}'.")

@@ -24,7 +24,7 @@ struct NameTableInfo {
     NameTableInfo(let nameCount: UInt32, let nameEntrySize: UInt32, let nameTable: CPointer<UInt8>) {}
 }
 
-foreign func CJ_REGEX_Compile(pattern: CString, options: UInt32): CPointer<CompileResult>
+foreign func CJ_REGEX_Compile(pattern: CString, length: UIntNative, options: UInt32): CPointer<CompileResult>
 
 @FastNative
 foreign func CJ_REGEX_CreateMatchData(re: Pcre2CodePtr): Pcre2MatchDataPtr
