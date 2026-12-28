@@ -303,6 +303,11 @@ public open func isGlobalUnicast(): Bool
 
 Function: Determines whether this [IPAddress](net_package_classes.md#class-ipaddress) object is a global unicast address.
 
+> **Note:**
+>
+> - IPv4-mapped (`::ffff:0:0/96`) and IPv4-compatible (`::/96`) addresses are classified by the same rules as their embedded IPv4 address; for example, `::ffff:127.0.0.1` and `::127.0.0.1` return false.
+> - Unique-local addresses `fc00::/7` (RFC 4193) and the reserved non-globally-routable prefixes `2001:db8::/32` (RFC 3849), `100::/64` (RFC 6666), `64:ff9b::/96` (RFC 6052), `2001::/32` (RFC 4380), `2002::/16` (RFC 3056) return false.
+
 Returns:
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Returns true if it is a global unicast address, otherwise false.
@@ -1114,6 +1119,7 @@ Function: Determines whether this [IPv4Address](net_package_classes.md#class-ipv
 > **Note:**
 >
 > - The `0.0.0.0/8` block ("this network", reserved by RFC 791) is not a global unicast range; for example, `0.0.0.1` returns `false` (`0.0.0.0` also returns `false` as the unspecified address).
+> - `100.64.0.0/10` is the carrier-grade NAT shared address space (RFC 6598), which is not globally routable; for example, `100.64.0.1` returns false.
 
 Returns:
 
@@ -1289,6 +1295,12 @@ public func isGlobalUnicast(): Bool
 ```
 
 Function: Determines whether this [IPv6Address](net_package_classes.md#class-ipv6address) object is a global unicast address.
+
+> **Note:**
+>
+> - The zone-id (scope-id) only selects the outgoing interface and does not affect the address classification.
+> - IPv4-mapped (`::ffff:0:0/96`) and IPv4-compatible (`::/96`) addresses are classified by the same rules as their embedded IPv4 address; for example, `::ffff:127.0.0.1` and `::127.0.0.1` return false.
+> - Unique-local addresses `fc00::/7` (RFC 4193) and the reserved non-globally-routable prefixes `2001:db8::/32` (RFC 3849), `100::/64` (RFC 6666), `64:ff9b::/96` (RFC 6052), `2001::/32` (RFC 4380), `2002::/16` (RFC 3056), `fec0::/10` (RFC 3879), `2001:2::/48` (RFC 5180), `2001:10::/28`, `2001:20::/28` (RFC 4843/5045), `3fff::/20` (RFC 9637) return false.
 
 Returns:
 

@@ -53,7 +53,10 @@ public class IPv4Address <: IPAddress & ToString & Equatable<IPv4Address> & Less
     }
     public func isGlobalUnicast(): Bool {
         if (this == IPv4Address.unspecified || this._octets[0] == 0 || this.isMulticast() || this.isBroadcast() ||
-            this.isLinkLocal() || this.isPrivate() || this.isLoopback()) {
+            this.isLinkLocal() || this.isPrivate() || this.isLoopback() ||
+            // Carrier-grade NAT shared address space per RFC 6598 (the
+            // well-known CGNAT range) is not globally routable.
+            (this._octets[0] == 100 && (this._octets[1] & 0xC0) == 64)) {
             return false
         }
         return true
