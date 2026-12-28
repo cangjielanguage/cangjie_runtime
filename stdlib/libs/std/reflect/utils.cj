@@ -15,6 +15,12 @@ import std.collection.*
  */
 public type Annotation = Object
 
+// Reject embedded NUL before passing a length-delimited String to a C API
+// that treats its input as NUL-terminated.
+func containsNullByte(name: String): Bool {
+    name.contains("\0")
+}
+
 func getTypeAnnotations(info: CPointer<Unit>): Collection<Annotation> {
     match (getTypeInfoAnnotations(info, TypeInfo.of<Array<Object>>()._info)) {
         case arr: Array<Annotation> => arr
