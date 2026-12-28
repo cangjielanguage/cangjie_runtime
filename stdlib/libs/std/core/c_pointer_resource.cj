@@ -80,21 +80,24 @@ extend<T> CPointer<T> {
 
 public struct CPointerResource<T> <: Resource where T <: CType {
     public let value: CPointer<T>
-    private let isFree: Box<Bool> = Box(false)
+    // AtomicBool (a reference type, shared by struct copies) instead of
+    // Box<Bool>: concurrent close() calls on copies of one resource raced
+    // the unsynchronized check-then-act and freed the same malloc'd buffer
+    // twice (CWE-362). compareAndSwap makes the release at-most-once.
+    private let isFree: AtomicInt64 = AtomicInt64(0)   // 0 = not freed, 1 = freed
 
     init(p: CPointer<T>) {
         this.value = p
     }
 
     public func isClosed(): Bool {
-        return isFree.value
+        return isFree.load() != 0
     }
 
     public func close(): Unit {
-        if (isFree.value) {
+        if (!isFree.compareAndSwap(0, 1)) {
             return
         }
         unsafe { LibC.free<T>(value) }
-        isFree.value = true
     }
 }

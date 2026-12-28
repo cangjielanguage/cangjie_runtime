@@ -250,21 +250,24 @@ extend CString <: ToString {
 
 public struct CStringResource <: Resource {
     public let value: CString
-    private let isFree: Box<Bool> = Box(false)
+    // AtomicBool (a reference type, shared by struct copies) instead of
+    // Box<Bool>: concurrent close() calls on copies of one resource raced
+    // the unsynchronized check-then-act and freed the same malloc'd CString
+    // buffer twice (CWE-362). compareAndSwap makes the release at-most-once.
+    private let isFree: AtomicInt64 = AtomicInt64(0)   // 0 = not freed, 1 = freed
 
     init(p: CString) {
         this.value = p
     }
 
     public func isClosed(): Bool {
-        return isFree.value
+        return isFree.load() != 0
     }
 
     public func close(): Unit {
-        if (isFree.value) {
+        if (!isFree.compareAndSwap(0, 1)) {
             return
         }
         unsafe { LibC.free(value.getChars()) }
-        isFree.value = true
     }
 }
