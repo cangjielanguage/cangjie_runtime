@@ -31,8 +31,8 @@
 
 namespace MapleRuntime {
 static bool g_oomIsTrigged = false;
-// Enable only after the heap-dump parser supports local-object records (1.0.3).
-static bool g_enableLocalObjectDump = false;
+// Keep local-object heap dumps disabled until cjprof supports the local-object records.
+static constexpr bool g_enableLocalObjectDump = false;
 
 void CjHeapData::SerializedIdWrapper::Init(size_t maxCapacity, MAddress startAddr, bool force4Byte)
 {
@@ -1102,13 +1102,8 @@ void CjHeapData::EndRecord()
 
 void CjHeapData::WriteFixedHeader()
 {
-    if (hasLocalObjects) {
-        const char localIdent[] = "CANGJIE PROFILE 1.0.3";
-        AddU1List(localIdent, sizeof(localIdent));
-    } else {
-        const char legacyIdent[] = "CANGJIE PROFILE 1.0.2";
-        AddU1List(legacyIdent, sizeof(legacyIdent));
-    }
+    const char ident[] = "CANGJIE PROFILE 1.0.2";
+    AddU1List(ident, sizeof(ident));
     const u4 idSize = serializedIdWrapper.Use4ByteId() ? sizeof(u4) : sizeof(u8);
     AddU4(idSize);
     struct timeval timeNow {};
