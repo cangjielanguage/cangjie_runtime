@@ -154,9 +154,16 @@ public func compareTokens(tokens1: Tokens, tokens2: Tokens): Bool {
 //    illegal in single-line literals, escape pairs (backslash + rune) are
 //    consumed, and a trailing lone backslash would escape the closing quote;
 //  - ScanInterpolationStringLiteralHoleBalancedText: inside a `${...}` hole
-//    the backslash is a PLAIN character, nested strings / block comments /
-//    brace nesting are consumed whole, and only a depth-0 `}` closes the
-//    hole.
+//    the backslash is a PLAIN character, nested strings / block comments
+//    (which themselves nest, `/* /* */ */`) / brace nesting are consumed
+//    whole, a line break (also inside a block comment) is only legal in
+//    multiline interpolation, and only a depth-0 `}` closes the hole.
+//  - Line breaks are exactly what IsCurrentCharLineTerminator accepts
+//    (Utils::GetLineTerminatorLength): `\n` or `\r\n`. A lone `\r` is an
+//    ordinary character everywhere (inside literals, holes and comments),
+//    so the mirror must not treat it as a line break either (see
+//    isLineTerminator); doing so only over-escapes, but it turns a legal
+//    interpolation into literal text.
 //
 // Every construct the hole scanner can encounter is mirrored (nested
 // single-line strings, nested triple-quoted strings, line and block comments,
@@ -188,15 +195,38 @@ func skipNestedHoleString(runes: Array<Rune>, open: Int64, mark: Rune): Int64 {
     return skipNestedQuotedString(runes, open, mark)
 }
 
-func skipHoleBlockComment(runes: Array<Rune>, open: Int64): Int64 {
-    var j = open + 2
-    while (j + 1 < runes.size && !(runes[j] == r'*' && runes[j + 1] == r'/')) {
-        j += 1
+// Mirrors Lexer.cpp IsCurrentCharLineTerminator (Utils::GetLineTerminatorLength):
+// only `\n` and `\r\n` end a line; a lone `\r` is an ordinary character, so a
+// lone trailing `\r` (no `\n` after it inside the value) is not a line break.
+func isLineTerminator(runes: Array<Rune>, i: Int64): Bool {
+    return runes[i] == r'\n' || (runes[i] == r'\r' && i + 1 < runes.size && runes[i + 1] == r'\n')
+}
+
+// Consume a block comment starting at `open` (runes[open..open + 1] is `/*`).
+// Mirrors ScanMultiLineComment: block comments nest (`/* /* */ */`), so the
+// comment ends at the `*/` that brings the nesting level back to zero, and a
+// line break inside the comment is only legal when `allowNewline` is set
+// (ScanMultiLineComment rejects it with lex_unterminated_interpolation
+// otherwise). Returns the index just past the closing `*/`, or -1 when the
+// comment is unterminated within the value or contains a rejected line break.
+func skipHoleBlockComment(runes: Array<Rune>, open: Int64, allowNewline: Bool): Int64 {
+    var i = open + 2
+    var level: Int64 = 1 // cjlint-ignore !G.VAR.02 comment nesting level is loop-carried like the real lexer's ScanMultiLineComment
+    while (i < runes.size && level > 0) {
+        if (!allowNewline && isLineTerminator(runes, i)) {
+            return -1
+        }
+        if (runes[i] == r'*' && i + 1 < runes.size && runes[i + 1] == r'/') {
+            level -= 1
+            i += 2
+        } else if (runes[i] == r'/' && i + 1 < runes.size && runes[i + 1] == r'*') {
+            level += 1
+            i += 2
+        } else {
+            i += 1
+        }
     }
-    if (j + 1 >= runes.size) {
-        return -1
-    }
-    return j + 2
+    return if (level == 0) { i } else { -1 }
 }
 
 func skipHoleLineComment(runes: Array<Rune>, open: Int64): Int64 {
@@ -222,7 +252,7 @@ func skipInterpolationHole(runes: Array<Rune>, start: Int64, allowNewline: Bool)
             // Raw strings inside a hole are never a real-lexer product.
             return -1
         } else if (c == r'/' && i + 1 < runes.size && runes[i + 1] == r'*') {
-            let end = skipHoleBlockComment(runes, i)
+            let end = skipHoleBlockComment(runes, i, allowNewline)
             if (end < 0) {
                 return -1
             }
@@ -238,7 +268,7 @@ func skipInterpolationHole(runes: Array<Rune>, start: Int64, allowNewline: Bool)
         } else if (c == r'}') {
             depth -= 1
             i += 1
-        } else if ((c == r'\n' || c == r'\r') && !allowNewline) {
+        } else if (!allowNewline && isLineTerminator(runes, i)) {
             return -1
         } else {
             i += 1
@@ -264,7 +294,7 @@ func skipNestedQuotedString(runes: Array<Rune>, open: Int64, mark: Rune): Int64 
             i += 2
         } else if (c == mark) {
             return i + 1
-        } else if (c == r'\n' || c == r'\r') {
+        } else if (isLineTerminator(runes, i)) {
             return -1
         } else if (c == r'$' && i + 1 < runes.size && runes[i + 1] == r'{') {
             let end = skipInterpolationHole(runes, i + 2, false)
@@ -389,7 +419,7 @@ func checkStringBody(v: String, quoteMark: Rune, aware: Bool): Bool {
             } else {
                 i += 2
             }
-        } else if (c == quoteMark || c == r'\n' || c == r'\r') {
+        } else if (c == quoteMark || isLineTerminator(runes, i)) {
             // A raw quote or newline terminates or corrupts the literal.
             return false
         } else if (aware && c == r'$' && i + 1 < runes.size && runes[i + 1] == r'{') {
