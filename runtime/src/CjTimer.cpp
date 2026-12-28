@@ -7,6 +7,7 @@
 
 #include "CjTimer.h"
 
+#include "Base/Log.h"
 #include "Base/Panic.h"
 #include "CjScheduler.h"
 #include "timer.h"
@@ -22,7 +23,11 @@ void MRT_Sleep(int64_t ns)
         CJThreadTryResched();
         return;
     }
-    TimerSleep(ns);
+    int error = TimerSleep(ns);
+    if (error != 0) {
+        // For example, no timer can be created while the schedule is suspended.
+        LOG(RTLOG_ERROR, "sleep failed because the timer could not be created, error: %d", error);
+    }
 }
 #ifdef __cplusplus
 };
