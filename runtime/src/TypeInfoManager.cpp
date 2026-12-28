@@ -895,6 +895,7 @@ U32 TypeInfoManager::GetTypeSize(TypeInfo* ti)
         case TypeKind::TYPE_KIND_FLOAT64:
         case TypeKind::TYPE_KIND_CSTRING:
         case TypeKind::TYPE_KIND_CPOINTER:
+        case TypeKind::TYPE_KIND_VARRAY:
         case TypeKind::TYPE_KIND_CFUNC: {
             return ti->GetInstanceSize();
         }
@@ -942,17 +943,6 @@ U32 TypeInfoManager::GetTypeSize(TypeInfo* ti)
                 totalSize += GetTypeSize(fieldTi);
             }
             return MRT_ALIGN(totalSize, ti->GetAlign());
-        }
-        case TypeKind::TYPE_KIND_VARRAY: {
-            U16 fieldNum = ti->GetFieldNum();
-            TypeInfo* componentTi = ti->GetComponentTypeInfo();
-            U16 align = componentTi->GetAlign();
-            U32 totalSize = 0;
-            for (U16 idx = 0; idx < fieldNum; ++idx) {
-                totalSize = MRT_ALIGN(totalSize, align);
-                totalSize += GetTypeSize(componentTi);
-            }
-            return MRT_ALIGN(totalSize, align);
         }
         default:
             LOG(RTLOG_FATAL, "TypeInfoManager::GetTypeSize no type matched type: %d", type);
