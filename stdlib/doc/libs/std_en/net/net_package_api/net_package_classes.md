@@ -2936,6 +2936,10 @@ Only datagrams from this remote address will be accepted. Must be called after `
 
 The remote address must have the same address family as the local one, and the family is determined by the written form of the address: an IPv4-mapped IPv6 address (`::ffff:x.y.z.w`) belongs to INET6. If the local address is IPv4 (for example, `0.0.0.0`) and the remote address is an IPv4-mapped form, [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) is thrown. Use the dotted IPv4 form or convert the address to the equivalent [IPv4Address](net_package_classes.md#class-ipv4address) first.
 
+> **Note:**
+>
+> Concurrently calling `connect`/`disconnect` on the same socket instance is not supported. If the same instance needs to be operated on from multiple threads, synchronization must be performed externally.
+
 Parameters:
 
 - remote: [SocketAddress](net_package_classes.md#class-socketaddress) - The remote address.
@@ -2952,6 +2956,10 @@ public func disconnect(): Unit
 ```
 
 Function: Stops the connection. Cancels receiving datagrams only from the specified peer. Can be called before `connect` and can be called multiple times.
+
+> **Note:**
+>
+> Concurrently calling `connect`/`disconnect` on the same socket instance is not supported. If the same instance needs to be operated on from multiple threads, synchronization must be performed externally.
 
 ### func getSocketOption(Int32, Int32, CPointer\<Unit>, CPointer\<UIntNative>)
 
