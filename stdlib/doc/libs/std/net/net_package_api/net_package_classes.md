@@ -3174,7 +3174,7 @@ public func getPrefix(prefixLen: UInt8): IPPrefix
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果 prefixLen 大小超出范围，抛出异常。
+- [IllegalFormatException](../../core/core_package_api/core_package_exceptions.md#class-illegalformatexception) - 如果 prefixLen 大小超出范围，抛出异常。
 
 示例：
 <!-- verify -->
