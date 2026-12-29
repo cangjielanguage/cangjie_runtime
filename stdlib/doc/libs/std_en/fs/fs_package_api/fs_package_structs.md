@@ -32,7 +32,7 @@ public prop fileHandle: IntNative
 
 Function: Obtains file handle information.
 
-Type: [IntNative](../../core/core_package_api/core_package_intrinsics.md#IntNative)
+Type: [IntNative](../../core/core_package_api/core_package_intrinsics.md#intnative)
 
 <!--Del_sink-->
 ### prop fileHandle
@@ -1271,7 +1271,7 @@ Non-empty path is empty: false
 public func isRelative(): Bool
 ```
 
-Function: Determines whether the [Path](fs_package_structs.md#struct-path) is relative. The result is opposite to [isAbsolute](fs_package_structs.md#func-isAbsolute).
+Function: Determines whether the [Path](fs_package_structs.md#struct-path) is relative. The result is opposite to [isAbsolute](fs_package_structs.md#func-isabsolute).
 
 Returns:
 

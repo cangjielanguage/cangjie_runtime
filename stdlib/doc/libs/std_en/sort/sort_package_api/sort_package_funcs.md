@@ -574,7 +574,7 @@ Function: Sorts a `List`. Parameters can specify whether to perform stable sorti
 
 Parameters:
 
-- data: [List](../../collection/collection_package_api/collection_package_interface.md#interface-Listt)\<T> - The `List` to be sorted.
+- data: [List](../../collection/collection_package_api/collection_package_interface.md#interface-listt)\<T> - The `List` to be sorted.
 - stable!: [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether to use stable sorting, defaults to false.
 - descending!: [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether to sort in descending order, defaults to false.
 
@@ -602,7 +602,7 @@ Violating these requirements may result in undefined behavior.
 
 Parameters:
 
-- data: [List](../../collection/collection_package_api/collection_package_interface.md#interface-Listt)\<T> - The `List` to be sorted.
+- data: [List](../../collection/collection_package_api/collection_package_interface.md#interface-listt)\<T> - The `List` to be sorted.
 - by!: (T, T) ->[Ordering](../../core/core_package_api/core_package_enums.md#enum-ordering) - The comparison function.
 - stable!: [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether to use stable sorting, defaults to false.
 - descending!: [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether to sort in descending order, defaults to false.
@@ -631,7 +631,7 @@ Violating these requirements may result in undefined behavior.
 
 Parameters:
 
-- data: [List](../../collection/collection_package_api/collection_package_interface.md#interface-Listt)\<T> - The `List` to be sorted.
+- data: [List](../../collection/collection_package_api/collection_package_interface.md#interface-listt)\<T> - The `List` to be sorted.
 - lessThan!: (T, T) ->[Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - The comparison function.
 - stable!: [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether to use stable sorting, defaults to false.
 - descending!: [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether to sort in descending order, defaults to false.
@@ -652,7 +652,7 @@ The user must provide a mapping function from elements to keys.
 
 Parameters:
 
-- data: [List](../../collection/collection_package_api/collection_package_interface.md#interface-Listt)\<T> - The `List` to be sorted.
+- data: [List](../../collection/collection_package_api/collection_package_interface.md#interface-listt)\<T> - The `List` to be sorted.
 - key!: (T) -> K - The element-to-key mapping function.
 - stable!: [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether to use stable sorting, defaults to false.
 - descending!: [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - Whether to sort in descending order, defaults to false.

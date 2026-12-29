@@ -10,7 +10,7 @@ unittest.common provides types and common methods required for printing in the u
 
 | Function Name | Description |
 | --------------------------- | ------------------------ |
-| [func registerOptionValidator(String, (Any) -> OptionValidity)](./unittest_common_package_api/unittest_common_package_functions.md#func-registeroptionvalidatorstring-any---optionvalidity) | Used to register custom option validators. In most cases, users should use the [@UnittestOption](../unittest_testmacro/unittest_testmacro_package_api/unittest_testmacro_package_macros.md#UnittestOption-macro) macro instead of calling this function directly. |
+| [func registerOptionValidator(String, (Any) -> OptionValidity)](./unittest_common_package_api/unittest_common_package_functions.md#func-registeroptionvalidatorstring-any---optionvalidity) | Used to register custom option validators. In most cases, users should use the [@UnittestOption](../unittest_testmacro/unittest_testmacro_package_api/unittest_testmacro_package_macros.md#unittestoption-macro) macro instead of calling this function directly. |
 | [func setOptionInfo(String, Array\<String\>, ?String)](./unittest_common_package_api/unittest_common_package_functions.md#func-setoptioninfostring-arraystring-string) | Function for setting option descriptions. |
 | [setOrUpdateOptionInfo(String, ?String, String, String)](./unittest_common_package_api/unittest_common_package_functions.md#func-setorupdateoptioninfostring-string-string-string) | Converts parameters implementing [ToString](../core/core_package_api/core_package_interfaces.md#interface-tostring) into string representations. |
 

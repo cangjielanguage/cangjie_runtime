@@ -482,7 +482,7 @@ Returns:
 Exceptions:
 
 - [InfoNotFoundException](reflect_package_exceptions.md#class-infonotfoundexception) - Throws an exception if the type information corresponding to the runtime type of instance `a` cannot be retrieved.
-- [IllegalTypeException](./reflect_package_exceptions.md#class-illegaltypeexception) - Throws an exception if the retrieved type information is not [ClassTypeInfo](reflect_package_classes.md#class-ClassTypeInfo).
+- [IllegalTypeException](./reflect_package_exceptions.md#class-illegaltypeexception) - Throws an exception if the retrieved type information is not [ClassTypeInfo](reflect_package_classes.md#class-classtypeinfo).
 
 Example:
 

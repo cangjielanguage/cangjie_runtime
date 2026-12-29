@@ -15,6 +15,6 @@ The `interop` package provides base classes needed for developing cross-language
 |               Class Name             |                Functionality                 |
 | -------------------------------- | ---------------------------------- |
 | [ExportedRef](./interop_package_api/interop_package_classes.md#class-exportedref) | This type of class is used to wrap classes or functions that need to be used by external languages ​​in cross-language interoperability scenarios. |
-| [ExportTable](./interop_package_api/interop_package_classes.md#class-exporttable) | This class manages the lifecycle of instance objects of [ExportedRef](./interop_package_api/interop_package_intrinsics.md#class-exportedref) through a `handle` of type [UInt64](../core/core_package_api/core_package_intrinsics.md#uint64). |
+| [ExportTable](./interop_package_api/interop_package_classes.md#class-exporttable) | This class manages the lifecycle of instance objects of [ExportedRef](./interop_package_api/interop_package_classes.md#class-exportedref) through a `handle` of type [UInt64](../core/core_package_api/core_package_intrinsics.md#uint64). |
 | [ForeignProxy](./interop_package_api/interop_package_classes.md#class-foreignproxy) | This type of object, `handle`, is used to proxy external languages ​​in cross-language interoperability scenarios.|
 | [InteropContext](./interop_package_api/interop_package_classes.md#class-interopcontext) | This class encapsulates functions for handling circular references in cross-language interoperability scenarios. |

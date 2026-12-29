@@ -15,7 +15,7 @@ Since none of the container classes provided by the collection package support c
 
 Typical scenarios that trigger this exception include:
 
-- Modifying a container during for-in iteration (except for the [remove](../../posix/posix_package_api/posix_package_funcs.md#func-removestring-deprecated)() method of [HashMapIterator](collection_package_class.md#class-hashmapiteratork-v-where-k--hashable--equatablek)).
+- Modifying a container during for-in iteration (except for the `remove()` method of [HashMapIterator](collection_package_class.md#class-hashmapiteratork-v-where-k--hashable--equatablek)).
 - When using short-lived types like [MapEntryView](collection_package_interface.md#interface-mapentryviewk-v), if the underlying container content is modified, this exception will be thrown.
 
 Parent type:

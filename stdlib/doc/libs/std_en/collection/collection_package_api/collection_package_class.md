@@ -3964,7 +3964,7 @@ Throws an exception when count is less than or equal to 0. When count equals 0, 
 > Unsupported platform：OpenHarmony
 Parameters:
 
-- count: [Int64](core_package_intrinsics.md#int64) - The number of elements to skip.
+- count: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of elements to skip.
 
 Returns:
 
@@ -4341,7 +4341,7 @@ Throws an exception when count is less than or equal to 0.
 > Unsupported platform：OpenHarmony
 Parameters:
 
-- count: [Int64](core_package_intrinsics.md#int64) - The extraction interval.
+- count: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The extraction interval.
 
 Returns:
 
@@ -4426,7 +4426,7 @@ Throws an exception when count is less than or equal to 0. When count equals 0, 
 > Unsupported platform：OpenHarmony
 Parameters:
 
-- count: [Int64](core_package_intrinsics.md#int64) - The number of elements to take.
+- count: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of elements to take.
 
 Returns:
 
@@ -13424,7 +13424,7 @@ Function: Determines whether the current instance is not equal to the specified 
 
 Parameters:
 
-- that: [HashSet](./collection_package_class.md#class-hashsett-wwhere-t--hashable--equatablet)\<T> - The object to compare.
+- that: [HashSet](./collection_package_class.md#class-hashsett-where-t--hashable--equatablet)\<T> - The object to compare.
 
 Returns:
 
@@ -15430,7 +15430,7 @@ Throws an exception when count is less than or equal to 0. When count equals 0, 
 > Unsupported platform：OpenHarmony
 Parameters:
 
-- count: [Int64](core_package_intrinsics.md#int64) - The number of elements to skip.
+- count: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of elements to skip.
 
 Returns:
 
@@ -15555,7 +15555,7 @@ Throws an exception when count is less than or equal to 0.
 > Unsupported platform：OpenHarmony
 Parameters:
 
-- count: [Int64](core_package_intrinsics.md#int64) - The extraction interval.
+- count: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The extraction interval.
 
 Returns:
 
@@ -15580,7 +15580,7 @@ Throws an exception when count is less than or equal to 0. When count equals 0, 
 > Unsupported platform：OpenHarmony
 Parameters:
 
-- count: [Int64](core_package_intrinsics.md#int64) - The number of elements to take.
+- count: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of elements to take.
 
 Returns:
 
@@ -18491,7 +18491,7 @@ public func toString(): String
 
 Function: Converts the current [TreeMap](./collection_package_class.md#class-treemapk-v-where-k--comparablek)\<K, V> instance to a string.
 
-The string includes the string representation of each key-value pair in the [TreeMap](./collection_package_class.md#class-treemapk-v-wwhere-k--comparablek)\<K, V>, formatted as: "[(k1, v1), (k2, v2), (k3, v3)]".
+The string includes the string representation of each key-value pair in the [TreeMap](./collection_package_class.md#class-treemapk-v-where-k--comparablek)\<K, V>, formatted as: "[(k1, v1), (k2, v2), (k3, v3)]".
 
 Returns:
 

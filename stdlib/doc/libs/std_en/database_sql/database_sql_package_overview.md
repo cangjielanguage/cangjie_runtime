@@ -46,8 +46,8 @@ The following table shows the correspondence between SQL data types and Cangjie 
 | [Datasource](./database_sql_package_api/database_sql_package_interfaces.md#interface-datasource) | Data source interface.                                       |
 | [Driver](./database_sql_package_api/database_sql_package_interfaces.md#interface-driver) | Database driver interface.                                   |
 | [QueryResult](./database_sql_package_api/database_sql_package_interfaces.md#interface-queryresult) | Result interface for Select statements.                      |
-| [SqlDbType <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_interfaces.md#interface-sqldbType-deprecated) | Parent class for all SQL data types.                         |
-| [SqlNullableDbType <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_interfaces.md#interface-sqlnullabledbType-deprecated) | Parent class for SQL data types that allow `null` values.    |
+| [SqlDbType <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_interfaces.md#interface-sqldbtype-deprecated) | Parent class for all SQL data types.                         |
+| [SqlNullableDbType <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_interfaces.md#interface-sqlnullabledbtype-deprecated) | Parent class for SQL data types that allow `null` values.    |
 | [Statement](./database_sql_package_api/database_sql_package_interfaces.md#interface-statement) | SQL statement pre-execution interface.                       |
 | [Transaction](./database_sql_package_api/database_sql_package_interfaces.md#interface-transaction) | Defines core behaviors for database transactions.            |
 | [UpdateResult](./database_sql_package_api/database_sql_package_interfaces.md#interface-updateresult) | Result interface for Insert, Update, and Delete statements.  |
@@ -59,7 +59,7 @@ The following table shows the correspondence between SQL data types and Cangjie 
 | [DriverManager](./database_sql_package_api/database_sql_package_classes.md#class-drivermanager) | Supports runtime retrieval of database driver instances by driver name. |
 | [PooledDatasource](./database_sql_package_api/database_sql_package_classes.md#class-pooleddatasource) | Database connection pool class providing connection pooling capabilities. |
 | [SqlOption](./database_sql_package_api/database_sql_package_classes.md#class-sqloption) | Predefined SQL option names and values.                      |
-| [SqlBigInt <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlbigInt-deprecated) | Large integer, corresponding to Cangjie `Int64` type.        |
+| [SqlBigInt <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlbigint-deprecated) | Large integer, corresponding to Cangjie `Int64` type.        |
 | [SqlBinary <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlbinary-deprecated) | Fixed-length binary string, corresponding to Cangjie `Array<Byte>` type. |
 | [SqlBlob <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlblob-deprecated) | Variable-length large binary string (BINARY LARGE OBJECT), corresponding to Cangjie `InputStream` type. |
 | [SqlBool <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlbool-deprecated) | Boolean type, corresponding to Cangjie `Bool` type.          |
@@ -72,13 +72,13 @@ The following table shows the correspondence between SQL data types and Cangjie 
 | [SqlInteger <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlinteger-deprecated) | Medium integer, corresponding to Cangjie `Int32` type.       |
 | [SqlInterval <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlinterval-deprecated) | Time interval, corresponding to Cangjie `Duration` type.    |
 | [SqlReal <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlreal-deprecated) | Floating-point number, corresponding to Cangjie `Float32` type. |
-| [SqlSmallInt <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlsmallInt-deprecated) | Small integer, corresponding to Cangjie `Int16` type.       |
+| [SqlSmallInt <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlsmallint-deprecated) | Small integer, corresponding to Cangjie `Int16` type.       |
 | [SqlTime <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqltime-deprecated) | Time (only hour, minute, second valid), corresponding to Cangjie `DateTime` type. |
 | [SqlTimestamp <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqltimestamp-deprecated) | Timestamp, corresponding to Cangjie `DateTime` type.         |
 | [SqlTimeTz <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqltimetz-deprecated) | Time with timezone (only hour, minute, second, timezone valid), corresponding to Cangjie `DateTime` type. |
 | [SqlVarBinary <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlvarbinary-deprecated) | Variable-length binary string, corresponding to Cangjie `Array<Byte>` type. |
 | [SqlVarchar <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlvarchar-deprecated) | Variable-length string, corresponding to Cangjie `String` type. |
-| [SqlNullableBigInt <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullablebigInt-deprecated) | Large integer, corresponding to Cangjie `Int64` type, allowing database `Null` values. |
+| [SqlNullableBigInt <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullablebigint-deprecated) | Large integer, corresponding to Cangjie `Int64` type, allowing database `Null` values. |
 | [SqlNullableBinary <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullablebinary-deprecated) | Fixed-length binary string, corresponding to Cangjie `Array<Byte>` type, allowing database `Null` values. |
 | [SqlNullableBlob <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullableblob-deprecated) | Variable-length large binary string (BINARY LARGE OBJECT), corresponding to Cangjie `InputStream` type, allowing database `Null` values. |
 | [SqlNullableBool <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullablebool-deprecated) | Boolean type, corresponding to Cangjie `Bool` type, allowing database `Null` values. |
@@ -94,7 +94,7 @@ The following table shows the correspondence between SQL data types and Cangjie 
 | [SqlNullableSmallInt <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullablesmallint-deprecated) | Small integer, corresponding to Cangjie `Int16` type, allowing database `Null` values. |
 | [SqlNullableTime <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullabletime-deprecated) | Time (only hour, minute, second valid), corresponding to Cangjie `DateTime` type, allowing database `Null` values. |
 | [SqlNullableTimestamp <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullabletimestamp-deprecated) | Timestamp, corresponding to Cangjie `DateTime` type, allowing database `Null` values. |
-| [SqlNullableTimeTz <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullabletimeTz-deprecated) | Time with timezone (only hour, minute, second, timezone valid), corresponding to Cangjie `DateTime` type, allowing database `Null` values. |
+| [SqlNullableTimeTz <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullabletimetz-deprecated) | Time with timezone (only hour, minute, second, timezone valid), corresponding to Cangjie `DateTime` type, allowing database `Null` values. |
 | [SqlNullableVarBinary <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullablevarbinary-deprecated) | Variable-length binary string, corresponding to Cangjie `Array<Byte>` type, allowing database `Null` values. |
 | [SqlNullableVarchar <sup>(deprecated)</sup>](./database_sql_package_api/database_sql_package_classes.md#class-sqlnullablevarchar-deprecated) | Variable-length string, corresponding to Cangjie `String` type, allowing database `Null` values. |
 

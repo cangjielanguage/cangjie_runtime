@@ -6,7 +6,7 @@
 public func registerOptionValidator(name: String, validator: (Any) -> OptionValidity): Unit
 ```
 
-Function: Used to register custom option validators. In most cases, users should use the [@UnittestOption](../../unittest_testmacro/unittest_testmacro_package_api/unittest_testmacro_package_macros.md#UnittestOption-macro) macro instead of calling this function directly.
+Function: Used to register custom option validators. In most cases, users should use the [@UnittestOption](../../unittest_testmacro/unittest_testmacro_package_api/unittest_testmacro_package_macros.md#unittestoption-macro) macro instead of calling this function directly.
 
 Parameters:
 
