@@ -229,8 +229,8 @@ __attribute__((constructor(0))) __declspec(dllexport) void InitData()
     uintptr_t end = 0;
     auto updateRange = [&start, &end](uintptr_t addr, uintptr_t size) {
         if (addr != 0) {
-            start = std::min(start, addr);
-            end = std::max(end, addr + size);
+            start = (std::min)(start, addr);
+            end = (std::max)(end, addr + size);
         }
     };
     updateRange(__CJSDKVersion, __CJSDKVersionSize);
