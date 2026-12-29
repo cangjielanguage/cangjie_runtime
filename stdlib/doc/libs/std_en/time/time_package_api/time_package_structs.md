@@ -283,6 +283,10 @@ Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when parameter values exceed the specified ranges.
 
+> **Note:**
+>
+> For historical local times before a timezone's last offset adjustment, the result may silently shift back by hours. Prefer constructing from a UTC timestamp and converting with `inTimeZone`.
+
 ### static func of(Int64, Month, Int64, Int64, Int64, Int64, Int64, TimeZone)
 
 ```cangjie
@@ -317,6 +321,10 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when parameter values exceed specified ranges.
+
+> **Note:**
+>
+> For historical local times before a timezone's last offset adjustment, the result may silently shift back by hours. Prefer constructing from a UTC timestamp and converting with `inTimeZone`.
 
 ### static func ofEpoch(Int64, Int64)
 

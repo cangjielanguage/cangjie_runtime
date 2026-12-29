@@ -908,6 +908,10 @@ public static func of(
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当参数值超出指定范围，抛出异常。
 
+> **注意：**
+>
+> 构造时区末次调整之前的历史时刻，结果可能静默回偏数小时，建议改用 UTC 时间戳构造后转目标时区。
+
 示例：
 
 <!-- verify -->
@@ -988,6 +992,10 @@ public static func of(
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当参数值超出指定范围，抛出异常。
+
+> **注意：**
+>
+> 构造时区末次调整之前的历史时刻，结果可能静默回偏数小时，建议改用 UTC 时间戳构造后转目标时区。
 
 示例：
 
