@@ -2087,6 +2087,10 @@ public func getSocketOptionIntNative(
 
 Function: Gets the specified socket option.
 
+> **Note:**
+>
+> - When the legal value of a socket option is `-1` (for example, the default value of `SO_PEEK_OFF` at the `SOL_SOCKET` level on Linux, or the default value of `IPV6_UNICAST_HOPS` at the `IPPROTO_IPV6` level on macOS), this API cannot distinguish it from a call failure and throws an exception, with a stale error code carried in the exception message. To query such options, use the `getSocketOption(Int32, Int32, CPointer<Unit>, CPointer<UIntNative>)` API instead.
+
 Parameters:
 
 - level: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - Level, e.g., `SOL_SOCKET`.
@@ -2504,6 +2508,10 @@ public func getSocketOptionIntNative(
 ```
 
 Function: Reads the specified socket option.
+
+> **Note:**
+>
+> - When the legal value of a socket option is `-1` (for example, the default value of `SO_PEEK_OFF` at the `SOL_SOCKET` level on Linux, or the default value of `IPV6_UNICAST_HOPS` at the `IPPROTO_IPV6` level on macOS), this API cannot distinguish it from a call failure and throws an exception, with a stale error code carried in the exception message. To query such options, use the `getSocketOption(Int32, Int32, CPointer<Unit>, CPointer<UIntNative>)` API instead.
 
 Parameters:
 
@@ -2930,6 +2938,10 @@ public func getSocketOptionIntNative(
 ```
 
 Function: Retrieves the specified socket option.
+
+> **Note:**
+>
+> - When the legal value of a socket option is `-1` (for example, the default value of `SO_PEEK_OFF` at the `SOL_SOCKET` level on Linux, or the default value of `IPV6_UNICAST_HOPS` at the `IPPROTO_IPV6` level on macOS), this API cannot distinguish it from a call failure and throws an exception, with a stale error code carried in the exception message. To query such options, use the `getSocketOption(Int32, Int32, CPointer<Unit>, CPointer<UIntNative>)` API instead.
 
 Parameters:
 
@@ -3361,6 +3373,10 @@ public func getSocketOptionIntNative(
 
 Function: Gets the specified socket option.
 
+> **Note:**
+>
+> - When the legal value of a socket option is `-1` (for example, the default value of `SO_PEEK_OFF` at the `SOL_SOCKET` level on Linux, or the default value of `IPV6_UNICAST_HOPS` at the `IPPROTO_IPV6` level on macOS), this API cannot distinguish it from a call failure and throws an exception, with a stale error code carried in the exception message. To query such options, use the `getSocketOption(Int32, Int32, CPointer<Unit>, CPointer<UIntNative>)` API instead.
+
 Parameters:
 
 - level: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - The level, e.g., `SOL_SOCKET`.
@@ -3766,6 +3782,10 @@ public func getSocketOptionIntNative(
 ```
 
 Function: Gets the specified integer-type socket option.
+
+> **Note:**
+>
+> - When the legal value of a socket option is `-1` (for example, the default value of `SO_PEEK_OFF` at the `SOL_SOCKET` level on Linux, or the default value of `IPV6_UNICAST_HOPS` at the `IPPROTO_IPV6` level on macOS), this API cannot distinguish it from a call failure and throws an exception, with a stale error code carried in the exception message. To query such options, use the `getSocketOption(Int32, Int32, CPointer<Unit>, CPointer<UIntNative>)` API instead.
 
 Parameters:
 
