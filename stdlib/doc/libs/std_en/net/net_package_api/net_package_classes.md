@@ -2293,6 +2293,7 @@ Function: Sets and reads the `SO_LINGER` attribute. The default value is system-
 > - If `SO_LINGER` is set to `Some(Duration.Zero)`, the connection will be aborted immediately (closed via RST packet) when the socket closes.
 > - The granularity of the linger duration is one second: positive values below one second are applied as one second.
 > - If `SO_LINGER` is set to `None`, when the socket closes, the connection will be immediately closed. If there are pending characters to send, the connection will be closed using FIN-ACK. If there are remaining characters to send, the connection will be closed using RST.
+> - On macOS/iOS, due to kernel limitations (`SO_LINGER` is counted in ticks and stored as a 16-bit signed integer), the effective wait duration is approximately 1/100 of the set value, and values greater than or equal to 32768 seconds wrap around and cause abnormal behavior. Do not rely on the precise behavior of this option on macOS/iOS; to ensure pending data is sent, explicitly flush before closing the connection (for example, call shutdown(Write) and wait) and then close it.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 

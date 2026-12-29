@@ -6352,6 +6352,10 @@ public mut prop linger: ?Duration
 > - linger 的时间粒度为秒，小于 1 秒的正值将按 1 秒生效。
 > - 如果 `SO_LINGER` 被设置为 `None`，当套接字关闭时，连接将被立即关闭，如果当前等待发送的字符，使用 FIN-ACK 关闭连接，当还有剩余待发送的字符时，使用 RST 关闭连接。
 
+> **注意：**
+>
+> - macOS/iOS 平台上，受内核实现限制（`SO_LINGER` 以 tick 为单位计时，且存储为 16 位有符号数），实际生效的等待时长约为设置值的 1/100，且设置大于等于 32768 秒的值会产生回绕等异常行为。不建议依赖该选项在 macOS/iOS 上的精确行为；如需确保数据发送完成，请在关闭连接前显式完成冲刷确认（如 shutdown(Write) 并等待）后再关闭连接。
+
 类型：?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
 异常：
