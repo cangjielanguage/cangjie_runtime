@@ -1350,7 +1350,7 @@ Parameters:
 
 Returns:
 
-- [String](../../core/core_package_api/core_package_structs.md#struct-string) - Returns the pathname on success, `NULL` on failure.
+- [String](../../core/core_package_api/core_package_structs.md#struct-string) - Returns the pathname on success, and an empty string on failure.
 
 ## func umask(UInt32) <sup>(deprecated)</sup>
 
