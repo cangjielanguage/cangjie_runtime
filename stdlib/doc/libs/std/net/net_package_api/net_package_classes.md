@@ -8830,8 +8830,12 @@ public func send(payload: Array<Byte>): Unit
 
 异常：
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - 当 `payload` 的大小超出系统限制或者系统发送失败（例如：当 `connect` 被调用，并且收到异常 ICMP 报文时，发送失败）时，抛出异常。
+- [SocketException](net_package_exceptions.md#class-socketexception) - 当 `payload` 为空数组、`payload` 的大小超出系统限制或者系统发送失败（例如：当 `connect` 被调用，并且收到异常 ICMP 报文时，发送失败）时，抛出异常。
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - 当超过指定的写入超时时间时，抛出异常。
+
+> **注意：**
+>
+> macOS 平台下，`payload` 为空数组时不发送报文，也不抛出异常。
 
 示例：
 
@@ -10469,7 +10473,8 @@ public func send(payload: Array<Byte>): Unit
 
 > **注意：**
 >
-> 不支持平台：Windows。
+> - 不支持平台：Windows。
+> - `payload` 为空数组时不发送任何报文，也不抛出异常；`sendTo` 对空载荷则会拒绝并抛出异常。
 
 参数：
 

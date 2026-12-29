@@ -3082,7 +3082,11 @@ Parameters:
 
 Exceptions:
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the size of `payload` exceeds system limits or the system fails to send (e.g., when `connect` is called and an abnormal ICMP message is received).
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the payload is empty, the size of `payload` exceeds system limits, or the system fails to send (e.g., when `connect` is called and an abnormal ICMP message is received).
+
+> **Note:**
+>
+> On macOS, when `payload` is an empty array, no datagram is sent and no exception is thrown.
 
 ### func sendTo(SocketAddress, Array\<Byte>)
 
@@ -3527,6 +3531,10 @@ Parameters:
 Exceptions:
 
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the `payload` size exceeds system limits or the system fails to send.
+
+> **Note:**
+>
+> When `payload` is an empty array, no datagram is sent and no exception is thrown; `sendTo` rejects an empty payload and throws an exception.
 
 ### func sendTo(SocketAddress, Array\<Byte>)
 
