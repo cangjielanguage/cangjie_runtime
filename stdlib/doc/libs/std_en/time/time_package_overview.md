@@ -10,7 +10,7 @@ String parsing of time has the following requirements:
 
 - The string must contain information describing specific year, month, and day: such as Gregorian year (y) + month (M) and day (d), or Gregorian year (y) and day of the year (D).
 
-- If hour, minute, or second information is not included, they default to 0; if time zone information is not included, it defaults to the current time zone TimeZone.Local.
+- If hour, minute, or second information is not included, they default to 0; if time zone information is not included, it defaults to the current time zone TimeZone.Local. If the pattern contains `a`, it is recommended to use it together with an hour field; see the "AM/PM" rules below.
 
 - The same letter format cannot be assigned values twice, e.g., assigning values to the Gregorian year (y) format twice is not allowed; the time zone formats O and Z also cannot appear together.
 
@@ -45,6 +45,10 @@ The rules corresponding to each letter are as follows.
 #### AM/PM
 
 Valid count is 1, representing AM or PM, fixed as "AM" or "PM".
+
+> **Note:**
+>
+> It is recommended to use `a` together with an hour field (`h` or `H`) when parsing. If the pattern contains only `a` without an hour field, the hour defaults to 0 (i.e., midnight, which is in the morning); in this case, the text "AM" can be parsed normally, while the text "PM" contradicts this default value and a [TimeParseException](./time_package_api/time_package_exceptions.md#class-timeparseexception) will be thrown. This restriction only applies to parsing; using `a` alone for formatting (e.g., `format`) is not affected.
 
 #### Year
 
