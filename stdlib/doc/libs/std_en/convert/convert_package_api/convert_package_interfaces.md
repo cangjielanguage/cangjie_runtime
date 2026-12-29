@@ -918,6 +918,8 @@ Function: This extension primarily implements operations for converting string l
 > **Note:**
 >
 > Binary and octal floating-point conversions are currently not supported.
+>
+> The actual accepted input is broader than the Cangjie floating-point literal syntax: C `strtod` extended forms are also accepted (e.g., `"0X10"`, `"1e+5"`, `"inf"`, `"nan(...)"`). Do not rely solely on `parse`/`tryParse` for strict validation of Cangjie floating-point literals.
 
 Parent Type:
 
@@ -1010,6 +1012,8 @@ Function: This extension primarily implements operations for converting string l
 > **Note:**
 >
 > Binary and octal floating-point conversions are currently not supported.
+>
+> The actual accepted input is broader than the Cangjie floating-point literal syntax: C `strtod` extended forms are also accepted (e.g., `"0X10"`, `"1e+5"`, `"inf"`, `"nan(...)"`). Do not rely solely on `parse`/`tryParse` for strict validation of Cangjie floating-point literals.
 
 Parent Type:
 
@@ -1102,6 +1106,8 @@ Function: This extension primarily implements operations for converting string l
 > **Note:**
 >
 > Binary and octal floating-point conversions are currently not supported.
+>
+> The actual accepted input is broader than the Cangjie floating-point literal syntax: C `strtod` extended forms are also accepted (e.g., `"0X10"`, `"1e+5"`, `"inf"`, `"nan(...)"`). Do not rely solely on `parse`/`tryParse` for strict validation of Cangjie floating-point literals.
 
 Parent Type:
 
