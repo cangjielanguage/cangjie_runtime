@@ -1905,6 +1905,10 @@ Function: Sets and reads the bound network interface.
 
 This option is a hint to the operating system; whether it takes effect depends on platform support. Windows does not support this option: the set value is only stored and never applied to the underlying socket.
 
+> **Note:**
+>
+> On platforms that support `SO_BINDTODEVICE` (such as Linux), an empty string means removing the device binding per kernel semantics: the socket is not bound to any network interface and no exception is thrown. Device names are interpreted with C-string semantics and are truncated at the first `\0`, so the binding applies to the truncated name. Do not pass an empty string or a name containing `\0`; the application should validate that the device name is non-empty and contains no `\0`.
+
 Type: ?[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
 ### prop localAddress
@@ -2259,6 +2263,10 @@ public mut prop bindToDevice: ?String
 Function: Sets and reads the bound network interface.
 
 This option is a hint to the operating system; whether it takes effect depends on platform support. Windows does not support this option: the set value is only stored and never applied to the underlying socket.
+
+> **Note:**
+>
+> On platforms that support `SO_BINDTODEVICE` (such as Linux), an empty string means removing the device binding per kernel semantics: the socket is not bound to any network interface and no exception is thrown. Device names are interpreted with C-string semantics and are truncated at the first `\0`, so the binding applies to the truncated name. Do not pass an empty string or a name containing `\0`; the application should validate that the device name is non-empty and contains no `\0`.
 
 Type: ?[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
@@ -3336,6 +3344,10 @@ Function: Creates an unconnected [UnixDatagramSocket](net_package_classes.md#cla
 
 This file type can be checked for existence using [isSock](../../posix/posix_package_api/posix_package_funcs.md#func-issockstring)() and deleted using the [unlink](../../posix/posix_package_api/posix_package_funcs.md#func-unlinkstring)() interface.
 
+> **Note:**
+>
+> Do not set `bindAt` to an empty string: on Linux, the socket binds to an `abstract` address (the name is 108 `\0` bytes), which is not subject to filesystem permission checks, and any local process can connect.
+
 Parameters:
 
 - bindAt!: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The file address to bind. The file address should not exist; it will be created during `bind`.
@@ -3736,6 +3748,10 @@ Function: Creates an unconnected [UnixServerSocket](net_package_classes.md#class
 
 This file type can be checked for existence via [isSock](../../posix/posix_package_api/posix_package_funcs.md#func-issockstring) and deleted via the [unlink](../../posix/posix_package_api/posix_package_funcs.md#func-unlinkstring)() interface.
 
+> **Note:**
+>
+> Do not set `bindAt` to an empty string: on Linux, the socket binds to an `abstract` address (the name is 108 `\0` bytes), which is not subject to filesystem permission checks, and any local process can connect.
+
 Parameters:
 
 - bindAt!: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The file address to bind.
@@ -4128,6 +4144,10 @@ public class UnixSocketAddress <: SocketAddress & Equatable<UnixSocketAddress> {
 Function: This class implements Unix Domain Socket addresses. A UnixSocketAddress encapsulates the filesystem path to which a Unix Domain Socket is bound or connected, with the path length not exceeding 108 bytes.
 
 If the path is an empty string, it represents an `unnamed` address. If the path starts with `\0`, it represents an `abstract` address. The path of a non-`abstract` address must not contain `\0` in the middle. For `abstract` addresses, the name is length-delimited per the `unix(7)` convention: constructed via `init(Array<Byte>)`, interior `\0` bytes within the name are allowed; constructed via `init(String)`, the name must not contain `\0` in the middle.
+
+> **Note:**
+>
+> When an empty-string address is bound or connected on Linux, the underlying call passes an all-zero `sun_path` with length `sizeof(sockaddr_un)`, and the kernel treats it as an `abstract` address per the `unix(7)` convention (the name is 108 `\0` bytes). `abstract` addresses are not subject to filesystem permission checks, and any local process can connect. Do not use an empty-string path; the application should validate that the path is not empty.
 
 Parent Types:
 
