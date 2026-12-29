@@ -96,6 +96,10 @@ The representation range of different number types varies based on actual value 
 | 1, 2, 3      | Parses formats like: CST, GMT, etc. | Outputs formats like: CST, GMT, etc. |
 | 4            | Parses time zone IDs, e.g., "Asia/Shanghai", etc. | Outputs time zone IDs, e.g., "Asia/Shanghai", etc. |
 
+> **Note:**
+>
+> When a string contains both a time zone offset (e.g., `O`) and a time zone ID (e.g., `zzzz`), parsing may fail with an exception if the instant falls in the DST fall-back overlap window of the time zone; prefer using only the time zone offset for serialization. With only a time zone ID, the overlap window is resolved to the earlier offset.
+
 #### Offset from UTC
 
 | Letter Count | Parsing                           | Output           |

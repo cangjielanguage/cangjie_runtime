@@ -1391,6 +1391,10 @@ public static func parse(str: String, format: String): DateTime
 - [TimeParseException](time_package_exceptions.md#class-timeparseexception) - 当无法正常解析时，或存在同一 `format` 的多次取值时，抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `format` 格式不正确时，抛出异常。
 
+> **注意：**
+>
+> 当 `format` 同时含时区偏移与时区 ID 时，若 `str` 的时刻位于该时区夏令时回拨的重叠窗口内，可能因偏移校验失败抛出 `TimeParseException`，建议该场景仅使用时区偏移格式。
+
 示例：
 
 <!-- verify -->

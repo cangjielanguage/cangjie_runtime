@@ -450,6 +450,10 @@ Exceptions:
 - [TimeParseException](time_package_exceptions.md#class-timeparseexception) - Thrown when parsing fails or when multiple values exist for the same `format`.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the `format` is invalid.
 
+> **Note:**
+>
+> When `format` contains both a time zone offset and a time zone ID, parsing `str` may throw `TimeParseException` due to offset validation if the instant falls in the DST fall-back overlap window of the time zone; prefer using only a time zone offset format in such cases.
+
 ### static func parse(String, DateTimeFormat) <sup>(deprecated)</sup>
 
 ```cangjie
