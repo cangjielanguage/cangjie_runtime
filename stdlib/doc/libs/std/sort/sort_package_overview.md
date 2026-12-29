@@ -59,5 +59,5 @@ sort 包提供数组类型的排序函数。
 
 |                 接口名              |                功能                 |
 | --------------------------------- | ---------------------------------- |
-| [SortByExtension <sup>(deprecated)</sup>](./sort_package_api/sort_package_interfaces.md#interface-sortbyextensiont-deprecated) | 此接口作为排序相关的辅助接口，内部为空。 |
-| [SortExtension <sup>(deprecated)</sup>](./sort_package_api/sort_package_interfaces.md#interface-sortextension-deprecated) | 此接口作为排序相关的辅助接口，内部为空。 |
+| [SortByExtension <sup>(deprecated)</sup>](./sort_package_api/sort_package_interfaces.md#interface-sortbyextensiont-deprecated) | 此接口作为排序相关的辅助接口，通过传入的比较函数，根据其返回值 Ordering 类型的结果，可对 T 进行自定义排序。 |
+| [SortExtension <sup>(deprecated)</sup>](./sort_package_api/sort_package_interfaces.md#interface-sortextension-deprecated) | 此接口作为排序相关的辅助接口，提供 sort()、sort(stable!)、sortDescending()、sortDescending(stable!) 四个方法，用于对实现该接口的类型进行升序或降序排序，可指定是否使用稳定排序。 |
