@@ -1749,6 +1749,10 @@ public func send(buffer: Array<Byte>, flags: Int32): Unit
 
 Function: Sends data to the connected peer.
 
+> **Note:**
+>
+> If the [RawSocket](net_package_classes.md#class-rawsocket) is of type `DATAGRAM`, the data packet size must not exceed 65507 bytes. A single send larger than this limit has undefined behavior: it may fail, or it may be split into multiple packets. Avoid such sends.
+
 Parameters:
 
 - buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - The data to send.
@@ -1766,6 +1770,10 @@ public func sendTo(addr: RawAddress, buffer: Array<Byte>, flags: Int32): Unit
 ```
 
 Function: Sends data to the target address. If the [RawSocket](net_package_classes.md#class-rawsocket) is of type `DATAGRAM`, the data packet size must not exceed 65507 bytes.
+
+> **Note:**
+>
+> A single send larger than 65507 bytes has undefined behavior: it may fail, or it may be split into multiple packets. Avoid such sends.
 
 Parameters:
 

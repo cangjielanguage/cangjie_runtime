@@ -4830,6 +4830,10 @@ public func send(buffer: Array<Byte>, flags: Int32): Unit
 
 功能：向连接的对端发送数据。
 
+> **注意：**
+>
+> 若 [RawSocket](net_package_classes.md#class-rawsocket) 是 `DATAGRAM` 类型，发送的数据包大小不允许超过 65507 字节。超过该大小的单次发送行为未定义：发送可能失败，也可能被拆分为多个数据报，应避免此类发送。
+
 参数：
 
 - buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - 数据。
@@ -4904,6 +4908,10 @@ public func sendTo(addr: RawAddress, buffer: Array<Byte>, flags: Int32): Unit
 ```
 
 功能：向目标地址发送数据。若 [RawSocket](net_package_classes.md#class-rawsocket) 是 `DATAGRAM` 类型，发送的数据包大小不允许超过 65507 字节。
+
+> **注意：**
+>
+> 超过 65507 字节的单次发送行为未定义：发送可能失败，也可能被拆分为多个数据报，应避免此类发送。
 
 参数：
 
