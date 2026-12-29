@@ -1740,7 +1740,7 @@ v6: Some([2001:250:1006:dff0:4913:2aa5:8075:7c10]:8080)
 public func getAddressBytes(): Array<Byte>
 ```
 
-功能：返回此 [IPSocketAddress](net_package_classes.md#class-ipsocketaddress) 对象的原始地址的 [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> 表示，内容布局与 `sockaddr_in` 或 `sockaddr_in6` 一致。
+功能：返回此 [IPSocketAddress](net_package_classes.md#class-ipsocketaddress) 对象的原始地址的 [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> 表示，布局为跨平台固定的 `sockaddr_in`/`sockaddr_in6` 字节布局（地址族小端、端口和地址大端，IPv6 末尾为 scope ID 小端），不含 macOS/iOS 原生 sockaddr 的 `sa_len` 字段。
 
 返回值：
 
@@ -13343,7 +13343,7 @@ main(): Int64 {
 public func getAddressBytes(): Array<Byte>
 ```
 
-功能：返回此 [UnixSocketAddress](net_package_classes.md#class-unixsocketaddress) 对象的原始 IP 地址，内容布局与 `sockaddr_un` 形式一致。
+功能：返回此 [UnixSocketAddress](net_package_classes.md#class-unixsocketaddress) 对象的原始地址的 [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> 表示，布局为跨平台固定的 `sockaddr_un` 有效字节布局（地址族小端 + 路径字节），不含 macOS/iOS 原生 sockaddr 的 `sun_len` 字段。
 
 返回值：
 

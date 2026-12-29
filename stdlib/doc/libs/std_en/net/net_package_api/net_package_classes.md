@@ -4087,7 +4087,7 @@ Exceptions:
 public func getAddressBytes(): Array<Byte>
 ```
 
-Function: Returns the raw IP address of this [UnixSocketAddress](net_package_classes.md#class-unixsocketaddress) object, with content layout matching the `sockaddr_un` format.
+Function: Returns the raw address of this [UnixSocketAddress](net_package_classes.md#class-unixsocketaddress) object, using the fixed cross-platform effective byte layout of `sockaddr_un` (little-endian family + path bytes), without the `sun_len` field present in BSD native sockaddr.
 
 Returns:
 
