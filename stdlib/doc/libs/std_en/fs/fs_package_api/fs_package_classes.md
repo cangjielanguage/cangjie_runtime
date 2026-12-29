@@ -521,6 +521,11 @@ public static func create(path: Path): File
 
 Function: Creates a file at the specified path and returns a [File](#class-file) instance in write-only mode.
 
+> **Note:**
+>
+> - This function is not thread-safe: the existence check and the actual creation are not atomic. When multiple threads or processes concurrently create files at the same path, they may overwrite each other's files.
+> - Do not use this function when multiple threads or processes may concurrently create files at the same path, or when the path resides in a directory that others can modify.
+
 Parameters:
 
 - path: [Path](fs_package_structs.md#struct-path) - The file path.
@@ -541,6 +546,11 @@ public static func create(path: String): File
 ```
 
 Function: Creates a file at the specified path and returns a [File](#class-file) instance in write-only mode.
+
+> **Note:**
+>
+> - This function is not thread-safe: the existence check and the actual creation are not atomic. When multiple threads or processes concurrently create files at the same path, they may overwrite each other's files.
+> - Do not use this function when multiple threads or processes may concurrently create files at the same path, or when the path resides in a directory that others can modify.
 
 Parameters:
 
