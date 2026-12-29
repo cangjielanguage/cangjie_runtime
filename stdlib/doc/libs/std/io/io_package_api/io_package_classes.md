@@ -2002,6 +2002,7 @@ public exclave func read(this @local!, buffer: Array<Byte> @local!): Int64
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 该实验性 API 抛出的错误消息为独立文本，非标准消息模板，可能与标准 API 的错误消息不同。
 
 参数：
 
@@ -2190,6 +2191,7 @@ public exclave func reserve(this @local!, additional: Int64): Unit
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 该实验性 API 抛出的错误消息为独立文本，非标准消息模板，可能与标准 API 的错误消息不同。
 
 参数：
 
@@ -2328,6 +2330,7 @@ public func seek(this @local!, sp: SeekPosition): Int64
 >
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
+> - 该实验性 API 抛出的错误消息为独立文本，非标准消息模板，可能与标准 API 的错误消息不同。
 
 参数：
 

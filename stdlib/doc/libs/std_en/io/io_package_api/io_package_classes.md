@@ -1316,7 +1316,7 @@ Execution Result:
 
 ```text
 1024
-Error: The capacity must be greater than or equal to 0: -1024.
+Error: Invalid argument 'capacity': expected a non-negative value, got '-1024'.
 ```
 
 <!--Del_sink-->
@@ -1572,6 +1572,7 @@ Function: Reads data from the bound input stream into `buffer`. When the cursor 
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - The error message thrown by this experimental API is an independent text, not the standard message template, and may differ from that of the standard API.
 
 Parameters:
 
@@ -1730,7 +1731,7 @@ Execution Result:
 initial capacity: 11
 reserve 5: 16
 reserve 2: 16
-Error: The additional must be greater than or equal to 0.
+Error: Invalid argument 'additional': expected a non-negative value, got '-1'.
 Error: The maximum value for capacity expansion cannot exceed the maximum value of Int64.
 ```
 
@@ -1757,6 +1758,7 @@ Function: Grows the buffer by the specified size.
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - The error message thrown by this experimental API is an independent text, not the standard message template, and may differ from that of the standard API.
 
 Parameters:
 
@@ -1874,7 +1876,7 @@ Execution Result:
 initial position: 0
 World
 12
-Error: Can't move the position before the beginning of the stream.
+Error: Failed to seek: position '-1' is before the beginning of the stream.
 ```
 
 <!--Del_sink-->
@@ -1895,6 +1897,7 @@ Function: Moves the cursor to the specified position.
 >
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
+> - The error message thrown by this experimental API is an independent text, not the standard message template, and may differ from that of the standard API.
 
 Parameters:
 
