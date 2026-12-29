@@ -2372,7 +2372,7 @@ public init(idle!: Duration = Duration.second * 45, interval!: Duration = Durati
 参数：
 
 - idle!: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 允许空闲的时长，默认 45 秒。
-- interval!: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 保活报文发送周期，默认 45 秒。
+- interval!: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 保活报文发送周期，默认 5 秒。
 - count!: [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - 查询连接是否失效的报文个数， 默认 5 个。
 
 异常：
