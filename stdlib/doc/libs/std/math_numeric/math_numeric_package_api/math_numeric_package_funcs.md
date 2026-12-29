@@ -314,6 +314,8 @@ public func sqrt(d: Decimal): Decimal
 
 功能：求 [Decimal](math_numeric_package_structs.md#struct-decimal) 的算术平方根。结果为无限小数场景时，默认采用 IEEE 754-2019 decimal128 对结果进行舍入。
 
+入参为 0 时，结果的标度为输入标度的一半（向下取整），如 `sqrt(Decimal(BigInt(0), -1))` 的结果标度仍为 -1，`sqrt(Decimal(BigInt(0), 3))` 的结果标度为 1。
+
 参数：
 
 - d: [Decimal](math_numeric_package_structs.md#struct-decimal) - 需要计算算术平方根的 [Decimal](math_numeric_package_structs.md#struct-decimal)，入参需要非负。
@@ -325,7 +327,11 @@ public func sqrt(d: Decimal): Decimal
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果入参为负数，则抛此异常。
-- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当计算平方根操作结果标度值溢出时，抛出此异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当计算平方根操作结果标度值溢出，或输入标度为极端值导致内部标度运算溢出时，抛出此异常。
+
+> **注意：**
+>
+> 输入标度为极端值（接近 [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MIN，或接近 [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX 的正值）时，内部标度运算可能溢出并抛出 [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception)，建议避免构造此类极端标度的对象。
 
 示例：
 
@@ -352,7 +358,7 @@ main() {
 public func trailingZeros(x: BigInt): Int64
 ```
 
-功能：求 `BigInt` 的二进制表达中的从最低位算起，连续位为 0 的个数。如果最低位不是 0，则返回 0。
+功能：求 `BigInt` 的二进制表达中的从最低位算起，连续位为 0 的个数。如果最低位不是 0，则返回 0；如果 `x` 为 0，则返回 -1。
 
 参数：
 

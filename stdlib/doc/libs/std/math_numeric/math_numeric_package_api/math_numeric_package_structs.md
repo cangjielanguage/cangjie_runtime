@@ -1065,6 +1065,10 @@ public func modPow(n: BigInt, m!: ?BigInt = None): BigInt
 
 模的规则与基础类型一致，即模的符号与被除数保持一致。
 
+> **注意：**
+>
+> 本函数的运算耗时与指数 `n` 的二进制位数的平方成正比。当指数位宽极大（如超过一百万位）时，运算耗时显著，建议调用方限制指数位宽。
+
 参数：
 
 - n: [BigInt](math_numeric_package_structs.md#struct-bigint) - 指数，必须为非负数。
@@ -3519,7 +3523,7 @@ public init(val: String)
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当入参字符串不满足规定格式时，抛此异常。
-- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当构建值标度溢出时，抛此异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当字符串的指数部分超出 [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) 表示范围，或构建值标度溢出时，抛此异常。
 
 示例：
 
@@ -3874,6 +3878,10 @@ public func hashCode(): Int64
 
 - [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 返回当前对象哈希值。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当对象标度为 [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MIN 且存在可约去的末尾零时，内部标度减 1 运算溢出，抛出此异常。
+
 示例：
 
 <!-- verify -->
@@ -3944,7 +3952,12 @@ public func powWithPrecision(n: Int64, precision: Int64, roundingMode!: Rounding
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `precision` 为负数时，抛此异常。
-- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当乘方运算结果标度值溢出时，抛出此异常。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当当前对象（底数）为 0 且指数 `n` 为负数时，抛出此异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当乘方运算结果标度值溢出，或输入标度大于 [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX/2 导致中间平方的标度溢出时，抛出此异常。
+
+> **注意：**
+>
+> 建议避免构造标度大于 [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX/2 的对象后再进行乘方运算。
 
 示例：
 
@@ -4011,6 +4024,14 @@ public func reScale(newScale: Int32, roundingMode!: RoundingMode = HalfEven): De
 返回值：
 
 - [Decimal](math_numeric_package_structs.md#struct-decimal) - 新的标度值的 [Decimal](math_numeric_package_structs.md#struct-decimal) 对象。
+
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当当前标度与 `newScale` 的差值超出 [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) 的表示范围时，抛出此异常。
+
+> **注意：**
+>
+> 当标度调整幅度非常大（如达到十万量级）时，标度调整涉及大整数乘除运算，运算耗时显著增长，建议避免将不可信输入的超大标度直接传入本函数。
 
 示例：
 
@@ -4144,7 +4165,9 @@ A.shiftPoint(1) = 2.5
 public func sqrtWithPrecision(precision: Int64, roundingMode!: RoundingMode = RoundingMode.HalfEven): Decimal
 ```
 
-功能：开方运算，支持自定义运算精度和结果舍入方式，获取当前对象开方结果，如果运算结果超过 `presision` 指定的精度，则根据指定的精度对开方结果进行舍入。
+功能：开方运算，支持自定义运算精度和结果舍入方式，获取当前对象开方结果，如果运算结果超过 `precision` 指定的精度，则根据指定的精度对开方结果进行舍入。
+
+被开方对象为 0 时，结果的标度为输入标度的一半（向下取整），如 `Decimal(BigInt(0), -1)` 的开方结果标度仍为 -1。
 
 参数：
 
@@ -4158,7 +4181,12 @@ public func sqrtWithPrecision(precision: Int64, roundingMode!: RoundingMode = Ro
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 如果被计算平方根的对象为负数，则抛此异常。
-- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当计算平方根操作结果标度值溢出时，抛出此异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当计算平方根操作结果标度值溢出，或输入标度为极端值导致内部标度运算溢出时，抛出此异常。
+
+> **注意：**
+>
+> - 输入标度接近 [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MIN 时，内部标度运算会溢出并抛出 [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception)，建议避免构造此类极端标度的对象。
+> - 输入标度为接近 [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX 的正值时，当 `precision` 为 0（默认精度）时内部平方运算的标度可能溢出并抛出 [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception)，此时可显式指定 `precision`（如 34）。
 
 示例：
 
@@ -4607,6 +4635,10 @@ public func toString(): String
 
 - [String](../../core/core_package_api/core_package_structs.md#struct-string) - 不带指数形式的 [Decimal](math_numeric_package_structs.md#struct-decimal) 字符串。
 
+异常：
+
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当对象标度为 [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MIN 且值不为 0 时，内部标度取反溢出，抛出此异常。
+
 示例：
 
 <!-- verify -->
@@ -4914,7 +4946,8 @@ public operator func **(n: Int64): Decimal
 
 > **注意：**
 >
-> 指数为负值且结果为无限小数场景时，默认采用 IEEE 754-2019 decimal128 对结果进行舍入。
+> - 指数为负值且结果为无限小数场景时，默认采用 IEEE 754-2019 decimal128 对结果进行舍入。
+> - 指数为非常大的负值（如达到十万量级）时，负指数乘方的运算耗时显著增长，建议避免将不可信输入的超大指数直接传入本函数。
 
 参数：
 
@@ -4926,6 +4959,7 @@ public operator func **(n: Int64): Decimal
 
 异常：
 
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当当前对象为 0 且指数 `n` 为负数时，抛出此异常。
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当乘方运算结果标度值溢出时，抛出此异常。
 
 示例：
@@ -5259,7 +5293,7 @@ public operator func /(d: Decimal): Decimal
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当除数为 0 时，抛出此异常。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当除数为 0 时，抛出此异常。
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当除法结果值范围超过 [-(maxValue(precision) * (10 <sup>[Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX</sup>)), maxValue(precision) * (10 <sup>[Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX</sup>)] 时，抛出此异常。
 
 示例：
@@ -5395,7 +5429,7 @@ public static func parse(value: String): Decimal
 异常：
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当入参字符串不满足规定格式时，抛此异常。
-- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当构建值标度溢出时，抛此异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当字符串的指数部分超出 [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) 表示范围，或构建值标度溢出时，抛此异常。
 
 示例：
 

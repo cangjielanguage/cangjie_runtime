@@ -1186,7 +1186,9 @@ Execution result:
 
 ```text
 -10.000000
-```## func ceil(Float16)
+```
+
+## func ceil(Float16)
 
 ```cangjie
 public func ceil(x: Float16): Float16
@@ -1442,7 +1444,7 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if `min` is greater than `max` or if `min` and `max` are `NaN`.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if `min` is greater than `max` or if `min` or `max` is `NaN`.
 
 Example:
 <!-- verify -->
@@ -1482,24 +1484,74 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if `min` is greater than `max` or if `min` and `max` are `NaN`.- [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) - Returns the cosine value of the input parameter.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if `min` is greater than `max` or if `min` or `max` is `NaN`.
 
 Example:
 <!-- verify -->
 ```cangjie
-import std.math.cos
+import std.math.clamp
 
 main() {
-    let n: Float64 = 3.14159265
-    let cos = cos(n)
-    println(cos)
+    var m: Float32 = -23.0
+    var clamp1 = clamp(m, -100.0, 100.0)
+    println(clamp1)
+
+    var n: Float32 = -123.0
+    var clamp2 = clamp(n, -100.0, 100.0)
+    println(clamp2)
+
+    var p: Float32 = 123.0
+    var clamp3 = clamp(p, -100.0, 100.0)
+    println(clamp3)
 }
 ```
 
-Execution Result:
+Output:
 
 ```text
--1.000000
+-23.000000
+-100.000000
+100.000000
+```
+
+## func clamp(Float64, Float64, Float64)
+
+```cangjie
+public func clamp(v: Float64, min: Float64, max: Float64): Float64
+```
+
+Function: Clamps a floating-point number within a specified range. If the number is within the range, it returns the number; if the number is less than the minimum value of the range, it returns the minimum value; if the number is greater than the maximum value of the range, it returns the maximum value; if the number is `NaN`, it returns `NaN`.
+
+Parameters:
+
+- v: [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) - The input floating-point number.
+- min: [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) - The specified minimum value.
+- max: [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) - The specified maximum value.
+
+Returns:
+
+- [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) - Returns `v` if `v` is between `min` and `max`; returns `min` if `v` is less than or equal to `min`; returns `max` if `v` is greater than or equal to `max`; returns `NaN` if `v` is `NaN`.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if `min` is greater than `max` or if `min` or `max` is `NaN`.
+
+Example:
+<!-- verify -->
+```cangjie
+import std.math.clamp
+
+main() {
+    let n: Float64 = -23.0
+    let clamp = clamp(n, -100.0, 100.0)
+    println(clamp)
+}
+```
+
+Output:
+
+```text
+-23.000000
 ```
 
 ## func cos(Float16)
@@ -1509,6 +1561,10 @@ public func cos(x: Float16): Float16
 ```
 
 Function: Computes the cosine of a half-precision floating-point number.
+
+> **Note:**
+>
+> This function is evaluated at [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) precision and the result is then rounded to [Float16](../../core/core_package_api/core_package_intrinsics.md#float16). Correct rounding is not guaranteed; the typical error is at most 1 ulp.
 
 Parameters:
 
@@ -2242,6 +2298,10 @@ public func exp(x: Float16): Float16
 
 Function: Computes the natural constant e raised to the power of `x`.
 
+> **Note:**
+>
+> This function is evaluated at [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) precision and the result is then rounded to [Float16](../../core/core_package_api/core_package_intrinsics.md#float16). Correct rounding is not guaranteed; the typical error is at most 1 ulp.
+
 Parameters:
 
 - x: [Float16](../../core/core_package_api/core_package_intrinsics.md#float16) - Input half-precision floating-point exponent.
@@ -2342,6 +2402,10 @@ public func exp2(x: Float16): Float16
 ```
 
 Function: Calculate 2 raised to the power of `x`.
+
+> **Note:**
+>
+> This function is evaluated at [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) precision and the result is then rounded to [Float16](../../core/core_package_api/core_package_intrinsics.md#float16). Correct rounding is not guaranteed; the typical error is at most 1 ulp.
 
 Parameters:
 
@@ -3676,6 +3740,8 @@ Returns:- [Float16](../../core/core_package_api/core_package_intrinsics.md#float
 
 > **Note:**
 >
+> This function is evaluated at [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) precision and the result is then rounded to [Float16](../../core/core_package_api/core_package_intrinsics.md#float16). Correct rounding is not guaranteed; the typical error is at most 1 ulp.
+>
 > The return value has the following special cases:
 >
 > - If `x` is less than 0 or [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan), returns [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan).
@@ -3812,6 +3878,8 @@ Returns:
 - [Float16](../../core/core_package_api/core_package_intrinsics.md#float16) - The base-10 logarithm of `x`.
 
 > **Note:**
+>
+> This function is evaluated at [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) precision and the result is then rounded to [Float16](../../core/core_package_api/core_package_intrinsics.md#float16). Correct rounding is not guaranteed; the typical error is at most 1 ulp.
 >
 > The return value has the following special cases:
 >
@@ -4066,7 +4134,11 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if the argument or base is not positive, or if the base equals 1.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception if the argument or base (excluding [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan)) is not positive, or if the base equals 1.
+
+> **Note:**
+>
+> Comparisons with [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan) evaluate to false. When the argument or the base is [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan) and the other parameter satisfies the requirements (argument > 0, base > 0 and not equal to 1), no exception is thrown and [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan) is returned; if the other parameter is invalid, an exception is still thrown.
 
 Example:
 <!-- verify -->
@@ -4125,8 +4197,8 @@ main() {
 Execution Result:
 
 ```text
-Exception 1: Base is negative
-Exception 2: Antilogarithm is negative
+Exception 1: Negative base
+Exception 2: Negative argument
 Exception 3: Base equals 1
 ```
 
@@ -4149,7 +4221,11 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws exception when antilogarithm or base is non-positive, or base equals 1.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws exception when antilogarithm or base (excluding [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan)) is non-positive, or base equals 1.
+
+> **Note:**
+>
+> Comparisons with [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan) evaluate to false. When the argument or the base is [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan) and the other parameter satisfies the requirements (argument > 0, base > 0 and not equal to 1), no exception is thrown and [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan) is returned; if the other parameter is invalid, an exception is still thrown.
 
 Example:
 <!-- verify -->
@@ -4189,7 +4265,11 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws exception when antilogarithm or base is non-positive, or base equals 1.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws exception when antilogarithm or base (excluding [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan)) is non-positive, or base equals 1.
+
+> **Note:**
+>
+> Comparisons with [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan) evaluate to false. When the argument or the base is [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan) and the other parameter satisfies the requirements (argument > 0, base > 0 and not equal to 1), no exception is thrown and [NaN](../../core/core_package_api/core_package_intrinsics.md#static-prop-nan) is returned; if the other parameter is invalid, an exception is still thrown.
 
 Example:
 <!-- verify -->
@@ -4879,6 +4959,10 @@ public func sin(x: Float16): Float16
 ```
 
 Function: Computes the sine value of a half-precision floating-point number.
+
+> **Note:**
+>
+> This function is evaluated at [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) precision and the result is then rounded to [Float16](../../core/core_package_api/core_package_intrinsics.md#float16). Correct rounding is not guaranteed; the typical error is at most 1 ulp.
 
 Parameters:
 

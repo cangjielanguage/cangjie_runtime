@@ -283,6 +283,8 @@ public func sqrt(d: Decimal): Decimal
 
 Function: Calculates the square root of a [Decimal](math_numeric_package_structs.md#struct-decimal). For infinite decimal results, uses IEEE 754-2019 decimal128 rounding by default.
 
+When the input is 0, the result scale is half of the input scale (rounded down). For example, `sqrt(Decimal(BigInt(0), -1))` still has scale -1, and `sqrt(Decimal(BigInt(0), 3))` has scale 1.
+
 Parameters:
 
 - d: [Decimal](math_numeric_package_structs.md#struct-decimal) - The non-negative [Decimal](math_numeric_package_structs.md#struct-decimal) whose square root is to be calculated.
@@ -294,7 +296,11 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown if the input is negative.
-- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the scale value of the square root result overflows.
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the scale value of the square root result overflows, or when the input scale is an extreme value so that the internal scale operation overflows.
+
+> **Note:**
+>
+> When the input scale is an extreme value (close to [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MIN, or a positive value close to [Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX), the internal scale operation may overflow and [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) may be thrown. It is recommended to avoid constructing objects with such extreme scales.
 
 Example:
 <!-- verify -->
@@ -320,7 +326,7 @@ Execution Result:
 public func trailingZeros(x: BigInt): Int64
 ```
 
-Function: Counts the number of trailing zeros (least significant bits set to 0) in the binary representation of a `BigInt`. Returns 0 if the least significant bit is not 0.
+Function: Counts the number of trailing zeros (least significant bits set to 0) in the binary representation of a `BigInt`. Returns 0 if the least significant bit is not 0; returns -1 if `x` is 0.
 
 Parameters:
 

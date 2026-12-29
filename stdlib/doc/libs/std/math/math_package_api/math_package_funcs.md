@@ -1456,7 +1456,7 @@ public func clamp(v: Float16, min: Float16, max: Float16): Float16
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当参数 `min` 大于参数 `max` 或者 `min` 和 `max` 是 `NaN` 时，抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当参数 `min` 大于参数 `max` 或者 `min` 或 `max` 是 `NaN` 时，抛出异常。
 
 示例：
 <!-- verify -->
@@ -1496,7 +1496,7 @@ public func clamp(v: Float32, min: Float32, max: Float32): Float32
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当参数 `min` 大于参数 `max` 或者 `min` 和 `max` 是 `NaN` 时，抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当参数 `min` 大于参数 `max` 或者 `min` 或 `max` 是 `NaN` 时，抛出异常。
 
 示例：
 
@@ -1547,7 +1547,7 @@ public func clamp(v: Float64, min: Float64, max: Float64): Float64
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当参数 `min` 大于参数 `max` 或者 `min` 和 `max` 是 `NaN` 时，抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当参数 `min` 大于参数 `max` 或者 `min` 或 `max` 是 `NaN` 时，抛出异常。
 
 示例：
 <!-- verify -->
@@ -1574,6 +1574,10 @@ public func cos(x: Float16): Float16
 ```
 
 功能：计算半精度浮点数的余弦函数值。
+
+> **说明：**
+>
+> 本函数以 [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) 精度求值后再舍入到 [Float16](../../core/core_package_api/core_package_intrinsics.md#float16)，不保证结果正确舍入，典型误差不超过 1 ulp。
 
 参数：
 
@@ -2457,6 +2461,10 @@ public func exp(x: Float16): Float16
 
 功能：求自然常数 e 的 `x` 次幂。
 
+> **说明：**
+>
+> 本函数以 [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) 精度求值后再舍入到 [Float16](../../core/core_package_api/core_package_intrinsics.md#float16)，不保证结果正确舍入，典型误差不超过 1 ulp。
+
 参数：
 
 - x: [Float16](../../core/core_package_api/core_package_intrinsics.md#float16) - 传入的半精度浮点数指数。
@@ -2558,6 +2566,10 @@ public func exp2(x: Float16): Float16
 ```
 
 功能：求 2 的 `x` 次幂。
+
+> **说明：**
+>
+> 本函数以 [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) 精度求值后再舍入到 [Float16](../../core/core_package_api/core_package_intrinsics.md#float16)，不保证结果正确舍入，典型误差不超过 1 ulp。
 
 参数：
 
@@ -3888,6 +3900,8 @@ public func log(x: Float16): Float16
 
 > **说明：**
 >
+> 本函数以 [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) 精度求值后再舍入到 [Float16](../../core/core_package_api/core_package_intrinsics.md#float16)，不保证结果正确舍入，典型误差不超过 1 ulp。
+>
 > 返回值存在如下特殊场景：
 >
 > - 如果传入 `x` 小于 0 或为 [NaN](../../core/core_package_api/core_package_intrinsics.md)，返回 [NaN](../../core/core_package_api/core_package_intrinsics.md)。
@@ -4024,6 +4038,8 @@ public func log10(x: Float16): Float16
 功能：求以 10 为底 `x` 的对数。
 
 > **说明：**
+>
+> 本函数以 [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) 精度求值后再舍入到 [Float16](../../core/core_package_api/core_package_intrinsics.md#float16)，不保证结果正确舍入，典型误差不超过 1 ulp。
 >
 > 返回值存在如下特殊场景：
 >
@@ -4286,7 +4302,11 @@ public func logBase(x: Float16, base: Float16): Float16
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当真数或底数不为正，或底数为 1 时，抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当真数或底数（[NaN](../../core/core_package_api/core_package_intrinsics.md) 除外）不为正，或底数为 1 时，抛出异常。
+
+> **说明：**
+>
+> 浮点比较中与 [NaN](../../core/core_package_api/core_package_intrinsics.md) 的比较结果均为 false，因此仅有真数或底数为 [NaN](../../core/core_package_api/core_package_intrinsics.md) 且另一参数满足要求（真数大于 0、底数大于 0 且不为 1）时，不抛出异常并返回 [NaN](../../core/core_package_api/core_package_intrinsics.md)；若另一参数不合法，仍会抛出异常。
 
 示例：
 <!-- verify -->
@@ -4369,7 +4389,11 @@ public func logBase(x: Float32, base: Float32): Float32
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当真数或底数不为正，或底数为 1 时，抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当真数或底数（[NaN](../../core/core_package_api/core_package_intrinsics.md) 除外）不为正，或底数为 1 时，抛出异常。
+
+> **说明：**
+>
+> 浮点比较中与 [NaN](../../core/core_package_api/core_package_intrinsics.md) 的比较结果均为 false，因此仅有真数或底数为 [NaN](../../core/core_package_api/core_package_intrinsics.md) 且另一参数满足要求（真数大于 0、底数大于 0 且不为 1）时，不抛出异常并返回 [NaN](../../core/core_package_api/core_package_intrinsics.md)；若另一参数不合法，仍会抛出异常。
 
 示例：
 <!-- verify -->
@@ -4409,7 +4433,11 @@ public func logBase(x: Float64, base: Float64): Float64
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当真数或底数不为正，或底数为 1 时，抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当真数或底数（[NaN](../../core/core_package_api/core_package_intrinsics.md) 除外）不为正，或底数为 1 时，抛出异常。
+
+> **说明：**
+>
+> 浮点比较中与 [NaN](../../core/core_package_api/core_package_intrinsics.md) 的比较结果均为 false，因此仅有真数或底数为 [NaN](../../core/core_package_api/core_package_intrinsics.md) 且另一参数满足要求（真数大于 0、底数大于 0 且不为 1）时，不抛出异常并返回 [NaN](../../core/core_package_api/core_package_intrinsics.md)；若另一参数不合法，仍会抛出异常。
 
 示例：
 <!-- verify -->
@@ -5099,6 +5127,10 @@ public func sin(x: Float16): Float16
 ```
 
 功能：计算半精度浮点数的正弦函数值。
+
+> **说明：**
+>
+> 本函数以 [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) 精度求值后再舍入到 [Float16](../../core/core_package_api/core_package_intrinsics.md#float16)，不保证结果正确舍入，典型误差不超过 1 ulp。
 
 参数：
 
