@@ -5595,6 +5595,10 @@ public override func accept(): TcpSocket
 
 功能：监听或接受客户端连接。阻塞等待。
 
+> **注意：**
+>
+> - 同一实例上的读类操作（`read`、`receiveFrom`、`accept`）共用同一读会话，同一时刻至多允许一个进行：在上一个读类操作结束前，第二个并发调用会被立即拒绝并抛出 [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception)。
+
 返回值：
 
 - [TcpSocket](net_package_classes.md#class-tcpsocket) - 客户端套接字。
@@ -5602,6 +5606,7 @@ public override func accept(): TcpSocket
 异常：
 
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当因系统原因监听失败时，抛出异常。
+- [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - 当同一实例上已有另一个读会话操作（如另一个 `accept`）正在进行时，抛出该异常。
 
 示例：
 
@@ -5668,6 +5673,10 @@ public override func accept(timeout!: ?Duration): TcpSocket
 
 功能：监听或接受客户端连接。
 
+> **注意：**
+>
+> - 同一实例上的读类操作（`read`、`receiveFrom`、`accept`）共用同一读会话，同一时刻至多允许一个进行：在上一个读类操作结束前，第二个并发调用会被立即拒绝并抛出 [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception)。
+
 参数：
 
 - timeout!: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 超时时间。
@@ -5681,6 +5690,7 @@ public override func accept(timeout!: ?Duration): TcpSocket
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - 当连接超时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当因系统原因监听失败时，抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当超时时间小于 0 时，抛出异常。
+- [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - 当同一实例上已有另一个读会话操作（如另一个 `accept`）正在进行时，抛出该异常。
 
 示例：
 
@@ -8734,6 +8744,10 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 
 功能：接收报文。
 
+> **注意：**
+>
+> - 同一实例上的读类操作（`read`、`receiveFrom`、`accept`）共用同一读会话，同一时刻至多允许一个进行：在上一个读类操作结束前，第二个并发调用会被立即拒绝并抛出 [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception)。
+
 参数：
 
 - buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - 存储收取到报文的缓冲区地址。
@@ -8747,6 +8761,7 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `buffer` 大小为 0 时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当前实例已经关闭，或接收数据失败时，抛出异常。
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - 当超过指定的读取超时时间时，抛出异常。
+- [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - 当同一实例上已有另一个读会话操作（如另一个 `receiveFrom` 或 `read`）正在进行时，抛出该异常。
 
 示例：
 
@@ -10367,7 +10382,8 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 
 > **注意：**
 >
-> 不支持平台：Windows。
+> - 不支持平台：Windows。
+> - 同一实例上的读类操作（`read`、`receiveFrom`、`accept`）共用同一读会话，同一时刻至多允许一个进行：在上一个读类操作结束前，第二个并发调用会被立即拒绝并抛出 [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception)。
 
 参数：
 
@@ -10382,6 +10398,7 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `buffer` 大小为 0 时，抛出异常。
 - [SocketException](net_package_exceptions.md#class-socketexception) - 当前实例已经关闭，或接收数据失败时，抛出异常。
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - 当超过指定的读取超时时间时，抛出异常。
+- [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - 当同一实例上已有另一个读会话操作（如另一个 `receiveFrom` 或 `read`）正在进行时，抛出该异常。
 
 示例：
 
@@ -11191,11 +11208,17 @@ public override func accept(): UnixSocket
 
 > **注意：**
 >
-> 不支持平台：Windows。
+> - 不支持平台：Windows。
+> - 同一实例上的读类操作（`read`、`receiveFrom`、`accept`）共用同一读会话，同一时刻至多允许一个进行：在上一个读类操作结束前，第二个并发调用会被立即拒绝并抛出 [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception)。
 
 返回值：
 
 - [UnixSocket](net_package_classes.md#class-unixsocket) - 连接的客户端套接字。
+
+异常：
+
+- [SocketException](net_package_exceptions.md#class-socketexception) - 当前实例已经关闭，或监听失败时，抛出异常。
+- [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - 当同一实例上已有另一个读会话操作（如另一个 `accept`）正在进行时，抛出该异常。
 
 示例：
 
@@ -11277,7 +11300,8 @@ public override func accept(timeout!: ?Duration): UnixSocket
 
 > **注意：**
 >
-> 不支持平台：Windows。
+> - 不支持平台：Windows。
+> - 同一实例上的读类操作（`read`、`receiveFrom`、`accept`）共用同一读会话，同一时刻至多允许一个进行：在上一个读类操作结束前，第二个并发调用会被立即拒绝并抛出 [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception)。
 
 参数：
 
