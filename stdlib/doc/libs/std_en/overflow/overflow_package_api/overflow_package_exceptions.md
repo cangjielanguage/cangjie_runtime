@@ -44,7 +44,7 @@ public class UndershiftException <: Exception {
 }
 ```
 
-Function: Exception thrown when the shift count is less than 0 in shift operations.
+Function: Exception class used to indicate that the shift count is less than 0 in shift operations.
 
 Parent Types:
 

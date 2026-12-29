@@ -92,7 +92,7 @@ public class UndershiftException <: Exception {
 }
 ```
 
-功能：移位运算中，当移位位数小于 0 时抛出的异常。
+功能：移位运算中，表示移位位数小于 0 的异常类。
 
 父类型：
 

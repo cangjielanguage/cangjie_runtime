@@ -11,7 +11,7 @@ The overflow package offers four overflow handling strategies and defines corres
 | Strategy               | Interface                          | Description                                           |
 | ---------------------- | --------------------------------- | ---------------------------------------------------- |
 | Return Option         | [CheckedOp](./overflow_package_api/overflow_package_interfaces.md#interface-checkedopt)    | Returns `None` when integer arithmetic overflow occurs. |
-| Saturation            | [SaturatingOp](./overflow_package_api/overflow_package_interfaces.md#interface-saturatingopt) | Returns MAX value when result exceeds target type's MAX; returns MIN value when result is below target type's MIN. |
+| Saturation            | [SaturatingOp](./overflow_package_api/overflow_package_interfaces.md#interface-saturatingopt) | Returns MAX value when result exceeds target type's MAX; returns MIN value when result is below target type's MIN. When the operation is a shift operation, the saturation handling applies only to the shift count. |
 | Throw Exception       | [ThrowingOp](./overflow_package_api/overflow_package_interfaces.md#interface-throwingopt)   | Throws an exception when integer arithmetic overflow occurs. |
 | Wrapping              | [WrappingOp](./overflow_package_api/overflow_package_interfaces.md#interface-wrappingopt)   | Truncates higher bits beyond target type's bit width when overflow occurs. |
 
@@ -39,4 +39,4 @@ The overflow package provides implementations of these interfaces for all intege
 | Class Name | Functionality |
 | --------- | ------------ |
 | [OvershiftException](./overflow_package_api/overflow_package_exceptions.md#class-overshiftexception) | Exception thrown when shift count exceeds operand bit width in shift operations. |
-| [UndershiftException](./overflow_package_api/overflow_package_exceptions.md#class-undershiftexception) | Exception thrown when shift count is less than 0 in shift operations. |
+| [UndershiftException](./overflow_package_api/overflow_package_exceptions.md#class-undershiftexception) | Exception class used to indicate that the shift count is less than 0 in shift operations. |
