@@ -136,12 +136,12 @@ static void InitSectionInformation(const struct mach_header_64* mhp)
     _CJReflectGI = reinterpret_cast<uintptr_t>(getsectiondata(mhp, "__CJ_METADATA", "__cjref_gi", &_CJReflectGISize));
     _CJTypeExt = reinterpret_cast<uintptr_t>(getsectiondata(mhp, "__CJ_METADATA", "__cjtype_ext", &_CJTypeExtSize));
 
-    unsigned long _CJRuntimeTextSize = 0;
+    unsigned long cjRuntimeTextSize = 0;
     unsigned long _CJRuntimeText =
-        reinterpret_cast<unsigned long>(getsectiondata(mhp, "__TEXT", "__cjrt_text", &_CJRuntimeTextSize));
+        reinterpret_cast<unsigned long>(getsectiondata(mhp, "__TEXT", "__cjrt_text", &cjRuntimeTextSize));
     g_runtimeStaticStart = _CJRuntimeText == 0 ? nullptr : reinterpret_cast<unsigned long*>(_CJRuntimeText);
     g_runtimeStaticEnd = _CJRuntimeText == 0 ? nullptr :
-        reinterpret_cast<unsigned long*>(_CJRuntimeText + _CJRuntimeTextSize);
+        reinterpret_cast<unsigned long*>(_CJRuntimeText + cjRuntimeTextSize);
 }
 
 __attribute__((constructor)) void InitData()
