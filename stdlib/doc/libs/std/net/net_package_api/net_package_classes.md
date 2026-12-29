@@ -8244,6 +8244,10 @@ public func connect(remote: SocketAddress): Unit
 
 远端地址与本地地址的地址族需一致，且地址族按地址的书写形态判定：IPv4 映射的 IPv6 地址（`::ffff:x.y.z.w`）属于 INET6。若本地地址为 IPv4（例如 `0.0.0.0`）而远端地址为 IPv4 映射形式，将抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)。请改用点分 IPv4 形式，或先转换为等价的 [IPv4Address](net_package_classes.md#class-ipv4address)。
 
+> **注意：**
+>
+> 不支持对同一 Socket 实例并发调用 `connect`/`disconnect`。如需在多线程中操作同一实例，请在外部完成同步。
+
 参数：
 
 - remote: [SocketAddress](net_package_classes.md#class-socketaddress) - 远端地址。
@@ -8333,6 +8337,10 @@ public func disconnect(): Unit
 ```
 
 功能：停止连接。取消仅收取特定对端报文。可在 `connect` 前调用，可多次调用。
+
+> **注意：**
+>
+> 不支持对同一 Socket 实例并发调用 `connect`/`disconnect`。如需在多线程中操作同一实例，请在外部完成同步。
 
 示例：
 
