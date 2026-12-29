@@ -3599,7 +3599,7 @@ public func ttyname(fd: Int32): String
 
 返回值：
 
-- [String](../../core/core_package_api/core_package_structs.md#struct-string) - 操作成功时返回路径名，失败时，返回 `NULL`。
+- [String](../../core/core_package_api/core_package_structs.md#struct-string) - 操作成功时返回路径名，失败时返回空字符串。
 
 示例：
 
