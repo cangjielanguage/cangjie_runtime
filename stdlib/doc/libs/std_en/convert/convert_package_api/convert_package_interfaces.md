@@ -10,7 +10,7 @@ public interface Formattable {
 
 Function: This interface defines a formatting function that converts an instance of the specified type into a string of corresponding format based on formatting parameters.
 
-For detailed descriptions of formatting parameters, please refer to the [Function Introduction](./../convert_package_overview.md#功能介绍) in the convert package.
+For detailed descriptions of formatting parameters, please refer to the [Function Introduction](./../convert_package_overview.md#function-overview) in the convert package.
 
 Other types can provide formatting functionality by implementing this interface.
 
@@ -2188,7 +2188,7 @@ Parameters:
 
 Returns:
 
-- [Int16](../../core/core极package_api/core_package_intrinsics.md#int16) - The converted [Int16](../../core/core_package_api/core_package_intrinsics.md#int16) value.
+- [Int16](../../core/core_package_api/core_package_intrinsics.md#int16) - The converted [Int16](../../core/core_package_api/core_package_intrinsics.md#int16) value.
 
 Exceptions:
 
@@ -2311,7 +2311,7 @@ Function: Converts an [Int32](../../core/core_package_api/core_package_intrinsic
 Parameters:
 
 - value: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The string to convert.
-- radix!: [Int64](../../core/core_package_api/core_package_intrinsics.md#极64) - The specified radix.
+- radix!: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The specified radix.
 
 Returns:
 

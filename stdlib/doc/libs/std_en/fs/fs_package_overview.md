@@ -32,7 +32,7 @@ Currently supports Linux, macOS, and Windows platforms.
 | [Directory](./fs_package_api/fs_package_classes.md#class-directory) | Represents a directory in the file system, providing capabilities for creation, attribute querying, and directory traversal. |
 | [File](./fs_package_api/fs_package_classes.md#class-file) | Provides functions for file operations including opening, creating, closing, stream-based read/write operations, attribute querying, and other utilities. |
 | [HardLink](./fs_package_api/fs_package_classes.md#class-hardlink) | Provides interfaces for handling file system hard links. |
-| [SymbolicLink](./fs_package_api/fs_package_classes.md#class-symbolicLink) | Provides interfaces for handling file system symbolic links. |
+| [SymbolicLink](./fs_package_api/fs_package_classes.md#class-symboliclink) | Provides interfaces for handling file system symbolic links. |
 
 ### Enums
 

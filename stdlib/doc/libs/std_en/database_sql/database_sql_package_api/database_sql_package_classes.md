@@ -225,7 +225,7 @@ Parent Type:
 public prop name: String
 ```
 
-Function: Type name, which is [SqlBigInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlbigInt-deprecated).
+Function: Type name, which is [SqlBigInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlbigint-deprecated).
 
 Type: [String](../../core/core_package_api/core_package_structs.md#struct-string)
 
@@ -245,7 +245,7 @@ Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 public init(v: Int64)
 ```
 
-Function: Constructs a [SqlBigInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlbigInt-deprecated) instance using the provided parameter v.
+Function: Constructs a [SqlBigInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlbigint-deprecated) instance using the provided parameter v.
 
 Parameters:
 
@@ -821,7 +821,7 @@ Parent type:
 public prop name: String
 ```
 
-Function: Type name, which is [SqlNullableBigInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlnullablebigInt-deprecated).
+Function: Type name, which is [SqlNullableBigInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlnullablebigint-deprecated).
 
 Type: [String](../../core/core_package_api/core_package_structs.md#struct-string)
 
@@ -841,7 +841,7 @@ Type: ?[Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 public init(v: ?Int64)
 ```
 
-Function: Constructs a [SqlNullableBigInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlnullablebigInt-deprecated) instance with input parameter v.
+Function: Constructs a [SqlNullableBigInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlnullablebigint-deprecated) instance with input parameter v.
 
 Parameters:
 
@@ -1565,7 +1565,7 @@ Parent Type:
 public prop name: String
 ```
 
-Function: Type name, i.e., [SqlNullableTimeTz <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlnullabletimeTz-deprecated).
+Function: Type name, i.e., [SqlNullableTimeTz <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlnullabletimetz-deprecated).
 
 Type: [String](../../core/core_package_api/core_package_structs.md#struct-string)
 
@@ -1585,7 +1585,7 @@ Type: ?[DateTime](../../time/time_package_api/time_package_structs.md#struct-dat
 public init(v: ?DateTime)
 ```
 
-Function: Constructs a [SqlNullableTimeTz <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlnullabletimeTz-deprecated) instance based on input parameter v.
+Function: Constructs a [SqlNullableTimeTz <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlnullabletimetz-deprecated) instance based on input parameter v.
 
 Parameters:
 
@@ -2099,7 +2099,7 @@ Parent Type:
 public prop name: String
 ```
 
-Function: The type name, which is [SqlSmallInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlsmallInt-deprecated).
+Function: The type name, which is [SqlSmallInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlsmallint-deprecated).
 
 Type: [String](../../core/core_package_api/core_package_structs.md#struct-string)
 
@@ -2119,7 +2119,7 @@ Type: [Int16](../../core/core_package_api/core_package_intrinsics.md#int16)
 public init(v: Int16)
 ```
 
-Function: Constructs a [SqlSmallInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlsmallInt-deprecated) instance with the input parameter v.
+Function: Constructs a [SqlSmallInt <sup>(deprecated)</sup>](database_sql_package_classes.md#class-sqlsmallint-deprecated) instance with the input parameter v.
 
 Parameters:
 

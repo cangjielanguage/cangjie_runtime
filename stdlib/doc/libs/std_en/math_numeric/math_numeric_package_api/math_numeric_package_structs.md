@@ -3409,7 +3409,7 @@ Returns:
 Exceptions:
 
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when `precision` is negative.
-- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-ArithmeticException) - Thrown when the divisor is 0.
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - Thrown when the divisor is 0.
 - [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - Thrown when the division result exceeds the range [-(maxValue(precision) *(10 <sup>[Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX</sup>)), maxValue(precision)* (10 <sup>[Int32](../../core/core_package_api/core_package_intrinsics.md#int32).MAX</sup>)].
 
 Example:

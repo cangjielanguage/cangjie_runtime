@@ -2610,7 +2610,7 @@ Exceptions:
 public mut prop content: ArrayList<FeatureId> 
 ```
 
-Function: Gets of sets the content of the [FeaturesSet](ast_package_classes.md#class-featureset) node.
+Function: Gets of sets the content of the [FeaturesSet](ast_package_classes.md#class-featuresset) node.
 
 Type: [ArrayList](../../collection/collection_package_api/collection_package_class.md#class-arraylistt)\<[featuresId](ast_package_classes.md#class-featureid)>
 
@@ -2620,7 +2620,7 @@ Type: [ArrayList](../../collection/collection_package_api/collection_package_cla
 public mut prop lCurl: Token
 ```
 
-Function: Gets or sets the `{` in the [FeaturesSet](ast_package_classes.md#class-featureset) node.
+Function: Gets or sets the `{` in the [FeaturesSet](ast_package_classes.md#class-featuresset) node.
 
 Type: [Token](ast_package_structs.md#struct-token)
 
@@ -2634,7 +2634,7 @@ Exceptions:
 public mut prop rCurl: Token
 ```
 
-Function: Gets or sets the `}` in the [FeaturesSet](ast_package_classes.md#class-featureset) node.
+Function: Gets or sets the `}` in the [FeaturesSet](ast_package_classes.md#class-featuresset) node.
 
 Type: [Token](ast_package_structs.md#struct-token)
 

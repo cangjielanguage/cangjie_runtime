@@ -11,7 +11,7 @@ The `std.crypto.digest` package provides a common interface for widely-used dige
 | Function Name | Description |
 | --------------------------------- | ---------------------------------- |
 | [digest\<T>(T, Array\<Byte>) where T <: Digest](./digest_package_api/digest_package_funcs.md#func-digesttt-arraybyte-where-t--digest) | Provides a generic `digest` function that performs digest computation using the specified digest algorithm. |
-| [digest\<T>(T, String) where T <: Digest <sup>(deprecated)</sup>](./digest_package_api/digest_package_funcs.md#func-digesttt-string-where-t--digest) | Provides a generic `digest` function that performs digest computation using the specified digest algorithm. |
+| [digest\<T>(T, String) where T <: Digest <sup>(deprecated)</sup>](./digest_package_api/digest_package_funcs.md#func-digesttt-string-where-t--digest-deprecated) | Provides a generic `digest` function that performs digest computation using the specified digest algorithm. |
 | [digest\<T>(T, InputStream) where T <: Digest](./digest_package_api/digest_package_funcs.md#func-digesttt-inputstream-where-t--digest) | Provides a generic `digest` function that performs digest computation on data from an InputStream using the specified digest algorithm. |
 
 ### Interfaces

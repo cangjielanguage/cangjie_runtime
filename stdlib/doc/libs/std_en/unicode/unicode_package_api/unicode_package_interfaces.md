@@ -189,7 +189,7 @@ Returns:
 extend Rune <: UnicodeRuneExtension
 ```
 
-Function: Extends the [Rune](../../core/core_package_api/core_package_intrinsics.md#rune) type with the [UnicodeRuneExtension](unicode_package_interfaces.md#interface-UnicodeRuneExtension) interface to support character set-related operations.
+Function: Extends the [Rune](../../core/core_package_api/core_package_intrinsics.md#rune) type with the [UnicodeRuneExtension](unicode_package_interfaces.md#interface-unicoderuneextension) interface to support character set-related operations.
 
 Parent Type:
 
@@ -790,7 +790,7 @@ Exceptions:
 extend String <: UnicodeStringExtension
 ```
 
-Function: Extends the [String](../../../std_en/core/core_package_api/core_package_structs.md#struct-string) type with the [UnicodeRuneExtension](unicode_package_interfaces.md#interface-UnicodeStringExtension) interface to support character set-related operations.
+Function: Extends the [String](../../../std_en/core/core_package_api/core_package_structs.md#struct-string) type with the [UnicodeRuneExtension](unicode_package_interfaces.md#interface-unicodestringextension) interface to support character set-related operations.
 
 Parent Type:
 

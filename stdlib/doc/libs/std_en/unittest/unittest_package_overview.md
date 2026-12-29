@@ -136,8 +136,8 @@ The following APIs are re-exported from other packages, allowing users to utiliz
 | [GenerateEachInputProvider\<T>](./unittest_package_api/unittest_package_structs.md#struct-generateeachinputprovidert) | Benchmark input provider generating inputs before each execution. |
 | [ImmutableInputProvider\<T>](./unittest_package_api/unittest_package_structs.md#struct-immutableinputprovidert) | Simplest input provider copying data for each benchmark call (default framework usage). |
 | [KeyBaseline](./unittest_package_api/unittest_package_structs.md#struct-keybaseline) | Key for configuring values in configuration data. |
-| [KeyBaselinePath](./unittest_package_api/unittest_package_structs.md#struct-KeyBaselinePath) | Key for configuring values in configuration data. |
-| [KeyBatchSize](./unittest_package_api/unittest_package_structs.md#struct-KeyBatchSize) | Key for configuring values in configuration data. |
-| [KeyBench](./unittest_package_api/unittest_package_structs.md#struct-KeyBench) | Key for configuring values in configuration data. |
+| [KeyBaselinePath](./unittest_package_api/unittest_package_structs.md#struct-keybaselinepath) | Key for configuring values in configuration data. |
+| [KeyBatchSize](./unittest_package_api/unittest_package_structs.md#struct-keybatchsize) | Key for configuring values in configuration data. |
+| [KeyBench](./unittest_package_api/unittest_package_structs.md#struct-keybench) | Key for configuring values in configuration data. |
 | [KeyCaptureOutput](./unittest_package_api/unittest_package_structs.md#struct-KeyCaptureOutput) | Key for configuring values in configuration data. |
-| [KeyCoverageGuided](./unittest_package_api/unittest_package_structs.md#struct-KeyCoverageGuided) | Key for configuring values in configuration data
+| [KeyCoverageGuided](./unittest_package_api/unittest_package_structs.md#struct-keycoverageguided) | Key for configuring values in configuration data
