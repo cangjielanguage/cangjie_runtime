@@ -166,20 +166,31 @@ class ThreadLocalMap {
     }
 
     /**
-     * Double size.
+     * Double the capacity only when live entries exceed half of the threshold;
+     * otherwise rebuild the table with the same capacity to purge tombstones,
+     * avoiding endless growth when most entries are tombstones.
      */
     private func resize(): Unit {
-        let newCapacity = entries.size << 1
-        let newEntries = Array<Entry>(newCapacity, repeat: EMPTY_ENTRY)
-
         var validEntryCount = 0
+        for (i in 0..entries.size) {
+            if (entries[i].isValid()) {
+                validEntryCount += 1
+            }
+        }
+
+        let threshold = (entries.size * 3) >> 2
+        let newCapacity = if (validEntryCount > (threshold >> 1)) {
+            entries.size << 1
+        } else {
+            entries.size
+        }
+        let newEntries = Array<Entry>(newCapacity, repeat: EMPTY_ENTRY)
 
         for (i in 0..entries.size) {
             let entry = entries[i]
             if (entry.isValid()) {
                 let index = findIndexToInsert(entry.tlKey, newEntries)
                 newEntries[index] = entry
-                validEntryCount += 1
             }
         }
 
