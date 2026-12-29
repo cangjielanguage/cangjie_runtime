@@ -2492,6 +2492,12 @@ public func connect(timeout!: ?Duration = None): Unit
 
 Function: Connects to the remote socket. Automatically binds the local address, so no additional binding operation is required.
 
+> **Note:**
+>
+> - While `connect` is in progress, other threads calling `localAddress`, `remoteAddress` or `toString()` on the same instance will block until `connect` returns (completes or times out).
+> - To abort an in-progress `connect` from another thread, call `close()` directly: `close()` is not affected by this blocking, and it interrupts `connect` and makes it throw.
+> - To read address information, do so after `connect` returns; after `close()`, calling `localAddress` or `remoteAddress` throws `SocketException`.
+
 Parameters:
 
 - timeout!: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - The connection timeout duration. `None` means no timeout, and the connection operation will not retry. If the server rejects the connection, it will return a connection failure. This operation includes the binding operation, so there is no need to call the `bind` method separately.

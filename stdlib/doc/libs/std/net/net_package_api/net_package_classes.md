@@ -6913,6 +6913,12 @@ public func connect(timeout!: ?Duration = None): Unit
 
 功能：连接远端套接字，会自动绑定本地地址，因此不需要进行额外的绑定操作。
 
+> **注意：**
+>
+> - `connect` 进行期间，其他线程调用同一实例的 `localAddress`/`remoteAddress`/`toString()` 会阻塞，直到 `connect` 返回（连接建立或超时）。
+> - 若需在其他线程中止正在进行的连接，应直接调用 `close()`：`close()` 不受上述阻塞影响，且会中断 `connect` 并使其抛出异常。
+> - 需要读取地址信息时，应在 `connect` 返回后再读取；`close()` 之后调用 `localAddress`/`remoteAddress` 会抛出 `SocketException`。
+
 参数：
 
 - timeout!: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 连接超时时间，`None` 表示无超时时间，并且连接操作无重试，当服务端拒绝连接时，将返回连接失败。并且此操作包含了绑定操作，因此无需重复调用 `bind` 接口。
@@ -12493,7 +12499,10 @@ public func connect(timeout!: ?Duration = None): Unit
 
 > **注意：**
 >
-> 不支持平台：Windows。
+> - 不支持平台：Windows。
+> - `connect` 进行期间，其他线程调用同一实例的 `localAddress`/`remoteAddress`/`toString()` 会阻塞，直到 `connect` 返回（连接建立或超时）。
+> - 若需在其他线程中止正在进行的连接，应直接调用 `close()`：`close()` 不受上述阻塞影响，且会中断 `connect` 并使其抛出异常。
+> - 需要读取地址信息时，应在 `connect` 返回后再读取；`close()` 之后调用 `localAddress`/`remoteAddress` 会抛出 `SocketException`。
 
 参数：
 
