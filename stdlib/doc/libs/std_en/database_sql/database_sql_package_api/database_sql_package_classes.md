@@ -132,6 +132,10 @@ public mut prop maxLifeTime: Duration
 
 Function: Maximum duration since connection creation, after which the connection will be automatically closed.
 
+> **Note:**
+>
+> The actual lifetime of a connection is `maxLifeTime` plus a random offset of `[0, 1)` seconds.
+
 Type: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
 ### prop maxSize

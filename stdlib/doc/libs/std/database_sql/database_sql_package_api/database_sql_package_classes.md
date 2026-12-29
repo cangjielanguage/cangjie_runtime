@@ -380,6 +380,10 @@ public mut prop maxLifeTime: Duration
 
 功能：自连接创建以来的最大持续时间，在该持续时间之后，连接将自动关闭。
 
+> **说明：**
+>
+> 连接的实际存活时间为 `maxLifeTime` 加上 `[0, 1)` 秒的随机偏移。
+
 类型：[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
 示例：
