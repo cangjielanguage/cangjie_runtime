@@ -4591,6 +4591,7 @@ public func sortBy(comparator!: (T, T) -> Ordering): Unit
 > - 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果不会写回原列表，回调自身对列表的修改会保留。
 > - 比较函数在排序过程中对同一 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改（增删元素等使内部版本号递增的操作），排序完成后将抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)，排序结果不会写回。
 > - 比较函数必须满足全序关系（反对称性、传递性、一致性），违反上述要求可能导致未定义行为。
+> - 不支持对包含 NaN 的浮点数组使用对 NaN 返回 `Ordering.EQ` 的比较函数；此类用法下排序结果未定义，不保证排序后的元素次序。若需对含 NaN 的浮点数组排序，请先移除 NaN 或在比较函数中显式定义 NaN 的值，使比较函数满足全序关系。
 
 参数：
 
@@ -4646,6 +4647,7 @@ public func sortBy(stable!: Bool, comparator!: (T, T) -> Ordering): Unit
 > - 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果不会写回原列表，回调自身对列表的修改会保留。
 > - 比较函数在排序过程中对同一 [ArrayList](collection_package_class.md#class-arraylistt) 发生结构性修改（增删元素等使内部版本号递增的操作），排序完成后将抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)，排序结果不会写回。
 > - 比较函数必须满足全序关系（反对称性、传递性、一致性），违反上述要求可能导致未定义行为。
+> - 不支持对包含 NaN 的浮点数组使用对 NaN 返回 `Ordering.EQ` 的比较函数；此类用法下排序结果未定义，不保证排序后的元素次序。若需对含 NaN 的浮点数组排序，请先移除 NaN 或在比较函数中显式定义 NaN 的值，使比较函数满足全序关系。
 
 参数：
 

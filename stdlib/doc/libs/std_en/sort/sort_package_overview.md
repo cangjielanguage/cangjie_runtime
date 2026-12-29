@@ -10,6 +10,14 @@ This package provides a set of generic sorting functions that can be used to sor
 
 Additionally, this package provides auxiliary interfaces `SortByExtension (to be deprecated in future versions)` and `SortExtension (to be deprecated in future versions)`, which can be used to implement sorting-related functions for other types.
 
+## Floating-point Sorting
+
+For floating-point types (Float16, Float32, Float64), NaN compares as `false` with any value (including itself) per IEEE 754 semantics, so NaN does not satisfy the total order required by `Comparable`.
+
+Sorting functions that do not take a comparison function support arrays containing NaN: in ascending order, non-NaN elements are sorted and all NaN values are placed at the end (treated as the maximum value); in descending order, non-NaN elements are sorted in descending order and all NaN values are placed at the beginning; in stable sort (`stable: true`), the relative order of NaN values is preserved.
+
+Sorting functions that take `by`/`lessThan`/`key` require the comparison function or key to satisfy a total order. **Using a comparison function or key that returns `Ordering.EQ` or `false` for NaN on an array containing NaN is not supported** (for example, passing `Float64.compare` directly as the comparison function or returning NaN from `key`); in such cases the sorting result is undefined and is not guaranteed to be ordered. To sort NaN-containing float arrays, use the overload without a comparison function, or remove NaN values first, or explicitly handle NaN in the comparison function/key (for example, map NaN to a definite maximum or minimum value) so that the total-order requirement is satisfied.
+
 ## API List
 
 ### Functions

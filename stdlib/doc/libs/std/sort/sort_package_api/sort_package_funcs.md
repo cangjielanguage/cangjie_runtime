@@ -14,6 +14,8 @@ public func sort<T, K>(data: Array<T>, key!: (T) -> K, stable!: Bool = false, de
 >
 > 键映射函数的调用次数不作保证。键映射函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果未定义，元素可能丢失或重复。
 
+键映射函数返回的键必须满足全序关系。**不支持**对包含 NaN 的浮点数组使用无法区分 NaN 的 `key`（如 `key` 对 NaN 返回 NaN）；此类用法下排序结果未定义，不保证排序后的元素次序。请先移除 NaN，或在 `key` 中显式将 NaN 映射为确定的极值，使键满足全序关系。
+
 参数：
 
 - data: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<T> - 需要排序的数组。
@@ -76,6 +78,8 @@ public func sort<T, K>(data: ArrayList<T>, key!: (T) -> K, stable!: Bool = false
 > **注意：**
 >
 > 键映射函数的调用次数不作保证。键映射函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果不会写回原列表，回调自身对列表的修改会保留。若键映射函数在排序过程中对同一 `ArrayList` 发生结构性修改（增删元素等使内部版本号递增的操作），排序完成后将抛出 [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) 异常，排序结果不会写回。
+
+键映射函数返回的键必须满足全序关系。**不支持**对包含 NaN 的浮点数组使用无法区分 NaN 的 `key`（如 `key` 对 NaN 返回 NaN）；此类用法下排序结果未定义，不保证排序后的元素次序。请先移除 NaN，或在 `key` 中显式将 NaN 映射为确定的极值，使键满足全序关系。
 
 参数：
 
@@ -140,6 +144,8 @@ public func sort<T, K>(data: List<T>, key!: (T) -> K, stable!: Bool = false, des
 > **注意：**
 >
 > 键映射函数的调用次数不作保证。键映射函数抛出的异常会传播给调用方；异常抛出时本次排序不会修改原 `List`，其中元素保持不变。
+
+键映射函数返回的键必须满足全序关系。**不支持**对包含 NaN 的浮点数组使用无法区分 NaN 的 `key`（如 `key` 对 NaN 返回 NaN）；此类用法下排序结果未定义，不保证排序后的元素次序。请先移除 NaN，或在 `key` 中显式将 NaN 映射为确定的极值，使键满足全序关系。
 
 参数：
 
@@ -211,6 +217,8 @@ public func sort<T>(data: Array<T>, lessThan!: (T, T) -> Bool, stable!: Bool = f
 - 一致性：多次调用 `lessThan(a, b)` 必须返回相同结果
 
 违反上述要求可能导致未定义行为。
+
+特别地，**不支持**对包含 NaN 的浮点数组使用对 NaN 返回 `Ordering.EQ` 或 `false` 的比较函数（例如直接使用 `Float64.compare` 作为比较函数，或比较函数/键映射对 NaN 返回相等）。此类用法下排序结果未定义，不保证排序后的元素次序；请改用不传入比较函数的浮点排序重载，或先移除 NaN / 在比较函数中显式定义 NaN 的值，使其满足全序关系。
 
 > **注意：**
 >
@@ -285,6 +293,8 @@ public func sort<T>(data: Array<T>, by!: (T, T) -> Ordering, stable!: Bool = fal
 - 一致性：多次调用 `compare(a, b)` 必须返回相同结果
 
 违反上述要求可能导致未定义行为。
+
+特别地，**不支持**对包含 NaN 的浮点数组使用对 NaN 返回 `Ordering.EQ` 或 `false` 的比较函数（例如直接使用 `Float64.compare` 作为比较函数，或比较函数/键映射对 NaN 返回相等）。此类用法下排序结果未定义，不保证排序后的元素次序；请改用不传入比较函数的浮点排序重载，或先移除 NaN / 在比较函数中显式定义 NaN 的值，使其满足全序关系。
 
 > **注意：**
 >
@@ -429,6 +439,8 @@ public func sort<T>(data: ArrayList<T>, lessThan!: (T, T) -> Bool, stable!: Bool
 
 违反上述要求可能导致未定义行为。
 
+特别地，**不支持**对包含 NaN 的浮点数组使用对 NaN 返回 `Ordering.EQ` 或 `false` 的比较函数（例如直接使用 `Float64.compare` 作为比较函数，或比较函数/键映射对 NaN 返回相等）。此类用法下排序结果未定义，不保证排序后的元素次序；请改用不传入比较函数的浮点排序重载，或先移除 NaN / 在比较函数中显式定义 NaN 的值，使其满足全序关系。
+
 > **注意：**
 >
 > 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；若异常在排序过程中抛出，排序结果不会写回原列表，回调自身对列表的修改会保留。若比较函数在排序过程中对同一 `ArrayList` 发生结构性修改（增删元素等使内部版本号递增的操作），排序完成后将抛出 [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) 异常，排序结果不会写回。
@@ -503,6 +515,8 @@ public func sort<T>(data: ArrayList<T>, by!: (T, T) -> Ordering, stable!: Bool =
 - 一致性：多次调用 `compare(a, b)` 必须返回相同结果
 
 违反上述要求可能导致未定义行为。
+
+特别地，**不支持**对包含 NaN 的浮点数组使用对 NaN 返回 `Ordering.EQ` 或 `false` 的比较函数（例如直接使用 `Float64.compare` 作为比较函数，或比较函数/键映射对 NaN 返回相等）。此类用法下排序结果未定义，不保证排序后的元素次序；请改用不传入比较函数的浮点排序重载，或先移除 NaN / 在比较函数中显式定义 NaN 的值，使其满足全序关系。
 
 > **注意：**
 >
@@ -653,6 +667,8 @@ public func sort<T>(data: List<T>, lessThan!: (T, T) -> Bool, stable!: Bool = fa
 
 违反上述要求可能导致未定义行为。
 
+特别地，**不支持**对包含 NaN 的浮点数组使用对 NaN 返回 `Ordering.EQ` 或 `false` 的比较函数（例如直接使用 `Float64.compare` 作为比较函数，或比较函数/键映射对 NaN 返回相等）。此类用法下排序结果未定义，不保证排序后的元素次序；请改用不传入比较函数的浮点排序重载，或先移除 NaN / 在比较函数中显式定义 NaN 的值，使其满足全序关系。
+
 > **注意：**
 >
 > 比较函数的调用顺序和次数不作保证。比较函数抛出的异常会传播给调用方；异常抛出时本次排序不会修改原 `List`，其中元素保持不变。
@@ -730,6 +746,8 @@ public func sort<T>(data: List<T>, by!: (T, T) -> Ordering, stable!: Bool = fals
 - 一致性：多次调用 `compare(a, b)` 必须返回相同结果
 
 违反上述要求可能导致未定义行为。
+
+特别地，**不支持**对包含 NaN 的浮点数组使用对 NaN 返回 `Ordering.EQ` 或 `false` 的比较函数（例如直接使用 `Float64.compare` 作为比较函数，或比较函数/键映射对 NaN 返回相等）。此类用法下排序结果未定义，不保证排序后的元素次序；请改用不传入比较函数的浮点排序重载，或先移除 NaN / 在比较函数中显式定义 NaN 的值，使其满足全序关系。
 
 > **注意：**
 >
@@ -945,6 +963,8 @@ public func stableSort<T>(data: Array<T>, comparator: (T, T) -> Ordering): Unit
 
 违反上述要求可能导致未定义行为。
 
+特别地，**不支持**对包含 NaN 的浮点数组使用对 NaN 返回 `Ordering.EQ` 或 `false` 的比较函数（例如直接使用 `Float64.compare` 作为比较函数，或比较函数/键映射对 NaN 返回相等）。此类用法下排序结果未定义，不保证排序后的元素次序；请改用不传入比较函数的浮点排序重载，或先移除 NaN / 在比较函数中显式定义 NaN 的值，使其满足全序关系。
+
 > **注意：**
 >
 > 未来版本即将废弃，使用 [sort](sort_package_funcs.md#func-sorttarrayt-t-t---ordering-bool-bool) 替代。
@@ -1083,6 +1103,8 @@ public func unstableSort<T>(data: Array<T>, comparator: (T, T) -> Ordering): Uni
 - 一致性：多次调用 `compare(a, b)` 必须返回相同结果
 
 违反上述要求可能导致未定义行为。
+
+特别地，**不支持**对包含 NaN 的浮点数组使用对 NaN 返回 `Ordering.EQ` 或 `false` 的比较函数（例如直接使用 `Float64.compare` 作为比较函数，或比较函数/键映射对 NaN 返回相等）。此类用法下排序结果未定义，不保证排序后的元素次序；请改用不传入比较函数的浮点排序重载，或先移除 NaN / 在比较函数中显式定义 NaN 的值，使其满足全序关系。
 
 > **注意：**
 >
