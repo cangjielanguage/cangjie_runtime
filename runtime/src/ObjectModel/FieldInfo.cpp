@@ -169,6 +169,7 @@ void InstanceFieldInfo::SetValue(TypeInfo* declaringTypeInfo, ObjRef instanceObj
 
 void* InstanceFieldInfo::GetAnnotations(TypeInfo* arrayTi)
 {
+    ScopedAllocBuffer scopedAllocBuffer;
     CHECK_DETAIL(arrayTi != nullptr, "arrayTi is nullptr");
     U32 size = arrayTi->GetInstanceSize();
     MSize objSize = MRT_ALIGN(size + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
@@ -192,10 +193,6 @@ void* InstanceFieldInfo::GetAnnotations(TypeInfo* arrayTi)
 #endif
     Heap::GetBarrier().WriteStruct(obj, reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE,
         size, reinterpret_cast<Uptr>(structRet), size);
-    AllocBuffer* buffer = AllocBuffer::GetAllocBuffer();
-    if (buffer != nullptr) {
-        buffer->CommitRawPointerRegions();
-    }
     return obj;
 }
 
@@ -301,6 +298,7 @@ void StaticFieldInfo::SetValue(ObjRef newValue)
 
 void* StaticFieldInfo::GetAnnotations(TypeInfo* arrayTi)
 {
+    ScopedAllocBuffer scopedAllocBuffer;
     CHECK_DETAIL(arrayTi != nullptr, "arrayTi is nullptr");
     U32 size = arrayTi->GetInstanceSize();
     MSize objSize = MRT_ALIGN(size + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
@@ -325,10 +323,6 @@ void* StaticFieldInfo::GetAnnotations(TypeInfo* arrayTi)
 
     Heap::GetBarrier().WriteStruct(obj, reinterpret_cast<Uptr>(obj) + TYPEINFO_PTR_SIZE,
         size, reinterpret_cast<Uptr>(structRet), size);
-    AllocBuffer* buffer = AllocBuffer::GetAllocBuffer();
-    if (buffer != nullptr) {
-        buffer->CommitRawPointerRegions();
-    }
     return obj;
 }
 
