@@ -2247,6 +2247,7 @@ Function: Sets and reads the `SO_LINGER` attribute. The default value is system-
 >
 > - If `SO_LINGER` is set to `Some(v)`, when the socket closes, if there are pending byte streams, we will wait for `v` duration before closing the connection. If the timeout is exceeded and the byte stream has not been sent, the connection will be abnormally terminated (closed via RST packet).
 > - If `SO_LINGER` is set to `None`, when the socket closes, the connection will be immediately closed. If there are pending characters to send, the connection will be closed using FIN-ACK. If there are remaining characters to send, the connection will be closed using RST.
+> - On macOS/iOS, due to kernel limitations (`SO_LINGER` is counted in ticks and stored as a 16-bit signed integer), the effective wait duration is approximately 1/100 of the set value, and values greater than or equal to 32768 seconds wrap around and cause abnormal behavior. Do not rely on the precise behavior of this option on macOS/iOS; to ensure pending data is sent, explicitly flush before closing the connection (for example, call shutdown(Write) and wait) and then close it.
 
 Type: ?[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
