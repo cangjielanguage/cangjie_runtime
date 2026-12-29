@@ -50,6 +50,10 @@ public func format(fmt: String): String
 
 Function: Formats the current [Float16](../../core/core_package_api/core_package_intrinsics.md#float16) instance into a string of corresponding format based on formatting parameters.
 
+> **Note:**
+>
+> `'#'` has no effect on `Float`; it is ignored without throwing an exception. For details, see the [Function Overview](./../convert_package_overview.md#function-overview).
+
 Parameters:
 
 - fmt: [String](../../core/core_package_api/core_package_structs.md#struct-string) - Formatting parameters.
@@ -60,7 +64,7 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when fmt is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when fmt is invalid; '#' is a valid flag that is ignored without throwing an exception.
 
 Example:
 
@@ -111,6 +115,10 @@ public func format(fmt: String): String
 
 Function: Formats the current [Float32](../../core/core_package_api/core_package_intrinsics.md#float32) instance into a string of corresponding format based on formatting parameters.
 
+> **Note:**
+>
+> `'#'` has no effect on `Float`; it is ignored without throwing an exception. For details, see the [Function Overview](./../convert_package_overview.md#function-overview).
+
 Parameters:
 
 - fmt: [String](../../core/core_package_api/core_package_structs.md#struct-string) - Formatting parameters.
@@ -121,7 +129,7 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when fmt is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when fmt is invalid; '#' is a valid flag that is ignored without throwing an exception.
 
 Example:
 
@@ -172,6 +180,10 @@ public func format(fmt: String): String
 
 Function: Formats the current [Float64](../../core/core_package_api/core_package_intrinsics.md#float64) instance into a string of corresponding format based on formatting parameters.
 
+> **Note:**
+>
+> `'#'` has no effect on `Float`; it is ignored without throwing an exception. For details, see the [Function Overview](./../convert_package_overview.md#function-overview).
+
 Parameters:
 
 - fmt: [String](../../core/core_package_api/core_package_structs.md#struct-string) - Formatting parameters.
@@ -182,7 +194,7 @@ Returns:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when fmt is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when fmt is invalid; '#' is a valid flag that is ignored without throwing an exception.
 
 Example:
 
