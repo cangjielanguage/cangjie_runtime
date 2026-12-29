@@ -1101,7 +1101,7 @@ Exceptions:
 public unsafe func pread(fd: Int32, buffer: CPointer<UInt8>, nbyte: UIntNative, offset: Int32): IntNative
 ```
 
-Function: Reads `nbyte` bytes from the file referenced by `fd` into the memory pointed to by `buffer` at specified offset. Returns actual bytes read (0 indicates EOF or read error). File position changes accordingly.
+Function: Reads `nbyte` bytes from the file referenced by `fd` into the memory pointed to by `buffer` at specified offset. Returns actual bytes read (0 indicates EOF or read error). The file offset is not changed; the read position is specified by the offset parameter.
 
 Recommended: `nbyte` should match `buffer` size, with `buffer` size ≤ 150## func rename(String, String) <sup>(deprecated)</sup>
 
