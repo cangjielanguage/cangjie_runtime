@@ -364,6 +364,12 @@ public static func readFrom(path: Path): Array<FileInfo>
 - [FSException](fs_package_exceptions.md#class-fsexception) - 当指定路径不存在、指定路径不是目录或获取目录的成员信息失败时，抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当指定路径为空或包含空字符时，抛出异常。
 
+> **注意：**
+>
+> - 类 Unix 平台（如 Linux、macOS）允许文件名包含任意字节：目录下存在非 UTF-8 字节名称的条目时，本函数无法将其转为字符串，会在转码校验时抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)（不会跳过该条目）。请保证目标目录内容为合法 UTF-8，或捕获该异常。
+> - Windows 上文件名以 UTF-16 存储，返回前转码为 UTF-8：名称含无法映射为 UTF-8 的 UTF-16 序列（如未配对代理项）的条目，其名称对应部分会被替换为 U+FFFD，返回的名称与真实文件名不一致，无法再通过 [exists](./fs_package_funcs.md#func-existspath)、打开、删除等接口按该名称寻址条目，操作此类条目请使用平台原生接口。
+> - 目录拷贝（[copy](./fs_package_funcs.md#func-copypath-path-bool)）遇到此类条目会抛出 [FSException](./fs_package_exceptions.md#class-fsexception)，且可能残留已复制完成的部分子项。
+
 示例：
 
 <!-- verify -->
@@ -415,6 +421,10 @@ public static func readFrom(path: String): Array<FileInfo>
 - [FSException](./fs_package_exceptions.md#class-fsexception) - 当指定路径不存在、指定路径不是目录或获取目录的成员信息失败时，抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当指定路径为空或包含空字符时，抛出异常。
 
+> **注意：**
+>
+> 目录中存在非 UTF-8 字节名称的条目时：类 Unix 平台抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)，Windows 平台该名称以 U+FFFD 替换返回且无法按该名称寻址条目，详见 [Directory.readFrom(Path)](#static-func-readfrompath) 的说明。
+
 示例：
 
 <!-- verify -->
@@ -462,6 +472,10 @@ public static func walk(path: Path, f: (FileInfo) -> Bool): Unit
 
 - [FSException](./fs_package_exceptions.md#class-fsexception) - 当指定路径不存在、指定路径不是目录或获取目录的成员信息失败时，抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当指定路径为空或包含空字符时，抛出异常。
+
+> **注意：**
+>
+> 目录中存在非 UTF-8 字节名称的条目时：类 Unix 平台抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)，Windows 平台该名称以 U+FFFD 替换返回且无法按该名称寻址条目，详见 [Directory.readFrom(Path)](#static-func-readfrompath) 的说明。
 
 示例：
 
@@ -529,6 +543,10 @@ public static func walk(path: String, f: (FileInfo) -> Bool): Unit
 
 - [FSException](./fs_package_exceptions.md#class-fsexception) - 当指定路径不存在、指定路径不是目录或获取目录的成员信息失败时，抛出异常。
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当指定路径为空或包含空字符时，抛出异常。
+
+> **注意：**
+>
+> 目录中存在非 UTF-8 字节名称的条目时：类 Unix 平台抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)，Windows 平台该名称以 U+FFFD 替换返回且无法按该名称寻址条目，详见 [Directory.readFrom(Path)](#static-func-readfrompath) 的说明。
 
 示例：
 
@@ -2540,9 +2558,10 @@ public static func create(link: Path, to!: Path): Unit
 
 功能：创建一个新的符号链接到现有路径。
 
-> **说明：**
+> **注意：**
 >
-> 在 Windows 上，创建一个目标不存在的符号链接时，会创建一个文件符号链接，如果目标路径后来被创建为目录，则符号链接将不起作用。
+> - 在 Windows 上，创建一个目标不存在的符号链接时，会创建一个文件符号链接，如果目标路径后来被创建为目录，则符号链接将不起作用。
+> - 请保证符号链接的目标为合法 UTF-8 编码。本函数不校验目标编码：类 Unix 平台上，目标含非 UTF-8 字节时链接仍可创建，但 [readFrom](#static-func-readfrompath-bool) 读回时会因无法转为字符串而抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)。Windows 上链接目标以 UTF-16 存储，无法映射为 UTF-8 的部分读回时以 U+FFFD 替换返回。请勿依赖非 UTF-8 目标。
 
 参数：
 
@@ -2605,9 +2624,10 @@ public static func create(link: String, to!: String): Unit
 
 功能：创建一个新的符号链接到现有路径。
 
-> **说明：**
+> **注意：**
 >
-> 在 Windows 上，创建一个目标不存在的符号链接时，会创建一个文件符号链接，如果目标路径后来被创建为目录，则符号链接将不起作用。
+> - 在 Windows 上，创建一个目标不存在的符号链接时，会创建一个文件符号链接，如果目标路径后来被创建为目录，则符号链接将不起作用。
+> - 请保证符号链接的目标为合法 UTF-8 编码。本函数不校验目标编码：类 Unix 平台上，目标含非 UTF-8 字节时链接仍可创建，但 [readFrom](#static-func-readfrompath-bool) 读回时会因无法转为字符串而抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)。Windows 上链接目标以 UTF-16 存储，无法映射为 UTF-8 的部分读回时以 U+FFFD 替换返回。请勿依赖非 UTF-8 目标。
 
 参数：
 
@@ -2681,7 +2701,7 @@ public static func readFrom(path: Path, recursive!: Bool = false): Path
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 参数中路径为空、或者包含空字符时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 参数中路径为空、包含空字符或不是符号链接时抛出异常；类 Unix 平台上，符号链接的目标包含非 UTF-8 字节时也会抛出该异常（Windows 上无法映射的部分以 U+FFFD 替换返回，不抛出此异常）。
 - [FSException](fs_package_exceptions.md#class-fsexception) - 读取符号链接失败时，抛出异常。
 
 > **说明：**
@@ -2743,7 +2763,7 @@ public static func readFrom(path: String, recursive!: Bool = false): Path
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 参数中路径为空、或者包含空字符时抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 参数中路径为空、包含空字符或不是符号链接时抛出异常；类 Unix 平台上，符号链接的目标包含非 UTF-8 字节时也会抛出该异常（Windows 上无法映射的部分以 U+FFFD 替换返回，不抛出此异常）。
 - [FSException](fs_package_exceptions.md#class-fsexception) - 读取符号链接失败时，抛出异常。
 
 > **说明：**
