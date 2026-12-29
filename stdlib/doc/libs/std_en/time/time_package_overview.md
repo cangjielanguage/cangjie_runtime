@@ -16,6 +16,8 @@ String parsing of time has the following requirements:
 
 - Other letter formats will serve as auxiliary information for validation. For example, when parsing "2023-04-24-Mon" using the format "yyyy-MM-dd-www", the correctness of "Mon" will be verified.
 
+- The week-based year (Y), the ISO-8601 week (W), and the day of the week (w) serve only as auxiliary information for validation and cannot provide the year, month, and day.
+
 ### Letter Meanings
 
 | Letter | Meaning           |
@@ -54,6 +56,10 @@ Valid count is 1, representing AM or PM, fixed as "AM" or "PM".
 | 2            | Parses 2-digit years, e.g., 23, 69, etc., where xx >= 69 is parsed as 19xx, otherwise as 20xx; negative years follow the same rule. | Outputs 2-digit or more years, e.g., 23, 69, etc., where [1969, 1999] outputs as [69, 99], [2000, 2068] outputs as [00, 68]; negative years follow the same rule. Other cases output at least 4 digits, padding with 0 if fewer than 4 digits. |
 | 5 ~ 9        | Parses years with the corresponding number of digits. | Outputs years with the corresponding number of digits, padding with 0 if necessary. |
 
+> **Note:**
+>
+> The rules above apply to the Gregorian year y. The week-based year Y is supported for output (outputs the ISO-8601 week-based year of the corresponding date) and for auxiliary validation during parsing; it cannot replace the Gregorian year y, and a pattern lacking y throws a TimeParseException.
+
 #### Month
 
 | Letter Count | Parsing                           | Output           |
@@ -80,6 +86,10 @@ The representation range of different number types varies based on actual value 
 | 2            | Parses 6-digit numbers, e.g., 000001, 123456, etc., as microseconds. | Outputs 6-digit numbers, e.g., 000001, 123456, etc., as microseconds. |
 | 3            | Parses 9-digit numbers, e.g., 000000001, 123456789, etc., as nanoseconds. | Outputs 9-digit numbers, e.g., 000000001, 123456789, etc., as nanoseconds. |
 
+> **Note:**
+>
+> When parsing by pattern, the fractional part after seconds is not recognized automatically; the pattern must include `S`/`SS`/`SSS` to parse fractional seconds. The `DateTime.parse(String)` API (and `DateTime.tryParse(String)`, which delegates to it) accepts an optional fractional part after seconds.
+
 #### Time Zone Offset
 
 | Letter Count | Parsing                           | Output           |
@@ -100,10 +110,14 @@ The representation range of different number types varies based on actual value 
 
 | Letter Count | Parsing                           | Output           |
 | ------------ | --------------------------------- | ---------------- |
-| 1            | Parses formats like: GMT+0, GMT+10, etc. | Outputs formats like: GMT+0, GMT+10, etc. |
+| 1            | Parses formats like: GMT+0, GMT+10, etc.; only whole-hour offsets are supported. | Outputs formats like: GMT+0, GMT+10, etc.; if the offset is not a whole hour, it is truncated. |
 | 2            | Parses formats like: GMT+00:00, GMT+10:00, etc. | Outputs formats like: GMT+00:00, GMT+10:00, etc. |
 | 3            | Parses formats like: GMT+00:00:00, GMT+10:00:00, etc. | Outputs formats like: GMT+00:00:00, GMT+10:00:00, etc. |
 | 4            | Formats with count 2 or 3. | Formats with count 2 or 3. |
+
+> **Note:**
+>
+> With count 1, parsing accepts whole-hour digits only; for output, whole hours are not zero-padded (e.g., GMT+5, GMT+8), and if the offset is not a whole hour, the minutes are truncated and the hour is zero-padded to two digits (e.g., +05:30 is output as GMT+05). Use a count of 2 or above when minute precision is required.
 
 #### Day of the Year
 
@@ -120,6 +134,17 @@ The representation range of different number types varies based on actual value 
 | 2            | Parses 2-digit numbers, e.g., 00, 06, etc., where 00 represents Sunday, others represent Monday to Saturday. | Parses 2-digit numbers, e.g., 00, 06, etc., where 00 represents Sunday, others represent Monday to Saturday. |
 | 3            | Parses abbreviated weekdays, e.g., Sun, Sat, etc. | Parses abbreviated weekdays, e.g., Sun, Sat, etc. |
 | 4            | Parses full weekday names, e.g., Sunday, Saturday, etc. | Parses full weekday names, e.g., Sunday, Saturday, etc. |
+
+#### ISO-8601 Week
+
+| Letter Count | Parsing                           | Output           |
+| ------------ | --------------------------------- | ---------------- |
+| 1            | Parses 1 ~ 2-digit numbers; used only as auxiliary validation and does not participate in constructing the year, month, and day. | Outputs the ISO-8601 week number of the corresponding date. |
+| 2            | Parses 2-digit numbers; used only as auxiliary validation and does not participate in constructing the year, month, and day. | Outputs the ISO-8601 week number of the corresponding date, padded to 2 digits with 0 if fewer than 2 digits. |
+
+> **Note:**
+>
+> The valid range of ISO week numbers is 1 ~ 53; during parsing, `0` or `00` is treated as week information not provided and is not validated.
 
 #### Era
 

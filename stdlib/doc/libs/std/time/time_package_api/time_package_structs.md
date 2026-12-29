@@ -1377,6 +1377,12 @@ public static func parse(str: String, format: String): DateTime
 
 功能：根据 `format` 指定的时间格式，从字符串 `str` 中解析得到时间，解析成功时返回 [DateTime](time_package_structs.md#struct-datetime) 实例。
 
+> **注意：**
+>
+> - 按 `format` 指定的模式解析时，不会自动识别秒后的小数部分，需要解析小数秒时请在模式中显式包含 `S`/`SS`/`SSS`。
+> - 仅 `DateTime.parse(String)` 与 `DateTime.tryParse(String)` 接受秒后可选的小数部分；使用 [DateTimeFormat.RFC3339](./time_package_classes.md#static-const-rfc3339) 等不含小数秒字段的模式解析带小数秒的字符串会抛出 [TimeParseException](time_package_exceptions.md#class-timeparseexception)。
+> - 模式中必须包含公元年（y）和月日（M/d 或年积日 D）信息；基于周的年（Y）、ISO-8601 周（W）和以周算的天（w）仅作辅助校验，不能用于提供年月日，如需解析 ISO-8601 周日期请先换算为公历日期。
+
 参数：
 
 - str: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 时间字符串，例如："2023/04/10 08:00:00 +08:00"。
@@ -1493,7 +1499,8 @@ public func addDays(n: Int64): DateTime
 
 异常：
 
-- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - [DateTime](time_package_structs.md#struct-datetime) 实例 `n` 天后的日期时间超过表示范围时，抛出异常。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - [DateTime](time_package_structs.md#struct-datetime) 实例 `n` 天后的日期时间超过表示范围，或 `n` 超过 `Int64.Max / 86400`（约 1.07×10^14）或小于 `Int64.Min / 86400` 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `n` 接近 `Int64.Max / 86400` 或 `Int64.Min / 86400` 且 [DateTime](time_package_structs.md#struct-datetime) 实例的时区偏移方向与 `n` 相反时，结果虽在表示范围内但中间计算过程可能发生溢出，抛出异常。
 
 示例：
 
@@ -1723,6 +1730,10 @@ public func addNanoseconds(n: Int64): DateTime
 
 功能：获取 [DateTime](time_package_structs.md#struct-datetime) 实例 `n` 纳秒之后的时间，返回新的 [DateTime](time_package_structs.md#struct-datetime) 实例。
 
+> **注意：**
+>
+> 当 [DateTime](time_package_structs.md#struct-datetime) 实例位于可表示范围的下界且 `n` 为负值时，建议改用减法（[operator func -](#operator-func--duration)），否则可能抛出 [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception)。
+
 参数：
 
 - n: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 自 [DateTime](time_package_structs.md#struct-datetime) 实例后多少纳秒的数量。
@@ -1733,7 +1744,7 @@ public func addNanoseconds(n: Int64): DateTime
 
 异常：
 
-- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - [DateTime](time_package_structs.md#struct-datetime) 实例 `n` 纳秒后时间的日期时间超过表示范围时，抛出异常。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - [DateTime](time_package_structs.md#struct-datetime) 实例 `n` 纳秒后时间的日期时间超过表示范围时，抛出异常；当 [DateTime](time_package_structs.md#struct-datetime) 实例位于可表示范围的下界（如公元年为 -999999999 且时区偏移取最大正值）且 `n` 为负值时，即使实际结果仍在表示范围内，边界校验也可能抛出异常。
 
 示例：
 
@@ -1849,7 +1860,8 @@ public func addWeeks(n: Int64): DateTime
 
 异常：
 
-功能：获取入参 n 周之后的时间，返回新的 [DateTime](time_package_structs.md#struct-datetime) 实例。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - [DateTime](time_package_structs.md#struct-datetime) 实例 `n` 周后的日期时间超过表示范围，或 `n` 超过 `Int64.Max / 604800`（约 1.53×10^13）或小于 `Int64.Min / 604800` 时，抛出异常。
+- [OverflowException](../../core/core_package_api/core_package_exceptions.md#class-overflowexception) - 当 `n` 接近 `Int64.Max / 604800` 或 `Int64.Min / 604800` 且 [DateTime](time_package_structs.md#struct-datetime) 实例的时区偏移方向与 `n` 相反时，结果虽在表示范围内但中间计算过程可能发生溢出，抛出异常。
 
 示例：
 
@@ -2546,6 +2558,10 @@ public operator func +(r: Duration): DateTime
 
 功能：实现 [DateTime](time_package_structs.md#struct-datetime) 类型和 [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) 类型加法，即 [DateTime](time_package_structs.md#struct-datetime) + [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) 运算。
 
+> **注意：**
+>
+> 当 [DateTime](time_package_structs.md#struct-datetime) 实例位于可表示范围的下界且 `r` 为负的非整秒 [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) 时，使用 `+ r` 可能抛出 [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception)，而减去等值的正时长可正常计算，建议改用减法（[operator func -](#operator-func--duration)）。
+
 参数：
 
 - r: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) - 加法的右操作数。
@@ -2556,7 +2572,7 @@ public operator func +(r: Duration): DateTime
 
 异常：
 
-- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当结果超过日期时间的表示范围时，抛出异常。
+- [ArithmeticException](../../core/core_package_api/core_package_exceptions.md#class-arithmeticexception) - 当结果超过日期时间的表示范围时，抛出异常；当 [DateTime](time_package_structs.md#struct-datetime) 实例位于可表示范围的下界（如公元年为 -999999999 且时区偏移取最大正值）且 `r` 为负的非整秒 [Duration](../../core/core_package_api/core_package_structs.md#struct-duration) 时，即使实际结果仍在表示范围内，边界校验也可能抛出异常。
 
 示例：
 

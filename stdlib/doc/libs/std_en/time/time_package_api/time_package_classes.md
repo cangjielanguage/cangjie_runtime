@@ -31,6 +31,11 @@ public static const RFC3339: String = "yyyy-MM-ddTHH:mm:ssOOOO"
 
 Function: Provides RFC3339 datetime format, with datetime string format as `yyyy-MM-ddTHH:mm:ssOOOO`.
 
+> **Note:**
+>
+> - This constant does not include a fractional-seconds field; parsing a string with fractional seconds (e.g., `2025-12-16T15:28:29.5+08:00`) with it throws a [TimeParseException](./time_package_exceptions.md#class-timeparseexception).
+> - Only [parse(String)](./time_package_structs.md#static-func-parsestring) and [tryParse(String)](./time_package_structs.md#static-func-tryparsestring) accept an optional fractional part after seconds; to parse fractional seconds by pattern, explicitly include `S`/`SS`/`SSS` in the pattern.
+
 Type: [String](../../../std_en/core/core_package_api/core_package_structs.md#struct-string)
 
 ### static const RFC822
@@ -40,6 +45,11 @@ public static const RFC822: String = "ww dd MMM yy HH:mm:ss z"
 ```
 
 Function: Provides RFC822 datetime format, with datetime string format as `ww dd MMM yy HH:mm:ss z`.
+
+> **Note:**
+>
+> - This constant uses two digits for the day of the week (`ww`) instead of the abbreviated weekday defined by RFC 822 (e.g., `Thu`), and lacks the comma after it; parsing a standard RFC 822 string (e.g., `Thu, 09 May 24 15:27:09 GMT`) with it throws a [TimeParseException](./time_package_exceptions.md#class-timeparseexception).
+> - To parse a standard RFC 822 string, use the custom pattern `www, dd MMM yy HH:mm:ss z` (the abbreviated weekday `www` and the comma after it correspond to the standard format).
 
 Type: [String](../../../std_en/core/core_package_api/core_package_structs.md#struct-string)
 
