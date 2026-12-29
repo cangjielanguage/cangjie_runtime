@@ -134,7 +134,7 @@ Function: Maximum duration since connection creation, after which the connection
 
 > **Note:**
 >
-> When a connection is created, its internally recorded creation time is the actual creation time plus a random offset in [0, 1) seconds (i.e., `now + Duration.second * Random().nextFloat64()`). Therefore, the actual lifetime of a connection is `maxLifeTime` plus this random offset, at most `maxLifeTime + 1s`; whether an expired connection is closed is also affected by this random offset and is unpredictable for an individual connection. When `maxLifeTime` is set to a small value (such as seconds or milliseconds), the offset accounts for a large proportion and the actual lifetime of a connection may be significantly longer than the configured value.
+> The actual lifetime of a connection is `maxLifeTime` plus a random offset of `[0, 1)` seconds.
 
 Type: [Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 

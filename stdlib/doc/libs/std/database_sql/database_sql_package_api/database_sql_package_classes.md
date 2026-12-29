@@ -382,7 +382,7 @@ public mut prop maxLifeTime: Duration
 
 > **说明：**
 >
-> 连接创建时，其内部记录的创建时间会在真实创建时刻的基础上叠加一个 [0, 1) 秒的随机偏移（即 `now + Duration.second * Random().nextFloat64()`）。因此，连接的实际存活时间为 `maxLifeTime` 加上该随机偏移，最长不超过 `maxLifeTime + 1s`；连接超期后是否被关闭也受该随机偏移影响，对单条连接不可预测。当 `maxLifeTime` 配置较短（如秒级或毫秒级）时，该偏移占比较大，连接的实际存活时间可能明显长于配置值。
+> 连接的实际存活时间为 `maxLifeTime` 加上 `[0, 1)` 秒的随机偏移。
 
 类型：[Duration](../../core/core_package_api/core_package_structs.md#struct-duration)
 
