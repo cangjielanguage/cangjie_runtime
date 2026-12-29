@@ -86,17 +86,14 @@ public:
 
     void clear()
     {
-        while (!empty()) {
-            MarkStackBuf<T>* tmp = this->h;
-            this->h = this->h->next;
-            if (this->h != nullptr) {
-                this->h->pre = nullptr;
-            }
-            delete tmp;
-            tmp = nullptr;
-            this->s--;
+        // The tail and buffer count are reset after the whole chain is freed.
+        while (this->h != nullptr) {
+            auto* buffer = this->h;
+            this->h = buffer->next;
+            delete buffer;
         }
         this->t = nullptr;
+        this->s = 0;
     }
 
     void push_back(T value)
