@@ -98,15 +98,15 @@ public:
     // if num is 0U, it always fails
     bool MergeInsert(Index idx, Count num, bool refreshRegionInfo)
     {
+        if (num == 0) {
+            return false;
+        }
+
         if (root == nullptr) {
             root = new (nodeAllocator.Allocate()) Node(idx, num, refreshRegionInfo);
             CTREE_ASSERT(root != nullptr, "failed to allocate a new node");
             IncTotalCount(num);
             return true;
-        }
-
-        if (num == 0) {
-            return false;
         }
 
         return MergeInsertInternal(idx, num, refreshRegionInfo);
