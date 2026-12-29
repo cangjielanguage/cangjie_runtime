@@ -2842,10 +2842,10 @@ public unsafe func pwrite(fd: Int32, buffer: CPointer<UInt8>, nbyte: UIntNative,
 
 参数：
 
-- fd: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - 待读取文件的文件描述符。
+- fd: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - 待写入文件的文件描述符。
 - buffer: [CPointer](../../core/core_package_api/core_package_intrinsics.md#cpointert)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - 缓冲区容器。
-- nbyte: [UIntNative](../../core/core_package_api/core_package_intrinsics.md#uintnative) - 读取字节数，建议采用 `buffer.size`。
-- offset: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - 读取位置的偏移量。
+- nbyte: [UIntNative](../../core/core_package_api/core_package_intrinsics.md#uintnative) - 写入字节数，建议采用 `buffer.size`。
+- offset: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - 写入位置的偏移量。
 
 返回值：
 
