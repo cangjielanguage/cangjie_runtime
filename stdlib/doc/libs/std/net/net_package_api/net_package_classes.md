@@ -3921,6 +3921,7 @@ public class RawSocket {
 >
 > - 当前 [RawSocket](net_package_classes.md#class-rawsocket) 已经验证的功能包括 TCP、UDP、UDS 以及 ICMP 协议套接字，其他类型使用上可能存在预期之外的问题。
 > - 此外，由于接口的开放性，可以使用 `connect` 再 `listen` 的组合，部分场景可能存在预期外的问题。建议开发者使用时遵循正常的调用逻辑，避免产生问题。
+> - [RawSocket](net_package_classes.md#class-rawsocket) 实例不保证线程安全：不支持多线程并发调用同一实例的任何方法（包括 `close`，以及 `close` 与读写等其他操作的并发）。多线程场景请使用 `std.sync` 提供的锁等同步手段自行协调，确保同一实例同一时刻至多一个操作在执行。
 
 ### prop localAddr <sup>(deprecated)</sup>
 
@@ -4393,7 +4394,11 @@ Received message: Hello, cangjie server.
 public func close(): Unit
 ```
 
-功能：关闭当前 [RawSocket](net_package_classes.md#class-rawsocket) 实例。
+功能：关闭当前 [RawSocket](net_package_classes.md#class-rawsocket) 实例。接口允许多次调用，仅第一次调用生效。
+
+> **注意：**
+>
+> 同一 [RawSocket](net_package_classes.md#class-rawsocket) 实例不支持多线程并发调用 `close`，也不支持 `close` 与其他读写等操作的并发调用。多线程场景请使用 `std.sync` 提供的锁等同步手段自行协调。
 
 示例：
 <!-- verify -->
