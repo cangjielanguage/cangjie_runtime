@@ -66,7 +66,7 @@ Function: Creates a new [Random](random_package_classes.md#class-random) object 
 
 Parameters:
 
-- seed: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - The random number seed. Identical seeds will generate identical pseudo-random number sequences.
+- seed: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - The random number seed. Within the same version, identical seeds will generate identical pseudo-random number sequences.
 
 ### func next(UInt64) <sup>(deprecated)</sup>
 
