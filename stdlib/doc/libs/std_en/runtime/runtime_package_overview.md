@@ -6,6 +6,10 @@ The runtime package facilitates interaction with the program's runtime environme
 
 The Cangjie language employs an automatic garbage collection mechanism for memory management. The runtime package offers functionalities such as manual garbage collection triggering, garbage collection threshold configuration, and memory statistics retrieval for garbage collection tuning and monitoring.
 
+> **Note:**
+>
+> On Linux and macOS, `SIGUSR1` is reserved by the runtime for heap dumps: when `SIGUSR1` is received, the runtime writes `item_data.dat` in the current working directory and does not execute the default termination behavior of `SIGUSR1`; on OHOS, `SIGUSR2` is reserved by the runtime for profile data dumps.
+
 ## API List
 
 ### Functions
