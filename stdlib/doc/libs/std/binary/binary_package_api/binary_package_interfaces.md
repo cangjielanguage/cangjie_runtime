@@ -27,6 +27,11 @@ static func readBigEndian(buffer: Array<Byte>): T
 
 - T - T 值。
 
+异常：
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 T 为 [Bool](../../core/core_package_api/core_package_intrinsics.md#bool)、[Int8](../../core/core_package_api/core_package_intrinsics.md#int8)、[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) 且 buffer 为空时，抛出异常。
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当 T 为其他类型且 buffer 太小，不足以读出 T 值时，抛出异常。
+
 ### func writeBigEndian(Array\<Byte>)
 
 ```cangjie
@@ -42,6 +47,11 @@ func writeBigEndian(buffer: Array<Byte>): Int64
 返回值：
 
 - [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 写入的数据的字节数。
+
+异常：
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 T 为 [Bool](../../core/core_package_api/core_package_intrinsics.md#bool)、[Int8](../../core/core_package_api/core_package_intrinsics.md#int8)、[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) 且 buffer 为空时，抛出异常。
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当 T 为其他类型且 buffer 太小，不足以存储 T 值时，抛出异常。
 
 ### extend Bool <: BigEndianOrder\<Bool>
 
@@ -311,7 +321,7 @@ main() {
     let len = 12.5f32.writeBigEndian(buffer)
     println(len)
 
-    /* 12.5的IEEE 754的单精度浮点表示为 0x4148 ,0x41的十进制表示为65，0x48的十进制表示为72 */
+    /* 12.5 的 IEEE 754 单精度浮点表示为 0x41480000（4 字节，0x41 0x48 0x00 0x00），0x41 的十进制表示为 65，0x48 的十进制表示为 72 */
     println(buffer[0..len])
 }
 ```
@@ -1097,6 +1107,11 @@ static func readLittleEndian(buffer: Array<Byte>): T
 
 - T - T 值。
 
+异常：
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 T 为 [Bool](../../core/core_package_api/core_package_intrinsics.md#bool)、[Int8](../../core/core_package_api/core_package_intrinsics.md#int8)、[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) 且 buffer 为空时，抛出异常。
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当 T 为其他类型且 buffer 太小，不足以读出 T 值时，抛出异常。
+
 ### func writeLittleEndian(Array\<Byte>)
 
 ```cangjie
@@ -1112,6 +1127,11 @@ func writeLittleEndian(buffer: Array<Byte>): Int64
 返回值：
 
 - [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - 写入的数据的字节数。
+
+异常：
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 T 为 [Bool](../../core/core_package_api/core_package_intrinsics.md#bool)、[Int8](../../core/core_package_api/core_package_intrinsics.md#int8)、[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) 且 buffer 为空时，抛出异常。
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当 T 为其他类型且 buffer 太小，不足以存储 T 值时，抛出异常。
 
 ### extend Bool <: LittleEndianOrder\<Bool>
 

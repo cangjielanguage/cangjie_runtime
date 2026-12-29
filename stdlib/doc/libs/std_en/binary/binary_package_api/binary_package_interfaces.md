@@ -27,6 +27,11 @@ Returns:
 
 - T - The value of type T.
 
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when T is [Bool](../../core/core_package_api/core_package_intrinsics.md#bool), [Int8](../../core/core_package_api/core_package_intrinsics.md#int8), or [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) and the buffer is empty.
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when T is any other type and the buffer is too small to read the value.
+
 ### func writeBigEndian(Array\<UInt8>)
 
 ```cangjie
@@ -42,6 +47,11 @@ Parameters:
 Returns:
 
 - [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - Number of bytes written.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when T is [Bool](../../core/core_package_api/core_package_intrinsics.md#bool), [Int8](../../core/core_package_api/core_package_intrinsics.md#int8), or [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) and the buffer is empty.
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when T is any other type and the buffer is too small to store the value.
 
 ### extend Bool <: BigEndianOrder\<Bool>
 
@@ -312,7 +322,7 @@ main() {
     let len = 12.5f32.writeBigEndian(buffer)
     println(len)
 
-    /* IEEE 754 single-precision floating-point representation of 12.5 is 0x4148, where 0x41 is 65 and 0x48 is 72 in decimal */
+    /* IEEE 754 single-precision floating-point representation of 12.5 is 0x41480000 (4 bytes: 0x41 0x48 0x00 0x00), where 0x41 is 65 and 0x48 is 72 in decimal */
     println(buffer[0..len])
 }
 ```
@@ -405,7 +415,9 @@ main() {
     @Assert(n, 8)
     @Assert(buffer[..n] == [0x40, 0x29, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
 }
-```### extend Int16 <: BigEndianOrder\<Int16>
+```
+
+### extend Int16 <: BigEndianOrder\<Int16>
 
 ```cangjie
 extend Int16 <: BigEndianOrder<Int16>
@@ -413,7 +425,7 @@ extend Int16 <: BigEndianOrder<Int16>
 
 Function: Extends the [Int16](../../core/core_package_api/core_package_intrinsics.md#int16) type with the [BigEndianOrder](binary_package_interfaces.md#interface-bigendianordert) interface to enable conversion between [Int16](../../core/core_package_api/core_package_intrinsics.md#int16) values and big-endian byte sequences.
 
-Parent Type:
+Parent type:
 
 - [BigEndianOrder](#interface-bigendianordert)\<[Int16](../../core/core_package_api/core_package_intrinsics.md#int16)>
 
@@ -496,7 +508,7 @@ extend Int32 <: BigEndianOrder<Int32>
 
 Function: Extends the [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) type with the [BigEndianOrder](binary_package_interfaces.md#interface-bigendianordert) interface to enable conversion between [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) values and big-endian byte sequences.
 
-Parent Type:
+Parent type:
 
 - [BigEndianOrder](#interface-bigendianordert)\<[Int32](../../core/core_package_api/core_package_intrinsics.md#int32)>
 
@@ -580,7 +592,7 @@ extend Int64 <: BigEndianOrder<Int64>
 
 Function: Extends the [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) type with the [BigEndianOrder](binary_package_interfaces.md#interface-bigendianordert) interface to enable conversion between [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) values and big-endian byte sequences.
 
-Parent Type:
+Parent type:
 
 - [BigEndianOrder](#interface-bigendianordert)\<[Int64](../../core/core_package_api/core_package_intrinsics.md#int64)>
 
@@ -663,7 +675,7 @@ extend Int8 <: BigEndianOrder<Int8>
 
 Function: Extends the [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) type with the [BigEndianOrder](binary_package_interfaces.md#interface-bigendianordert) interface to enable conversion between [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) values and big-endian byte sequences.
 
-Parent Type:
+Parent type:
 
 - [BigEndianOrder](#interface-bigendianordert)\<[Int8](../../core/core_package_api/core_package_intrinsics.md#int8)>
 
@@ -746,7 +758,7 @@ extend UInt16 <: BigEndianOrder<UInt16>
 
 Function: Extends the [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) type with the [BigEndianOrder](binary_package_interfaces.md#interface-bigendianordert) interface to enable conversion between [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) values and big-endian byte sequences.
 
-Parent Type:
+Parent type:
 
 - [BigEndianOrder](#interface-bigendianordert)\<[UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16)>
 
@@ -824,7 +836,250 @@ main() {
 ### extend UInt32 <: BigEndianOrder\<UInt32>
 
 ```cangjie
-extend UInt32 <: BigEndianOrder
+extend UInt32 <: BigEndianOrder<UInt32>
+```
+
+Function: Extends the [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) type with the [BigEndianOrder](binary_package_interfaces.md#interface-bigendianordert) interface to enable conversion between [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) values and big-endian byte sequences.
+
+Parent type:
+
+- [BigEndianOrder](#interface-bigendianordert)\<[UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32)>
+
+#### static func readBigEndian(Array\<UInt8>)
+
+```cangjie
+public static func readBigEndian(buffer: Array<UInt8>): UInt32
+```
+
+Function: Reads a [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value from a byte array in big-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer containing the data to be read.
+
+Returns:
+
+- [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - The [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to read a [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer: Array<UInt8> = [0x12, 0x34, 0x56, 0x78]
+    let n = UInt32.readBigEndian(buffer)
+    @Assert(n, 0x12345678)
+}
+```
+
+#### func writeBigEndian(Array\<UInt8>)
+
+```cangjie
+public func writeBigEndian(buffer: Array<UInt8>): Int64
+```
+
+Function: Writes a [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value to a byte array in big-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer to store the written data.
+
+Returns:
+
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of bytes written.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to store a [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer = Array<UInt8>(8, repeat: 0)
+    let n = 0x12345678u32.writeBigEndian(buffer)
+    @Assert(n, 4)
+    @Assert(buffer[..n] == [0x12, 0x34, 0x56, 0x78])
+}
+```
+
+### extend UInt64 <: BigEndianOrder\<UInt64>
+
+```cangjie
+extend UInt64 <: BigEndianOrder<UInt64>
+```
+
+Function: Extends the [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) type with the [BigEndianOrder](binary_package_interfaces.md#interface-bigendianordert) interface to enable conversion between [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) values and big-endian byte sequences.
+
+Parent type:
+
+- [BigEndianOrder](#interface-bigendianordert)\<[UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64)>
+
+#### static func readBigEndian(Array\<UInt8>)
+
+```cangjie
+public static func readBigEndian(buffer: Array<UInt8>): UInt64
+```
+
+Function: Reads a [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) value from a byte array in big-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer containing the data to be read.
+
+Returns:
+
+- [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - The [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) value.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to read a [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer: Array<UInt8> = [0x12, 0x34, 0x56, 0x78, 0x90, 0x12, 0x34, 0x56]
+    let n = UInt64.readBigEndian(buffer)
+    @Assert(n, 0x1234567890123456)
+}
+```
+
+#### func writeBigEndian(Array\<UInt8>)
+
+```cangjie
+public func writeBigEndian(buffer: Array<UInt8>): Int64
+```
+
+Function: Writes a [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) value to a byte array in big-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer to store the written data.
+
+Returns:
+
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of bytes written.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to store a [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer = Array<UInt8>(8, repeat: 0)
+    let n = 0x1234567890123456u64.writeBigEndian(buffer)
+    @Assert(n, 8)
+    @Assert(buffer[..n] == [0x12, 0x34, 0x56, 0x78, 0x90, 0x12, 0x34, 0x56])
+}
+```
+
+### extend UInt8 <: BigEndianOrder\<UInt8>
+
+```cangjie
+extend UInt8 <: BigEndianOrder<UInt8>
+```
+
+Function: Extends the [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) type with the [BigEndianOrder](binary_package_interfaces.md#interface-bigendianordert) interface to enable conversion between [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) values and big-endian byte sequences.
+
+Parent type:
+
+- [BigEndianOrder](#interface-bigendianordert)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)>
+
+#### static func readBigEndian(Array\<UInt8>)
+
+```cangjie
+public static func readBigEndian(buffer: Array<UInt8>): UInt8
+```
+
+Function: Reads a [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) value from a byte array in big-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer containing the data to be read.
+
+Returns:
+
+- [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) - The [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) value.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the buffer is too small to read a [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer: Array<UInt8> = [0x12]
+    let n = UInt8.readBigEndian(buffer)
+    @Assert(n, 0x12)
+}
+```
+
+#### func writeBigEndian(Array\<UInt8>)
+
+```cangjie
+public func writeBigEndian(buffer: Array<UInt8>): Int64
+```
+
+Function: Writes a [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) value to a byte array in big-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer to store the written data.
+
+Returns:
+
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of bytes written.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the buffer is too small to store a [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer = Array<UInt8>(8, repeat: 0)
+    let n = 0x12u8.writeBigEndian(buffer)
+    @Assert(n, 1)
+    @Assert(buffer[..n] == [0x12])
+}
 ```
 
 ## interface LittleEndianOrder\<T>
@@ -854,6 +1109,11 @@ Returns:
 
 - T - The value of type T.
 
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when T is [Bool](../../core/core_package_api/core_package_intrinsics.md#bool), [Int8](../../core/core_package_api/core_package_intrinsics.md#int8), or [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) and the buffer is empty.
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when T is any other type and the buffer is too small to read the value.
+
 ### func writeLittleEndian(Array\<UInt8>)
 
 ```cangjie
@@ -869,6 +1129,11 @@ Parameters:
 Returns:
 
 - [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - Number of bytes written.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when T is [Bool](../../core/core_package_api/core_package_intrinsics.md#bool), [Int8](../../core/core_package_api/core_package_intrinsics.md#int8), or [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) and the buffer is empty.
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when T is any other type and the buffer is too small to store the value.
 
 ### extend Bool <: LittleEndianOrder\<Bool>
 
@@ -1249,7 +1514,43 @@ main() {
 }
 ```
 
-#### func writeLittle### extend Int32 <: LittleEndianOrder\<Int32>
+#### func writeLittleEndian(Array\<UInt8>)
+
+```cangjie
+public func writeLittleEndian(buffer: Array<UInt8>): Int64
+```
+
+Function: Writes an [Int16](../../core/core_package_api/core_package_intrinsics.md#int16) value to a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer to store the written data.
+
+Returns:
+
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of bytes written.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to store an [Int16](../../core/core_package_api/core_package_intrinsics.md#int16) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer = Array<UInt8>(8, repeat: 0)
+    let n = 0x1234i16.writeLittleEndian(buffer)
+    @Assert(n, 2)
+    @Assert(buffer[..n] == [0x34, 0x12])
+}
+```
+
+### extend Int32 <: LittleEndianOrder\<Int32>
 
 ```cangjie
 extend Int32 <: LittleEndianOrder<Int32>
@@ -1257,7 +1558,7 @@ extend Int32 <: LittleEndianOrder<Int32>
 
 Function: Extends the [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) type with the [LittleEndianOrder](binary_package_interfaces.md#interface-littleendianordert) interface to enable conversion between [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) values and little-endian byte sequences.
 
-Parent Type:
+Parent type:
 
 - [LittleEndianOrder](#interface-littleendianordert)\<[Int32](../../core/core_package_api/core_package_intrinsics.md#int32)>
 
@@ -1340,9 +1641,495 @@ extend Int64 <: LittleEndianOrder<Int64>
 
 Function: Extends the [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) type with the [LittleEndianOrder](binary_package_interfaces.md#interface-littleendianordert) interface to enable conversion between [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) values and little-endian byte sequences.
 
-Parent Type:
+Parent type:
 
 - [LittleEndianOrder](#interface-littleendianordert)\<[Int64](../../core/core_package_api/core_package_intrinsics.md#int64)>
+
+#### static func readLittleEndian(Array\<UInt8>)
+
+```cangjie
+public static func readLittleEndian(buffer: Array<UInt8>): Int64
+```
+
+Function: Reads an [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) value from a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer containing the data to be read.
+
+Returns:
+
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) value.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to read an [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer: Array<UInt8> = [0x56, 0x34, 0x12, 0x90, 0x78, 0x56, 0x34, 0x12]
+    let n = Int64.readLittleEndian(buffer)
+    @Assert(n, 0x1234567890123456)
+}
+```
+
+#### func writeLittleEndian(Array\<UInt8>)
+
+```cangjie
+public func writeLittleEndian(buffer: Array<UInt8>): Int64
+```
+
+Function: Writes an [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) value to a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer to store the written data.
+
+Returns:
+
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of bytes written.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to store an [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer = Array<UInt8>(8, repeat: 0)
+    let n = 0x1234567890123456i64.writeLittleEndian(buffer)
+    @Assert(n, 8)
+    @Assert(buffer[..n] == [0x56, 0x34, 0x12, 0x90, 0x78, 0x56, 0x34, 0x12])
+}
+```
+
+### extend Int8 <: LittleEndianOrder\<Int8>
+
+```cangjie
+extend Int8 <: LittleEndianOrder<Int8>
+```
+
+Function: Extends the [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) type with the [LittleEndianOrder](binary_package_interfaces.md#interface-littleendianordert) interface to enable conversion between [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) values and little-endian byte sequences.
+
+Parent type:
+
+- [LittleEndianOrder](#interface-littleendianordert)\<[Int8](../../core/core_package_api/core_package_intrinsics.md#int8)>
+
+#### static func readLittleEndian(Array\<UInt8>)
+
+```cangjie
+public static func readLittleEndian(buffer: Array<UInt8>): Int8
+```
+
+Function: Reads an [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) value from a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer containing the data to be read.
+
+Returns:
+
+- [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) - The [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) value.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the buffer is too small to read an [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer: Array<UInt8> = [0x12]
+    let n = Int8.readLittleEndian(buffer)
+    @Assert(n, 0x12)
+}
+```
+
+#### func writeLittleEndian(Array\<UInt8>)
+
+```cangjie
+public func writeLittleEndian(buffer: Array<UInt8>): Int64
+```
+
+Function: Writes an [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) value to a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer to store the written data.
+
+Returns:
+
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of bytes written.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the buffer is too small to store an [Int8](../../core/core_package_api/core_package_intrinsics.md#int8) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer = Array<UInt8>(8, repeat: 0)
+    let n = 0x12i8.writeLittleEndian(buffer)
+    @Assert(n, 1)
+    @Assert(buffer[..n] == [0x12])
+}
+```
+
+### extend UInt16 <: LittleEndianOrder\<UInt16>
+
+```cangjie
+extend UInt16 <: LittleEndianOrder<UInt16>
+```
+
+Function: Extends the [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) type with the [LittleEndianOrder](binary_package_interfaces.md#interface-littleendianordert) interface to enable conversion between [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) values and little-endian byte sequences.
+
+Parent type:
+
+- [LittleEndianOrder](#interface-littleendianordert)\<[UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16)>
+
+#### static func readLittleEndian(Array\<UInt8>)
+
+```cangjie
+public static func readLittleEndian(buffer: Array<UInt8>): UInt16
+```
+
+Function: Reads a [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) value from a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer containing the data to be read.
+
+Returns:
+
+- [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) - The [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) value.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to read a [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer: Array<UInt8> = [0x34, 0x12]
+    let n = UInt16.readLittleEndian(buffer)
+    @Assert(n, 0x1234u16)
+}
+```
+
+#### func writeLittleEndian(Array\<UInt8>)
+
+```cangjie
+public func writeLittleEndian(buffer: Array<UInt8>): Int64
+```
+
+Function: Writes a [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) value to a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer to store the written data.
+
+Returns:
+
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of bytes written.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to store a [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer = Array<UInt8>(8, repeat: 0)
+    let n = 0x1234u16.writeLittleEndian(buffer)
+    @Assert(n, 2)
+    @Assert(buffer[..n] == [0x34, 0x12])
+}
+```
+
+### extend UInt32 <: LittleEndianOrder\<UInt32>
+
+```cangjie
+extend UInt32 <: LittleEndianOrder<UInt32>
+```
+
+Function: Extends the [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) type with the [LittleEndianOrder](binary_package_interfaces.md#interface-littleendianordert) interface to enable conversion between [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) values and little-endian byte sequences.
+
+Parent type:
+
+- [LittleEndianOrder](#interface-littleendianordert)\<[UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32)>
+
+#### static func readLittleEndian(Array\<UInt8>)
+
+```cangjie
+public static func readLittleEndian(buffer: Array<UInt8>): UInt32
+```
+
+Function: Reads a [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value from a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer containing the data to be read.
+
+Returns:
+
+- [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) - The [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to read a [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer: Array<UInt8> = [0x78, 0x56, 0x34, 0x12]
+    let n = UInt32.readLittleEndian(buffer)
+    @Assert(n, 0x12345678)
+}
+```
+
+#### func writeLittleEndian(Array\<UInt8>)
+
+```cangjie
+public func writeLittleEndian(buffer: Array<UInt8>): Int64
+```
+
+Function: Writes a [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value to a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer to store the written data.
+
+Returns:
+
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of bytes written.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to store a [UInt32](../../core/core_package_api/core_package_intrinsics.md#uint32) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer = Array<UInt8>(8, repeat: 0)
+    let n = 0x12345678u32.writeLittleEndian(buffer)
+    @Assert(n, 4)
+    @Assert(buffer[..n] == [0x78, 0x56, 0x34, 0x12])
+}
+```
+
+### extend UInt64 <: LittleEndianOrder\<UInt64>
+
+```cangjie
+extend UInt64 <: LittleEndianOrder<UInt64>
+```
+
+Function: Extends the [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) type with the [LittleEndianOrder](binary_package_interfaces.md#interface-littleendianordert) interface to enable conversion between [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) values and little-endian byte sequences.
+
+Parent type:
+
+- [LittleEndianOrder](#interface-littleendianordert)\<[UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64)>
+
+#### static func readLittleEndian(Array\<UInt8>)
+
+```cangjie
+public static func readLittleEndian(buffer: Array<UInt8>): UInt64
+```
+
+Function: Reads a [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) value from a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer containing the data to be read.
+
+Returns:
+
+- [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - The [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) value.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to read a [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer: Array<UInt8> = [0x56, 0x34, 0x12, 0x90, 0x78, 0x56, 0x34, 0x12]
+    let n = UInt64.readLittleEndian(buffer)
+    @Assert(n, 0x1234567890123456)
+}
+```
+
+#### func writeLittleEndian(Array\<UInt8>)
+
+```cangjie
+public func writeLittleEndian(buffer: Array<UInt8>): Int64
+```
+
+Function: Writes a [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) value to a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer to store the written data.
+
+Returns:
+
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of bytes written.
+
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the buffer is too small to store a [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer = Array<UInt8>(8, repeat: 0)
+    let n = 0x1234567890123456u64.writeLittleEndian(buffer)
+    @Assert(n, 8)
+    @Assert(buffer[..n] == [0x56, 0x34, 0x12, 0x90, 0x78, 0x56, 0x34, 0x12])
+}
+```
+
+### extend UInt8 <: LittleEndianOrder\<UInt8>
+
+```cangjie
+extend UInt8 <: LittleEndianOrder<UInt8>
+```
+
+Function: Extends the [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) type with the [LittleEndianOrder](binary_package_interfaces.md#interface-littleendianordert) interface to enable conversion between [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) values and little-endian byte sequences.
+
+Parent type:
+
+- [LittleEndianOrder](#interface-littleendianordert)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)>
+
+#### static func readLittleEndian(Array\<UInt8>)
+
+```cangjie
+public static func readLittleEndian(buffer: Array<UInt8>): UInt8
+```
+
+Function: Reads a [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) value from a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer containing the data to be read.
+
+Returns:
+
+- [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) - The [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) value.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the buffer is too small to read a [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer: Array<UInt8> = [0x12]
+    let n = UInt8.readLittleEndian(buffer)
+    @Assert(n, 0x12)
+}
+```
+
+#### func writeLittleEndian(Array\<UInt8>)
+
+```cangjie
+public func writeLittleEndian(buffer: Array<UInt8>): Int64
+```
+
+Function: Writes a [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) value to a byte array in little-endian order.
+
+Parameters:
+
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8)> - The buffer to store the written data.
+
+Returns:
+
+- [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The number of bytes written.
+
+Exceptions:
+
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the buffer is too small to store a [UInt8](../../core/core_package_api/core_package_intrinsics.md#uint8) value.
+
+Example:
+
+<!-- run -->
+```cangjie
+import std.binary.*
+import std.unittest.*
+import std.unittest.testmacro.*
+
+main() {
+    let buffer = Array<UInt8>(8, repeat: 0)
+    let n = 0x12u8.writeLittleEndian(buffer)
+    @Assert(n, 1)
+    @Assert(buffer[..n] == [0x12])
+}
+```
 
 ## interface SwapEndianOrder\<T>
 
