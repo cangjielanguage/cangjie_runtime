@@ -1921,7 +1921,7 @@ public mut prop reusePort: Bool
 
 Function: Sets and reads the `SO_REUSEPORT` attribute.
 
-Can only be modified before binding. On Windows, `SO_REUSEADDR` can be used instead; this attribute is not supported, and an exception will be thrown.
+It is recommended to configure this option only before binding. Modifying it after bind usually does not throw and only updates the option state, without changing the port-reuse behaviour already applied to the bound socket. On Windows, `SO_REUSEADDR` can be used instead; this attribute is not supported, and an exception will be thrown.
 The default and post-configuration behavior depends on the system. Before use, refer to the system documentation for `SO_REUSEPORT`.
 Enabling both `SO_REUSEADDR` and `SO_REUSEPORT` may cause unpredictable system errors. Users should configure values carefully.
 
