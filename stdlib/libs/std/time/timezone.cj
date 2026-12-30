@@ -318,6 +318,14 @@ public class TimeZone <: ToString & Equatable<TimeZone> {
     /**
      * Loads a TimeZone with the given id initialized from the IANA Time LocalTime database format data.
      *
+     * Note: The POSIX TZ string in the TZif footer specifies the rules for times after the last
+     * transition. If a rule's transition instant converted to UTC falls outside the UTC calendar
+     * year containing the rule's local date (e.g., a DST start rule within std-offset hours after
+     * Jan 1 00:00 local in a zone with a positive standard offset, or a DST end rule within
+     * |dst-offset| hours before Dec 31 24:00 local in a zone with a negative offset), the
+     * footer-based evaluation may return an incorrect offset or an inconsistent interval. Such TZ
+     * strings are not supported, and no time zone in the current IANA database uses them.
+     *
      * @param id zone id.
      * @param data IANA Time LocalTime database format data.
      * @return the TimeZone if success, otherwise an Exception.
