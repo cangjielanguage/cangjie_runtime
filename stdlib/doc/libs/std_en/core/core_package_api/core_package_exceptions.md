@@ -510,6 +510,7 @@ Function: Prints stack trace to console.
 > **Note:**
 >
 > The stack trace report is not atomic; it is written to the standard error stream in multiple segments. When called concurrently (e.g., multiple threads printing stack traces at the same time, or the standard error stream shared with other output), the content written by different callers may interleave, tearing a single report. If a complete report is required, the caller should apply its own locking.
+> The depth of the printed `causedBy` chain is capped at 128 levels: beyond that a stop marker `\t ... (causedBy chain too deep, printing stopped)` is printed and printing terminates; legitimate deep cause chains get truncated.
 
 Example:
 

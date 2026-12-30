@@ -8,6 +8,11 @@
 
 package std.core
 
+// Upper bound of the causedBy chain depth printed by printStackTrace. Deep enough that
+// no legitimate exception chain reaches it, but low enough that the recursion stops
+// before a stack overflow when a user builds a circular causedBy chain.
+private const MAX_CAUSED_BY_PRINT_DEPTH: Int64 = 128
+
 @Intrinsic
 func fillInStackTrace(pc: RawArray<UInt64>, message: RawArray<UInt8>): RawArray<UInt64>
 
@@ -101,8 +106,8 @@ public open class Exception <: ToString {
 
     /*
      * Cause of this exception, which may be null. The cause is the exception that caused this exception to get thrown.
-     * It is possible that `printStackTrace` will recurse infinitely and eventually cause a stack overflow. Be careful.
-     * To fix it, Exception should implement `Hashable & Equatable` and check if a cause has already been printed.
+     * printStackTrace walks the causedBy chain up to MAX_CAUSED_BY_PRINT_DEPTH (128) levels and
+     * prints a stop marker beyond that, so a circular chain no longer causes infinite recursion.
      */
     @When[env != "ohos"]
     public mut prop causedBy: ?Exception {
@@ -124,16 +129,23 @@ public open class Exception <: ToString {
     }
 
     public func printStackTrace(): Unit {
-        printStackTrace("An exception has occurred:\n", Array<StackTraceElement>())
+        printStackTrace("An exception has occurred:\n", Array<StackTraceElement>(), 0)
     }
 
     /*
-     * Print the stack trace of this exception with a caption and enclosing trace. 
+     * Print the stack trace of this exception with a caption and enclosing trace.
      *
      * @param caption the caption to print before the stack trace
      * @param enclosingTrace the enclosing stack trace if present (that is the stack trace of `causedBy`)
+     * @param depth the current causedBy chain depth, starting from 0 for the entry point;
+     *        at most MAX_CAUSED_BY_PRINT_DEPTH (128) exception nodes are printed, and the
+     *        stop marker is printed in place of the 129th node
      */
-    func printStackTrace(caption: String, enclosingTrace: Array<StackTraceElement>): Unit {
+    func printStackTrace(caption: String, enclosingTrace: Array<StackTraceElement>, depth: Int64): Unit {
+        if (depth >= MAX_CAUSED_BY_PRINT_DEPTH) {
+            eprintln("\t ... (causedBy chain too deep, printing stopped)")
+            return
+        }
         eprintln("${caption}${toString()}")
         let trace = getStackTrace()
         var ourSize = trace.size - 1
@@ -160,7 +172,7 @@ public open class Exception <: ToString {
             eprintln("\t ... ${commonSize} more")
         }
         if (let Some(cause) <- innerCause) {
-            cause.printStackTrace("Caused by: ", trace)
+            cause.printStackTrace("Caused by: ", trace, depth + 1)
         }
     }
 
