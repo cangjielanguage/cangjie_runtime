@@ -46,7 +46,7 @@ public class PackageInfo <: Equatable<PackageInfo> & Hashable & ToString {
 
     // Return a specified packageInfo from the loaded dynamic module
     public static func get(qualifiedName: String): PackageInfo {
-        if (qualifiedName.contains("/")) {
+        if (containsNullByte(qualifiedName) || qualifiedName.contains("/")) {
             throw InfoNotFoundException("PackageInfo '${qualifiedName}' not found.")
         }
         synchronized(mutex) {
