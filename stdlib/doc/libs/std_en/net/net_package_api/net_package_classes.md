@@ -2470,7 +2470,7 @@ Function: Creates an unconnected socket.
 
 Parameters:
 
-- address: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The address to which the socket will connect. Supports IPv4 and IPv6 address literals (write IPv6 addresses directly, such as `::1`, without enclosing them in square brackets).
+- address: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The address to which the socket will connect. Supports IPv4 and IPv6 address literals (write IPv6 addresses directly, such as `::1`, without enclosing them in square brackets), and host names; when a host name is provided, only the first resolved address is kept at construction time.
 - port: [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) - The port to which the socket will connect.
 
 Exceptions:
@@ -2498,6 +2498,7 @@ Function: Connects to the remote socket. Automatically binds the local address, 
 > - While `connect` is in progress, other threads calling `localAddress`, `remoteAddress` or `toString()` on the same instance will block until `connect` returns (completes or times out).
 > - To abort an in-progress `connect` from another thread, call `close()` directly: `close()` is not affected by this blocking, and it interrupts `connect` and makes it throw.
 > - To read address information, do so after `connect` returns; after `close()`, calling `localAddress` or `remoteAddress` throws `SocketException`.
+> - When the host name provided at construction resolves to multiple addresses, only the first resolved result is attempted; the remaining results are not tried automatically. For multi-address fallback, callers can call [IPAddress.resolve](#class-ipaddress) to obtain all candidate addresses and then try connecting to each candidate in turn.
 
 Parameters:
 

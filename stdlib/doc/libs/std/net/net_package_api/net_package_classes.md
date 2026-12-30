@@ -6853,7 +6853,7 @@ public init(address: String, port: UInt16)
 
 参数：
 
-- address: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 即将要连接的地址。支持 IPv4 与 IPv6 地址字面量（IPv6 直接书写，如 `::1`，无需使用方括号包裹）。
+- address: [String](../../core/core_package_api/core_package_structs.md#struct-string) - 即将要连接的地址。支持 IPv4 与 IPv6 地址字面量（IPv6 直接书写，如 `::1`，无需使用方括号包裹），也支持主机名；当传入主机名时，构造阶段仅保留解析出的第一个地址。
 - port: [UInt16](../../core/core_package_api/core_package_intrinsics.md#uint16) - 即将要连接的端口。
 
 异常：
@@ -6922,6 +6922,7 @@ public func connect(timeout!: ?Duration = None): Unit
 > - `connect` 进行期间，其他线程调用同一实例的 `localAddress`/`remoteAddress`/`toString()` 会阻塞，直到 `connect` 返回（连接建立或超时）。
 > - 若需在其他线程中止正在进行的连接，应直接调用 `close()`：`close()` 不受上述阻塞影响，且会中断 `connect` 并使其抛出异常。
 > - 需要读取地址信息时，应在 `connect` 返回后再读取；`close()` 之后调用 `localAddress`/`remoteAddress` 会抛出 `SocketException`。
+> - 当构造时传入的主机名解析出多个地址时，仅尝试第一个解析结果，不会自动尝试其余解析结果；如需多地址回退，调用方可调用 [IPAddress.resolve](#class-ipaddress) 获取全部候选地址，再逐一尝试各候选地址的连接。
 
 参数：
 
