@@ -630,7 +630,7 @@ void* MethodInfo::RetValueToAny(Value ret, void* sret, TypeInfo* retType)
     } else if (retType->IsVArray()) {
         // VArray is only used to store value types,
         // so we can copy the memory directly
-        MSize vArraySize = retType->GetFieldNum() * retType->GetComponentTypeInfo()->GetInstanceSize();
+        MSize vArraySize = retType->GetInstanceSize();
         MSize size = MRT_ALIGN(vArraySize + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MObject* obj = ObjectManager::NewObject(retType, size, AllocType::RAW_POINTER_OBJECT);
         if (obj == nullptr) {
@@ -691,8 +691,7 @@ Value MethodInfo::ApplyCJMethodImpl(ArgValue* argValues, void** sretSlot)
 
 void MethodInfo::PrepareSRet(ArgValue* argValues, void**& sretSlot, TypeInfo* retType)
 {
-    U32 size = retType->IsVArray() ? retType->GetFieldNum() *
-        retType->GetComponentTypeInfo()->GetInstanceSize() : retType->GetInstanceSize();
+    U32 size = retType->GetInstanceSize();
     sretSlot = static_cast<void**>(MemoryAlloc(1, sizeof(void*)));
     CHECK_DETAIL(sretSlot != nullptr, "PrepareSRet: allocate native sret slot failed");
     if (sretSlot == nullptr) {

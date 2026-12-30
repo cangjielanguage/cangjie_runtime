@@ -24,28 +24,12 @@ void TypeGCInfo::FillTypeGCInfo(TypeInfo* ti, CString &gcTibStr, U32 &curSize)
     curSize = MRT_ALIGN(curSize, tiAlign);
     if (ti->IsRef()) {
         gcTibStr[curSize / ptrSize] = '1';
-    } else {
-        if (ti->HasRefField()) {
-            CString fieldGCTibStr = GetGCTibStr(ti);
-            gcTibStr.Replace(curSize / ptrSize, fieldGCTibStr);
-        }
+    } else if (!ti->IsVArray() && ti->HasRefField()) {
+        CString fieldGCTibStr = GetGCTibStr(ti);
+        gcTibStr.Replace(curSize / ptrSize, fieldGCTibStr);
     }
+    // VArray elements contain no managed references, so only advance by the full array size.
     curSize += TypeInfoManager::GetTypeSize(ti);
-}
-
-void TypeGCInfo::FillArrayTypeGCInfo(TypeInfo* ti, CString &gcTibStr, U32 &curSize)
-{
-    U16 eleNum = ti->GetFieldNum();
-    TypeInfo* componentTi = ti->GetComponentTypeInfo();
-    U16 idx = 0;
-    while (idx < eleNum) {
-        idx++;
-        if (componentTi->IsVArray()) {
-            FillArrayTypeGCInfo(componentTi, gcTibStr, curSize);
-            continue;
-        }
-        FillTypeGCInfo(componentTi, gcTibStr, curSize);
-    }
 }
 
 CString TypeGCInfo::GetGCTibStr(TypeInfo* ti)
@@ -65,11 +49,7 @@ CString TypeGCInfo::GetGCTibStr(TypeInfo* ti)
         if (fieldTi->IsNothing() || fieldTi->IsUnit()) {
             continue;
         }
-        if (fieldTi->IsVArray()) {
-            FillArrayTypeGCInfo(fieldTi, gcTibStr, curSize);
-        } else {
-            FillTypeGCInfo(fieldTi, gcTibStr, curSize);
-        }
+        FillTypeGCInfo(fieldTi, gcTibStr, curSize);
     }
     return gcTibStr;
 }
@@ -895,6 +875,7 @@ U32 TypeInfoManager::GetTypeSize(TypeInfo* ti)
         case TypeKind::TYPE_KIND_FLOAT64:
         case TypeKind::TYPE_KIND_CSTRING:
         case TypeKind::TYPE_KIND_CPOINTER:
+        case TypeKind::TYPE_KIND_VARRAY:
         case TypeKind::TYPE_KIND_CFUNC: {
             return ti->GetInstanceSize();
         }
@@ -942,17 +923,6 @@ U32 TypeInfoManager::GetTypeSize(TypeInfo* ti)
                 totalSize += GetTypeSize(fieldTi);
             }
             return MRT_ALIGN(totalSize, ti->GetAlign());
-        }
-        case TypeKind::TYPE_KIND_VARRAY: {
-            U16 fieldNum = ti->GetFieldNum();
-            TypeInfo* componentTi = ti->GetComponentTypeInfo();
-            U16 align = componentTi->GetAlign();
-            U32 totalSize = 0;
-            for (U16 idx = 0; idx < fieldNum; ++idx) {
-                totalSize = MRT_ALIGN(totalSize, align);
-                totalSize += GetTypeSize(componentTi);
-            }
-            return MRT_ALIGN(totalSize, align);
         }
         default:
             LOG(RTLOG_FATAL, "TypeInfoManager::GetTypeSize no type matched type: %d", type);

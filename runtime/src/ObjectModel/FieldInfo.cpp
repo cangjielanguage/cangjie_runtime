@@ -101,7 +101,7 @@ void* InstanceFieldInfo::GetValue(TypeInfo* declaringTi, ObjRef instanceObj)
     } else if (fieldTi->IsVArray()) {
         // VArray is only used to store value types,
         // so we can copy the memory directly
-        MSize vArraySize = fieldTi->GetFieldNum() * fieldTi->GetComponentTypeInfo()->GetInstanceSize();
+        MSize vArraySize = fieldTi->GetInstanceSize();
         MSize size = MRT_ALIGN(vArraySize + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MObject* obj = ObjectManager::NewObject(fieldTi, size);
         if (obj == nullptr) {
@@ -153,7 +153,7 @@ void InstanceFieldInfo::SetValue(TypeInfo* declaringTypeInfo, ObjRef instanceObj
     } else if (fieldTi->IsVArray()) {
         // VArray is only used to store value types,
         // so we can copy the memory directly
-        MSize vArraySize = fieldTi->GetFieldNum() * fieldTi->GetComponentTypeInfo()->GetInstanceSize();
+        MSize vArraySize = fieldTi->GetInstanceSize();
         if (vArraySize == 0) {
             return;
         }
@@ -239,7 +239,7 @@ void* StaticFieldInfo::GetValue()
     } else if (fieldTi->IsVArray()) {
         // VArray is only used to store value types,
         // so we can copy the memory directly
-        MSize vArraySize = fieldTi->GetFieldNum() * fieldTi->GetComponentTypeInfo()->GetInstanceSize();
+        MSize vArraySize = fieldTi->GetInstanceSize();
         MSize size = MRT_ALIGN(vArraySize + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
         MObject* obj = ObjectManager::NewObject(fieldTi, size);
         if (obj == nullptr) {
@@ -285,7 +285,7 @@ void StaticFieldInfo::SetValue(ObjRef newValue)
     } else if (fieldTi->IsVArray()) {
         // VArray is only used to store value types,
         // so we can copy the memory directly
-        MSize vArraySize = fieldTi->GetFieldNum() * fieldTi->GetComponentTypeInfo()->GetInstanceSize();
+        MSize vArraySize = fieldTi->GetInstanceSize();
         if (vArraySize == 0) {
             return;
         }
@@ -378,7 +378,7 @@ bool SetStructField(ObjRef obj, Uptr argAddr, TypeInfo* argType, ObjRef argObj)
 
 bool SetVArrayField(ObjRef obj, Uptr argAddr, TypeInfo* argType, ObjRef argObj)
 {
-    MSize vArraySize = argType->GetFieldNum() * argType->GetComponentTypeInfo()->GetInstanceSize();
+    MSize vArraySize = argType->GetInstanceSize();
     if (vArraySize == 0) {
         return true;
     }
@@ -554,7 +554,7 @@ BaseObject* PrimitiveToAny(TypeInfo* fieldTi, Uptr fieldAddr)
 BaseObject* VArrayToAny(TypeInfo* fieldTi, Uptr fieldAddr)
 {
     // VArray is only used to store value types, so we can copy the memory directly
-    MSize vArraySize = fieldTi->GetFieldNum() * fieldTi->GetComponentTypeInfo()->GetInstanceSize();
+    MSize vArraySize = fieldTi->GetInstanceSize();
     MSize size = MRT_ALIGN(vArraySize + TYPEINFO_PTR_SIZE, TYPEINFO_PTR_SIZE);
     BaseObject* fieldObj = ObjectManager::NewObject(fieldTi, size, AllocType::RAW_POINTER_OBJECT);
     if (vArraySize == 0) {
