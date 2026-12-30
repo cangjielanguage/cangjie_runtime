@@ -547,7 +547,7 @@ public unsafe func read(fd: Int32, buffer: CPointer<UInt8>, nbyte: UIntNative): 
  * Read() transfers count bytes of the file specified by fd to the memory specified by the buffer pointer.
  *        offset indicates the offset of the read position. If count is 0, read() does not take effect and returns 0.
  * The returned value is the number of bytes actually read. If the returned value is 0, the end of the file
- *     is reached or no data can be read. In addition, the read and write positions of the file change with the read bytes.
+ *     is reached or no data can be read. The file offset is not changed; the read position is specified by the offset parameter.
  * Binding POSIX API is [pread](https://man7.org/linux/man-pages/man2/pread.2.html).
  * Note: It is recommended that the size of count be the same as that of buf. You are advised to use safe usages such as buf.size.
  * It is recommended that the size of a single buffer be less than or equal to 150000 bytes.
@@ -588,7 +588,7 @@ public unsafe func write(fd: Int32, buffer: CPointer<UInt8>, nbyte: UIntNative):
 
 /**
  * Write() writes count bytes of the memory specified by the parameter buf to the file specified by the parameter fd.
- * In the file. Of course, the read and write locations of the file are moved.
+ * The file offset is not changed; the write position is specified by the offset parameter.
  * offset indicates the offset of the write position.
  * Binding POSIX API is [pwrite](https://man7.org/linux/man-pages/man2/pwrite.2.html).
  * Note: It is recommended that the size of count be the same as that of buf. You are advised to use safe usages such as buf.size,
