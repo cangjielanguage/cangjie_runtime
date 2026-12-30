@@ -137,7 +137,9 @@ public class FunctionTypeInfo <: TypeInfo {
         if (instanceType != this) {
             throw IllegalTypeException("Expected function type '${this}', but got '${instanceType}'.")
         }
-        checkArgsSizeAndType(parameters, args)
-        applyCJInstanceMethod(CPointer<Unit>(), instance, args)
+        checkArgsSize(parameters, args.size)
+        let snapshot = snapshotArgs(args)
+        checkArgsSizeAndType(parameters, snapshot)
+        applyCJInstanceMethod(CPointer<Unit>(), instance, snapshot)
     }
 }

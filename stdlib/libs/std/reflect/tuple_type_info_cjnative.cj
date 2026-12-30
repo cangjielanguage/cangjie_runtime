@@ -78,15 +78,16 @@ public class TupleTypeInfo <: TypeInfo {
             throw IllegalArgumentException(
                 "Tuple argument count mismatch for '${qualifiedName}': expected ${elementInfos.size}, got ${args.size}.")
         }
-        for (i in 0..args.size) {
-            let argType = TypeInfo.of(args[i])
+        let snapshot = snapshotArgs(args)
+        for (i in 0..snapshot.size) {
+            let argType = TypeInfo.of(snapshot[i])
             let expectedType = elementInfos[i]
             if (!argType.isSubtypeOf(expectedType)) {
                 throw IllegalTypeException(
                     "Tuple argument type mismatch at index ${i}: expected '${expectedType.qualifiedName}', got '${argType.qualifiedName}'.")
             }
         }
-        newAndInitEnumTupleObject(_info, args)
+        newAndInitEnumTupleObject(_info, snapshot)
     }
 
     /**

@@ -95,11 +95,12 @@ public class StructTypeInfo <: TypeInfo {
      * @throw InvocationTargetException, if an exception is thrown when the constructor is called to construct the instance.
      */
     public func construct(args: Array<Any>): Any {
+        let snapshot = snapshotArgs(args)
         let parameterTypes = ArrayList<TypeInfo>()
-        for (i in 0..args.size) {
-            parameterTypes.add(TypeInfo.of(args[i]))
+        for (i in 0..snapshot.size) {
+            parameterTypes.add(TypeInfo.of(snapshot[i]))
         }
-        getConstructor(parameterTypes.toArray()).apply(args)
+        getConstructor(parameterTypes.toArray()).applySnapshot(snapshot)
     }
 
     /**

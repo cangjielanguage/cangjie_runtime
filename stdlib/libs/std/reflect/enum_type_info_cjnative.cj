@@ -363,13 +363,18 @@ public class EnumConstructorInfo <: Equatable<EnumConstructorInfo> & Hashable & 
      * @throws InvocationTargetException if argument count mismatches parameters.  * @throws InvocationTargetException if any argument type mismatches parameter types.
      */
     public func apply(args: Array<Any>): Any {
+        if (args.size != parameters.size) {
+            throw InvocationTargetException(
+                "Failed to construct enum '${enumTypeInfo.qualifiedName}' with constructor '${signature}': Invalid number of arguments: expected ${parameters.size}, got ${args.size}.")
+        }
+        let snapshot = snapshotArgs(args)
         try {
-            checkArgs(args)
+            checkArgs(snapshot)
         } catch (e: IllegalArgumentException | IllegalTypeException) {
             throw InvocationTargetException(
                 "Failed to construct enum '${enumTypeInfo.qualifiedName}' with constructor '${signature}': ${e.message.removeSuffix('.')}.")
         }
-        newAndInitEnumTupleObject(_info, args)
+        newAndInitEnumTupleObject(_info, snapshot)
     }
 
     /**

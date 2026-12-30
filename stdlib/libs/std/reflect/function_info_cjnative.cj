@@ -311,10 +311,12 @@ public class InstanceFunctionInfo <: Equatable<InstanceFunctionInfo> & Hashable 
         } catch (_: InfoNotFoundException) {
             throw InvocationTargetException("Generic function '${name}' requires 'genericTypeArgs' to invoke.")
         }
-        checkArgsSizeAndType(parameters, args)
+        checkArgsSize(parameters, args.size)
+        let snapshot = snapshotArgs(args)
+        checkArgsSizeAndType(parameters, snapshot)
         checkMethodDeclaringClassType(instance, _declaringTypeInfo)
 
-        applyCJInstanceMethod(_info, instance, args)
+        applyCJInstanceMethod(_info, instance, snapshot)
     }
 
     public func apply(instance: Any, genericTypeArgs: Array<TypeInfo>, args: Array<Any>): Any {
@@ -328,10 +330,11 @@ public class InstanceFunctionInfo <: Equatable<InstanceFunctionInfo> & Hashable 
         checkParamaterSize(genericParams, parameters.size, genericTypeArgs, args)
         checkMethodDeclaringClassType(instance, _declaringTypeInfo)
 
+        let snapshot = snapshotArgs(args)
         let gArgs = getGenericTypeArgInfos(genericTypeArgs)
-        checkMethodGenericArgs(_info, gArgs, args)
+        checkMethodGenericArgs(_info, gArgs, snapshot)
 
-        applyCJGenericInstanceMethod(_info, instance, gArgs, args)
+        applyCJGenericInstanceMethod(_info, instance, gArgs, snapshot)
     }
 
     /**
@@ -467,8 +470,10 @@ public class StaticFunctionInfo <: Equatable<StaticFunctionInfo> & Hashable & To
         }
 
         checkStaticDeclaringType(thisType, _declaringTypeInfo)
-        checkArgsSizeAndType(parameters, args)
-        applyCJStaticMethod(_info, args, thisType._info)
+        checkArgsSize(parameters, args.size)
+        let snapshot = snapshotArgs(args)
+        checkArgsSizeAndType(parameters, snapshot)
+        applyCJStaticMethod(_info, snapshot, thisType._info)
     }
 
     public func apply(thisType: TypeInfo, genericTypeArgs: Array<TypeInfo>, args: Array<Any>): Any {
@@ -481,10 +486,11 @@ public class StaticFunctionInfo <: Equatable<StaticFunctionInfo> & Hashable & To
         checkStaticDeclaringType(thisType, _declaringTypeInfo)
         checkParamaterSize(genericParams, parameters.size, genericTypeArgs, args)
 
+        let snapshot = snapshotArgs(args)
         let gArgs = getGenericTypeArgInfos(genericTypeArgs)
-        checkMethodGenericArgs(_info, gArgs, args)
+        checkMethodGenericArgs(_info, gArgs, snapshot)
 
-        applyCJGenericStaticMethod(_info, gArgs, args, thisType._info)
+        applyCJGenericStaticMethod(_info, gArgs, snapshot, thisType._info)
     }
 
     /**
@@ -870,8 +876,18 @@ public class ConstructorInfo <: Equatable<ConstructorInfo> & Hashable & ToString
             throw InvocationTargetException("Cannot invoke abstract constructor.")
         }
 
-        checkArgsSizeAndType(parameters, args)
-        applyCJStaticMethod(_info, args, CPointer<Unit>())
+        checkArgsSize(parameters, args.size)
+        applySnapshot(snapshotArgs(args))
+    }
+
+    func applySnapshot(snapshot: Array<Any>): Any {
+        let nullEntryPointer = methodEntryPointIsNull(_info)
+        if (isAbstract || nullEntryPointer) {
+            throw InvocationTargetException("Cannot invoke abstract constructor.")
+        }
+
+        checkArgsSizeAndType(parameters, snapshot)
+        applyCJStaticMethod(_info, snapshot, CPointer<Unit>())
     }
 
     /**
@@ -985,8 +1001,10 @@ public class GlobalFunctionInfo <: Equatable<GlobalFunctionInfo> & Hashable & To
         } catch (_: InfoNotFoundException) {
             throw InvocationTargetException("Generic function '${name}' requires 'genericTypeArgs' to invoke.")
         }
-        checkArgsSizeAndType(parameters, args)
-        applyCJStaticMethod(_info, args, CPointer<Unit>())
+        checkArgsSize(parameters, args.size)
+        let snapshot = snapshotArgs(args)
+        checkArgsSizeAndType(parameters, snapshot)
+        applyCJStaticMethod(_info, snapshot, CPointer<Unit>())
     }
 
     public func apply(genericTypeArgs: Array<TypeInfo>, args: Array<Any>): Any {
@@ -994,10 +1012,11 @@ public class GlobalFunctionInfo <: Equatable<GlobalFunctionInfo> & Hashable & To
 
         checkParamaterSize(genericParams, parameters.size, genericTypeArgs, args)
 
+        let snapshot = snapshotArgs(args)
         let gArgs = getGenericTypeArgInfos(genericTypeArgs)
-        checkMethodGenericArgs(_info, gArgs, args)
+        checkMethodGenericArgs(_info, gArgs, snapshot)
 
-        applyCJGenericStaticMethod(_info, gArgs, args, CPointer<Unit>())
+        applyCJGenericStaticMethod(_info, gArgs, snapshot, CPointer<Unit>())
     }
 
     // Get the annotation by name, return None if not found

@@ -117,10 +117,29 @@ func getTypeNameByQualifiedName(qualifiedName: String): String {
     return qualifiedName[pointIndex + 1..]
 }
 
-func checkArgsSizeAndType(parameters: ReadOnlyList<ParameterInfo>, args: Array<Any>): Unit {
-    if (parameters.size != args.size) {
-        throw IllegalArgumentException("Invalid argument count: expected ${parameters.size}, got ${args.size}.")
+// Snapshot the caller's argument array once so validation and native marshalling
+// observe the same slot values even if another thread replaces them. Copy slot by
+// slot instead of clone()'s bulk memmove/CopyRefArray path over the source, but
+// this does not synchronize concurrent writers or guarantee a single-point-in-time
+// snapshot; unsynchronized concurrent mutation of an Array remains a data race.
+func snapshotArgs(args: Array<Any>): Array<Any> {
+    Array<Any>(args.size) { i => args[i] }
+}
+
+func checkArgsSize(parameters: ReadOnlyList<ParameterInfo>, argsSize: Int64): Unit {
+    if (parameters.size != argsSize) {
+        throw IllegalArgumentException("Invalid argument count: expected ${parameters.size}, got ${argsSize}.")
     }
+}
+
+func checkArgsSize(parameters: ReadOnlyList<TypeInfo>, argsSize: Int64): Unit {
+    if (parameters.size != argsSize) {
+        throw IllegalArgumentException("Invalid argument count: expected ${parameters.size}, got ${argsSize}.")
+    }
+}
+
+func checkArgsSizeAndType(parameters: ReadOnlyList<ParameterInfo>, args: Array<Any>): Unit {
+    checkArgsSize(parameters, args.size)
     for (i in 0..args.size) {
         if (!TypeInfo.of(args[i]).isSubtypeOf(parameters[i].typeInfo)) {
             throw IllegalTypeException(
@@ -130,9 +149,7 @@ func checkArgsSizeAndType(parameters: ReadOnlyList<ParameterInfo>, args: Array<A
 }
 
 func checkArgsSizeAndType(parameters: ReadOnlyList<TypeInfo>, args: Array<Any>): Unit {
-    if (parameters.size != args.size) {
-        throw IllegalArgumentException("Invalid argument count: expected ${parameters.size}, got ${args.size}.")
-    }
+    checkArgsSize(parameters, args.size)
     for (i in 0..args.size) {
         if (!TypeInfo.of(args[i]).isSubtypeOf(parameters[i])) {
             throw IllegalTypeException(

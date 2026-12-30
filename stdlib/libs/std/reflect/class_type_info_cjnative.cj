@@ -152,8 +152,9 @@ public class ClassTypeInfo <: TypeInfo {
         if (this.isAbstract()) {
             throw InvocationTargetException("Cannot construct abstract class '${qualifiedName}'.")
         }
-        let parameterTypes = Array<TypeInfo>(args.size) {i => TypeInfo.of(args[i])}
-        getConstructor(parameterTypes).apply(args)
+        let snapshot = snapshotArgs(args)
+        let parameterTypes = Array<TypeInfo>(snapshot.size) {i => TypeInfo.of(snapshot[i])}
+        getConstructor(parameterTypes).applySnapshot(snapshot)
     }
 
     /**
