@@ -610,6 +610,10 @@ Returns:
 
 - [String](../../core/core_package_api/core_package_structs.md#struct-string) - The string after replacement.
 
+Exceptions:
+
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the input sequence is empty.
+
 Example:
 
 <!-- verify -->
