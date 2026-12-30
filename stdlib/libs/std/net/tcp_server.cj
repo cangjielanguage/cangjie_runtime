@@ -79,8 +79,10 @@ public class TcpServerSocket <: ServerSocket {
      * is system-dependant (e.g. this option is unavailable on Windows).
      * Please consult with SO_REUSEPORT documentation before using.
      *
-     * This option could be only modified before binding and will fail
-     * after a successful bind() invocation.
+     * This option is consumed by the system at bind time, so it is recommended
+     * to configure it only before binding. Modifying it after a successful bind()
+     * invocation usually does not throw and does not change the port-reuse
+     * behaviour of the already bound socket.
      */
     @When[os != "Windows"]
     public mut prop reusePort: Bool {
