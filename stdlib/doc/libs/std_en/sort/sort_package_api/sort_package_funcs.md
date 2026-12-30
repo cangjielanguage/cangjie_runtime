@@ -79,6 +79,8 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+In particular, **using a comparison function that returns `Ordering.EQ` or `false` for NaN on a float array containing NaN is not supported** (for example, passing `Float64.compare` directly as the comparison function) or a key mapping that cannot distinguish NaN; in such cases the sorting result is undefined and is not guaranteed to be ordered. Use the float sorting overload without a comparison function, or remove NaN values first / explicitly handle NaN in the comparison function so that the total-order requirement is satisfied.
+
 > **Note:**
 >
 > The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
@@ -159,6 +161,8 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+In particular, **using a comparison function that returns `Ordering.EQ` or `false` for NaN on a float array containing NaN is not supported** (for example, passing `Float64.compare` directly as the comparison function) or a key mapping that cannot distinguish NaN; in such cases the sorting result is undefined and is not guaranteed to be ordered. Use the float sorting overload without a comparison function, or remove NaN values first / explicitly handle NaN in the comparison function so that the total-order requirement is satisfied.
+
 > **Note:**
 >
 > The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
@@ -228,6 +232,8 @@ The user needs to provide a mapping function from array elements to keys.
 > **Note:**
 >
 > The number of key mapping function calls is not guaranteed. An exception thrown by the key mapping function propagates to the caller; if it is thrown during sorting, the sort result is undefined and elements may be lost or duplicated.
+
+The keys returned by the key mapping function must satisfy a total order. **Using a `key` that cannot distinguish NaN on a float array containing NaN is not supported** (for example, a `key` that returns NaN for NaN); in such cases the sorting result is undefined and is not guaranteed to be ordered. Remove NaN values first, or explicitly map NaN to a definite extreme value in `key`, so that the keys satisfy a total order.
 
 Parameters:
 
@@ -362,6 +368,8 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+In particular, **using a comparison function that returns `Ordering.EQ` or `false` for NaN on a float array containing NaN is not supported** (for example, passing `Float64.compare` directly as the comparison function) or a key mapping that cannot distinguish NaN; in such cases the sorting result is undefined and is not guaranteed to be ordered. Use the float sorting overload without a comparison function, or remove NaN values first / explicitly handle NaN in the comparison function so that the total-order requirement is satisfied.
+
 > **Note:**
 >
 > The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is not written back and modifications made by the callback itself are preserved. If the comparison function structurally modifies the same `ArrayList` during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
@@ -443,6 +451,8 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+In particular, **using a comparison function that returns `Ordering.EQ` or `false` for NaN on a float array containing NaN is not supported** (for example, passing `Float64.compare` directly as the comparison function) or a key mapping that cannot distinguish NaN; in such cases the sorting result is undefined and is not guaranteed to be ordered. Use the float sorting overload without a comparison function, or remove NaN values first / explicitly handle NaN in the comparison function so that the total-order requirement is satisfied.
+
 > **Note:**
 >
 > The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is not written back and modifications made by the callback itself are preserved. If the comparison function structurally modifies the same `ArrayList` during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
@@ -513,6 +523,8 @@ The user must provide a mapping function from elements to keys.
 > **Note:**
 >
 > The number of key mapping function calls is not guaranteed. An exception thrown by the key mapping function propagates to the caller; if it is thrown during sorting, the sort result is not written back and modifications made by the callback itself are preserved. If the key mapping function structurally modifies the same `ArrayList` during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](../../collection/collection_package_api/collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
+
+The keys returned by the key mapping function must satisfy a total order. **Using a `key` that cannot distinguish NaN on a float array containing NaN is not supported** (for example, a `key` that returns NaN for NaN); in such cases the sorting result is undefined and is not guaranteed to be ordered. Remove NaN values first, or explicitly map NaN to a definite extreme value in `key`, so that the keys satisfy a total order.
 
 Parameters:
 
@@ -596,6 +608,8 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+In particular, **using a comparison function that returns `Ordering.EQ` or `false` for NaN on a float array containing NaN is not supported** (for example, passing `Float64.compare` directly as the comparison function) or a key mapping that cannot distinguish NaN; in such cases the sorting result is undefined and is not guaranteed to be ordered. Use the float sorting overload without a comparison function, or remove NaN values first / explicitly handle NaN in the comparison function so that the total-order requirement is satisfied.
+
 > **Note:**
 >
 > The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; when it is thrown, this sort call does not modify the original `List`, and its elements remain unchanged.
@@ -625,6 +639,8 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+In particular, **using a comparison function that returns `Ordering.EQ` or `false` for NaN on a float array containing NaN is not supported** (for example, passing `Float64.compare` directly as the comparison function) or a key mapping that cannot distinguish NaN; in such cases the sorting result is undefined and is not guaranteed to be ordered. Use the float sorting overload without a comparison function, or remove NaN values first / explicitly handle NaN in the comparison function so that the total-order requirement is satisfied.
+
 > **Note:**
 >
 > The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; when it is thrown, this sort call does not modify the original `List`, and its elements remain unchanged.
@@ -649,6 +665,8 @@ The user must provide a mapping function from elements to keys.
 > **Note:**
 >
 > The number of key mapping function calls is not guaranteed. An exception thrown by the key mapping function propagates to the caller; when it is thrown, this sort call does not modify the original `List`, and its elements remain unchanged.
+
+The keys returned by the key mapping function must satisfy a total order. **Using a `key` that cannot distinguish NaN on a float array containing NaN is not supported** (for example, a `key` that returns NaN for NaN); in such cases the sorting result is undefined and is not guaranteed to be ordered. Remove NaN values first, or explicitly map NaN to a definite extreme value in `key`, so that the keys satisfy a total order.
 
 Parameters:
 
@@ -691,6 +709,8 @@ The comparison function must establish a total order:
 
 Violating these requirements may result in undefined behavior.
 
+In particular, **using a comparison function that returns `Ordering.EQ` or `false` for NaN on a float array containing NaN is not supported** (for example, passing `Float64.compare` directly as the comparison function) or a key mapping that cannot distinguish NaN; in such cases the sorting result is undefined and is not guaranteed to be ordered. Use the float sorting overload without a comparison function, or remove NaN values first / explicitly handle NaN in the comparison function so that the total-order requirement is satisfied.
+
 > **Note:**
 >
 > This will be deprecated in future versions. Use [sort](sort_package_funcs.md#func-sorttarrayt-t-t---ordering-bool-bool) instead.Parameters:
@@ -731,6 +751,8 @@ The comparison function must establish a total order:
 - Consistency: multiple invocations of `compare(a, b)` must return the same result
 
 Violating these requirements may result in undefined behavior.
+
+In particular, **using a comparison function that returns `Ordering.EQ` or `false` for NaN on a float array containing NaN is not supported** (for example, passing `Float64.compare` directly as the comparison function) or a key mapping that cannot distinguish NaN; in such cases the sorting result is undefined and is not guaranteed to be ordered. Use the float sorting overload without a comparison function, or remove NaN values first / explicitly handle NaN in the comparison function so that the total-order requirement is satisfied.
 
 > **Note:**
 >

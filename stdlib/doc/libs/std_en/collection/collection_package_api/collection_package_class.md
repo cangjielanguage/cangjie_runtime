@@ -4221,6 +4221,7 @@ Using the provided comparator function, the array can be custom-sorted based on 
 > - The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is not written back and modifications made by the callback itself are preserved.
 > - If the comparison function structurally modifies the same [ArrayList](collection_package_class.md#class-arraylistt) during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
 > - The comparison function must satisfy a total order (antisymmetry, transitivity, and consistency); violating these requirements may lead to undefined behavior.
+> - Using a comparison function that returns `Ordering.EQ` for NaN on a float array containing NaN is not supported; in such cases the sorting result is undefined and is not guaranteed to be ordered. Remove NaN values first or explicitly handle NaN in the comparison function so that it satisfies a total order.
 
 Parameters:
 
@@ -4281,6 +4282,7 @@ Using the provided comparator function, the array can be custom-sorted based on 
 > - The order and number of comparison function calls are not guaranteed. An exception thrown by the comparison function propagates to the caller; if it is thrown during sorting, the sort result is not written back and modifications made by the callback itself are preserved.
 > - If the comparison function structurally modifies the same [ArrayList](collection_package_class.md#class-arraylistt) during sorting (operations that increment the internal version, such as adding or removing elements), a [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception) is thrown after sorting completes, and the sort result is not written back.
 > - The comparison function must satisfy a total order (antisymmetry, transitivity, and consistency); violating these requirements may lead to undefined behavior.
+> - Using a comparison function that returns `Ordering.EQ` for NaN on a float array containing NaN is not supported; in such cases the sorting result is undefined and is not guaranteed to be ordered. Remove NaN values first or explicitly handle NaN in the comparison function so that it satisfies a total order.
 
 Parameters:
 
