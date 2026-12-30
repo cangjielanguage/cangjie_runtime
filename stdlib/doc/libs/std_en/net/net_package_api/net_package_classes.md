@@ -2027,6 +2027,10 @@ public override func accept(): TcpSocket
 
 Function: Listens for or accepts client connections. Blocks until a connection is established.
 
+> **Note:**
+>
+- Read-type operations on the same instance (`read`, `receiveFrom`, `accept`) share a single read session and only one of them may be in progress at a time: until the previous read-type operation finishes, a second concurrent call is rejected immediately with an [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception).
+
 Returns:
 
 - [TcpSocket](net_package_classes.md#class-tcpsocket) - The client socket.
@@ -2034,6 +2038,7 @@ Returns:
 Exceptions:
 
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when listening fails due to system reasons.
+- [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - Thrown when another read-session operation (such as another `accept`) is already in progress on the same instance.
 
 ### func accept(?Duration)
 
@@ -2042,6 +2047,10 @@ public override func accept(timeout!: ?Duration): TcpSocket
 ```
 
 Function: Listens for or accepts client connections.
+
+> **Note:**
+>
+- Read-type operations on the same instance (`read`, `receiveFrom`, `accept`) share a single read session and only one of them may be in progress at a time: until the previous read-type operation finishes, a second concurrent call is rejected immediately with an [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception).
 
 Parameters:
 
@@ -2056,6 +2065,7 @@ Exceptions:
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - Thrown when the connection times out.
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when listening fails due to system reasons.
 - [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the timeout duration is less than 0.
+- [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - Thrown when another read-session operation (such as another `accept`) is already in progress on the same instance.
 
 ### func bind()
 
@@ -3104,6 +3114,10 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 
 Function: Receives datagrams.
 
+> **Note:**
+>
+- Read-type operations on the same instance (`read`, `receiveFrom`, `accept`) share a single read session and only one of them may be in progress at a time: until the previous read-type operation finishes, a second concurrent call is rejected immediately with an [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception).
+
 Parameters:
 
 - buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - The buffer to store received datagrams.
@@ -3116,6 +3130,7 @@ Exceptions:
 
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the local buffer is too small to read the datagram.
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - Thrown when the read operation times out.
+- [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - Thrown when another read-session operation (such as another `receiveFrom` or `read`) is already in progress on the same instance.
 
 ### func send(Array\<Byte>)
 
@@ -3568,6 +3583,10 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 
 Function: Receives packets.
 
+> **Note:**
+>
+- Read-type operations on the same instance (`read`, `receiveFrom`, `accept`) share a single read session and only one of them may be in progress at a time: until the previous read-type operation finishes, a second concurrent call is rejected immediately with an [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception).
+
 Parameters:
 
 - buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - The address to store the received packets.
@@ -3580,6 +3599,7 @@ Exceptions:
 
 - [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the local buffer is too small to read the packet.
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - Thrown when the read operation times out.
+- [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - Thrown when another read-session operation (such as another `receiveFrom` or `read`) is already in progress on the same instance.
 
 ### func send(Array\<Byte>)
 
@@ -3829,9 +3849,18 @@ public override func accept(): UnixSocket
 
 Function: Waits to accept a client connection or reads a connection from the queue.
 
+> **Note:**
+>
+- Read-type operations on the same instance (`read`, `receiveFrom`, `accept`) share a single read session and only one of them may be in progress at a time: until the previous read-type operation finishes, a second concurrent call is rejected immediately with an [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception).
+
 Returns:
 
 - [UnixSocket](net_package_classes.md#class-unixsocket) - The connected client socket.
+
+Exceptions:
+
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the instance has been closed, or listening fails.
+- [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - Thrown when another read-session operation (such as another `accept`) is already in progress on the same instance.
 
 ### func accept(?Duration)
 
@@ -3840,6 +3869,10 @@ public override func accept(timeout!: ?Duration): UnixSocket
 ```
 
 Function: Waits to accept a client connection or reads a connection from the queue.
+
+> **Note:**
+>
+- Read-type operations on the same instance (`read`, `receiveFrom`, `accept`) share a single read session and only one of them may be in progress at a time: until the previous read-type operation finishes, a second concurrent call is rejected immediately with an [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception).
 
 Parameters:
 

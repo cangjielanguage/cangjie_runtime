@@ -32,7 +32,7 @@ Hierarchy
 
 ## 线程安全
 
-不同线程分别对同一 `Socket` 实例执行读操作与写操作（全双工）是支持的用法。除此之外，同一实例上的并发操作不保证线程安全：例如多线程同时读取或设置套接字选项（如 `sendBufferSize`、`receiveBufferSize`、`setSocketOption*` 等）没有内部互斥，可能产生数据竞争，此类操作应由调用方串行化或使用外部同步机制（如 `std.sync` 中提供的锁）保护。
+不同线程分别对同一 `Socket` 实例执行读操作与写操作（全双工）是支持的用法。除此之外，同一实例上的并发操作不保证线程安全：例如多线程同时读取或设置套接字选项（如 `sendBufferSize`、`receiveBufferSize`、`setSocketOption*` 等）没有内部互斥，可能产生数据竞争，此类操作应由调用方串行化或使用外部同步机制（如 `std.sync` 中提供的锁）保护。特别地，同一实例上的读类操作（`read`、`receiveFrom`、`accept`）共用同一读会话，同一时刻至多允许一个进行：在上一个读类操作结束前，第二个并发读类调用会被立即拒绝并抛出 [IllegalStateException](../core/core_package_api/core_package_exceptions.md#class-illegalstateexception)（异常信息形如 `Socket is already reading: concurrent read is not allowed.`），此类并发同样应由调用方串行化。
 
 ## API 列表
 

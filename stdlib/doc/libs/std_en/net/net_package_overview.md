@@ -32,7 +32,7 @@ Hierarchy
 
 ## Thread Safety
 
-Performing a read operation and a write operation on the same `Socket` instance from different threads (full duplex) is a supported usage. Beyond that, concurrent operations on the same instance are not guaranteed to be thread-safe: for example, multiple threads reading or setting socket options at the same time (such as `sendBufferSize`, `receiveBufferSize`, `setSocketOption*`, etc.) have no internal mutual exclusion and may cause data races; such operations should be serialized or protected with external synchronization (e.g., the locks provided in `std.sync`) by the caller.
+Performing a read operation and a write operation on the same `Socket` instance from different threads (full duplex) is a supported usage. Beyond that, concurrent operations on the same instance are not guaranteed to be thread-safe: for example, multiple threads reading or setting socket options at the same time (such as `sendBufferSize`, `receiveBufferSize`, `setSocketOption*`, etc.) have no internal mutual exclusion and may cause data races; such operations should be serialized or protected with external synchronization (e.g., the locks provided in `std.sync`) by the caller. In particular, read-type operations on the same instance (`read`, `receiveFrom`, `accept`) share a single read session and only one of them may be in progress at a time: until the previous read-type operation finishes, a second concurrent read-type call is rejected immediately with an [IllegalStateException](../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) (with a message like `Socket is already reading: concurrent read is not allowed.`); such concurrency should also be serialized by the caller.
 
 ## API List
 
