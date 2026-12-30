@@ -8252,6 +8252,8 @@ public func connect(remote: SocketAddress): Unit
 
 仅接受该远端地址的报文。必须在调用 `bind` 后执行。此操作执行后，端口将开始接收 ICMP 报文，若收到异常报文后，可能导致 `send/sendTo` 执行失败。
 
+该对端过滤仅在连接状态稳定期间有效；若 `connect`/`disconnect`/`close` 与 `receive` 在同一实例上并发调用，过滤在并发期间及之后不再保证，期间到达的其他来源报文可能被后续 `receive` 操作收取。如需在并发变更连接状态期间接收并甄别来源，可使用 `receiveFrom` 并自行校验返回的发送方地址（见 `receive` 说明）。
+
 远端地址与本地地址的地址族需一致，且地址族按地址的书写形态判定：IPv4 映射的 IPv6 地址（`::ffff:x.y.z.w`）属于 INET6。若本地地址为 IPv4（例如 `0.0.0.0`）而远端地址为 IPv4 映射形式，将抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)。请改用点分 IPv4 形式，或先转换为等价的 [IPv4Address](net_package_classes.md#class-ipv4address)。
 
 > **注意：**
@@ -8351,6 +8353,8 @@ public func disconnect(): Unit
 > **注意：**
 >
 > 不支持对同一 Socket 实例并发调用 `connect`/`disconnect`。如需在多线程中操作同一实例，请在外部完成同步。
+
+注意：并发变更连接状态期间及之后，由 `connect` 配置的对端过滤不再保证，期间到达的其他来源报文可能被后续 `receive` 操作收取。
 
 示例：
 
@@ -8656,6 +8660,8 @@ public func receive(buffer: Array<Byte>): Int64
 ```
 
 功能：从 `connect` 连接到的地址收取报文。
+
+注意：本接口按 `connect` 指定的对端过滤报文，且要求连接状态稳定；若其他线程并发调用 `connect`/`disconnect`/`close`，并发期间及之后该过滤不再保证。如需甄别报文来源，可改用 `receiveFrom`，并将返回的发送方地址与并发变更前本地记录的对端地址（即 `connect` 传入的地址）比对；不要在并发变更期间读取 `remoteAddress` 属性，其可能被清空或与变更存在竞争。
 
 参数：
 
@@ -9720,6 +9726,8 @@ public func connect(remote: SocketAddress): Unit
 > **注意：**
 >
 > 不支持平台：Windows。
+>
+> 该对端过滤仅在连接状态稳定期间有效：`connect`/`disconnect`/`close` 不应与 `receive` 在同一实例上并发调用。并发变更连接状态期间及之后，过滤不再保证，期间到达的其他来源报文可能被后续 `receive` 操作收取。如需在并发变更连接状态期间接收并甄别来源，可使用 `receiveFrom` 并自行校验返回的发送方地址（见 `receive` 说明）。
 
 参数：
 
@@ -9808,6 +9816,8 @@ public func connect(remotePath: String): Unit
 > **注意：**
 >
 > 不支持平台：Windows。
+>
+> 该对端过滤仅在连接状态稳定期间有效：`connect`/`disconnect`/`close` 不应与 `receive` 在同一实例上并发调用。并发变更连接状态期间及之后，过滤不再保证，期间到达的其他来源报文可能被后续 `receive` 操作收取。如需在并发变更连接状态期间接收并甄别来源，可使用 `receiveFrom` 并自行校验返回的发送方地址（见 `receive` 说明）。
 
 参数：
 
@@ -9893,6 +9903,8 @@ public func disconnect(): Unit
 > **注意：**
 >
 > 不支持平台：Windows。
+>
+> 不应与 `receive` 在同一实例上并发调用 `disconnect`，并发变更连接状态期间由 `connect` 配置的对端过滤不再保证。
 
 异常：
 
@@ -10279,6 +10291,8 @@ public func receive(buffer: Array<Byte>): Int64
 > **注意：**
 >
 > 不支持平台：Windows。
+>
+> 本接口按 `connect` 指定的对端过滤报文，且要求连接状态稳定；若其他线程并发调用 `connect`/`disconnect`/`close`，并发期间及之后该过滤不再保证。如需甄别报文来源，可改用 `receiveFrom`，并将返回的发送方地址与并发变更前本地记录的对端地址（即 `connect` 传入的地址）比对；不要在并发变更期间读取 `remoteAddress` 属性，其可能被清空或与变更存在竞争。
 
 参数：
 

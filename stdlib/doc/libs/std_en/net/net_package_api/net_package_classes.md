@@ -2935,6 +2935,8 @@ Function: Connects to a specific remote address. The configuration can be undone
 
 Only datagrams from this remote address will be accepted. Must be called after `bind`. After this operation, the port will start receiving ICMP messages. If an abnormal message is received, `send/sendTo` may fail.
 
+The peer filtering is guaranteed only while the connection state is stable; if `connect`/`disconnect`/`close` are invoked concurrently with `receive` on the same instance, the filtering is no longer guaranteed during and after such changes, and datagrams arriving in that window may be collected by later `receive` operations. To receive and validate the sender during concurrent connection state changes, use `receiveFrom` and validate the returned sender address yourself (see the `receive` description).
+
 The remote address must have the same address family as the local one, and the family is determined by the written form of the address: an IPv4-mapped IPv6 address (`::ffff:x.y.z.w`) belongs to INET6. If the local address is IPv4 (for example, `0.0.0.0`) and the remote address is an IPv4-mapped form, [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) is thrown. Use the dotted IPv4 form or convert the address to the equivalent [IPv4Address](net_package_classes.md#class-ipv4address) first.
 
 > **Note:**
@@ -2961,6 +2963,8 @@ Function: Stops the connection. Cancels receiving datagrams only from the specif
 > **Note:**
 >
 > Concurrently calling `connect`/`disconnect` on the same socket instance is not supported. If the same instance needs to be operated on from multiple threads, synchronization must be performed externally.
+
+Note: during and after concurrent connection state changes, the peer filtering configured by `connect` is not guaranteed, and datagrams arriving in that window may be collected by later `receive` operations.
 
 ### func getSocketOption(Int32, Int32, CPointer\<Unit>, CPointer\<UIntNative>)
 
@@ -3053,6 +3057,8 @@ public func receive(buffer: Array<Byte>): Int64
 ```
 
 Function: Receives datagrams from the address connected via `connect`.
+
+Note: this function filters datagrams by the peer specified via `connect` and requires a stable connection state; if `connect`/`disconnect`/`close` are invoked concurrently from other threads, the filtering is not guaranteed during and after such concurrent changes. To validate the sender yourself, use `receiveFrom` and compare the returned sender address with the peer address recorded locally before the concurrent changes (the address passed to `connect`); avoid reading the `remoteAddress` property during concurrent changes, as it may be cleared or race with them.
 
 Parameters:
 
@@ -3392,6 +3398,8 @@ Function: Connects to a specific remote address, which can be undone using `disc
 
 Only accepts packets from this remote address. By default, `bind` is executed, so no additional `bind` call is needed. After this operation, the port will start receiving ICMP packets. If an abnormal packet is received, `send/sendTo` may fail.
 
+The peer filtering is guaranteed only while the connection state is stable: do not invoke `connect`/`disconnect`/`close` concurrently with `receive` on the same instance. During and after such concurrent changes the filtering is no longer guaranteed, and packets arriving in that window may be collected by later `receive` operations. To receive and validate the sender during concurrent connection state changes, use `receiveFrom` and validate the returned sender address yourself (see the `receive` description).
+
 Parameters:
 
 - remote: [SocketAddress](net_package_classes.md#class-socketaddress) - The remote socket address.
@@ -3410,6 +3418,8 @@ Function: Connects to a specific remote address, which can be undone using `disc
 
 Only accepts packets from this remote address. Must be called after `bind`. After this operation, the port will start receiving ICMP packets. If an abnormal packet is received, `send/sendTo` may fail.
 
+The peer filtering is guaranteed only while the connection state is stable: do not invoke `connect`/`disconnect`/`close` concurrently with `receive` on the same instance. During and after such concurrent changes the filtering is no longer guaranteed, and packets arriving in that window may be collected by later `receive` operations. To receive and validate the sender during concurrent connection state changes, use `receiveFrom` and validate the returned sender address yourself (see the `receive` description).
+
 Parameters:
 
 - remotePath: [String](../../core/core_package_api/core_package_structs.md#struct-string) - The remote file address.
@@ -3425,6 +3435,8 @@ public func disconnect(): Unit
 ```
 
 Function: Stops the connection. Cancels receiving packets only from the specified peer. Can be called before `connect` and can be called multiple times.
+
+Note: do not invoke `disconnect` concurrently with `receive` on the same instance; the peer filtering configured by `connect` is not guaranteed while the connection state is being changed concurrently.
 
 Exceptions:
 
@@ -3497,6 +3509,8 @@ public func receive(buffer: Array<Byte>): Int64
 ```
 
 Function: Receives packets from the address connected via `connect`.
+
+Note: this function filters packets by the peer specified via `connect` and requires a stable connection state; if `connect`/`disconnect`/`close` are invoked concurrently from other threads, the filtering is not guaranteed during and after such concurrent changes. To validate the sender yourself, use `receiveFrom` and compare the returned sender address with the peer address recorded locally before the concurrent changes (the address passed to `connect`); avoid reading the `remoteAddress` property during concurrent changes, as it may be cleared or race with them.
 
 Parameters:
 

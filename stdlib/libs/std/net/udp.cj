@@ -149,6 +149,12 @@ public class UdpSocket <: DatagramSocket {
      * ICMP abnormal responses are recieved. We will also never receive any messages from other peers (they will be just filtered out).
      * Invoking disconnect() reverts the filter to the initial state so it will be possible to send message to any recipients again.
      *
+     * The peer filtering is guaranteed only while the connection state is stable: do not invoke connect/disconnect/close
+     * concurrently with receive on the same socket. During and after such concurrent changes the filtering is no longer
+     * guaranteed, and datagrams arriving in that window may be collected by later receive operations. To receive and
+     * validate the sender during concurrent connection state changes, use receiveFrom(buffer) and validate the returned
+     * sender address yourself (see the receive() description).
+     *
      * This function should be only invoked after bind()
      *
      * @throws IllegalArgumentException if remote address has wrong kind.
@@ -171,6 +177,9 @@ public class UdpSocket <: DatagramSocket {
     /**
      * Reverts the effect of connect() function so we can send and receive to/from any address again.
      * This function makes no effect if invoked multiple times or if we invoke disconnect without connect invocation.
+     *
+     * Do not invoke this function concurrently with receive: the peer filtering configured by
+     * connect() is not guaranteed while the connection state is being changed concurrently.
      */
     public func disconnect(): Unit {
         impl.disconnect()
@@ -246,6 +255,13 @@ public class UdpSocket <: DatagramSocket {
      * Receive a datagram message from the preconfigured peer address.
      * This only works if the address has been specified via connect() otherwise will fail.
      * In other aspects, it works the same as regular `receiveFrom(buffer).
+     *
+     * The peer filtering holds only while the connection state is stable: if connect/disconnect/close are invoked
+     * concurrently on the same socket, datagrams from other senders may be delivered by this function during and after
+     * such concurrent changes. To validate the sender yourself, use receiveFrom(buffer) and compare the returned
+     * sender address with the peer address recorded locally before the concurrent changes (the address passed to
+     * connect()); avoid reading the remoteAddress property during concurrent changes, as it may be cleared or race
+     * with them.
      *
      * @throws SocketException if buffer is empty or if it is not possible to read the data.
      * @throws SocketException if not connected, not bound or already closed
