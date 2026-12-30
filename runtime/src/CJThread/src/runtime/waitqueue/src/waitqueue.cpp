@@ -138,10 +138,20 @@ int WaitqueuePark(struct Waitqueue *wq, long long ns,
     if (ns == static_cast<long long>(LLONG_MAX)) {
         CJThreadPark(WaitqueueParkUnlock, TRACE_EV_CJTHREAD_BLOCK_SYNC, queue);
     } else {
-        // There is a timeout period, and a timer is set.
-        atomic_fetch_add(&queue->timerNwait, 1u);
         node->timeout = &isTimeout;
         node->timer = TimerNew(ns, 0, (TimerFunc) WaitqueueCallback, node);
+        if (node->timer == nullptr) {
+            // Undo the enqueue while the queue is still locked.
+            if (queue->tail == &node->listNode) {
+                queue->tail = queue->nwait == 1 ? nullptr : node->listNode.prev;
+            }
+            LinkRemove(&node->listNode);
+            queue->nwait--;
+            free(node);
+            pthread_mutex_unlock(&queue->mutex);
+            return ERROR_TIMER_PTR_INVALID;
+        }
+        atomic_fetch_add(&queue->timerNwait, 1u);
         CJThreadPark(WaitqueueParkUnlock, TRACE_EV_CJTHREAD_BLOCK_SYNC, queue);
         if (isTimeout) {
             return WAIT_QUEUE_TIMEOUT;
