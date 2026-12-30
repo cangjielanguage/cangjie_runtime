@@ -294,7 +294,7 @@ private func caculateBitsLen(bigInt: BigInt): Int64 {
         return 64 - leadingZeros(bigInt.int)
     }
 
-    return (64 - leadingZeros(bigInt.intArr[bigInt.intArr.size - 1])) + (bigInt.intArr.size - 1) * 32 + 64
+    return (32 - leadingZeros(bigInt.intArr[bigInt.intArr.size - 1])) + (bigInt.intArr.size - 1) * 32 + 64
 }
 
 /**
@@ -366,10 +366,13 @@ class BitsReader {
             return read(n)
         }
 
-        var byte = read(remainLen) << (n - remainLen)
+        let byte: Byte = if (remainLen > 0) {
+            read(remainLen) << (n - remainLen)
+        } else {
+            0
+        }
         fill()
-        byte |= read(n - remainLen)
-        return byte
+        return byte | read(n - remainLen)
     }
 
     private func fill(): Unit {
