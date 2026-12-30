@@ -15,8 +15,8 @@ import std.sync.{Timer, CatchupStyle, AtomicBool, Mutex}
 
 class ResourcePool<T> <: Pool<T> & Equatable<ResourcePool<T>> {
     let mux = Mutex()
-    var entryQueue: LinkedBlockingQueue<Entry<T>>
-    var idleEntry: LinkedBlockingQueue<Entry<T>>
+    let entryQueue: LinkedBlockingQueue<Entry<T>>
+    let idleEntry: LinkedBlockingQueue<Entry<T>>
     var options: Options<T>
     var ticker: Timer
     var entryCount: Int32
@@ -24,8 +24,11 @@ class ResourcePool<T> <: Pool<T> & Equatable<ResourcePool<T>> {
 
     init(options: Options<T>) {
         this.options = options
-        entryQueue = LinkedBlockingQueue<Entry<T>>(Int64(options.maxSize))
-        idleEntry = LinkedBlockingQueue<Entry<T>>(Int64(options.maxSize))
+        // The pool size is bounded by `options.maxSize` via `entryCount`, not by the queue capacity.
+        // Keeping both queues unbounded ensures `add` never blocks and the queue instances never
+        // need to be replaced when `maxSize` changes, so waiters are never lost.
+        entryQueue = LinkedBlockingQueue<Entry<T>>(Int64(Int32.Max))
+        idleEntry = LinkedBlockingQueue<Entry<T>>(Int64(Int32.Max))
         entryCount = 0
         ticker = Timer.once(Duration.hour) {=> ()}
         backgroundCheckIdleLife()
@@ -41,30 +44,11 @@ class ResourcePool<T> <: Pool<T> & Equatable<ResourcePool<T>> {
         }
         set(value) {
             synchronized(mux) {
-                let newValue = if (value <= 0) {
-                    Int32.Max
+                if (value <= 0) {
+                    options.maxSize = Int32.Max
                 } else {
-                    value
+                    options.maxSize = value
                 }
-                if (newValue > options.maxSize) {
-                    let newEntryQueue = LinkedBlockingQueue<Entry<T>>(Int64(newValue))
-                    let newIdleEntry = LinkedBlockingQueue<Entry<T>>(Int64(newValue))
-                    while (true) {
-                        match (entryQueue.tryRemove()) {
-                            case Some(e) => newEntryQueue.add(e)
-                            case None => break
-                        }
-                    }
-                    while (true) {
-                        match (idleEntry.tryRemove()) {
-                            case Some(e) => newIdleEntry.add(e)
-                            case None => break
-                        }
-                    }
-                    entryQueue = newEntryQueue
-                    idleEntry = newIdleEntry
-                }
-                options.maxSize = newValue
             }
         }
     }
