@@ -232,7 +232,7 @@ Parameters:
 public init(kind: TokenKind, value: String)
 ```
 
-Function: Constructs a [Token](ast_package_structs.md#struct-token) object based on the lexical token type `kind` and the lexical token value `value`.
+Function: Constructs a [Token](ast_package_structs.md#struct-token) object based on the lexical token type `kind` and the lexical token value `value`. For performance reasons, the constructor only checks whether `value` matches the fixed literal for certain `kind` values with fixed literals. It does not validate the lexical legality of `value` for `kind` values with empty fixed literals (free-value kinds such as `IDENTIFIER`, `COMMENT`, and `INTEGER_LITERAL`) or for `UNIT_LITERAL`; the provided `value` is stored as is. The caller must ensure that `value` conforms to the lexical rules of the specified `kind`. Otherwise, re-tokenizing the rendered text may produce multiple tokens or tokens of different kinds.
 
 Parameters:
 
@@ -241,7 +241,7 @@ Parameters:
 
 Exceptions:
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Throws an exception when the input `kind` and `value` do not match.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the constructor checks the consistency between `kind` and `value` and they do not match.
 
 ### func addPosition(UInt32, Int32, Int32)
 

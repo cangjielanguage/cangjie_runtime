@@ -431,7 +431,7 @@ description: at, token_id: 51, token_literal_value: @, fileID: 1, line: 5, colum
 public init(kind: TokenKind, value: String)
 ```
 
-功能：根据词法单元类型 `kind` 和词法单元值 `value`，构造一个 [Token](ast_package_structs.md#struct-token) 对象。
+功能：根据词法单元类型 `kind` 和词法单元值 `value`，构造一个 [Token](ast_package_structs.md#struct-token) 对象。出于性能考虑，构造器仅对部分具有固定字面量的 `kind` 校验 `value` 是否与固定字面量匹配；对固定字面量为空的 `kind`（如 `IDENTIFIER`、`COMMENT`、`INTEGER_LITERAL` 等自由值类型）及 `UNIT_LITERAL` 不校验 `value` 的词法合法性，`value` 会被直接保存。调用方需自行确保 `value` 符合对应 `kind` 的词法规则，否则渲染后重新进行词法分析时可能得到多个或不同类型的词法单元。
 
 参数：
 
@@ -440,7 +440,7 @@ public init(kind: TokenKind, value: String)
 
 异常：
 
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当输入的 `kind` 与 `value` 不匹配时，抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当构造器对输入的 `kind` 与 `value` 进行一致性校验且二者不匹配时，抛出异常。
 
 示例：
 
