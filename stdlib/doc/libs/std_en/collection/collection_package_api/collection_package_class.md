@@ -11204,9 +11204,11 @@ public func remove(): Option<(K, V)>
 
 Function: Removes the element returned by the next function of this [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) iterator. This function can only be called once per call to next.
 
+When next has not been called yet, when the iteration is exhausted, or when this function is called again for the same next, it returns `None` without removing anything.
+
 Returns:
 
-- [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<(K, V)> - The removed element.
+- [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<(K, V)> - The removed element, or `None` when there is no element to remove.
 
 Exceptions:
 

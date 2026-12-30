@@ -11940,9 +11940,11 @@ public func remove(): Option<(K, V)>
 
 功能：删除此 [HashMap](collection_package_class.md#class-hashmapk-v-where-k--hashable--equatablek) 迭代器的 next 函数返回的元素，此函数只能在 next 函数调用时调用一次。
 
+未调用 next、迭代已耗尽，或对同一次 next 重复调用本函数时，返回 `None` 且不执行删除。
+
 返回值：
 
-- [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<(K, V)> - 返回被删除的元素。
+- [Option](../../core/core_package_api/core_package_enums.md#enum-optiont)\<(K, V)> - 返回被删除的元素；无可删除元素时返回 `None`。
 
 异常：
 
