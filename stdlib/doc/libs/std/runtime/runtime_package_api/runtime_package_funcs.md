@@ -557,7 +557,7 @@ public func registerSignalHandler(sig: Signal, handler: SignalHandlerFunc): Unit
 > **注意：**
 >
 > - 不支持平台：Windows。
-> - 仅支持前 31 个可被捕获的非实时信号。
+> - 仅支持前 31 个可被捕获的非实时信号；在 Linux 和 macOS 上，SIGUSR1 由运行时保留用于堆转储，收到 SIGUSR1 时运行时会在当前工作目录生成 `item_data.dat`，且不会执行 SIGUSR1 的默认终止行为；在 OHOS 上，SIGUSR2 由运行时保留用于 profile 数据转储。
 > - 暂不支持 SIGBUS、SIGFPE、SIGSEGV 等中断信号。
 > - handler 暂不支持成员函数和 foreign 函数。
 
@@ -637,7 +637,7 @@ public func resetSignalHandler(sigs: Array<Signal>): Unit
 > **注意：**
 >
 > - 不支持平台：Windows。
-> - 仅支持前 31 个可被捕获的非实时信号。
+> - 仅支持前 31 个可被捕获的非实时信号；在 Linux 和 macOS 上，SIGUSR1 由运行时保留用于堆转储，收到 SIGUSR1 时运行时会在当前工作目录生成 `item_data.dat`，且不会执行 SIGUSR1 的默认终止行为；在 OHOS 上，SIGUSR2 由运行时保留用于 profile 数据转储。
 > - 暂不支持 SIGBUS、SIGFPE、SIGSEGV 等中断信号。
 
 参数：
@@ -675,7 +675,7 @@ func sendSignal(sig: Int32): Unit {
     sleep(Duration.second)
 }
 
-let signal: Int32 = 10 // 信号值，10 表示 SIGUSR1
+let signal: Int32 = 3 // 信号值，3 表示 SIGQUIT
 
 main() {
     // 注册信号处理器
@@ -700,8 +700,8 @@ main() {
 ```text
 信号处理器注册成功
 信号处理器重置成功，期望无处理函数执行
-23888 E CJNative Handle signal: 10.
-end
+23888 E CJNative Handle signal: 3.
+Quit (core dumped)
 ```
 
 ## func setGCThreshold(UInt64)
@@ -838,7 +838,7 @@ public func unregisterSignalHandler(sig: Signal, handler: SignalHandlerFunc): Un
 > **注意：**
 >
 > - 不支持平台：Windows。
-> - 仅支持前 31 个可被捕获的非实时信号。
+> - 仅支持前 31 个可被捕获的非实时信号；在 Linux 和 macOS 上，SIGUSR1 由运行时保留用于堆转储，收到 SIGUSR1 时运行时会在当前工作目录生成 `item_data.dat`，且不会执行 SIGUSR1 的默认终止行为；在 OHOS 上，SIGUSR2 由运行时保留用于 profile 数据转储。
 > - 暂不支持 SIGBUS、SIGFPE、SIGSEGV 等中断信号。
 > - handler 暂不支持成员函数和 foreign 函数。
 
@@ -878,7 +878,7 @@ func sendSignal(sig: Int32): Unit {
     sleep(Duration.second)
 }
 
-let signal: Int32 = 10 // 信号值，10 表示 SIGUSR1
+let signal: Int32 = 3 // 信号值，3 表示 SIGQUIT
 
 main() {
     // 注册信号处理器
@@ -903,7 +903,7 @@ main() {
 ```text
 信号处理器注册成功
 信号处理器1，注销成功，期望仅调用信号处理器2
-signalHandler2 接收到信号: 10
+signalHandler2 接收到信号: 3
 signalHandler2 是否停止后续？false
-end
+Quit (core dumped)
 ```

@@ -281,7 +281,7 @@ import std.runtime.*
 
 main() {
     // 创建一个自定义信号
-    let customSignal = Signal(10, "custom signal")
+    let customSignal = Signal(3, "custom signal")
     println("创建的信号值: ${customSignal.value}")
     return 0
 }
@@ -290,5 +290,5 @@ main() {
 运行结果：
 
 ```text
-创建的信号值: 10
+创建的信号值: 3
 ```
