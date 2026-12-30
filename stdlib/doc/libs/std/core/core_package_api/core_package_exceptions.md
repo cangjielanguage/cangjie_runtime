@@ -94,6 +94,8 @@ public open class Exception <: ToString {
 
 支持构造一个异常类，设置、获取异常信息，转换为字符串，获取、打印堆栈，设置异常名（用于字符串表示）。
 
+异常消息对传入数据原样保留（含控制字符）：包含 `\r\n` 等控制字符的数据进入异常消息并输出到日志时会被解释为换行，可能造成日志行伪造；日志场景应自行对数据转义。
+
 父类型：
 
 - [ToString](core_package_interfaces.md#interface-tostring)

@@ -142,6 +142,8 @@ Function: [Exception](core_package_exceptions.md#class-exception) is the parent 
 
 Supports constructing an exception class, setting/getting exception messages, converting to string, getting/printing stack traces, and setting exception name (for string representation).
 
+Exception messages keep the passed-in data as-is (including control characters): data containing `\r\n` or other control characters that enters an exception message and is written to logs will be interpreted as line breaks, which may forge log lines; log scenarios should escape the data themselves.
+
 Parent Types:
 
 - [ToString](core_package_interfaces.md#interface-tostring)

@@ -585,6 +585,8 @@ prop size: Int64
 
 Function: Gets the size of the current collection, i.e., the number of elements in the collection.
 
+Implementers should guarantee that `size` matches the iteration output: construction and conversion operations that pre-allocate based on `size` follow the actual iteration output, but when `size` is severely inaccurate (e.g., far larger than the actual number of elements), related operations may throw exceptions or terminate early - such usage is undefined behavior.
+
 Type: [Int64](core_package_intrinsics.md#int64)
 
 ### func isEmpty()
