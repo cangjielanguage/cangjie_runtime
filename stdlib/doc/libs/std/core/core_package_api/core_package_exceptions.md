@@ -1095,6 +1095,10 @@ public class IncompatiblePackageException <: Exception {
 
 功能：表示包不兼容的异常类。
 
+> **注意：**
+>
+> - 当前版本中，动态加载与运行时不兼容的包时，版本校验失败会以其他异常形式终止程序，本异常类可能不会按预期抛出。请保证部署的依赖包与运行时（cjc）版本一致；若包加载失败，请优先检查包与运行时的版本匹配情况。
+
 父类型：
 
 - [Exception](#class-exception)
