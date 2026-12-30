@@ -5320,6 +5320,10 @@ public mut prop bindToDevice: ?String
 
 该选项为操作系统提示，是否生效取决于平台支持情况；Windows 平台不支持该选项，设置的值仅被保存，不会应用到底层套接字。
 
+> **注意：**
+>
+> 在 Linux 等支持 `SO_BINDTODEVICE` 的平台上，空字符串按内核语义表示移除设备绑定：套接字不会被绑定到任何网卡，且不抛出异常。设备名按 C 字符串语义处理，遇到 `\0` 即被截断，实际绑定到截断后的名称。请勿传入空字符串或含 `\0` 的设备名，应用侧应自行校验网卡名非空且不含 `\0`。
+
 类型：?[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
 示例：
@@ -6236,6 +6240,10 @@ public mut prop bindToDevice: ?String
 功能：设置和读取绑定网卡。
 
 该选项为操作系统提示，是否生效取决于平台支持情况；Windows 平台不支持该选项，设置的值仅被保存，不会应用到底层套接字。
+
+> **注意：**
+>
+> 在 Linux 等支持 `SO_BINDTODEVICE` 的平台上，空字符串按内核语义表示移除设备绑定：套接字不会被绑定到任何网卡，且不抛出异常。设备名按 C 字符串语义处理，遇到 `\0` 即被截断，实际绑定到截断后的名称。请勿传入空字符串或含 `\0` 的设备名，应用侧应自行校验网卡名非空且不含 `\0`。
 
 类型：?[String](../../core/core_package_api/core_package_structs.md#struct-string)
 
@@ -9596,6 +9604,8 @@ public init(bindAt!: String)
 > **注意：**
 >
 > 不支持平台：Windows。
+>
+> 请勿将 `bindAt` 设为空字符串：在 Linux 上会绑定到 `abstract` 地址（名称为 108 个 `\0` 字节），该地址不受文件系统权限控制，任何本地进程均可连接。
 
 参数：
 
@@ -11188,6 +11198,8 @@ public init(bindAt!: String)
 > **注意：**
 >
 > 不支持平台：Windows。
+>
+> 请勿将 `bindAt` 设为空字符串：在 Linux 上会绑定到 `abstract` 地址（名称为 108 个 `\0` 字节），该地址不受文件系统权限控制，任何本地进程均可连接。
 
 参数：
 
@@ -13364,6 +13376,10 @@ public class UnixSocketAddress <: SocketAddress & Equatable<UnixSocketAddress> {
 功能：此类实现了 Unix Domain Socket 地址，Unix Domain Socket 地址封装了 Unix Domain Socket 绑定或连接到的文件系统路径，路径长度不可超过 108。
 
 如果路径是空字符串，那么表示它是 `unnamed` 地址，如果路径以 `\0` 开头，那么它是 `abstract` 地址。非 `abstract` 地址的路径中间不可包含 `\0`；对于 `abstract` 地址，名称按 `unix(7)` 的约定以长度界定，通过 `init(Array<Byte>)` 构造时允许名称内部包含 `\0` 字节，通过 `init(String)` 构造时名称中间同样不可包含 `\0`。
+
+> **注意：**
+>
+> 空字符串地址在 Linux 上执行绑定或连接时，底层以全零 `sun_path`、长度为 `sizeof(sockaddr_un)` 的地址调用系统接口，内核按 `unix(7)` 的约定将其作为 `abstract` 地址处理（名称为 108 个 `\0` 字节）。`abstract` 地址不受文件系统权限控制，任何本地进程均可连接。请勿使用空字符串路径，应用侧应自行校验路径非空。
 
 父类型：
 
