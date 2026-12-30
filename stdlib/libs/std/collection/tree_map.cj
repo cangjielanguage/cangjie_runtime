@@ -195,6 +195,13 @@ public class TreeMap<K, V> <: OrderedMap<K, V> where K <: Comparable<K> {
      * @since 0.43.1
      */
     public func remove(all!: Collection<K>): Unit {
+        if (let view: TreeMapKeys<K, V> <- all && refEq(this, view.map)) {
+            if (!isEmpty()) {
+                clear()
+            }
+            return
+        }
+
         for (key in all) {
             this.remove(key)
         }
@@ -1369,7 +1376,8 @@ func checkVersion<K, V>(node: TreeMapEntryView<K, V>) where K <: Comparable<K> {
  * @since 0.43.1
  */
 class TreeMapKeys<K, V> <: EquatableCollection<K> where K <: Comparable<K> {
-    private let map: TreeMap<K, V>
+    internal let map: TreeMap<K, V>
+
     public init(m: TreeMap<K, V>) {
         this.map = m
     }
