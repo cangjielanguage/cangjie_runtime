@@ -13488,6 +13488,7 @@ public static func get(qualifiedName: String): TypeInfo
 >
 > - 不支持平台：macOS、iOS。
 > - 目前，对于 `Tuple` 类型，仅当 `qualifiedName` 对应的元组已被实例化时，该接口才可用。
+> - `std.core.` 为标准库保留命名空间段：传入的限定名不应在名称中段包含 `std.core.` 子串（例如声明形如 `package col.std.core` 的包），否则解析结果会被错误剥除该段，返回的 [TypeInfo](reflect_package_classes.md#class-typeinfo) 的限定名称失真，并可能使后续对同名类型的解析返回错误结果；应避免声明包含 `std.core.` 段的包名。
 
 参数：
 

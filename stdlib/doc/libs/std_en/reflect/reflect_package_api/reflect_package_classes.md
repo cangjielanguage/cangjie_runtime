@@ -5741,6 +5741,7 @@ Function: Gets the [TypeInfo](reflect_package_classes.md#class-typeinfo) corresp
 > **Note:**
 > - Unsupported platforms: macOS, iOS.
 > - Currently, for Tuple types, this API is only available when the tuple corresponding to qualifiedName has been instantiated.
+> - `std.core.` is a reserved namespace segment of the standard library: the qualified name passed in should not contain a `std.core.` substring in the middle of the name (for example, declaring a package like `package col.std.core`); otherwise the segment is stripped incorrectly during parsing, the qualified name of the returned [TypeInfo](reflect_package_classes.md#class-typeinfo) becomes wrong, and subsequent resolution of same-named types may return wrong results. Avoid declaring packages containing a `std.core.` segment.
 
 Parameters:
 
