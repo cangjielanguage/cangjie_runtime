@@ -266,6 +266,7 @@ public class Thread {
             } else if (_rtCJThreadHandleRefCount.compareAndSwap(old, old + 1)) {
                 // `_rtCJThreadHandle` is always not null
                 if (_rtCJThreadHandle.isNull()) {
+                    releaseCJThreadHandle() // roll back the incremented count before throwing
                     throw Error("Internal error: invalid CJThread handle!")
                 }
                 return _rtCJThreadHandle
