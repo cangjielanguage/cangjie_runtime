@@ -4063,6 +4063,8 @@ public func removeIf(predicate: (T) -> Bool): Unit
 > **注意：**
 >
 > `predicate` 抛出的异常会传播给调用方。若异常在遍历过程中抛出，列表内容未定义，元素可能丢失或重复。
+>
+> 当 `removeIf` 正常完成返回时，无论 `predicate` 是否实际删除元素，此列表在调用前存活的迭代器都会失效；即使 `predicate` 始终返回 `false`，之后调用这些迭代器仍会抛出 `ConcurrentModificationException`。若 `predicate` 抛出异常，则按上一条说明处理。
 
 示例：
 
@@ -4107,6 +4109,7 @@ public exclave func removeIf(this @local!, predicate: ((T @local!) -> Bool) @loc
 > - 实验性 API，仅用于测试验证，规范和实现仍可能发生变化，请谨慎使用。
 > - 不支持平台：OpenHarmony。
 > - `predicate` 抛出的异常会传播给调用方。若异常在遍历过程中抛出，列表内容未定义，元素可能丢失或重复。
+> - 无论 `predicate` 是否实际删除元素，调用 `removeIf` 都会使此列表此前存活的迭代器失效；即使 `predicate` 始终返回 `false`，之后调用这些迭代器仍会抛出 `ConcurrentModificationException`。
 
 参数：
 
