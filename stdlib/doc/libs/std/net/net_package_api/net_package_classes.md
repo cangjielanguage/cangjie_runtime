@@ -5954,6 +5954,10 @@ public func getSocketOptionIntNative(
 
 功能：获取指定的套接字参数。
 
+> **注意：**
+>
+> - 当套接字选项的合法值为 `-1` 时（例如 Linux 平台 `SOL_SOCKET` 级别 `SO_PEEK_OFF` 的默认值，或 macOS 平台 `IPPROTO_IPV6` 级别 `IPV6_UNICAST_HOPS` 的默认值），本接口无法区分该合法值与调用失败，会抛出异常，且异常信息中的错误码为陈旧值。如需查询此类选项，建议改用 `getSocketOption(Int32, Int32, CPointer<Unit>, CPointer<UIntNative>)` 接口。
+
 参数：
 
 - level: [Int32](../../core/core_package_api/core_package_intrinsics.md#int32) - [套接字选项级别](./net_package_structs.md#struct-optionlevel)。
@@ -7156,6 +7160,10 @@ public func getSocketOptionIntNative(
 ```
 
 功能：读取指定的套接字参数。
+
+> **注意：**
+>
+> - 当套接字选项的合法值为 `-1` 时（例如 Linux 平台 `SOL_SOCKET` 级别 `SO_PEEK_OFF` 的默认值，或 macOS 平台 `IPPROTO_IPV6` 级别 `IPV6_UNICAST_HOPS` 的默认值），本接口无法区分该合法值与调用失败，会抛出异常，且异常信息中的错误码为陈旧值。如需查询此类选项，建议改用 `getSocketOption(Int32, Int32, CPointer<Unit>, CPointer<UIntNative>)` 接口。
 
 参数：
 
@@ -8599,6 +8607,10 @@ public func getSocketOptionIntNative(
 ```
 
 功能：获取指定的套接字参数。
+
+> **注意：**
+>
+> - 当套接字选项的合法值为 `-1` 时（例如 Linux 平台 `SOL_SOCKET` 级别 `SO_PEEK_OFF` 的默认值，或 macOS 平台 `IPPROTO_IPV6` 级别 `IPV6_UNICAST_HOPS` 的默认值），本接口无法区分该合法值与调用失败，会抛出异常，且异常信息中的错误码为陈旧值。如需查询此类选项，建议改用 `getSocketOption(Int32, Int32, CPointer<Unit>, CPointer<UIntNative>)` 接口。
 
 参数：
 
@@ -10195,7 +10207,8 @@ public func getSocketOptionIntNative(
 
 > **注意：**
 >
-> 不支持平台：Windows。
+> - 不支持平台：Windows。
+> - 当套接字选项的合法值为 `-1` 时（例如 Linux 平台 `SOL_SOCKET` 级别 `SO_PEEK_OFF` 的默认值，或 macOS 平台 `IPPROTO_IPV6` 级别 `IPV6_UNICAST_HOPS` 的默认值），本接口无法区分该合法值与调用失败，会抛出异常，且异常信息中的错误码为陈旧值。如需查询此类选项，建议改用 `getSocketOption(Int32, Int32, CPointer<Unit>, CPointer<UIntNative>)` 接口。
 
 参数：
 
@@ -11678,7 +11691,8 @@ public func getSocketOptionIntNative(
 
 > **注意：**
 >
-> 不支持平台：Windows。
+> - 不支持平台：Windows。
+> - 当套接字选项的合法值为 `-1` 时（例如 Linux 平台 `SOL_SOCKET` 级别 `SO_PEEK_OFF` 的默认值，或 macOS 平台 `IPPROTO_IPV6` 级别 `IPV6_UNICAST_HOPS` 的默认值），本接口无法区分该合法值与调用失败，会抛出异常，且异常信息中的错误码为陈旧值。如需查询此类选项，建议改用 `getSocketOption(Int32, Int32, CPointer<Unit>, CPointer<UIntNative>)` 接口。
 
 参数：
 
@@ -12791,7 +12805,8 @@ public func getSocketOptionIntNative(
 
 > **注意：**
 >
-> 不支持平台：Windows。
+> - 不支持平台：Windows。
+> - 当套接字选项的合法值为 `-1` 时（例如 Linux 平台 `SOL_SOCKET` 级别 `SO_PEEK_OFF` 的默认值，或 macOS 平台 `IPPROTO_IPV6` 级别 `IPV6_UNICAST_HOPS` 的默认值），本接口无法区分该合法值与调用失败，会抛出异常，且异常信息中的错误码为陈旧值。如需查询此类选项，建议改用 `getSocketOption(Int32, Int32, CPointer<Unit>, CPointer<UIntNative>)` 接口。
 
 参数：
 
