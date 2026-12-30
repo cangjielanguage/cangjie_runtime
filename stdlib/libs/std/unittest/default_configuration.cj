@@ -328,7 +328,7 @@ let _ = { =>
     registerUnittestOption<String>(KeyReportPath.reportPath,
         typeDescription: ("String", "Path where to create report file"))
     registerUnittestOption<String>(KeyReportFormat.reportFormat,
-        typeDescription: ("String", "Report format ('xml' for tests), ('csv', 'csw-raw', 'html' for benchmarks)"))
+        typeDescription: ("String", "Report format ('xml' for tests), ('csv', 'csv-raw', 'html' for benchmarks)"))
     registerUnittestOption<Bool>(KeyBench.bench,
         typeDescription: ("Bool", "Run only benchmarks (tests marked with @Bench)"))
     registerUnittestOption<String>(KeyBaselinePath.baselinePath,
