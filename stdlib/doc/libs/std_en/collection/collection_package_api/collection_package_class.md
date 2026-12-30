@@ -3726,6 +3726,8 @@ Exceptions:
 > **Note:**
 >
 > An exception thrown by `predicate` propagates to the caller. If it is thrown during traversal, the list contents are undefined and elements may be lost or duplicated.
+>
+> When `removeIf` returns normally, whether or not `predicate` actually removes an element, all iterators that were alive before the call are invalidated; even when `predicate` always returns `false`, subsequent calls to those iterators throw `ConcurrentModificationException`. If `predicate` throws an exception, the previous note applies.
 
 Example:
 
@@ -3774,6 +3776,7 @@ Function: Removes all elements of the current list that satisfy the given lambda
 > - Experimental API, for test verification only; the specification and implementation may still change; use with caution.
 > - Platform not supported: OpenHarmony.
 > - An exception thrown by `predicate` propagates to the caller. If it is thrown during traversal, the list contents are undefined and elements may be lost or duplicated.
+> - Whether or not `predicate` actually removes an element, calling `removeIf` invalidates all iterators that were alive before the call; even when `predicate` always returns `false`, subsequent calls to those iterators throw `ConcurrentModificationException`.
 
 Parameters:
 
