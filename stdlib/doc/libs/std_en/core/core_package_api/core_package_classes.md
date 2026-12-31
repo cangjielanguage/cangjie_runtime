@@ -4749,6 +4749,7 @@ The handler's parameter is the uncaught [Error](core_package_exceptions.md#class
 > **Note：**
 >
 > Unsupported platform：OpenHarmony
+> When the result of a `spawn` expression is not used (e.g., writing `spawn { ... }` without binding the returned future to a variable), the compiler at optimization level `-O2` or above executes the thread task via a path that does not invoke the handler registered by this function, so the registered handler will not be called. After registering the handler, bind the result of the spawn expression to a variable (e.g., `let f = spawn { ... }`) to ensure the handler is invoked.
 Parameters:
 
 - erHandler: ([Error](core_package_exceptions.md#class-error)) -> [Unit](core_package_intrinsics.md#unit) - The handler function to register.

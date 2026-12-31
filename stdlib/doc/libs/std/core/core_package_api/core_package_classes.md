@@ -4764,7 +4764,8 @@ public static func handleUncaughtErrorBy(erHandler: (Error) -> Unit): Unit
 
 > **注意：**
 >
-> 不支持平台：OpenHarmony。
+> - 不支持平台：OpenHarmony。
+> - 当 spawn 表达式的返回值未被使用（例如直接书写 `spawn { ... }` 而不将返回值绑定到变量）时，编译器在 `-O2` 及以上优化级别会将该线程任务改由不经本处理器回调的路径执行，此时本函数注册的处理函数不会被调用。请在注册处理函数后，将 spawn 表达式的返回值绑定到变量（如 `let f = spawn { ... }`），以确保处理函数被调用。
 
 参数：
 
