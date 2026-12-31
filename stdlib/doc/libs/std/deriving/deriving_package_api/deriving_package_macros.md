@@ -18,7 +18,7 @@
 
 ## `@DeriveInclude` 宏
 
-功能：`DeriveInclude` 可为已被 [@Derive 宏](#derive-宏)修饰的声明[增加需要处理的属性](../deriving_samples/deriving_user_guide.md#包含和排除)，属性默认情况不会被 Deriving 处理。
+功能：`DeriveInclude` 可为已被 [@Derive 宏](#derive-宏)修饰的声明[增加需要处理的属性](../deriving_samples/deriving_user_guide.md#包含和排除)，属性默认情况不会被 Deriving 处理。被包含的属性会与字段一样参与派生：`ToString` 会将其按伪构造参数渲染（形如 `name: value`），`Hashable` 会将其纳入 `hashCode` 计算，`Equatable` 会将其纳入 `==` 比较，`Comparable` 会将其纳入 `compare` 排序。
 
 示例：
 

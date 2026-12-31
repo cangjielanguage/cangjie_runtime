@@ -162,6 +162,15 @@ struct S {
 }
 ```
 
+An attribute (property) included by `@DeriveInclude` participates in derivation just like a field. The exact behavior depends on the derived interface:
+
+- `ToString`: the property is rendered as a pseudo constructor argument in the same `name: value` format as fields, following the declaration order of fields and properties (or the order specified by `@DeriveOrder`).
+- `Hashable`: the property's `hashCode` contributes to the resulting hash value.
+- `Equatable`: the property value participates in `==`, so two instances are equal only if all fields and included properties are equal.
+- `Comparable`: the property participates in `compare`, with the same priority as its declaration order (or the order specified by `@DeriveOrder`).
+
+Therefore, the type of an included property must implement the corresponding interface (`ToString`, `Hashable`, `Equatable`, or `Comparable`); otherwise a compilation error is raised.
+
 Fields and properties being derived cannot be `private`. Therefore, `private` fields or properties should either be excluded or made package-visible.
 
 > **Note**
