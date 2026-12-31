@@ -27,7 +27,7 @@ func getAllocatedCjHeapSize(): UIntNative
 foreign func CJ_MCC_GetAllocatedLocalObjectSize(): UIntNative
 
 @Intrinsic
-func getRealHeapSize(): UIntNative
+func getRealHeapSize(): IntNative
 
 @When[backend == "cjnative"]
 @Intrinsic
