@@ -1228,6 +1228,10 @@ public func max<T>(it: Iterable<T>): Option<T> where T <: Comparable<T>
 
 功能：获取最大的元素。
 
+> **注意：**
+>
+> 浮点数类型按 [Comparable](../../core/core_package_api/core_package_interfaces.md#interface-comparablet) 比较，并以首个元素作为初始候选值。如果首元素为 `NaN`，后续比较结果均为 `false`，遍历结束后返回 `Some(NaN)`（即使所有元素均为 `NaN`，也返回 `Some(NaN)` 而非 `None`），结果依赖元素顺序。若希望任一参数为 `NaN` 时结果为 `NaN` 且至少有两个参数，可使用 [Float16](../../core/core_package_api/core_package_intrinsics.md#float16)、[Float32](../../core/core_package_api/core_package_intrinsics.md#float32)、[Float64](../../core/core_package_api/core_package_intrinsics.md#float64) 的 `static func max` 方法。
+
 参数：
 
 - it: [Iterable](../../core/core_package_api/core_package_interfaces.md#interface-iterablee)\<T> - 给定的迭代器。
@@ -1281,6 +1285,10 @@ public func min<T>(it: Iterable<T>): Option<T> where T <: Comparable<T>
 ```
 
 功能：获取最小的元素。
+
+> **注意：**
+>
+> 浮点数类型按 [Comparable](../../core/core_package_api/core_package_interfaces.md#interface-comparablet) 比较，并以首个元素作为初始候选值。如果首元素为 `NaN`，后续比较结果均为 `false`，遍历结束后返回 `Some(NaN)`（即使所有元素均为 `NaN`，也返回 `Some(NaN)` 而非 `None`），结果依赖元素顺序。若希望任一参数为 `NaN` 时结果为 `NaN` 且至少有两个参数，可使用 [Float16](../../core/core_package_api/core_package_intrinsics.md#float16)、[Float32](../../core/core_package_api/core_package_intrinsics.md#float32)、[Float64](../../core/core_package_api/core_package_intrinsics.md#float64) 的 `static func min` 方法。
 
 参数：
 

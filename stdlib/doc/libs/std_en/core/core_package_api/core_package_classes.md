@@ -2446,6 +2446,10 @@ public func max(): Option<T>
 
 Function: Filters the maximum element. This method consumes all elements in the iterator.
 
+> **Note:**
+>
+> Floating-point types are compared according to [Comparable](core_package_interfaces.md#interface-comparablet), and the first element is used unconditionally as the initial candidate. If the first element is `NaN`, all subsequent comparisons evaluate to `false`, so `Some(NaN)` is returned after traversal (even when every element is `NaN`, the result is `Some(NaN)` rather than `None`) and the result depends on element order. If you want the result to be `NaN` whenever any of at least two arguments is `NaN`, use `static func max` on [Float16](core_package_intrinsics.md#float16), [Float32](core_package_intrinsics.md#float32), or [Float64](core_package_intrinsics.md#float64).
+
 Returns:
 
 - [Option](core_package_enums.md#enum-optiont)\<T> - Returns the maximum element, or None if empty.
@@ -2481,6 +2485,10 @@ public func min(): Option<T>
 ```
 
 Function: Filters the minimum element. This method consumes all elements in the iterator.
+
+> **Note:**
+>
+> Floating-point types are compared according to [Comparable](core_package_interfaces.md#interface-comparablet), and the first element is used unconditionally as the initial candidate. If the first element is `NaN`, all subsequent comparisons evaluate to `false`, so `Some(NaN)` is returned after traversal (even when every element is `NaN`, the result is `Some(NaN)` rather than `None`) and the result depends on element order. If you want the result to be `NaN` whenever any of at least two arguments is `NaN`, use `static func min` on [Float16](core_package_intrinsics.md#float16), [Float32](core_package_intrinsics.md#float32), or [Float64](core_package_intrinsics.md#float64).
 
 Returns:
 

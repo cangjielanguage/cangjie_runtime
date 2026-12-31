@@ -518,6 +518,12 @@ Function: Increases the capacity of this deque.
 
 Expands the deque by the additional size. No expansion occurs if additional is less than or equal to zero. If the remaining capacity of this deque is greater than or equal to additional, no expansion occurs. If the remaining capacity is less than additional, the expansion size is the maximum of (1.5 times the original capacity rounded down) and (additional + used capacity).
 
+`reserve` does not guarantee that `additional` more elements can be inserted without growing; for `ArrayDeque`, at most `capacity - size - 1` elements can be added without growth, and a subsequent insertion may still trigger expansion.
+
+> **Note:**
+>
+> If this call actually grows the capacity, existing iterators are invalidated and may throw `ConcurrentModificationException`; if no growth occurs, existing iterators remain valid.
+
 Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The size to expand by.
@@ -3824,6 +3830,10 @@ Function: Increases the capacity of this [ArrayList](collection_package_class.md
 
 Expands the [ArrayList](collection_package_class.md#class-arraylistt) by `additional` size. No expansion occurs if `additional` is less than or equal to zero. If the remaining capacity of the [ArrayList](collection_package_class.md#class-arraylistt) is greater than or equal to `additional`, no expansion occurs. If the remaining capacity is less than `additional`, the new capacity is set to the maximum of (1.5 times the original capacity, rounded down) or (`additional` + current size).
 
+> **Note:**
+>
+> If this call actually grows the capacity, existing iterators are invalidated and may throw `ConcurrentModificationException`; if no growth occurs, existing iterators remain valid.
+
 Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The additional capacity to reserve.
@@ -6177,6 +6187,10 @@ When expansion is needed, the new capacity will be the maximum between:
 1. Original capacity × 1.5 (rounded down)
 2. additional + used capacity
 
+> **Note:**
+>
+> For `ArrayQueue`, at most `capacity - size - 1` elements can be added without growth; if this call actually grows the capacity, existing iterators are invalidated and may throw `ConcurrentModificationException`.
+
 Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The size to expand.
@@ -6778,6 +6792,10 @@ public func reserve(additional: Int64): Unit
 
 Function: Expands the capacity of the current [ArrayStack](#class-arraystackt) by the specified amount. No expansion occurs if additional is less than or equal to zero. If the current remaining space is greater than or equal to additional, no expansion occurs. Otherwise, the current [ArrayStack](#class-arraystackt) expands to size + additional.
 
+> **Note:**
+>
+> If this call actually grows the capacity, existing iterators are invalidated and may throw `ConcurrentModificationException`; if no growth occurs, existing iterators remain valid.
+
 Parameters:
 
 - additional: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64) - The amount to expand.
@@ -6952,7 +6970,8 @@ Hash tables are characterized by fast lookup, insertion, and deletion operations
 
 > **Note:**
 >
-> Unless otherwise specified in a method's documentation, adding, removing, clearing, or expanding this collection during iteration, callback execution, or element comparison has unspecified results and may produce errors, exceptions, or crashes. Replacing an existing element or mapped value is not included.
+> - Do not use `NaN` as a key: it does not satisfy reflexivity of equality, so lookup, deduplication, and deletion may behave unexpectedly; equality comparison of a `HashMap` containing `NaN` keys or values is not guaranteed to be consistent.
+> - Unless otherwise specified in a method's documentation, adding, removing, clearing, or expanding this collection during iteration, callback execution, or element comparison has unspecified results and may produce errors, exceptions, or crashes. Replacing an existing element or mapped value is not included.
 
 Parent Types:
 
@@ -11278,7 +11297,8 @@ Consequently, [HashSet](collection_package_class.md#class-hashsett-where-t--hash
 
 > **Note:**
 >
-> Unless otherwise specified in a method's documentation, adding, removing, clearing, or expanding this collection during iteration, callback execution, or element comparison has unspecified results and may produce errors, exceptions, or crashes. Replacing an existing element or mapped value is not included.
+> - Do not use `NaN` as an element: it does not satisfy reflexivity of equality, so `contains`, deduplication, and `retain` may behave unexpectedly; `HashSet<Float64>` may accept the same `NaN` repeatedly, and `retain(all: this)` may clear the set.
+> - Unless otherwise specified in a method's documentation, adding, removing, clearing, or expanding this collection during iteration, callback execution, or element comparison has unspecified results and may produce errors, exceptions, or crashes. Replacing an existing element or mapped value is not included.
 
 Parent Types:
 
@@ -14078,6 +14098,10 @@ public func addAfter(node: LinkedListNode<T>, element: T): LinkedListNode<T>
 
 Function: Inserts an element after the specified node in the linked list and returns the node of the inserted element.
 
+> **Note:**
+>
+> If an operation fails due to insufficient memory while adding an element, `size` may already have been updated and existing iterators may become invalid.
+
 Parameters:
 
 - node: [LinkedListNode](collection_package_class.md#class-linkedlistnodet)\<T> - The specified node.
@@ -14152,6 +14176,10 @@ public func addBefore(node: LinkedListNode<T>, element: T): LinkedListNode<T>
 ```
 
 Function: Inserts an element before the specified node in the linked list and returns the node of the inserted element.
+
+> **Note:**
+>
+> If an operation fails due to insufficient memory while adding an element, `size` may already have been updated and existing iterators may become invalid.
 
 Parameters:
 
@@ -16227,7 +16255,7 @@ The primary purpose of this class is to provide an ordered key-value storage str
 
 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) can be used in any scenario requiring ordered key-value pair storage, such as databases, caches, lookup tables, etc.
 
-[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) uses the result of `K`'s `Comparable<K>.compare` to determine key order and uses `Ordering.EQ` to identify equal keys. The comparison must establish a total order: reflexivity (`a.compare(a)` returns `Ordering.EQ`), antisymmetry (if `a.compare(b)` returns `Ordering.LT`, then `b.compare(a)` must return `Ordering.GT`, and vice versa), transitivity, and consistency. If `K` also defines equality semantics, `Ordering.EQ` must agree with that equality. If these requirements are violated, the results of lookup, insertion, removal, and iteration on the [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) are not guaranteed. An element may be included in `size` and be reachable by iteration while being inaccessible through `get`, `contains`, or `remove`. For example, `Float64.NaN` does not satisfy the total-order requirement and should not be used as a key.
+[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) uses the result of `K`'s `Comparable<K>.compare` to determine key order and uses `Ordering.EQ` to identify equal keys; the results of key comparison operations must match the total-order semantics of `Comparable<K>.compare`: reflexivity (`a.compare(a)` returns `Ordering.EQ`), antisymmetry (if `a.compare(b)` returns `Ordering.LT`, then `b.compare(a)` must return `Ordering.GT`, and vice versa), transitivity, and consistency. If `K` also defines equality semantics, `Ordering.EQ` must agree with that equality. If these requirements are violated, the results of lookup, insertion, removal, and iteration on the [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) are not guaranteed. An element may be included in `size` and be reachable by iteration while being inaccessible through `get`, `contains`, or `remove`. For example, `Float64.NaN` does not satisfy the total-order requirement and should not be used as a key.
 
 > **Note:**
 >
@@ -16622,6 +16650,11 @@ public func add(key: K, value: V): Option<V>
 
 Function: Inserts a new key-value pair into the [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek). For existing keys in [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek), the key's value will be replaced with the new value.
 
+> **Note:**
+>
+> - Even when `key` already exists, `add` may invalidate previously created iterators or entry views; performing such a replacement inside a `removeIf` callback may make subsequent traversal or removal results incorrect.
+> - If comparison throws during insertion or replacement, entries may be lost and later operations may behave unexpectedly.
+
 Parameters:
 
 - key: K - The key to insert.
@@ -16944,6 +16977,10 @@ public func clone(): TreeMap<K, V>
 
 Function: Creates a clone of [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek).
 
+> **Note:**
+>
+> `clone()` may invoke additional key comparison operations, so comparison results must be stable and match the total-order semantics of `Comparable<K>.compare`; a stateful or unstable comparator may make the clone diverge from the source.
+
 Returns:
 
 - [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek)\<K, V> - Returns a new [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) instance.
@@ -17210,9 +17247,11 @@ public func filter(predicate: (K, V) -> Bool): TreeMap<K, V>
 
 Function: Returns a new [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek)\<K, V> containing key-value pairs that satisfy the given predicate.
 
-> **Note：**
+> **Note:**
 >
-> Unsupported platform：OpenHarmony
+> - Adding, removing, clearing, or expanding this `TreeMap` inside `predicate` has unspecified results (see the class note); this method does not perform a fail-fast modification check.
+> - Unsupported platform: OpenHarmony
+
 Parameters:
 
 - predicate: (K, V) -> [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - The given condition.
@@ -18554,7 +18593,7 @@ The primary purpose of this class is to provide an ordered element storage struc
 
 [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) can be used in any scenario requiring ordered element storage, such as databases, caches, lookup tables, etc.
 
-[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) uses the result of `T`'s `Comparable<T>.compare` to determine element order and uses `Ordering.EQ` to identify equal elements. The comparison must establish a total order: reflexivity (`a.compare(a)` returns `Ordering.EQ`), antisymmetry (if `a.compare(b)` returns `Ordering.LT`, then `b.compare(a)` must return `Ordering.GT`, and vice versa), transitivity, and consistency. If `T` also defines equality semantics, `Ordering.EQ` must agree with that equality. If these requirements are violated, the results of lookup, addition, removal, and iteration on the [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) are not guaranteed. An element may be included in `size` and be reachable by iteration while being inaccessible through `contains` or `remove`. For example, `Float64.NaN` does not satisfy the total-order requirement and should not be used as an element.
+[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) uses the result of `T`'s `Comparable<T>.compare` to determine element order and uses `Ordering.EQ` to identify equal elements; the results of element comparison operations must match the total-order semantics of `Comparable<T>.compare`: reflexivity (`a.compare(a)` returns `Ordering.EQ`), antisymmetry (if `a.compare(b)` returns `Ordering.LT`, then `b.compare(a)` must return `Ordering.GT`, and vice versa), transitivity, and consistency. If `T` also defines equality semantics, `Ordering.EQ` must agree with that equality. If these requirements are violated, the results of lookup, addition, removal, and iteration on the [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) are not guaranteed. An element may be included in `size` and be reachable by iteration while being inaccessible through `contains` or `remove`. For example, `Float64.NaN` does not satisfy the total-order requirement and should not be used as an element.
 
 > **Note:**
 >

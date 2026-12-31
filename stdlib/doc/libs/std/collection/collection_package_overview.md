@@ -20,11 +20,13 @@ collection 包提供了常见数据结构的高效实现、相关抽象的接口
 
 - [HashSet](./collection_package_api/collection_package_class.md#class-hashsett-where-t--hashable--equatablet)：基于哈希表实现的集合数据结构，它可以用于快速检索和删除元素，具有高效的插入、删除和查找操作。
 
-- [TreeMap](./collection_package_api/collection_package_class.md#class-treemapk-v-where-k--comparablek)：基于红黑树实现的有序映射表。通常情况下，当需要将元素按照自然顺序或者自定义顺序进行排序时，可以使用 TreeMap。
+- [TreeMap](./collection_package_api/collection_package_class.md#class-treemapk-v-where-k--comparablek)：基于多路平衡树（B 树）实现的有序映射表。通常情况下，当需要将元素按照自然顺序或者自定义顺序进行排序时，可以使用 TreeMap。
 
 - [TreeSet](./collection_package_api/collection_package_class.md#class-treesett-where-t--comparablet)：基于 TreeMap 实现的有序集合。能自动排序元素，可用于存储不重复且需排序的数据。
 
 collection 包提供的集合类型都不支持并发安全，并发安全的集合请参见 [collection.concurrent 包](../collection_concurrent/collection_concurrent_package_overview.md)。
+
+此外，即使容器当前为空，调用集合的 `clear()` 也会使此前创建的迭代器失效，后续调用 `next()` 可能抛出 [ConcurrentModificationException](./collection_package_api/collection_package_exception.md#class-concurrentmodificationexception)。
 
 ## API 列表
 

@@ -1707,7 +1707,8 @@ Function: Gets the number of elements in this [ConcurrentLinkedQueue](collection
 
 > **Note:**
 >
-> This method does not guarantee atomicity in concurrent scenarios. It is recommended to call this when no other threads are concurrently modifying [ConcurrentLinkedQueue](collection_concurrent_class.md#class-concurrentlinkedqueuee).
+> - This method does not guarantee atomicity in concurrent scenarios. It is recommended to call this when no other threads are concurrently modifying [ConcurrentLinkedQueue](collection_concurrent_class.md#class-concurrentlinkedqueuee).
+> - During concurrent enqueue operations, `size` may temporarily be too large; if insufficient memory prevents new storage from being allocated, `size` may remain too large.
 
 Type: [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 
@@ -1830,8 +1831,8 @@ Function: Retrieves an iterator for the current queue, used for traversing the q
 
 > **Note:**
 >
-> The traversal operation does not remove elements from the queue.
-> The traversal operation does not guarantee atomicity. If other threads concurrently modify the current queue, the elements obtained during traversal may not represent a static snapshot of the queue at any given moment.
+> - The traversal operation does not remove elements from the queue.
+> - The traversal operation does not guarantee atomicity. If other threads concurrently modify the current queue, the elements obtained during traversal may not represent a static snapshot of the queue at any given moment.
 
 Returns:
 
@@ -1871,8 +1872,8 @@ Function: Stores all elements of the current queue into an array in sequential o
 
 > **Note:**
 >
-> This operation does not remove elements from the queue.
-> This operation does not guarantee atomicity. If other threads concurrently modify the current queue, the resulting array may not represent a static snapshot of the queue at any given moment.
+> - This operation does not remove elements from the queue.
+> - This operation does not guarantee atomicity. If other threads concurrently modify the current queue, the resulting array may not represent a static snapshot of the queue at any given moment.
 
 Returns:
 
