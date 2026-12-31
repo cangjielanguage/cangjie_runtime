@@ -779,6 +779,12 @@ public interface Parsable<T> {
 本接口提供了 parse 和 tryParse 两套方法，parse 方法将在解析失败时抛出异常，tryParse 方法将返回值用 [Option](../../core/core_package_api/core_package_enums.md#enum-optiont) 包裹，解析失败时将返回 None。
 本包内已经为 [Bool](../../core/core_package_api/core_package_intrinsics.md#bool)，[Rune](../../core/core_package_api/core_package_intrinsics.md#rune)，[Float16](../../core/core_package_api/core_package_intrinsics.md#float16)，[Int64](../../core/core_package_api/core_package_intrinsics.md#int64) 等基础类型实现该接口，可用于将字符串转换为这些类型。
 
+> **注意：**
+>
+> - 整数类型（Int8、Int16、Int32、Int64、UInt8、UInt16、UInt32、UInt64）的 `parse`/`tryParse` 不接受 `i8`、`i16`、`i32`、`i64`、`u8`、`u16`、`u32`、`u64` 等整数字面量后缀，例如 `"42i64"`、`"0x10u64"` 均解析失败。
+> - 整数的 `parse`/`tryParse` 支持下划线，但下划线仅允许出现在数字之间（例如 `"1_000"`、`"0xFF_FF"`）；前导下划线、连续下划线、末尾下划线以及紧跟在进制前缀后的下划线均不被接受。以 `0` 开头且第二个字符为下划线的形式（例如 `"0_"`、`"0_1"`、`"0____"`）同样不被接受。
+> - 浮点类型（Float16、Float32、Float64）的 `parse`/`tryParse` 不接受 `f16`、`f32`、`f64` 等浮点字面量后缀（例如 `"1.5f32"` 解析失败），也不接受包含下划线的浮点字面量，包括十进制浮点（例如 `"1_000.0"`）和十六进制浮点（例如 `"0x1_0p0"`）。
+
 ### static func parse(String)
 
 ```cangjie
@@ -1548,6 +1554,10 @@ extend Rune <: Parsable<Rune>
 ```
 
 功能：此扩展主要用于实现将 [Rune](../../core/core_package_api/core_package_intrinsics.md#rune) 类型字面量的字符串转换为 [Rune](../../core/core_package_api/core_package_intrinsics.md#rune) 值的相关操作函数。
+
+> **注意：**
+>
+> `Rune.parse` 和 `Rune.tryParse` 采用宽容解码，其接受域宽于仓颉语言 RuneLiteral 文法：除标准的单字符、转义和 Unicode 转义形式外，还可能接受文法外的单字符形式（例如以单引号包裹的任意单个字符，包括部分按字面量文法需要转义的字符）。解析失败时 `parse` 抛出异常，`tryParse` 返回 `None`。如需严格校验 RuneLiteral 文法，不应仅依赖此接口。
 
 父类型：
 
