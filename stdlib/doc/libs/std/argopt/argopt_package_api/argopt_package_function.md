@@ -33,6 +33,8 @@ public func parseArguments(args: Array<String>, specs: Array<ArgumentSpec>): Par
 
 如果 [ArgumentSpec](./argopt_package_enums.md#enum-argumentspec) 提供了 `lambda` 回调函数，该回调会在解析成功后被调用，处理解析到的参数值。
 
+对于 [ArgumentSpec.Full](./argopt_package_enums.md#enum-argumentspec) 定义的选项，无论传入的是长选项还是短选项，解析成功后其长选项名和短选项名都会以相同的值写入 [options](./argopt_package_struct.md#prop-options)。
+
 如果传入的 `args` 存在对同一选项多次赋值的情况，则以最后一次的值作为该选项的值。
 
 参数：

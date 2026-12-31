@@ -21,10 +21,10 @@ main(args: Array<String>): Unit {
         var parseResult = parseArguments(args, argSpecList)
 
         // 输出解析结果
-        println("Got a: ${parseResult.options.contains('a')}")
+        println("Got a: ${parseResult.options.contains("a")}")
         println("Test1: ${parseResult.options.get("test1")}")
         println("Test2: ${parseResult.options.get("test2")}")
-        println("c: ${parseResult.options.get('c')}")
+        println("c: ${parseResult.options.get("c")}")
         println("NonOptions: ${parseResult.nonOptions}")
     } catch (e: ArgumentParseException) {
         println("Usage: error")
@@ -50,20 +50,20 @@ $ cjc main.cj && ./main -a --test1 t1val --test2
 Got a: true
 Test1: Some(t1val)
 Test2: Some()
-c: None
+c: Some()
 NonOptions: []
 
 $ cjc main.cj && ./main -a --test1 t1val --test2 t2val
 Got a: true
 Test1: Some(t1val)
 Test2: Some()
-c: None
+c: Some()
 NonOptions: [t2val]
 
 $ cjc main.cj && ./main -a --test1 t1val -ct2val
 Got a: true
 Test1: Some(t1val)
-Test2: None
+Test2: Some(t2val)
 c: Some(t2val)
 NonOptions: []
 ```
