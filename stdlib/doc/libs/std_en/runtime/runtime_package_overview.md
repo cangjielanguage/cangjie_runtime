@@ -29,8 +29,8 @@ The Cangjie language employs an automatic garbage collection mechanism for memor
 | [getProcessorCount](./runtime_package_api/runtime_package_funcs.md#func-getprocessorcount) | Gets the number of processors. |
 | [getThreadCount](./runtime_package_api/runtime_package_funcs.md#func-getthreadcount) | Retrieves the current count of Cangjie threads. |
 | [getUsedHeapSize](./runtime_package_api/runtime_package_funcs.md#func-getusedheapsize) | On Linux platforms: gets the actual physical memory usage of the Cangjie heap in bytes. On Windows and macOS platforms: gets the actual physical memory usage of the Cangjie process in bytes. |
-| [SetGCThreshold(UInt64) <sup>(deprecated)</sup>](./runtime_package_api/runtime_package_funcs.md#func-setgcthresholduint64-deprecated) | Modifies the user-defined memory threshold for garbage collection triggering (in KB). When the Cangjie heap size exceeds this value, garbage collection is triggered. |
-| [setGCThreshold(UInt64)](./runtime_package_api/runtime_package_funcs.md#func-setgcthresholduint64) | Modifies the user-defined memory threshold for garbage collection triggering (in KB). When the Cangjie heap size exceeds this value, garbage collection is triggered. |
+| [SetGCThreshold(UInt64) <sup>(deprecated)</sup>](./runtime_package_api/runtime_package_funcs.md#func-setgcthresholduint64-deprecated) | Sets the desired GC heap threshold upper bound in KB; takes effect after the next GC in the default WGC mode. |
+| [setGCThreshold(UInt64)](./runtime_package_api/runtime_package_funcs.md#func-setgcthresholduint64) | Sets the desired GC heap threshold upper bound in KB; takes effect after the next GC in the default WGC mode. |
 | [startCPUProfiling](./runtime_package_api/runtime_package_funcs.md#func-startcpuprofiling) | Initiates CPU profiler tracing. |
 | [stopCPUProfiling(Path)](./runtime_package_api/runtime_package_funcs.md#func-stopcpuprofilingpath) | Stops CPU profiler tracing and writes the records to a file at the specified path. |
 

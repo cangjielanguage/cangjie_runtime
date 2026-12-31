@@ -220,7 +220,7 @@ Returns:
 public func SetGCThreshold(value: UInt64): Unit
 ```
 
-Function: Modifies the memory threshold (in KB) for triggering [GC](runtime_package_funcs.md#func-gcbool-deprecated). When the Cangjie heap size exceeds this value, [GC](runtime_package_funcs.md#func-gcbool-deprecated) will be triggered.
+Function: Same as [setGCThreshold(UInt64)](./runtime_package_funcs.md#func-setgcthresholduint64): sets the desired GC heap threshold in KB.
 
 > **Note:**
 >
@@ -228,10 +228,10 @@ Function: Modifies the memory threshold (in KB) for triggering [GC](runtime_pack
 
 Parameters:
 
-- value: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - The memory threshold for triggering [GC](runtime_package_funcs.md#func-gcbool-deprecated).
+- value: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - The desired GC heap threshold (upper bound of the adaptive threshold), in KB.
 
 Example:
-Set the desired GC memory threshold to 2MB.
+Set the desired upper bound of the GC heap threshold to 2MB.
 
 ```cangjie
 import std.runtime.*
@@ -246,14 +246,20 @@ main() {
 public func setGCThreshold(value: UInt64): Unit
 ```
 
-Function: Modifies the memory threshold (in KB) for triggering [gc](runtime_package_funcs.md#func-gcbool). When the Cangjie heap size exceeds this value, [gc](runtime_package_funcs.md#func-gcbool) will be triggered.
+Function: Sets the desired GC heap threshold in KB. In the default WGC mode, this value acts as the upper bound of the adaptive heap threshold and takes effect after the next GC: the actual heap threshold is updated to the smaller of the adaptive threshold and `value`; [gc](runtime_package_funcs.md#func-gcbool) is triggered when the Cangjie heap size reaches the actual threshold; GC triggered by this threshold is subject to the minimum GC interval.
+
+> **Note:**
+>
+> - A `value` greater than the adaptive threshold does not change the trigger threshold.
+> - In generational GC mode (`cjEnableGC=2`), calling this function at runtime does not affect the young/mixed thresholds.
+> - When `value` is 0, the setting is ignored and a runtime error log is printed; no exception is thrown.
 
 Parameters:
 
-- value: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - The memory threshold for triggering [gc](runtime_package_funcs.md#func-gcbool).
+- value: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - The desired GC heap threshold (upper bound of the adaptive threshold), in KB.
 
 Example:
-Set the desired gc memory threshold to 2MB.
+Set the desired upper bound of the gc heap threshold to 2MB.
 
 ```cangjie
 import std.runtime.*

@@ -710,14 +710,20 @@ Quit (core dumped)
 public func setGCThreshold(value: UInt64): Unit
 ```
 
-功能：修改用户期望触发 [gc](runtime_package_funcs.md#func-gcbool) 的内存阈值，当仓颉堆大小超过该值时，触发 [gc](runtime_package_funcs.md#func-gcbool)，单位为 KB。
+功能：设置用户期望触发 [gc](runtime_package_funcs.md#func-gcbool) 的堆阈值，单位为 KB。在默认 WGC 模式下，该值作为堆自适应阈值的上限，在下一次 GC 结束后生效：实际堆阈值更新为自适应阈值与 `value` 的较小值；当仓颉堆大小达到实际阈值时触发 [gc](runtime_package_funcs.md#func-gcbool)，阈值触发的 GC 受 GC 最小间隔限制。
+
+> **注意：**
+>
+> - `value` 大于自适应阈值时不改变触发阈值。
+> - 在分代 GC 模式（`cjEnableGC=2`）下，运行期调用本函数不影响 young/mixed 阈值。
+> - `value` 为 0 时设置被忽略并输出运行时错误日志，不抛出异常。
 
 参数：
 
-- value: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - 用户期望触发 [gc](runtime_package_funcs.md#func-gcbool) 的内存阈值。
+- value: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - 用户期望的 GC 堆阈值（自适应阈值的上限），单位为 KB。
 
 示例：
-设置用户期望的 [gc](runtime_package_funcs.md#func-gcbool) 的内存阈值为 2MB。
+设置用户期望的 [gc](runtime_package_funcs.md#func-gcbool) 堆阈值上限为 2MB。
 
 <!-- run -->
 
@@ -735,7 +741,7 @@ main() {
 public func SetGCThreshold(value: UInt64): Unit
 ```
 
-功能：修改用户期望触发 [GC](runtime_package_funcs.md#func-gcbool-deprecated) 的内存阈值，当仓颉堆大小超过该值时，触发 [GC](runtime_package_funcs.md#func-gcbool-deprecated)，单位为 KB。
+功能：同 [setGCThreshold(UInt64)](./runtime_package_funcs.md#func-setgcthresholduint64)，修改用户期望触发 [GC](runtime_package_funcs.md#func-gcbool-deprecated) 的堆阈值，单位为 KB。
 
 > **注意：**
 >
@@ -743,10 +749,10 @@ public func SetGCThreshold(value: UInt64): Unit
 
 参数：
 
-- value: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - 用户期望触发 [GC](runtime_package_funcs.md#func-gcbool-deprecated) 的内存阈值。
+- value: [UInt64](../../core/core_package_api/core_package_intrinsics.md#uint64) - 用户期望的 GC 堆阈值（自适应阈值的上限），单位为 KB。
 
 示例：
-设置用户期望的 [GC](runtime_package_funcs.md#func-gcbool-deprecated) 的内存阈值为 2MB。
+设置用户期望的 [GC](runtime_package_funcs.md#func-gcbool-deprecated) 堆阈值上限为 2MB。
 
 <!-- run -->
 
