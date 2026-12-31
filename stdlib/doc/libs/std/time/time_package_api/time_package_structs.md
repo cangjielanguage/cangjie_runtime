@@ -1278,6 +1278,7 @@ public static func parse(str: String): DateTime
 异常：
 
 - [TimeParseException](time_package_exceptions.md#class-timeparseexception) - 无法正常解析时，抛出异常。
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - 当输入字符串以不完整的小数秒结尾时，抛出异常，即小数点后仅有 2~8 位数字且直到字符串末尾再无其他内容（如 "2024-01-01T00:00:00.12"）。建议使用 [tryParse(String)](#static-func-tryparsestring) 解析或确保输入包含时区偏移以规避。
 
 示例：
 
