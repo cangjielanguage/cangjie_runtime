@@ -1473,6 +1473,10 @@ public class IncompatiblePackageException <: Exception {
 
 Purpose: Represents an exception class for incompatible packages.
 
+> **Note:**
+>
+> - In the current version, when a package incompatible with the runtime is dynamically loaded, a failed version check terminates the program with a different exception, and this class may not be thrown as expected. Ensure that deployed dependency packages match the runtime (cjc) version; if a package fails to load, check the version consistency between the package and the runtime first.
+
 Parent Types:
 
 - [Exception](#class-exception)
