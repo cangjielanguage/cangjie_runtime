@@ -22,6 +22,10 @@ precision := integer
 specifier := 'b' | 'B' | 'o' | 'O' | 'x' | 'X' | 'e' | 'E' | 'g' | 'G'  
 ```  
 
+> **Note:**
+>
+> The current implementation does not support combining a flag with a width that starts with `0` (such as `"+05"`, `"-05"`, `"#010x"`, and `"-08.2"`); these format strings throw `IllegalArgumentException`. The first digit of `width` must be `1`–`9`; for zero padding, use the `'0'` flag followed by the width (for example, `"05"` means the `'0'` flag and width `5`, so `Int64(5).format("05")` returns `"00005"`).
+
 ### Flags:  
 
 - `'-'`: Applies to `Int`, `UInt`, `Rune`, and `Float`. Indicates left alignment.  

@@ -22,6 +22,10 @@ precision := integer
 specifier := 'b' | 'B' | 'o' | 'O' | 'x' | 'X' | 'e' | 'E' | 'g' | 'G'
 ```
 
+> **注意：**
+>
+> 当前实现不支持标志与以 `0` 开头的宽度组合（如 `"+05"`、`"-05"`、`"#010x"`、`"-08.2"`），这些格式串会抛出 `IllegalArgumentException`。`width` 首位须为 `1`~`9`，零填充需使用 `'0'` 标志加宽度（如 `"05"` 表示 `'0'` 标志与宽度 `5`，`Int64(5).format("05")` 的结果为 `"00005"`）。
+
 参数 flags：
 
 - '-' 适用于 Int，UInt，Rune 和 Float，表示左对齐。见[参数示例 flag1](./convert_samples/convert_samples.md#convert-参数-flag-的语法-1)。
