@@ -239,6 +239,7 @@ ParseRes* CJ_AST_Lex(void* fptr, const char* code, int64_t codeLen)
             auto geToken = lex.Next();
             auto gtToken = lex.Next();
             TryCombineDoubleArrow(macCall, {geToken, gtToken}, tokens);
+            continue;
         }
         Token token = lex.Next();
         if (macCall == nullptr) {
