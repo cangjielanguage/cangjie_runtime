@@ -46,8 +46,7 @@ Files opened in this mode do not support seeking: calling `seek` or accessing `p
 
 > **Note:**
 >
-> - The append position is the end of the file as of the moment the handle is opened.
-> - The append semantics target a single handle: when multiple handles write to the same file concurrently in `OpenMode.Append` mode, each handle writes from the file end as of its own opening; data written later may overwrite data written earlier, and data integrity is not guaranteed.
+> Linux uses `O_APPEND`, so every write starts at the current end of file. On Windows, the file pointer is only positioned to the end when the file is opened; when multiple handles are opened first and then write, data written later may overwrite data written earlier. Do not rely on cross-platform multi-handle append atomicity.
 
 ### ReadWrite
 

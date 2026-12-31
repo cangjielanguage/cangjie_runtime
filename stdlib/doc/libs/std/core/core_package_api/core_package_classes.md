@@ -2448,6 +2448,10 @@ public func max(): Option<T>
 
 功能：筛选最大的元素。此方法会消耗迭代器中的所有元素。
 
+> **注意：**
+>
+> 浮点数类型按 [Comparable](core_package_interfaces.md#interface-comparablet) 比较，并以首个元素作为初始候选值。如果首元素为 `NaN`，后续比较结果均为 `false`，遍历结束后返回 `Some(NaN)`（即使所有元素均为 `NaN`，也返回 `Some(NaN)` 而非 `None`），结果依赖元素顺序。若希望任一参数为 `NaN` 时结果为 `NaN` 且至少有两个参数，可使用 [Float16](core_package_intrinsics.md#float16)、[Float32](core_package_intrinsics.md#float32)、[Float64](core_package_intrinsics.md#float64) 的 `static func max` 方法。
+
 返回值：
 
 - [Option](core_package_enums.md#enum-optiont)\<T> - 返回最大的元素，若为空则返回 None。
@@ -2483,6 +2487,10 @@ public func min(): Option<T>
 ```
 
 功能：筛选最小的元素。此方法会消耗迭代器中的所有元素。
+
+> **注意：**
+>
+> 浮点数类型按 [Comparable](core_package_interfaces.md#interface-comparablet) 比较，并以首个元素作为初始候选值。如果首元素为 `NaN`，后续比较结果均为 `false`，遍历结束后返回 `Some(NaN)`（即使所有元素均为 `NaN`，也返回 `Some(NaN)` 而非 `None`），结果依赖元素顺序。若希望任一参数为 `NaN` 时结果为 `NaN` 且至少有两个参数，可使用 [Float16](core_package_intrinsics.md#float16)、[Float32](core_package_intrinsics.md#float32)、[Float64](core_package_intrinsics.md#float64) 的 `static func min` 方法。
 
 返回值：
 

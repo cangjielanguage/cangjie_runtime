@@ -438,6 +438,7 @@ Returns:
 Exceptions:
 
 - [InfoNotFoundException](reflect_package_exceptions.md#class-infonotfoundexception) - Throws an exception if type information matching the given qualified name `qualifiedName` cannot be retrieved.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when parsing a generic qualified name containing `<` detects mismatched angle brackets or extra characters after the outermost generic argument list is closed.
 - [IllegalTypeException](./reflect_package_exceptions.md#class-illegaltypeexception) - Throws an exception if the retrieved type information is not [ClassTypeInfo](reflect_package_classes.md#class-classtypeinfo).
 
 Example:
@@ -1496,6 +1497,7 @@ Returns:
 Exceptions:
 
 - [IllegalTypeException](reflect_package_exceptions.md#class-illegaltypeexception) - Thrown if `qualifiedName` does not refer to an enum type or the definition does not exist.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when parsing a generic qualified name containing `<` detects mismatched angle brackets or extra characters after the outermost generic argument list is closed.
 
 Example:
 
@@ -3348,6 +3350,7 @@ Returns:
 Exceptions:
 
 - [InfoNotFoundException](reflect_package_exceptions.md#class-infonotfoundexception) - Throws if type information matching the given qualified name `qualifiedName` cannot be obtained.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when parsing a generic qualified name containing `<` detects mismatched angle brackets or extra characters after the outermost generic argument list is closed.
 - [IllegalTypeException](./reflect_package_exceptions.md#class-illegaltypeexception) - Throws if the obtained type information is not [InterfaceTypeInfo](reflect_package_classes.md#class-interfacetypeinfo).
 
 Example:
@@ -3973,6 +3976,7 @@ Returns:
 Exceptions:
 
 - [InfoNotFoundException](reflect_package_exceptions.md#class-infonotfoundexception) - Thrown if type information matching the given qualified name `qualifiedName` cannot be retrieved.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when parsing a generic qualified name containing `<` detects mismatched angle brackets or extra characters after the outermost generic argument list is closed.
 - [IllegalTypeException](./reflect_package_exceptions.md#class-illegaltypeexception) - Thrown if the retrieved type information is not a [PrimitiveTypeInfo](reflect_package_classes.md#class-primitivetypeinfo).
 
 Example:
@@ -4471,7 +4475,7 @@ Function: Gets the value of the static member property corresponding to this [St
 
 > **Note:**
 >
-> If the static member property lacks a valid implementation, such as an abstract static member property in an `interface` type, it should throw an [UnsupportedException](../../core/core_package_api/core_package_exceptions.md#class-unsupportedexception). However, this is not yet implemented due to lack of backend support.
+> For an abstract static property accessor with no callable implementation, [NoneValueException](../../core/core_package_api/core_package_exceptions.md#class-nonevalueexception) may be thrown, and [UnsupportedException](../../core/core_package_api/core_package_exceptions.md#class-unsupportedexception) is not guaranteed.
 
 Returns:
 
@@ -4551,7 +4555,7 @@ Function: Sets the value of the static member property corresponding to this [St
 
 > **Note:**
 >
-> If the static member property lacks a valid implementation, such as an abstract static member property in an `interface` type, it should throw an [UnsupportedException](../../core/core_package_api/core_package_exceptions.md#class-unsupportedexception). However, this is not yet implemented due to lack of backend support.
+> For an abstract static property accessor with no callable implementation, [NoneValueException](../../core/core_package_api/core_package_exceptions.md#class-nonevalueexception) may be thrown, and [UnsupportedException](../../core/core_package_api/core_package_exceptions.md#class-unsupportedexception) is not guaranteed.
 
 Parameters:
 
@@ -5175,6 +5179,7 @@ Returns:
 Exceptions:
 
 - [InfoNotFoundException](reflect_package_exceptions.md#class-infonotfoundexception) - Throws an exception if unable to retrieve type information matching the given qualified name `qualifiedName`.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when parsing a generic qualified name containing `<` detects mismatched angle brackets or extra characters after the outermost generic argument list is closed.
 - [IllegalTypeException](./reflect_package_exceptions.md#class-illegaltypeexception) - Throws an exception if the retrieved type information is not [StructTypeInfo](reflect_package_classes.md#class-structtypeinfo).
 
 Example:
@@ -5742,6 +5747,7 @@ Function: Gets the [TypeInfo](reflect_package_classes.md#class-typeinfo) corresp
 > - Unsupported platforms: macOS, iOS.
 > - Currently, for Tuple types, this API is only available when the tuple corresponding to qualifiedName has been instantiated.
 > - `std.core.` is a reserved namespace segment of the standard library: the qualified name passed in should not contain a `std.core.` substring in the middle of the name (for example, declaring a package like `package col.std.core`); otherwise the segment is stripped incorrectly during parsing, the qualified name of the returned [TypeInfo](reflect_package_classes.md#class-typeinfo) becomes wrong, and subsequent resolution of same-named types may return wrong results. Avoid declaring packages containing a `std.core.` segment.
+> - Lookup ignores ordinary spaces and leading/trailing ASCII whitespace (such as tabs and newlines) around generic template names and type arguments; callers should pass standard qualified names without extra whitespace.
 
 Parameters:
 
@@ -5754,6 +5760,7 @@ Returns:
 Throws:
 
 - [InfoNotFoundException](reflect_package_exceptions.md#class-infonotfoundexception) - Thrown if no type information matching the given qualified name `qualifiedName` can be found.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when parsing a generic qualified name containing `<` detects mismatched angle brackets or extra characters after the outermost generic argument list is closed.
 
 Example:
 

@@ -20,11 +20,13 @@ This package implements the following commonly used data structures:
 
 - [HashSet](./collection_package_api/collection_package_class.md#class-hashsett-where-t--hashable--equatablet): A set data structure implemented using a hash table, enabling fast element retrieval and deletion with efficient insertion, deletion, and lookup operations.
 
-- [TreeMap](./collection_package_api/collection_package_class.md#class-treemapk-v-where-k--comparablek): An ordered map implemented using a red-black tree. Typically used when elements need to be sorted in natural order or a custom order.
+- [TreeMap](./collection_package_api/collection_package_class.md#class-treemapk-v-where-k--comparablek): An ordered map implemented using a balanced multi-way search tree (B-tree). Typically used when elements need to be sorted in natural order or a custom order.
 
 - [TreeSet](./collection_package_api/collection_package_class.md#class-treesett-where-t--comparablet): An ordered set implemented using TreeMap. It automatically sorts elements and can be used to store unique data requiring sorting.
 
 The collection types provided by this package do not support concurrency safety. For concurrent-safe collections, refer to the [collection.concurrent package](../collection_concurrent/collection_concurrent_package_overview.md).
+
+In addition, even if the container is empty, calling `clear()` invalidates previously created iterators, and subsequent calls to `next()` may throw [ConcurrentModificationException](./collection_package_api/collection_package_exception.md#class-concurrentmodificationexception).
 
 ## API List
 

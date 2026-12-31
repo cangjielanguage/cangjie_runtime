@@ -2067,7 +2067,8 @@ public prop size: Int64
 
 > **注意：**
 >
-> 此方法不保证并发场景下的原子性，建议在环境中没有其他线程并发地修改 [ConcurrentLinkedQueue](collection_concurrent_class.md#class-concurrentlinkedqueuee) 时调用。
+> - 此方法不保证并发场景下的原子性，建议在环境中没有其他线程并发地修改 [ConcurrentLinkedQueue](collection_concurrent_class.md#class-concurrentlinkedqueuee) 时调用。
+> - 并发入队过程中，`size` 可能暂时偏大；若因内存不足无法分配新的写入空间，`size` 也可能保留多计状态。
 
 类型：[Int64](../../core/core_package_api/core_package_intrinsics.md#int64)
 
@@ -2479,8 +2480,8 @@ public func iterator(): Iterator<E>
 
 > **说明：**
 >
-> 遍历操作不会删除队列中的元素。
-> 遍历操作不保证原子性，如果有其他线程并发修改当前队列，不保证遍历得到的元素是当前队列某一时刻的静态切片。
+> - 遍历操作不会删除队列中的元素。
+> - 遍历操作不保证原子性，如果有其他线程并发修改当前队列，不保证遍历得到的元素是当前队列某一时刻的静态切片。
 
 返回值：
 
@@ -2653,8 +2654,8 @@ public func toArray(): Array<E>
 
 > **说明：**
 >
-> 该操作不会删除队列中的元素。
-> 该操作不保证原子性，如果有其他线程并发修改当前队列，不保证该操作得到的数组是当前队列某一时刻的静态切片。
+> - 该操作不会删除队列中的元素。
+> - 该操作不保证原子性，如果有其他线程并发修改当前队列，不保证该操作得到的数组是当前队列某一时刻的静态切片。
 
 返回值：
 

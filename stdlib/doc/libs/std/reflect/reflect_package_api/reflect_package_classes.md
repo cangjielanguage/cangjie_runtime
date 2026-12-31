@@ -310,6 +310,7 @@ public redef static func get(qualifiedName: String): ClassTypeInfo
 异常：
 
 - [InfoNotFoundException](reflect_package_exceptions.md#class-infonotfoundexception) - 如果无法获取与给定类型的限定名称 `qualifiedName` 匹配的类型所对应的类型信息，则抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 解析含 `<` 的泛型限定名称时，若检测到尖括号不匹配或最外层泛型参数列表闭合后仍有多余字符，则抛出异常。
 - [IllegalTypeException](./reflect_package_exceptions.md#class-illegaltypeexception) - 如果获取到的类型信息不是 [ClassTypeInfo](reflect_package_classes.md#class-classtypeinfo)， 则抛出异常。
 
 示例：
@@ -2403,6 +2404,7 @@ public static redef func get(qualifiedName: String): EnumTypeInfo
 异常：
 
 - [IllegalTypeException](reflect_package_exceptions.md#class-illegaltypeexception) - 如果获取到的类型信息不是枚举类型或者 qualifiedName 对应的定义不存在，则抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 解析含 `<` 的泛型限定名称时，若检测到尖括号不匹配或最外层泛型参数列表闭合后仍有多余字符，则抛出异常。
 
 示例：
 
@@ -7597,6 +7599,7 @@ public redef static func get(qualifiedName: String): InterfaceTypeInfo
 异常：
 
 - [InfoNotFoundException](reflect_package_exceptions.md#class-infonotfoundexception) - 如果无法获取与给定类型的限定名称 `qualifiedName` 匹配的类型所对应的类型信息，则抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 解析含 `<` 的泛型限定名称时，若检测到尖括号不匹配或最外层泛型参数列表闭合后仍有多余字符，则抛出异常。
 - [IllegalTypeException](./reflect_package_exceptions.md#class-illegaltypeexception) - 如果获取到的类型信息不是 [InterfaceTypeInfo](reflect_package_classes.md#class-interfacetypeinfo)， 则抛出异常。
 
 示例：
@@ -9465,6 +9468,7 @@ public static redef func get(qualifiedName: String): PrimitiveTypeInfo
 异常：
 
 - [InfoNotFoundException](reflect_package_exceptions.md#class-infonotfoundexception) - 如果无法获取与给定类型的限定名称 `qualifiedName` 匹配的类型所对应的类型信息，则抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 解析含 `<` 的泛型限定名称时，若检测到尖括号不匹配或最外层泛型参数列表闭合后仍有多余字符，则抛出异常。
 - [IllegalTypeException](./reflect_package_exceptions.md#class-illegaltypeexception) - 如果获取到的类型信息不是 [PrimitiveTypeInfo](reflect_package_classes.md#class-primitivetypeinfo)， 则抛出异常。
 
 示例：
@@ -10961,7 +10965,7 @@ public func getValue(): Any
 > **注意：**
 >
 > - 不支持平台：macOS、iOS。
-> - 如果该静态成员属性缺少合法实现，如 `interface` 类型中的抽象静态成员属性，则应抛出 [UnsupportedException](../../core/core_package_api/core_package_exceptions.md#class-unsupportedexception) 异常，但由于后端尚未支持，故尚未实现。
+> - 对于没有可调用实现的抽象静态属性访问器，可能抛出 [NoneValueException](../../core/core_package_api/core_package_exceptions.md#class-nonevalueexception)，不保证抛出 [UnsupportedException](../../core/core_package_api/core_package_exceptions.md#class-unsupportedexception)。
 
 返回值：
 
@@ -11141,7 +11145,7 @@ public func setValue(newValue: Any): Unit
 > **注意：**
 >
 > - 不支持平台：macOS、iOS。
-> - 如果该静态成员属性缺少合法实现，如 `interface` 类型中的抽象静态成员属性，则应抛出 [UnsupportedException](../../core/core_package_api/core_package_exceptions.md#class-unsupportedexception) 异常，但由于后端尚未支持，故尚未实现。
+> - 对于没有可调用实现的抽象静态属性访问器，可能抛出 [NoneValueException](../../core/core_package_api/core_package_exceptions.md#class-nonevalueexception)，不保证抛出 [UnsupportedException](../../core/core_package_api/core_package_exceptions.md#class-unsupportedexception)。
 
 参数：
 
@@ -12372,6 +12376,7 @@ public static redef func get(qualifiedName: String): StructTypeInfo
 异常：
 
 - [InfoNotFoundException](reflect_package_exceptions.md#class-infonotfoundexception) - 如果无法获取与给定类型的限定名称 `qualifiedName` 匹配的类型所对应的类型信息，则抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 解析含 `<` 的泛型限定名称时，若检测到尖括号不匹配或最外层泛型参数列表闭合后仍有多余字符，则抛出异常。
 - [IllegalTypeException](./reflect_package_exceptions.md#class-illegaltypeexception) - 如果获取到的类型信息不是 [StructTypeInfo](reflect_package_classes.md#class-structtypeinfo)， 则抛出异常。
 
 示例：
@@ -13489,6 +13494,7 @@ public static func get(qualifiedName: String): TypeInfo
 > - 不支持平台：macOS、iOS。
 > - 目前，对于 `Tuple` 类型，仅当 `qualifiedName` 对应的元组已被实例化时，该接口才可用。
 > - `std.core.` 为标准库保留命名空间段：传入的限定名不应在名称中段包含 `std.core.` 子串（例如声明形如 `package col.std.core` 的包），否则解析结果会被错误剥除该段，返回的 [TypeInfo](reflect_package_classes.md#class-typeinfo) 的限定名称失真，并可能使后续对同名类型的解析返回错误结果；应避免声明包含 `std.core.` 段的包名。
+> - 查找时会忽略普通空格以及泛型模板名与类型参数首尾的 ASCII 空白字符（如制表符、换行符）；建议传入不含多余空白的标准限定名。
 
 参数：
 
@@ -13501,6 +13507,7 @@ public static func get(qualifiedName: String): TypeInfo
 异常：
 
 - [InfoNotFoundException](reflect_package_exceptions.md#class-infonotfoundexception) - 如果无法获取与给定类型的限定名称 `qualifiedName` 匹配的类型所对应的类型信息，则抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 解析含 `<` 的泛型限定名称时，若检测到尖括号不匹配或最外层泛型参数列表闭合后仍有多余字符，则抛出异常。
 
 示例：
 

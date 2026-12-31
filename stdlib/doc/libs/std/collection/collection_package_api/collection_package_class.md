@@ -523,6 +523,8 @@ public func reserve(additional: Int64): Unit
 > - 若当前剩余容量 < additional，则按以下两者计算最大者执行扩容：
 >     - 1.原始容量的 1.5 倍（结果向下取整）
 >     - 2.已使用容量 + additional。
+> - `reserve` 不保证预留后一定可以再添加 `additional` 个元素；对于 `ArrayDeque`，实际无需扩容即可添加的元素个数最多为 `capacity - size - 1`，后续添加元素时仍可能触发扩容。
+> - 若本次调用实际发生扩容，已有迭代器将失效，继续使用可能抛出 `ConcurrentModificationException`；若未发生扩容，已有迭代器保持有效。
 
 参数：
 
@@ -4162,6 +4164,7 @@ public func reserve(additional: Int64): Unit
 > - 若当前剩余容量 < additional，则按以下两者计算最大者执行扩容：
 >     - 1.原始容量的 1.5 倍（结果向下取整）
 >     - 2.已使用容量 + additional。
+> - 若本次调用实际发生扩容，已有迭代器将失效，继续使用可能抛出 `ConcurrentModificationException`；若未发生扩容，已有迭代器保持有效。
 
 参数：
 
@@ -6596,6 +6599,7 @@ public func reserve(additional: Int64): Unit
 > - 若当前剩余容量 < additional，则按以下两者计算最大者执行扩容：
 >     - 1.原始容量的 1.5 倍（结果向下取整）
 >     - 2.已使用容量 + additional。
+> - 对于 `ArrayQueue`，实际无需扩容即可添加的元素个数最多为 `capacity - size - 1`；若本次调用实际发生扩容，已有迭代器将失效，继续使用可能抛出 `ConcurrentModificationException`。
 
 参数：
 
@@ -7205,6 +7209,7 @@ public func reserve(additional: Int64): Unit
 > - 若当前剩余容量 < additional，则按以下两者计算最大者执行扩容：
 >     - 1.原始容量的 1.5 倍（结果向下取整）
 >     - 2.已使用容量 + additional。
+> - 若本次调用实际发生扩容，已有迭代器将失效，继续使用可能抛出 `ConcurrentModificationException`；若未发生扩容，已有迭代器保持有效。
 
 参数：
 
@@ -7380,7 +7385,8 @@ public class HashMap<K, V> <: Map<K, V> where K <: Hashable & Equatable<K> {
 
 > **注意：**
 >
-> 除方法文档另有说明外，在遍历、执行回调或比较元素期间对当前集合进行添加、删除、清空或扩容，操作结果不受保证，可能出错、抛出异常或崩溃。替换已有元素或映射值不属于上述操作。
+> - 不应将 `NaN` 作为键，因为它不满足相等关系的自反性，可能导致查找、去重和删除不符合预期；包含 `NaN` 键或值的 `HashMap` 与自身比较时，`==` 和 `!=` 的结果也不作保证。
+> - 除方法文档另有说明外，在遍历、执行回调或比较元素期间对当前集合进行添加、删除、清空或扩容，操作结果不受保证，可能出错、抛出异常或崩溃。替换已有元素或映射值不属于上述操作。
 
 父类型：
 
@@ -10712,10 +10718,7 @@ public func reserve(additional: Int64): Unit
 > - 若当前剩余容量 < additional，则按以下两者计算最大者执行扩容：
 >     - 1.原始容量的 1.5 倍（结果向下取整）
 >     - 2.已使用容量 + additional。
-
-> **注意：**
->
-> 实际扩容后，已有迭代器失效；继续使用可能抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)。
+> - 实际扩容后，已有迭代器失效；继续使用可能抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)。
 
 参数：
 
@@ -12014,7 +12017,8 @@ public class HashSet<T> <: Set<T> where T <: Hashable & Equatable<T> {
 
 > **注意：**
 >
-> 除方法文档另有说明外，在遍历、执行回调或比较元素期间对当前集合进行添加、删除、清空或扩容，操作结果不受保证，可能出错、抛出异常或崩溃。替换已有元素或映射值不属于上述操作。
+> - 不应将 `NaN` 作为元素，因为它不满足相等关系的自反性，可能导致 `contains`、去重和 `retain` 的结果不符合预期；`HashSet<Float64>` 还可能重复接受同一个 `NaN`，且 `retain(all: this)` 可能清空自身。
+> - 除方法文档另有说明外，在遍历、执行回调或比较元素期间对当前集合进行添加、删除、清空或扩容，操作结果不受保证，可能出错、抛出异常或崩溃。替换已有元素或映射值不属于上述操作。
 
 父类型：
 
@@ -13655,10 +13659,7 @@ public func reserve(additional: Int64): Unit
 > - 若当前剩余容量 < additional，则按以下两者计算最大者执行扩容：
 >     - 1.原始容量的 1.5 倍（结果向下取整）
 >     - 2.已使用容量 + additional。
-
-> **注意：**
->
-> 实际扩容后，已有迭代器失效；继续使用可能抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)。
+> - 实际扩容后，已有迭代器失效；继续使用可能抛出 [ConcurrentModificationException](./collection_package_exception.md#class-concurrentmodificationexception)。
 
 参数：
 
@@ -14744,6 +14745,10 @@ public func addAfter(node: LinkedListNode<T>, element: T): LinkedListNode<T>
 
 功能：在链表中指定节点的后面插入一个元素，并且返回该元素的节点。
 
+> **注意：**
+>
+> 若在添加元素时因内存不足导致操作失败，`size` 可能已被更新，已有迭代器可能失效。
+
 参数：
 
 - node: [LinkedListNode](collection_package_class.md#class-linkedlistnodet)\<T> - 指定的节点。
@@ -14798,6 +14803,10 @@ public func addBefore(node: LinkedListNode<T>, element: T): LinkedListNode<T>
 ```
 
 功能：在链表中指定节点的前面插入一个元素，并且返回该元素的节点。
+
+> **注意：**
+>
+> 若在添加元素时因内存不足导致操作失败，`size` 可能已被更新，已有迭代器可能失效。
 
 参数：
 
@@ -16912,7 +16921,7 @@ public class TreeMap<K, V> <: OrderedMap<K, V> where K <: Comparable<K> {
 
 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 可以用于任何需要有序键值对存储的场景，例如数据库、缓存、查找表等。
 
-[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 使用 `K` 的 `Comparable<K>.compare` 结果确定键的顺序，并以 `Ordering.EQ` 判断两个键是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `K` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 的查找、插入、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `get`、`contains` 或 `remove` 访问。例如，`Float64.NaN` 不满足全序要求，不应作为键。
+[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 使用 `K` 的 `Comparable<K>.compare` 结果确定键的顺序，并以 `Ordering.EQ` 判断两个键是否相同；键的比较运算结果必须与 `Comparable<K>.compare` 的全序语义保持一致：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `K` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 的查找、插入、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `get`、`contains` 或 `remove` 访问。例如，`Float64.NaN` 不满足全序要求，不应作为键。
 
 > **注意：**
 >
@@ -17291,6 +17300,11 @@ public func add(key: K, value: V): Option<V>
 
 功能：将新的键值对放入 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 中。对于 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 中已有的键，该键的值将被新值替换。
 
+> **注意：**
+>
+> - 即使 `key` 已存在，`add` 仍可能使此前创建的迭代器或条目视图失效；在 `removeIf` 的回调中执行此类替换也可能使后续遍历或删除结果不符合预期。
+> - 在插入或替换过程中，若比较抛出异常，部分条目可能丢失，后续操作结果可能不符合预期。
+
 参数：
 
 - key: K - 要放置的键。
@@ -17600,6 +17614,10 @@ public func clone(): TreeMap<K, V>
 
 功能：克隆 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek)。
 
+> **说明：**
+>
+> `clone()` 可能额外调用键的比较运算，因此比较结果应稳定，并与 `Comparable<K>.compare` 的全序语义一致；有状态或结果不稳定的比较器可能导致克隆结果与源不一致。
+
 返回值：
 
 - [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek)\<K, V> - 返回一个 [TreeMap](collection_package_class.md#class-treemapk-v-where-k--comparablek) 实例。
@@ -17810,7 +17828,8 @@ public func filter(predicate: (K, V) -> Bool): TreeMap<K, V>
 
 > **注意：**
 >
-> 不支持平台：OpenHarmony。
+> - 在 `predicate` 执行期间对当前 `TreeMap` 进行添加、删除、清空或扩容，结果不受保证（参见类说明），本方法不执行 fail-fast 修改检查。
+> - 不支持平台：OpenHarmony。
 
 参数：
 
@@ -19159,7 +19178,7 @@ public class TreeSet<T> <: OrderedSet<T> where T <: Comparable<T> {
 
 [TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 可以用于任何需要有序元素存储的场景，例如数据库、缓存、查找表等。
 
-[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 使用 `T` 的 `Comparable<T>.compare` 结果确定元素的顺序，并以 `Ordering.EQ` 判断两个元素是否相同。`compare` 必须满足全序关系：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `T` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 的查找、添加、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `contains` 或 `remove` 访问。例如，`Float64.NaN` 不满足全序要求，不应作为元素。
+[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 使用 `T` 的 `Comparable<T>.compare` 结果确定元素的顺序，并以 `Ordering.EQ` 判断两个元素是否相同；元素的比较运算结果必须与 `Comparable<T>.compare` 的全序语义保持一致：自反性（`a.compare(a)` 返回 `Ordering.EQ`）、反对称性（若 `a.compare(b)` 返回 `Ordering.LT`，则 `b.compare(a)` 必须返回 `Ordering.GT`，反之亦然）、传递性和一致性。如果 `T` 还定义了相等语义，则 `Ordering.EQ` 应与该相等语义一致。违反上述要求时，[TreeSet](collection_package_class.md#class-treesett-where-t--comparablet) 的查找、添加、删除、遍历等操作结果不受保证，元素可能已被计入 `size` 且可通过遍历访问，但无法通过 `contains` 或 `remove` 访问。例如，`Float64.NaN` 不满足全序要求，不应作为元素。
 
 > **注意：**
 >
