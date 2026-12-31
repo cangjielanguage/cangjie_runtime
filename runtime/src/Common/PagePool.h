@@ -55,6 +55,10 @@ public:
 
     uint8_t* GetPage(size_t bytes = MapleRuntime::MRT_PAGE_SIZE)
     {
+        if (bytes == 0) {
+            return nullptr;
+        }
+
         Index idx = 0;
         size_t count = (bytes + MapleRuntime::MRT_PAGE_SIZE - 1) / MapleRuntime::MRT_PAGE_SIZE;
         size_t pageSize = RoundUp(bytes, MapleRuntime::MRT_PAGE_SIZE);
@@ -84,6 +88,10 @@ public:
 
     void ReturnPage(uint8_t* page, size_t bytes = MapleRuntime::MRT_PAGE_SIZE) noexcept
     {
+        if (bytes == 0) {
+            return;
+        }
+
         uint8_t* end = base + totalSize;
         size_t num = (bytes + MapleRuntime::MRT_PAGE_SIZE - 1) / MapleRuntime::MRT_PAGE_SIZE;
         if (page < base || page >= end) {
