@@ -8,7 +8,6 @@
 #include <algorithm>
 #include <cstdint>
 #include <dlfcn.h>
-#include <initializer_list>
 #include <mach-o/dyld.h>
 #include <mach-o/getsect.h>
 #include <cassert>
@@ -137,11 +136,12 @@ static void InitSectionInformation(const struct mach_header_64* mhp)
     _CJReflectGI = reinterpret_cast<uintptr_t>(getsectiondata(mhp, "__CJ_METADATA", "__cjref_gi", &_CJReflectGISize));
     _CJTypeExt = reinterpret_cast<uintptr_t>(getsectiondata(mhp, "__CJ_METADATA", "__cjtype_ext", &_CJTypeExtSize));
 
-    unsigned long _CJRuntimeTextSize;
+    unsigned long cjRuntimeTextSize = 0;
     unsigned long _CJRuntimeText =
-        reinterpret_cast<unsigned long>(getsectiondata(mhp, "__TEXT", "__cjrt_text", &_CJRuntimeTextSize));
-    g_runtimeStaticStart = reinterpret_cast<unsigned long*>(_CJRuntimeText);
-    g_runtimeStaticEnd = reinterpret_cast<unsigned long*>(_CJRuntimeText + _CJRuntimeTextSize);
+        reinterpret_cast<unsigned long>(getsectiondata(mhp, "__TEXT", "__cjrt_text", &cjRuntimeTextSize));
+    g_runtimeStaticStart = _CJRuntimeText == 0 ? nullptr : reinterpret_cast<unsigned long*>(_CJRuntimeText);
+    g_runtimeStaticEnd = _CJRuntimeText == 0 ? nullptr :
+        reinterpret_cast<unsigned long*>(_CJRuntimeText + cjRuntimeTextSize);
 }
 
 __attribute__((constructor)) void InitData()
@@ -169,30 +169,34 @@ __attribute__((constructor)) void InitData()
     InitSectionInformation(mhp);
 
     // 4. And last, init _CJMetaDataSize
-    std::initializer_list<uintptr_t> addrs{
-        _CJSDKVersion,     reinterpret_cast<uintptr_t>(_CJSDKVersion + _CJSDKVersionSize),
-        _CJMethodInfo,     reinterpret_cast<uintptr_t>(_CJMethodInfo + _CJMethodInfoSize),
-        _CJGlobalInitFunc, reinterpret_cast<uintptr_t>(_CJGlobalInitFunc + _CJGlobalInitFuncSize),
-        _CJStringPoolDict, reinterpret_cast<uintptr_t>(_CJStringPoolDict + _CJStringPoolDictSize),
-        _CJStringPool,     reinterpret_cast<uintptr_t>(_CJStringPool + _CJStringPoolSize),
-        _CJStackMap,       reinterpret_cast<uintptr_t>(_CJStackMap + _CJStackMapSize),
-        _CJGCTib,          reinterpret_cast<uintptr_t>(_CJGCTib + _CJGCTibSize),
-        _CJGCRoots,        reinterpret_cast<uintptr_t>(_CJGCRoots + _CJGCRootsSize),
-        _CJTypeTemplate,        reinterpret_cast<uintptr_t>(_CJTypeTemplate + _CJTypeTemplateSize),
-        _CJTypeInfo,       reinterpret_cast<uintptr_t>(_CJTypeInfo + _CJTypeInfoSize),
-        _CJTypeFields,      reinterpret_cast<uintptr_t>(_CJTypeFields + _CJTypeFieldsSize),
-        _CJMTable,         reinterpret_cast<uintptr_t>(_CJMTable + _CJMTableSize),
-        _CJInnerTypeExtensions, reinterpret_cast<uintptr_t>(_CJInnerTypeExtensions + _CJInnerTypeExtensionsSize),
-        _CJOuterTypeExtensions, reinterpret_cast<uintptr_t>(_CJOuterTypeExtensions + _CJOuterTypeExtensionsSize),
-        _CJStaticGITable,  reinterpret_cast<uintptr_t>(_CJStaticGITable + _CJStaticGITableSize),
-        _CJGCFlags,        reinterpret_cast<uintptr_t>(_CJGCFlags + _CJGCFlagsSize),
-        _CJReflectPkgInfo, reinterpret_cast<uintptr_t>(_CJReflectPkgInfo + _CJGCReflectPkgInfoSize),
-        _CJReflectGV,      reinterpret_cast<uintptr_t>(_CJReflectGV + _CJReflectGVSize),
-        _CJReflectGI,      reinterpret_cast<uintptr_t>(_CJReflectGI + _CJReflectGISize),
-        _CJTypeExt,      reinterpret_cast<uintptr_t>(_CJTypeExt + _CJTypeExtSize),
+    uintptr_t start = UINTPTR_MAX;
+    uintptr_t end = 0;
+    auto updateRange = [&start, &end](uintptr_t addr, uintptr_t size) {
+        if (addr != 0) {
+            start = std::min(start, addr);
+            end = std::max(end, addr + size);
+        }
     };
-    uintptr_t start = std::min<uintptr_t>(addrs);
-    uintptr_t end = std::max<uintptr_t>(addrs);
-    _CJMetaDataSize = end - start;
+    updateRange(_CJSDKVersion, _CJSDKVersionSize);
+    updateRange(_CJMethodInfo, _CJMethodInfoSize);
+    updateRange(_CJGlobalInitFunc, _CJGlobalInitFuncSize);
+    updateRange(_CJStringPoolDict, _CJStringPoolDictSize);
+    updateRange(_CJStringPool, _CJStringPoolSize);
+    updateRange(_CJStackMap, _CJStackMapSize);
+    updateRange(_CJGCTib, _CJGCTibSize);
+    updateRange(_CJGCRoots, _CJGCRootsSize);
+    updateRange(_CJTypeTemplate, _CJTypeTemplateSize);
+    updateRange(_CJTypeInfo, _CJTypeInfoSize);
+    updateRange(_CJTypeFields, _CJTypeFieldsSize);
+    updateRange(_CJMTable, _CJMTableSize);
+    updateRange(_CJInnerTypeExtensions, _CJInnerTypeExtensionsSize);
+    updateRange(_CJOuterTypeExtensions, _CJOuterTypeExtensionsSize);
+    updateRange(_CJStaticGITable, _CJStaticGITableSize);
+    updateRange(_CJGCFlags, _CJGCFlagsSize);
+    updateRange(_CJReflectPkgInfo, _CJGCReflectPkgInfoSize);
+    updateRange(_CJReflectGV, _CJReflectGVSize);
+    updateRange(_CJReflectGI, _CJReflectGISize);
+    updateRange(_CJTypeExt, _CJTypeExtSize);
+    _CJMetaDataSize = end == 0 ? 0 : static_cast<int>(end - start);
 };
 }

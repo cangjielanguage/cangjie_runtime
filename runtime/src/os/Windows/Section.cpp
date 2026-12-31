@@ -4,9 +4,10 @@
 //
 // See https://cangjie-lang.cn/pages/LICENSE for license information.
 
+#include <algorithm>
+#include <cstdint>
 #include <windows.h>
 #include <iostream>
-#include <initializer_list>
 
 extern "C" {
 // CJMetadataHeader
@@ -224,30 +225,34 @@ __attribute__((constructor(0))) __declspec(dllexport) void InitData()
         ++sectionHeader;
     }
 
-    std::initializer_list<uintptr_t> addrs{
-        __CJSDKVersion,     reinterpret_cast<uintptr_t>(__CJSDKVersion + __CJSDKVersionSize),
-        __CJMethodInfo,     reinterpret_cast<uintptr_t>(__CJMethodInfo + __CJMethodInfoSize),
-        __CJGlobalInitFunc, reinterpret_cast<uintptr_t>(__CJGlobalInitFunc + __CJGlobalInitFuncSize),
-        __CJStringPoolDict, reinterpret_cast<uintptr_t>(__CJStringPoolDict + __CJStringPoolDictSize),
-        __CJStringPool,     reinterpret_cast<uintptr_t>(__CJStringPool + __CJStringPoolSize),
-        __CJStackMap,       reinterpret_cast<uintptr_t>(__CJStackMap + __CJStackMapSize),
-        __CJGCTib,          reinterpret_cast<uintptr_t>(__CJGCTib + __CJGCTibSize),
-        __CJGCRoots,        reinterpret_cast<uintptr_t>(__CJGCRoots + __CJGCRootsSize),
-        __CJTypeTemplate,        reinterpret_cast<uintptr_t>(__CJTypeTemplate + __CJTypeTemplateSize),
-        __CJTypeInfo,       reinterpret_cast<uintptr_t>(__CJTypeInfo + __CJTypeInfoSize),
-        __CJTypeFields,      reinterpret_cast<uintptr_t>(__CJTypeFields + __CJTypeFieldsSize),
-        __CJMTable,         reinterpret_cast<uintptr_t>(__CJMTable + __CJMTableSize),
-        __CJInnerTypeExtensions, reinterpret_cast<uintptr_t>(__CJInnerTypeExtensions + __CJInnerTypeExtensionsSize),
-        __CJOuterTypeExtensions, reinterpret_cast<uintptr_t>(__CJOuterTypeExtensions + __CJOuterTypeExtensionsSize),
-        __CJStaticGITable,  reinterpret_cast<uintptr_t>(__CJStaticGITable + __CJStaticGITableSize),
-        __CJGCFlags,        reinterpret_cast<uintptr_t>(__CJGCFlags + __CJGCFlagsSize),
-        __CJReflectPkgInfo, reinterpret_cast<uintptr_t>(__CJReflectPkgInfo + __CJGCReflectPkgInfoSize),
-        __CJReflectGV,      reinterpret_cast<uintptr_t>(__CJReflectGV + __CJReflectGVSize),
-        __CJReflectGI,      reinterpret_cast<uintptr_t>(__CJReflectGI + __CJReflectGISize),
-        __CJTypeExt,      reinterpret_cast<uintptr_t>(__CJTypeExt + __CJTypeExtSize),
+    uintptr_t start = UINTPTR_MAX;
+    uintptr_t end = 0;
+    auto updateRange = [&start, &end](uintptr_t addr, uintptr_t size) {
+        if (addr != 0) {
+            start = (std::min)(start, addr);
+            end = (std::max)(end, addr + size);
+        }
     };
-    uintptr_t start = std::min<uintptr_t>(addrs);
-    uintptr_t end = std::max<uintptr_t>(addrs);
-    __CJMetadataSize = end - start;
+    updateRange(__CJSDKVersion, __CJSDKVersionSize);
+    updateRange(__CJMethodInfo, __CJMethodInfoSize);
+    updateRange(__CJGlobalInitFunc, __CJGlobalInitFuncSize);
+    updateRange(__CJStringPoolDict, __CJStringPoolDictSize);
+    updateRange(__CJStringPool, __CJStringPoolSize);
+    updateRange(__CJStackMap, __CJStackMapSize);
+    updateRange(__CJGCTib, __CJGCTibSize);
+    updateRange(__CJGCRoots, __CJGCRootsSize);
+    updateRange(__CJTypeTemplate, __CJTypeTemplateSize);
+    updateRange(__CJTypeInfo, __CJTypeInfoSize);
+    updateRange(__CJTypeFields, __CJTypeFieldsSize);
+    updateRange(__CJMTable, __CJMTableSize);
+    updateRange(__CJInnerTypeExtensions, __CJInnerTypeExtensionsSize);
+    updateRange(__CJOuterTypeExtensions, __CJOuterTypeExtensionsSize);
+    updateRange(__CJStaticGITable, __CJStaticGITableSize);
+    updateRange(__CJGCFlags, __CJGCFlagsSize);
+    updateRange(__CJReflectPkgInfo, __CJGCReflectPkgInfoSize);
+    updateRange(__CJReflectGV, __CJReflectGVSize);
+    updateRange(__CJReflectGI, __CJReflectGISize);
+    updateRange(__CJTypeExt, __CJTypeExtSize);
+    __CJMetadataSize = end == 0 ? 0 : static_cast<unsigned long>(end - start);
 }
 }
