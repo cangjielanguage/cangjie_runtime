@@ -8289,13 +8289,15 @@ Is closed after close: true
 public func connect(remote: SocketAddress): Unit
 ```
 
-功能：连接特定远端地址，可通过 `disconnect` 撤销配置。如果当前实例已连接，需先调用 `disconnect` 撤销连接后才能连接新的远端地址。
+功能：连接特定远端地址，可通过 `disconnect` 撤销配置。如果当前实例已连接，需先调用 `disconnect` 撤销连接后才能连接新的远端地址。connect 失败（抛出 [SocketException](net_package_exceptions.md#class-socketexception)）后，该 Socket 实例将不可再次 connect，需要 `close` 套接字后重建实例（与 `bind` 的失败处置一致）。
 
 仅接受该远端地址的报文。必须在调用 `bind` 后执行。此操作执行后，端口将开始接收 ICMP 报文，若收到异常报文后，可能导致 `send/sendTo` 执行失败。
 
 该对端过滤仅在连接状态稳定期间有效；若 `connect`/`disconnect`/`close` 与 `receive` 在同一实例上并发调用，过滤在并发期间及之后不再保证，期间到达的其他来源报文可能被后续 `receive` 操作收取。如需在并发变更连接状态期间接收并甄别来源，可使用 `receiveFrom` 并自行校验返回的发送方地址（见 `receive` 说明）。
 
 远端地址与本地地址的地址族需一致，且地址族按地址的书写形态判定：IPv4 映射的 IPv6 地址（`::ffff:x.y.z.w`）属于 INET6。若本地地址为 IPv4（例如 `0.0.0.0`）而远端地址为 IPv4 映射形式，将抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception)。请改用点分 IPv4 形式，或先转换为等价的 [IPv4Address](net_package_classes.md#class-ipv4address)。
+
+全零地址（`0.0.0.0` / `::`）为未指定地址：Windows 平台下对其 connect 将抛出异常；非 Windows 平台上对其 connect 等价于断开连接，不会建立对端过滤，请使用具体对端地址。
 
 > **注意：**
 >
