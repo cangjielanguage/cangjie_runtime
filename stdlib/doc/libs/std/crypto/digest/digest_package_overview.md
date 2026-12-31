@@ -2,7 +2,7 @@
 
 ## 功能介绍
 
-std.crypto.digest 包提供常用摘要算法的通用接口，包括 MD5、SHA1、SHA224、SHA256、SHA384、SHA512、HMAC、SM3 等。
+std.crypto.digest 包提供摘要算法的通用接口及泛型摘要计算函数，不包含具体摘要算法的实现；MD5、SHA1、SHA224、SHA256、SHA384、SHA512、HMAC、SM3 等具体算法由扩展库提供。
 
 ## API 列表
 
