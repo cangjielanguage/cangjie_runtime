@@ -8139,6 +8139,7 @@ Range types have corresponding literal representations with the following format
 >
 > - When [step](#let-step) > 0 and start >= end, or [step](#let-step) < 0 and start <= end, this [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) instance will be an empty range.
 > - When [step](#let-step) > 0 and start > end, or [step](#let-step) < 0 and start < end, this [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) instance will be an empty range.
+> - [step](#let-step) should not be [Int64](core_package_intrinsics.md#int64).Min (negating it still yields a negative value, outside normal step semantics); otherwise iteration terminates early and the traversal result does not match the step semantics.
 
 Parent Types:
 
@@ -9186,6 +9187,10 @@ public static func fromUtf8(utf8Data: Array<UInt8>): String
 ```
 
 Function: Constructs a string from a UTF-8 encoded byte array.
+
+> **Note:**
+>
+> - This API validates `utf8Data` for UTF-8 conformance first and then performs the internal copy; `utf8Data` should not be concurrently modified by other threads between validation and copying, otherwise the produced string may be inconsistent (behavior under data races is undefined).
 
 Parameters:
 

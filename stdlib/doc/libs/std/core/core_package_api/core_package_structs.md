@@ -8586,6 +8586,7 @@ public struct Range<T> <: Iterable<T> where T <: Countable<T> & Comparable<T> & 
 >
 > - 当 [step](#let-step) > 0 且 start >= end，或者 [step](#let-step) < 0 且 start <= end 时，该 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 实例将是一个空区间。
 > - 当 [step](#let-step) > 0 且 start > end，或者 [step](#let-step) < 0 且 start < end 时，该 [Range](core_package_structs.md#struct-ranget-where-t--countablet--comparablet--equatablet) 实例将是一个空区间。
+> - [step](#let-step) 不应为 [Int64](core_package_intrinsics.md#int64).Min（负步长的相反数仍为负值，超出 [Int64](core_package_intrinsics.md#int64) 正常步长语义），否则迭代将提前终止，遍历结果与步长语义不符。
 
 父类型：
 
@@ -9660,6 +9661,10 @@ public static func fromUtf8(utf8Data: Array<UInt8>): String
 ```
 
 功能：根据 UTF-8 编码的字节数组构造一个字符串。
+
+> **注意：**
+>
+> - 本接口先校验 `utf8Data` 的 UTF-8 合法性再执行内部拷贝；校验与拷贝期间 `utf8Data` 不应被其他线程并发修改，否则可能产出内容不一致的字符串（数据竞争下的行为未定义）。
 
 参数：
 
