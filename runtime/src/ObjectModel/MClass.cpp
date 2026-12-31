@@ -184,21 +184,19 @@ void TypeInfo::TryInitMTableNoLock()
 }
 
 namespace {
-inline bool IsSameRootPackage(TypeInfo* itf1, TypeInfo* itf2)
+// Type names are "<full package name>:<type name>". Only types from the same full package can rely on the
+// extension data already being in their own mTable; types in different subpackages of the same root package
+// must still search the super types' mTable.
+inline bool IsSamePackage(TypeInfo* itf1, TypeInfo* itf2)
 {
     auto name1 = itf1->GetName();
     auto name2 = itf2->GetName();
     U32 pos = 0U;
-    char ch = name1[pos];
-    while (ch == name2[pos]) {
-        if (ch == '.' || ch == ':') {
+    while (name1[pos] != '\0' && name1[pos] == name2[pos]) {
+        if (name1[pos] == ':') {
             return true;
         }
         ++pos;
-        ch = name1[pos];
-        if ((ch == ':' && name2[pos] == '.') || (ch == '.' && name2[pos] == ':')) {
-            return true;
-        }
     }
     return false;
 }
@@ -553,7 +551,7 @@ bool TypeInfo::IsGenericConstraintSatisfied(TypeInfo* upperBound)
 
 ExtensionData* TypeInfo::FindExtensionDataRecursively(TypeInfo* itf)
 {
-    if (this->GetUUID() == itf->GetUUID() || IsSameRootPackage(this, itf)) {
+    if (this->GetUUID() == itf->GetUUID() || IsSamePackage(this, itf)) {
         return nullptr;
     }
 
