@@ -132,7 +132,7 @@ The representation range of different number types varies based on actual value 
 | Letter Count | Parsing                           | Output           |
 | ------------ | --------------------------------- | ---------------- |
 | 1            | Parses formats like: 1, 01, 001, etc., as 1 ~ 3-digit numbers. | Outputs formats like: 1, 12, 123, etc., as 1 ~ 3-digit numbers. |
-| 2            | Parses formats like: 01, 001, etc., as 2 ~ 3-digit numbers. | Outputs formats like: 001, 012, 123, etc., as 2 ~ 3-digit numbers. |
+| 2            | Parses formats like: 1, 01, 001, etc., as 1 ~ 3-digit numbers. | Outputs fixed 3-digit numbers with zero-padding, e.g., 001, 012, 123. |
 
 #### Day of the Week
 
