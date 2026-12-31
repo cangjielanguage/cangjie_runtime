@@ -2272,7 +2272,8 @@ Function: Provides the capability to simultaneously write data to each output st
 
 > **Note:**
 >
-> This class is not thread-safe. Concurrent invocation of methods on the same instance from multiple threads may cause data races (such as data loss, inconsistent state, or exceptions); external synchronization is required when sharing an instance across threads.
+> - This class is not thread-safe. Concurrent invocation of methods on the same instance from multiple threads may cause data races (such as data loss, inconsistent state, or exceptions); external synchronization is required when sharing an instance across threads.
+> - `write` writes to the bound output streams sequentially and is not atomic. If an output stream throws an exception midway, data already written to preceding streams cannot be rolled back, and the current stream may have written part of the data; retrying `write` after catching the exception writes to the completed streams again. Callers must ensure idempotency or avoid retrying directly.
 
 Parent Types:
 
