@@ -435,6 +435,7 @@ Returns:
 Exceptions:
 
 - [TimeParseException](time_package_exceptions.md#class-timeparseexception) - Thrown when parsing fails.
+- [IndexOutOfBoundsException](../../core/core_package_api/core_package_exceptions.md#class-indexoutofboundsexception) - Thrown when the input string ends with an incomplete fractional-second part, that is, the fraction point is followed by only 2 to 8 digits and nothing else until the end of the string (e.g., "2024-01-01T00:00:00.12"). Use [tryParse](#static-func-tryparsestring) or ensure the input contains a zone offset to avoid it.
 
 ### static func parse(String, String)
 
