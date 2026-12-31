@@ -686,9 +686,12 @@ func createImportList(imports: Option<ASTFormat_ImportSpec>): ImportList {
         case ReExportKind_REEXPORT_INTERNAL => TokenKind.INTERNAL
         case _ => TokenKind.PRIVATE
     }
-    let beginPos = getNodeBeginPos(imp.GetBase())
-    let reExportToken = if (!isSamePos(imp.GetImportPos(), beginPos)) {
-        Token(kind).addPosition(beginPos)
+    // REEXPORT_PRIVATE encodes both "no modifier" and an explicit `private import`.
+    // Public/protected/internal are unambiguous; for PRIVATE keep the position criterion
+    // so a real `private import base.*` round-trips while a plain import stays without modifier.
+    let reExportToken = if (kind != TokenKind.PRIVATE ||
+        !isSamePos(imp.GetImportPos(), getNodeBeginPos(imp.GetBase()))) {
+        Token(kind).addPosition(getNodeBeginPos(imp.GetBase()))
     } else {
         Token()
     }

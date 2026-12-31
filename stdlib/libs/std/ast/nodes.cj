@@ -1744,7 +1744,7 @@ public class ImportList <: Node {
     }
     public func toTokens(): Tokens {
         var ret = Tokens()
-        if (import_.pos != beginPos && isValidToken(reExportToken_)) {
+        if (isValidToken(reExportToken_)) {
             ret.append(reExportToken_)
         }
         ret.append(import_)
