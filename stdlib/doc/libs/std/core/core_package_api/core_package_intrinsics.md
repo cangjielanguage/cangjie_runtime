@@ -1619,6 +1619,10 @@ public func isNormal(): Bool
 
 功能：判断某个浮点数 [Float16](./core_package_intrinsics.md#float16) 是否为常规数值。
 
+> **注意：**
+>
+> - 该接口的实现不区分次正规数（denormal），次正规数会返回 `true`；依赖区分常规数与次正规数的场景不应使用该接口，可自行按位判断。
+
 返回值：
 
 - [Bool](./core_package_intrinsics.md#bool) - 如果 [Float16](./core_package_intrinsics.md#float16) 的值是正常的浮点数，返回 `true`；否则，返回 `false`。

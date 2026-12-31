@@ -1620,6 +1620,10 @@ public func isNormal(): Bool
 
 Function: Determines whether a [Float16](./core_package_intrinsics.md#float16) value is a normal number.
 
+> **Note:**
+>
+> - The implementation does not distinguish subnormal (denormal) numbers - subnormal values return `true`. Do not rely on this API to distinguish normal from subnormal values; use bit inspection instead.
+
 Return:
 
 - [Bool](./core_package_intrinsics.md#bool) - Returns `true` if the [Float16](./core_package_intrinsics.md#float16) value is a normal floating-point number; otherwise, returns `false`.

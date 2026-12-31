@@ -1960,6 +1960,8 @@ public func intersperse(separator: T): Iterator<T>
 
 Function: Inserts a given new element between every two elements in the iterator.
 
+The returned iterator consumes the first element from the source iterator immediately at creation time and caches it; even if no iteration happens after creation, the first element of the source iterator has already been consumed.
+
 Parameters:
 
 - separator: T - The given element.
@@ -2384,6 +2386,8 @@ public func zip<R>(it: Iterator<R>): Iterator<(T, R)>
 ```
 
 Function: Merges two iterators into one (length determined by the shorter iterator).
+
+When either iterator is exhausted, the merging stops and the element already taken from the other iterator but not yet merged is silently discarded - that iterator may be consumed one element beyond the merged length.
 
 Parameters:
 
