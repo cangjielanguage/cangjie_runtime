@@ -7,13 +7,14 @@
 #include "TracingCollector.h"
 #include "Heap/HeapVerifier.h"
 
+#include "Allocator/AllocUtil.h"
+#include "Allocator/RegionSpace.h"
 #include "Common/Runtime.h"
 #include "Concurrency/Concurrency.h"
-#include "Allocator/RegionSpace.h"
 #include "Heap/Allocator/AllocBuffer.h"
 #include "ObjectModel/RefField.inline.h"
 
-#include <cmath>
+#include <algorithm>
 #include <limits>
 
 namespace MapleRuntime {
@@ -885,17 +886,12 @@ void TracingCollector::UpdateGCStats()
 #else
     double heapGrowth = 1 + (CangjieRuntime::GetHeapParam().heapGrowth);
 #endif
-    auto scaleThreshold = [heapGrowth](size_t bytes) {
-        // Reserve headroom for the largest weighted sum below (total weight 8).
-        constexpr size_t maxThreshold = std::numeric_limits<size_t>::max() / 8;
-        double scaled = bytes * heapGrowth;
-        return !std::isfinite(scaled) || scaled >= static_cast<double>(maxThreshold)
-            ? maxThreshold : static_cast<size_t>(scaled);
-    };
-    size_t threshold1 = scaleThreshold(liveBytes);
-    size_t threshold2 = scaleThreshold(oldThreshold);
-    size_t threshold3 = static_cast<size_t>(liveBytes * 1.2 / (1.0 + gcStats.garbageRatio));
-    size_t threshold4 = space.GetTargetSize();
+    // Reserve headroom for the largest weighted sum below (total weight 8).
+    constexpr size_t maxThreshold = std::numeric_limits<size_t>::max() / 8;
+    size_t threshold1 = ClampHeapSize(liveBytes * heapGrowth, maxThreshold);
+    size_t threshold2 = ClampHeapSize(oldThreshold * heapGrowth, maxThreshold);
+    size_t threshold3 = ClampHeapSize(liveBytes * 1.2 / (1.0 + gcStats.garbageRatio), maxThreshold);
+    size_t threshold4 = space.GetTargetSize(maxThreshold);
     size_t newThreshold = 0;
     uint64_t gcInterval = CangjieRuntime::GetGCParam().gcInterval;
     // 2 : We regard the half of heap size as a limit because of copying algorithm.
@@ -906,10 +902,13 @@ void TracingCollector::UpdateGCStats()
         // 8: It is the total weight.
         newThreshold = (threshold1 * 1 + threshold2 * 4 + threshold3 * 2 + threshold4 * 1) / 8;
         // 2s: We set the max waiting time to 2s to avoid memory increasing too fast.
-        auto maxAdaptiveInterval = static_cast<uint64_t>(2) * MapleRuntime::SECOND_TO_NANO_SECOND;
-        uint64_t gcAdaptiveInterval = static_cast<uint64_t>((newThreshold - liveBytes) / gcStats.collectionRate / MB);
-        gcAdaptiveInterval = std::min(gcAdaptiveInterval, maxAdaptiveInterval);
-        gcInterval = std::max(gcInterval, gcAdaptiveInterval);
+        constexpr uint64_t maxAdaptiveInterval = 2 * MapleRuntime::SECOND_TO_NANO_SECOND;
+        if (newThreshold > liveBytes && gcStats.collectionRate > 0.0) {
+            double adaptiveInterval = (newThreshold - liveBytes) / gcStats.collectionRate / MB;
+            uint64_t clampedInterval = static_cast<uint64_t>(
+                std::min(adaptiveInterval, static_cast<double>(maxAdaptiveInterval)));
+            gcInterval = std::max(gcInterval, clampedInterval);
+        }
 #else
         // 4: Computing arithmetic mean
         newThreshold = (threshold1 + threshold2 + threshold3 + threshold4) / 4;

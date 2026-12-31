@@ -100,10 +100,10 @@ public:
 
     size_t GetUsedPageSize() const override { return GetRegionManager().GetUsedRegionSize(); }
 
-    inline size_t GetTargetSize() const
+    inline size_t GetTargetSize(size_t limit) const
     {
         double heapUtilization = CangjieRuntime::GetHeapParam().heapUtilization;
-        return static_cast<size_t>(GetUsedPageSize() / heapUtilization);
+        return ClampHeapSize(GetUsedPageSize() / heapUtilization, limit);
     }
 
     size_t AllocatedBytes() const override { return GetRegionManager().GetAllocatedSize(); }
@@ -144,8 +144,7 @@ public:
             // Release memory to OS only when it was not used since previous GC and is over heapUtilization threshold.
             // It is important for avoiding the case where before GC we request more memory from OS
             // then GC happens and releases memory, and then we need to request same memory from OS again.
-            size_t targetCachedSize =
-                std::max(dirtyHeapUsed, static_cast<size_t>(sizeAfter * cachedRatio));
+            size_t targetCachedSize = std::max(dirtyHeapUsed, ClampHeapSize(sizeAfter * cachedRatio, GetMaxCapacity()));
             return GetRegionManager().ReleaseGarbageRegions(targetCachedSize);
         }
     }

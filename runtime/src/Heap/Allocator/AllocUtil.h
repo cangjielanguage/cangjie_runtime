@@ -8,8 +8,11 @@
 #ifndef MRT_ALLOC_UTILS_H
 #define MRT_ALLOC_UTILS_H
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <limits>
 
 namespace MapleRuntime {
 constexpr uint32_t ALLOC_UTIL_PAGE_SIZE = 4096;
@@ -38,6 +41,18 @@ template<typename T>
 constexpr T AllocUtilRndUp(T x, size_t n)
 {
     return AllocUtilRndDown(x + n - 1, n);
+}
+
+inline size_t ClampHeapSize(double bytes, size_t limit)
+{
+    // NaN and nonpositive estimates contribute no bytes.
+    if (!(bytes > 0.0)) {
+        return 0;
+    }
+    if (bytes >= static_cast<double>(std::numeric_limits<size_t>::max())) {
+        return limit;
+    }
+    return std::min(static_cast<size_t>(bytes), limit);
 }
 } // namespace MapleRuntime
 

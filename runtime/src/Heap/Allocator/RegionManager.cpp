@@ -7,6 +7,7 @@
 
 #include "Allocator/RegionManager.h"
 
+#include <algorithm>
 #include <cmath>
 #include <unistd.h>
 
@@ -524,8 +525,8 @@ void RegionManager::SetLargeObjectThreshold()
         LOG(RTLOG_ERROR, "Unsupported cjLargeThresholdSize parameter. Valid cjLargeThresholdSize"
             " range is [%zuKB, %zuKB].\n", minSize, maxSize);
     }
-    size_t regionSize = CangjieRuntime::GetHeapParam().regionSize * KB;
-    largeObjectThreshold = largeObjectThreshold > regionSize ? regionSize :  largeObjectThreshold;
+    // Use the capacity in whole region units so every small object fits in a fresh region.
+    largeObjectThreshold = std::min(largeObjectThreshold, GetThreadLocalRegionSize());
 }
 
 void RegionManager::SetGarbageThreshold()
