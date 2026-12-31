@@ -37,6 +37,10 @@ public class StackOverflowError <: Error {
         eprintln("An exception has occurred:")
         eprintln(toString())
         traceElementArray = getStackTrace()
+        if (traceElementArray.size == 0) {
+            // All frames were filtered out as invalid; there is nothing left to print.
+            return
+        }
         if (FoldedFlag == TopFolded) {
             eprintln("\t ... Some frames are not displayed ...")
         }
