@@ -492,7 +492,7 @@ Returns:
 Exceptions:
 
 - [TimeParseException](time_package_exceptions.md#class-timeparseexception) - Thrown when parsing fails or when multiple values exist for the same `format`.
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the `format` is invalid.
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - Thrown when the `format` is invalid, or when the `format` contains a time zone name or time zone ID field (z/zz/zzz/zzzz) and the time zone name or ID in the string is illegal (e.g., starts with "/" or contains ".."; see [TimeZone.load](./time_package_classes.md#static-func-loadstring)).
 
 ### static func tryParse(String)
 

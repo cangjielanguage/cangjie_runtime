@@ -1403,7 +1403,7 @@ public static func parse(str: String, format: String): DateTime
 异常：
 
 - [TimeParseException](time_package_exceptions.md#class-timeparseexception) - 当无法正常解析时，或存在同一 `format` 的多次取值时，抛出异常。
-- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `format` 格式不正确时，抛出异常。
+- [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) - 当 `format` 格式不正确，或 `format` 含时区名或时区 ID 字段（z/zz/zzz/zzzz）且字符串中的时区名或时区 ID 非法（如以 "/" 开头、包含 ".." 等禁用字符，详见 [TimeZone.load](./time_package_classes.md#static-func-loadstring)）时，抛出异常。
 
 > **注意：**
 >
