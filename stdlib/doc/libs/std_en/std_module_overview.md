@@ -91,7 +91,7 @@ The std library includes several packages that provide rich foundational functio
 | [console](./console/console_package_overview.md) | The console package provides methods for interacting with standard input, output, and error streams. |
 | [convert](./convert/convert_package_overview.md) | The convert package offers Convert series functions for converting strings to specific types, as well as formatting capabilities, primarily for converting Cangjie type instances to formatted strings. |
 | [crypto.cipher](./crypto/cipher/cipher_package_overview.md) | The crypto.cipher package provides generic interfaces for symmetric encryption and decryption. |
-| [crypto.digest](./crypto/digest/digest_package_overview.md) | The crypto.digest package offers generic interfaces for common digest algorithms, including MD5, SHA1, SHA224, SHA256, SHA384, SHA512, HMAC, and SM3. |
+| [crypto.digest](./crypto/digest/digest_package_overview.md) | The crypto.digest package offers generic interfaces and generic functions for digest algorithms, without concrete algorithm implementations. |
 | [database.sql](./database_sql/database_sql_package_overview.md) | The database.sql package provides interfaces for Cangjie to access databases. |
 | [deriving](./deriving/deriving_package_overview.md) | The deriving package provides a set of macros for automatically generating interface implementations. |
 | [env](./env/env_package_overview.md) | The env package offers information and functionalities related to the current process, including environment variables, command-line arguments, standard streams, and program termination. |

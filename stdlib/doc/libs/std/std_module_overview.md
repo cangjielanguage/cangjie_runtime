@@ -91,7 +91,7 @@ std 含若干包，提供丰富的基础功能：
 | [console](./console/console_package_overview.md)                        | console 包提供和标准输入、标准输出、标准错误进行交互的方法。 |
 | [convert](./convert/convert_package_overview.md)                        | convert 包提供从字符串转到特定类型的 Convert 系列函数以及提供格式化能力，主要为将仓颉类型实例转换为格式化字符串。 |
 | [crypto.cipher](./crypto/cipher/cipher_package_overview.md)                        | crypto.cipher 包提供对称加解密通用接口。 |
-| [crypto.digest](./crypto/digest/digest_package_overview.md)                        | crypto.digest 包提供常用摘要算法的通用接口，包括 MD5、SHA1、SHA224、SHA256、SHA384、SHA512、HMAC、SM3。 |
+| [crypto.digest](./crypto/digest/digest_package_overview.md)                        | crypto.digest 包提供摘要算法的通用接口及泛型摘要计算函数，不包含具体算法实现。 |
 | [database.sql](./database_sql/database_sql_package_overview.md)                        | database.sql 包提供仓颉访问数据库的接口。 |
 | [deriving](./deriving/deriving_package_overview.md)                        | deriving 包提供一组宏来自动生成接口实现。 |
 | [env](./env/env_package_overview.md)                        | env 包提供当前进程的相关信息与功能、包括环境变量、命令行参数、标准流、退出程序。 |

@@ -2,7 +2,7 @@
 
 ## Function Overview
 
-The `std.crypto.digest` package provides a common interface for widely-used digest algorithms, including MD5, SHA1, SHA224, SHA256, SHA384, SHA512, HMAC, SM3, and others.
+The `std.crypto.digest` package provides a common interface and generic digest functions for digest algorithms, without concrete algorithm implementations; implementations such as MD5, SHA1, SHA224, SHA256, SHA384, SHA512, HMAC, and SM3 are provided by the extension library.
 
 ## API List
 
