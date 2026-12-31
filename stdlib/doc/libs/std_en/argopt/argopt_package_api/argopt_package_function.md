@@ -33,6 +33,8 @@ For combined short options scenarios:
 
 If an [ArgumentSpec](./argopt_package_enums.md#enum-argumentspec) provides a `lambda` callback function, this callback will be invoked after successful parsing to process the parsed argument value.
 
+For an option defined by [ArgumentSpec.Full](./argopt_package_enums.md#enum-argumentspec), after successful parsing, both its long option name and short option name are written to [options](./argopt_package_struct.md#prop-options) with the same value, regardless of whether the long or short form was passed.
+
 If the same option is assigned multiple times in `args`, the last value will be taken as the option's value.
 
 Parameters:
