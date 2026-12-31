@@ -35,6 +35,14 @@ private unsafe func freeWrapper(p: CPointer<Unit>): Unit {
 }
 
 public struct LibC {
+    /**
+     * Allocates `count` instances of `T` on the heap.
+     *
+     * Throws `IllegalArgumentException` when `count` is negative and `ArithmeticException`
+     * when `T` is a zero-sized type. Returns a null pointer when the allocation size
+     * overflows or the underlying `malloc` fails; callers must check `isNull()` before
+     * dereferencing the pointer.
+     */
     public static func malloc<T>(count!: Int64 = 1): CPointer<T> where T <: CType {
         if (count < 0) {
             throw IllegalArgumentException("Invalid argument 'count': must be non-negative, got ${count}.")

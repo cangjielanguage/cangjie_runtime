@@ -7991,13 +7991,15 @@ Function: Allocates a specified number of `T` instances on the heap and returns 
 
 The allocated memory length is [sizeOf](core_package_funcs.md#func-sizeoft-where-t--ctype)\<T>() * [count](../../collection/collection_package_api/collection_package_function.md#func-counttiterablet).
 
+When the multiplication computing the allocation length overflows, or the underlying allocation fails (`malloc` returns a null pointer), the function returns a null pointer. Callers must check `isNull()` and dereference only a non-null result.
+
 Parameters:
 
 - count!: [Int64](core_package_intrinsics.md#int64) - An optional parameter, defaulting to 1, representing the number of T-type instances to allocate.
 
 Returns:
 
-- [CPointer](core_package_intrinsics.md#cpointert)\<T> - The allocated pointer of type T.
+- [CPointer](core_package_intrinsics.md#cpointert)\<T> - The allocated pointer of type T, or a null pointer when the allocation length overflows or the underlying allocation fails.
 
 > **Note:**
 >

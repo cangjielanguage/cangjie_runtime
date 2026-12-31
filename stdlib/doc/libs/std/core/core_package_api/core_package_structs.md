@@ -8439,13 +8439,15 @@ public static func malloc<T>(count!: Int64 = 1): CPointer<T> where T <: CType
 
 申请内存长度为 [sizeOf](core_package_funcs.md#func-sizeoft-where-t--ctype)\<T>() * [count](../../collection/collection_package_api/collection_package_function.md#func-counttiterablet)。
 
+当计算申请内存长度的乘法发生溢出，或底层分配失败（`malloc` 返回空指针）时，本函数返回空指针。调用方必须先通过 `isNull()` 校验返回值，确认非空后再解引用。
+
 参数：
 
 - count!: [Int64](core_package_intrinsics.md#int64) - 为可选参数，默认为 1，表示申请 T 类型的个数。
 
 返回值：
 
-- [CPointer](core_package_intrinsics.md#cpointert)\<T> - 申请的 T 类型指针。
+- [CPointer](core_package_intrinsics.md#cpointert)\<T> - 申请的 T 类型指针；分配长度溢出或底层分配失败时为空指针。
 
 > **注意：**
 >
