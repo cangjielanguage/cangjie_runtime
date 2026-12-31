@@ -2978,13 +2978,15 @@ Function: Closes the socket. All operations except `close/isClosed` are no longe
 public func connect(remote: SocketAddress): Unit
 ```
 
-Function: Connects to a specific remote address. The configuration can be undone via `disconnect`. If the current instance is already connected, call `disconnect` to undo the current connection before connecting to a new remote address.
+Function: Connects to a specific remote address. The configuration can be undone via `disconnect`. If the current instance is already connected, call `disconnect` to undo the current connection before connecting to a new remote address. If `connect` fails (a [SocketException](net_package_exceptions.md#class-socketexception) is thrown), the socket instance can no longer be connected; close the socket and create a new instance (consistent with the failure handling of `bind`).
 
 Only datagrams from this remote address will be accepted. Must be called after `bind`. After this operation, the port will start receiving ICMP messages. If an abnormal message is received, `send/sendTo` may fail.
 
 The peer filtering is guaranteed only while the connection state is stable; if `connect`/`disconnect`/`close` are invoked concurrently with `receive` on the same instance, the filtering is no longer guaranteed during and after such changes, and datagrams arriving in that window may be collected by later `receive` operations. To receive and validate the sender during concurrent connection state changes, use `receiveFrom` and validate the returned sender address yourself (see the `receive` description).
 
 The remote address must have the same address family as the local one, and the family is determined by the written form of the address: an IPv4-mapped IPv6 address (`::ffff:x.y.z.w`) belongs to INET6. If the local address is IPv4 (for example, `0.0.0.0`) and the remote address is an IPv4-mapped form, [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) is thrown. Use the dotted IPv4 form or convert the address to the equivalent [IPv4Address](net_package_classes.md#class-ipv4address) first.
+
+The all-zero address (`0.0.0.0` / `::`) is the unspecified address: connecting to it throws an exception on Windows; on other platforms connecting to it is equivalent to disconnecting and establishes no peer filtering. Use a concrete peer address.
 
 > **Note:**
 >
