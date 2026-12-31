@@ -188,12 +188,14 @@ public class UdpSocket <: DatagramSocket {
     /**
      * Receive the next datagram into the specified buffer waiting for data if needed.
      *
-     * Returns a pair of the datagram sender address and the actual size of received datagram, possibly zero
-     * or a value greater than the passed buffer size.
+     * Returns a pair of the datagram sender address and the number of bytes actually copied
+     * into the buffer (possibly zero, never greater than the buffer size).
      *
-     * Unlike read in streams, this function requires a buffer of proper size (big enough),
-     * otherwise a datagram that is bigger than the provided buffer will be
-     * truncated and the returned datagram size will be greater that the buffer size.
+     * Unlike read in streams, this function requires a buffer of proper size (big enough):
+     * a datagram that is bigger than the provided buffer will be truncated, the tail beyond
+     * the buffer is silently discarded on POSIX platforms (Linux/macOS), and the returned
+     * size equals the buffer size in that case. On Windows a SocketException is thrown
+     * when the buffer is smaller than the datagram.
      *
      * @throws SocketException if buffer is empty or if it is not possible to read the data.
      * @throws SocketException if not bound or already closed

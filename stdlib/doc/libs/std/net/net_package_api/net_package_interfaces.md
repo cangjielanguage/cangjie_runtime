@@ -97,11 +97,11 @@ func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 
 参数：
 
-- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - 存储报文内容的缓冲区空间，`buffer` 应当有一个合适的大小，否则可能导致收取报文时报文被截断，并且返回的报文大小值大于 `buffer` 的大小。
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - 存储报文内容的缓冲区空间，`buffer` 应当有一个合适的大小，否则报文被截断时超出 `buffer` 的尾部将被丢弃，返回值为实际拷入 `buffer` 的字节数。
 
 返回值：
 
-- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - 报文发送地址和收取到的报文大小（可能为 0，或大于参数 `buffer` 大小）。
+- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - 报文发送地址和实际拷入 `buffer` 的字节数（可能为 0，不超过参数 `buffer` 大小）。
 
 异常：
 
