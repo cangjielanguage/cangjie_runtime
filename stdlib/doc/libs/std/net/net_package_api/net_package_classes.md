@@ -403,6 +403,11 @@ public open func isGlobalUnicast(): Bool
 
 功能：判断此 [IPAddress](net_package_classes.md#class-ipaddress) 对象是不是全局单播地址。
 
+> **说明：**
+>
+> - IPv4-mapped（`::ffff:0:0/96`）与 IPv4-compatible（`::/96`）地址按内嵌 IPv4 地址的同一规则判定，例如 `::ffff:127.0.0.1`、`::127.0.0.1` 返回 false。
+> - 唯一本地地址 `fc00::/7`（RFC 4193）及保留非全局段 `2001:db8::/32`（RFC 3849）、`100::/64`（RFC 6666）、`64:ff9b::/96`（RFC 6052）、`2001::/32`（RFC 4380）、`2002::/16`（RFC 3056）返回 false。
+
 返回值：
 
 - [Bool](../../core/core_package_api/core_package_intrinsics.md#bool) - 返回 true 表示是全局单播地址，否则返回 false。
@@ -2332,6 +2337,7 @@ public func isGlobalUnicast(): Bool
 > **说明：**
 >
 > - `0.0.0.0/8` 为“本网络”保留地址段（RFC 791），不属于全局单播地址，如 `0.0.0.1` 返回 false（`0.0.0.0` 按“未指定地址”判定同样返回 false）。
+> - `100.64.0.0/10` 为运营商级 NAT 共享地址段（RFC 6598），不属于全局单播地址，如 `100.64.0.1` 返回 false。
 
 返回值：
 
@@ -3212,6 +3218,8 @@ public func isGlobalUnicast(): Bool
 > **说明：**
 >
 > - zone-id（scope-id）只用于选择出接口，不影响地址分类判定。
+> - IPv4-mapped（`::ffff:0:0/96`）与 IPv4-compatible（`::/96`）地址按内嵌 IPv4 地址的同一规则判定，例如 `::ffff:127.0.0.1`、`::127.0.0.1` 返回 false。
+> - 唯一本地地址 `fc00::/7`（RFC 4193）及保留非全局段 `2001:db8::/32`（RFC 3849）、`100::/64`（RFC 6666）、`64:ff9b::/96`（RFC 6052）、`2001::/32`（RFC 4380）、`2002::/16`（RFC 3056）、`fec0::/10`（RFC 3879）、`2001:2::/48`（RFC 5180）、`2001:10::/28`、`2001:20::/28`（RFC 4843/5045）、`3fff::/20`（RFC 9637）返回 false。
 
 返回值：
 
@@ -3225,7 +3233,7 @@ import std.net.*
 
 main() {
     // 创建一个全局单播IPv6地址
-    let globalAddr = IPv6Address(0x2001u16, 0xdb8u16, 0x1u16, 0x2u16, 0xffffu16, 0xffffu16, 0xffffu16, 0xffffu16)
+    let globalAddr = IPv6Address(0x2001u16, 0x250u16, 0x1006u16, 0xdff0u16, 0x4913u16, 0x1234u16, 0x8075u16, 0x7c10u16)
 
     // 创建一个环回地址
     let loopbackAddr = IPv6Address(0u16, 0u16, 0u16, 0u16, 0u16, 0u16, 0u16, 1u16)
@@ -3234,7 +3242,7 @@ main() {
     let isGlobal1 = globalAddr.isGlobalUnicast()
     let isGlobal2 = loopbackAddr.isGlobalUnicast()
 
-    println("2001:db8:1:2:ffff:ffff:ffff:ffff是全局单播地址: ${isGlobal1}")
+    println("2001:250:1006:dff0:4913:1234:8075:7c10是全局单播地址: ${isGlobal1}")
     println("::1是全局单播地址: ${isGlobal2}")
 }
 ```
@@ -3242,7 +3250,7 @@ main() {
 运行结果：
 
 ```text
-2001:db8:1:2:ffff:ffff:ffff:ffff是全局单播地址: true
+2001:250:1006:dff0:4913:1234:8075:7c10是全局单播地址: true
 ::1是全局单播地址: false
 ```
 

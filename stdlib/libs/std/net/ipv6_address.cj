@@ -112,6 +112,58 @@ public class IPv6Address <: IPAddress & ToString & Equatable<IPv6Address> & Less
         return IPv6Address(buffer)
     }
     public func isGlobalUnicast(): Bool {
+        // An IPv4-mapped (::ffff:0:0/96) or IPv4-compatible (::/96) address
+        // denotes the embedded IPv4 endpoint (RFC 4291), so its class follows
+        // the IPv4 rules: the embedded loopback, link-local, private,
+        // multicast and broadcast forms are not global unicast.
+        if (let Some(v4) <- this.toIPv4()) {
+            return v4.isGlobalUnicast()
+        }
+        // fc00::/7 unique-local addresses are not globally routable (RFC 4193),
+        // which matches the private-range exclusion of IPv4Address.isGlobalUnicast.
+        if (this.isPrivate()) {
+            return false
+        }
+        // Reserved non-globally-routable prefixes per the IANA special-purpose
+        // registry: documentation 2001:db8::/32 (RFC 3849) and 3fff::/20
+        // (RFC 9637), discard-only 100::/64 (RFC 6666), NAT64 64:ff9b::/96
+        // (RFC 6052), Teredo 2001::/32 (RFC 4380), 6to4 2002::/16 (RFC 3056),
+        // deprecated site-local fec0::/10 (RFC 3879), benchmarking
+        // 2001:2::/48 (RFC 5180), ORCHID 2001:10::/28 and 2001:20::/28
+        // (RFC 4843/5045).
+        let seg = this.segments()
+        if (seg[0] == 0x2001 && seg[1] == 0x0db8) {
+            return false // 2001:db8::/32
+        }
+        if (seg[0] == 0x3fff && (seg[1] & 0xfff0) == 0) {
+            return false // 3fff::/20
+        }
+        if (seg[0] == 0x0100 && seg[1] == 0 && seg[2] == 0 && seg[3] == 0) {
+            return false // 100::/64
+        }
+        if (seg[0] == 0x0064 && seg[1] == 0xff9b && seg[2] == 0 && seg[3] == 0 && seg[4] == 0 && seg[5] == 0) {
+            return false // 64:ff9b::/96
+        }
+        if (seg[0] == 0x2001 && seg[1] == 0x0000) {
+            return false // 2001::/32
+        }
+        if (seg[0] == 0x2002) {
+            return false // 2002::/16
+        }
+        let siteLocalByte0 = seg[0] >> 8
+        let siteLocalByte1 = seg[0] & 0xff
+        if (siteLocalByte0 == 0xfe && (siteLocalByte1 & 0xC0) == 0xC0) {
+            return false // fec0::/10
+        }
+        if (seg[0] == 0x2001 && seg[1] == 0x0002) {
+            return false // 2001:2::/48
+        }
+        if (seg[0] == 0x2001 && (seg[1] & 0xfff0) == 0x0010) {
+            return false // 2001:10::/28
+        }
+        if (seg[0] == 0x2001 && (seg[1] & 0xfff0) == 0x0020) {
+            return false // 2001:20::/28
+        }
         return !this.isUnspecified() && !this.isLoopback() && !this.isMulticast() && !this.isLinkLocal()
     }
     public func isIPv4Mapped(): Bool {
@@ -143,7 +195,19 @@ public class IPv6Address <: IPAddress & ToString & Equatable<IPv6Address> & Less
         return this.toBits() == IPv6Address.unspecified.toBits()
     }
     public operator func <=(other: IPv6Address): Bool {
-        return _octets <= other._octets
+        if (_octets != other._octets) {
+            return _octets <= other._octets
+        }
+        // Bytes equal: order by scope-id (unspecified zone first) so that
+        // a<=b && b<=a holds iff a==b, keeping the operator consistent with
+        // the equality operator (which compares the scope-id).
+        if (let Some(x) <- _scopeId) {
+            if (let Some(y) <- other._scopeId) {
+                return x <= y
+            }
+            return false
+        }
+        return true
     }
     public operator func ==(other: IPv6Address): Bool {
         return _octets == other._octets && this._scopeId == other._scopeId
