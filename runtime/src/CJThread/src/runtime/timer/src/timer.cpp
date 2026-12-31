@@ -1067,7 +1067,14 @@ int TimerSchmonCheck(void *pro, unsigned long long now)
         struct CJThread *cjthread = (thread != nullptr)
             ? static_cast<struct CJThread *>(thread->cjthread) : nullptr;
         if (cjthread != nullptr && cjthread->exclusiveScopeCnt.load() != 0) {
-            ThreadWakeIfSleeping(thread);
+            ThreadState state = atomic_load(&thread->state);
+            if (state == THREAD_SLEEP || state == THREAD_PRE_SLEEP) {
+                ThreadWakeIfSleeping(thread);
+            } else {
+                // The owner is running the pinned cjthread and checks the timers only once it
+                // parks. Wake another processor to run the timers of this processor that are due.
+                ProcessorWake(wakeSchedule, nullptr);
+            }
             return 0;
         }
 
