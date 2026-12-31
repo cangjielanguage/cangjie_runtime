@@ -2139,6 +2139,10 @@ public interface SwapEndianOrder<T> {
 
 功能：反转字节顺序接口。
 
+> **说明：**
+>
+> 底层 `CJ_Bswap16`、`CJ_Bswap32`、`CJ_Bswap64` 仅在小端序平台交换字节序，大端序平台直接返回输入值；因此 `UInt64`、`Int64`、`UInt32`、`Int32`、`UInt16`、`Int16` 的 `swapBytes()` 在大端序平台不反转字节顺序。
+
 ### func swapBytes()
 
 ```cangjie

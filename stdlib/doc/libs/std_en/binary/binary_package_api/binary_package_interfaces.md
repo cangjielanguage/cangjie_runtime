@@ -2141,6 +2141,10 @@ public interface SwapEndianOrder<T> {
 
 Function: Byte order reversal interface.
 
+> **Note:**
+>
+> The native `CJ_Bswap16`, `CJ_Bswap32`, and `CJ_Bswap64` swap bytes only on little-endian platforms and return the input unchanged on big-endian platforms; therefore `swapBytes()` for `UInt64`, `Int64`, `UInt32`, `Int32`, `UInt16`, and `Int16` does not reverse the byte order on big-endian platforms.
+
 ### func swapBytes()
 
 ```cangjie
