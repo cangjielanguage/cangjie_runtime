@@ -3111,7 +3111,10 @@ public func receive(buffer: Array<Byte>): Int64
 
 Function: Receives datagrams from the address connected via `connect`.
 
-Note: this function filters datagrams by the peer specified via `connect` and requires a stable connection state; if `connect`/`disconnect`/`close` are invoked concurrently from other threads, the filtering is not guaranteed during and after such concurrent changes. To validate the sender yourself, use `receiveFrom` and compare the returned sender address with the peer address recorded locally before the concurrent changes (the address passed to `connect`); avoid reading the `remoteAddress` property during concurrent changes, as it may be cleared or race with them.
+> **Note:**
+>
+> - This function filters datagrams by the peer specified via `connect` and requires a stable connection state; if `connect`/`disconnect`/`close` are invoked concurrently from other threads, the filtering is not guaranteed during and after such concurrent changes. To validate the sender yourself, use `receiveFrom` and compare the returned sender address with the peer address recorded locally before the concurrent changes (the address passed to `connect`); avoid reading the `remoteAddress` property during concurrent changes, as it may be cleared or race with them.
+> - When a datagram is larger than `buffer`, the tail beyond `buffer` is silently discarded and the returned size is the number of bytes actually copied into `buffer` (the truncation semantics are the same as those of `receiveFrom`).
 
 Parameters:
 
@@ -3131,7 +3134,10 @@ Function: Receives datagrams.
 
 > **Note:**
 >
-- Read-type operations on the same instance (`read`, `receiveFrom`, `accept`) share a single read session and only one of them may be in progress at a time: until the previous read-type operation finishes, a second concurrent call is rejected immediately with an [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception).
+> - When a datagram is larger than `buffer`, the tail beyond `buffer` is silently discarded on Linux/macOS, and the returned size is the number of bytes actually copied into `buffer` (that is, the size of `buffer`), never a value greater than the size of `buffer`.
+> - On Windows, a [SocketException](net_package_exceptions.md#class-socketexception) is thrown when `buffer` is smaller than the datagram.
+> - Allocate the receive buffer according to the maximum datagram size of the protocol (at most 65507 bytes for IPv4 and 65527 bytes for IPv6 in a single UDP datagram).
+> - Read-type operations on the same instance (`read`, `receiveFrom`, `accept`) share a single read session and only one of them may be in progress at a time: until the previous read-type operation finishes, a second concurrent call is rejected immediately with an [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception).
 
 Parameters:
 
@@ -3139,11 +3145,11 @@ Parameters:
 
 Returns:
 
-- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - The sender's address of the received datagram and the actual size of the received datagram, which may be 0 or larger than the size of the `buffer` parameter.
+- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - The sender's address of the received datagram and the number of bytes actually copied into `buffer` (possibly 0, never greater than the size of `buffer`).
 
 Exceptions:
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the local buffer is too small to read the datagram.
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the instance is closed or the read fails; on Windows, also thrown when `buffer` is smaller than the datagram.
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - Thrown when the read operation times out.
 - [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - Thrown when another read-session operation (such as another `receiveFrom` or `read`) is already in progress on the same instance.
 
@@ -3279,7 +3285,7 @@ Function: Provides host communication capabilities based on datagrams.
 
 After a [UnixDatagramSocket](net_package_classes.md#class-unixdatagramsocket) instance is created, the `bind()` interface should be explicitly called for binding. `Unix` datagram sockets do not require connection or multiple handshakes with remote endpoints. However, users can also establish and terminate connections with remote endpoints using the `connect/disconnect` interface.
 Unlike UDP, UDS has no packet size limitation, with restrictions coming from the operating system and interface implementation. Under the current implementation, the internal send buffer holds 65536 bytes; the payload of a single datagram (one `send`/`sendTo` invocation) exceeding this limit is rejected with a `SocketException`.
-Socket resources need to be explicitly released using the `close` interface. If they are not explicitly released, the underlying socket resources are not guaranteed to be released immediately after the instance is garbage collected, which may cause resource leaks. Refer to [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) for more information.
+Socket resources need to be explicitly released using the `close` interface. If they are not explicitly released, the underlying socket resources are not guaranteed to be released immediately after the instance is garbage collected, which may cause resource leaks. Refer to [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) for more information. Note that `close` does not remove the socket file created by `bind`; the application must clean up the leftover file itself (for example, via `remove` from `std.fs`), otherwise the next `bind` may fail because the address is already in use.
 
 > **Note:**
 >
@@ -3580,7 +3586,10 @@ public func receive(buffer: Array<Byte>): Int64
 
 Function: Receives packets from the address connected via `connect`.
 
-Note: this function filters packets by the peer specified via `connect` and requires a stable connection state; if `connect`/`disconnect`/`close` are invoked concurrently from other threads, the filtering is not guaranteed during and after such concurrent changes. To validate the sender yourself, use `receiveFrom` and compare the returned sender address with the peer address recorded locally before the concurrent changes (the address passed to `connect`); avoid reading the `remoteAddress` property during concurrent changes, as it may be cleared or race with them.
+> **Note:**
+>
+> - This function filters packets by the peer specified via `connect` and requires a stable connection state; if `connect`/`disconnect`/`close` are invoked concurrently from other threads, the filtering is not guaranteed during and after such concurrent changes. To validate the sender yourself, use `receiveFrom` and compare the returned sender address with the peer address recorded locally before the concurrent changes (the address passed to `connect`); avoid reading the `remoteAddress` property during concurrent changes, as it may be cleared or race with them.
+> - When a packet is larger than `buffer`, the tail beyond `buffer` is silently discarded and the returned size is the number of bytes actually copied into `buffer` (the truncation semantics are the same as those of `receiveFrom`).
 
 Parameters:
 
@@ -3600,7 +3609,9 @@ Function: Receives packets.
 
 > **Note:**
 >
-- Read-type operations on the same instance (`read`, `receiveFrom`, `accept`) share a single read session and only one of them may be in progress at a time: until the previous read-type operation finishes, a second concurrent call is rejected immediately with an [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception).
+> - When a packet is larger than `buffer`, the tail beyond `buffer` is silently discarded, and the returned size is the number of bytes actually copied into `buffer` (that is, the size of `buffer`), never a value greater than the size of `buffer`.
+> - Allocate the receive buffer according to the maximum packet size of the application protocol.
+> - Read-type operations on the same instance (`read`, `receiveFrom`, `accept`) share a single read session and only one of them may be in progress at a time: until the previous read-type operation finishes, a second concurrent call is rejected immediately with an [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception).
 
 Parameters:
 
@@ -3608,11 +3619,11 @@ Parameters:
 
 Returns:
 
-- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - The sender address of the received packet and the actual size of the received packet, which may be 0 or larger than the size of the `buffer` parameter.
+- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - The sender address of the received packet and the number of bytes actually copied into `buffer` (possibly 0, never greater than the size of `buffer`).
 
 Exceptions:
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the local buffer is too small to read the packet.
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the instance is closed or the read fails.
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - Thrown when the read operation times out.
 - [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception) - Thrown when another read-session operation (such as another `receiveFrom` or `read`) is already in progress on the same instance.
 
@@ -4297,7 +4308,10 @@ Function: Constructs a [UnixSocketAddress](net_package_classes.md#class-unixsock
 
 > **Note:**
 >
-> For `abstract` addresses (path starts with a `\0` byte), the name is length-delimited per the `unix(7)` convention, and interior `\0` bytes within the name are allowed. For non-`abstract` paths, the path must not contain `\0` in the middle, otherwise an exception is thrown.
+> - For `abstract` addresses (path starts with a `\0` byte), the name is length-delimited per the `unix(7)` convention, and interior `\0` bytes within the name are allowed. For non-`abstract` paths, the path must not contain `\0` in the middle, otherwise an exception is thrown.
+> - The path byte sequence must be valid UTF-8 encoding (including `abstract` addresses).
+> - Addresses constructed from non-UTF-8 bytes are not supported: `toString()` may throw an [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) or return an empty string, and `bind`/`connect`/`sendTo` on such an address have undefined behavior (may throw an exception or bind to an empty path).
+> - The constructor does not validate byte validity; the application must ensure it. To use arbitrary byte names, use the low-level [RawSocket](net_package_classes.md#class-rawsocket) API.
 
 Parameters:
 

@@ -97,15 +97,15 @@ Description: Blocks and waits to receive a packet into `buffer`.
 
 Parameters:
 
-- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - Buffer space for storing packet content. `buffer` should have an appropriate size; otherwise, the packet may be truncated, and the returned packet size may exceed the buffer size.
+- buffer: [Array](../../core/core_package_api/core_package_structs.md#struct-arrayt)\<[Byte](../../core/core_package_api/core_package_types.md#type-byte)> - Buffer space for storing packet content. `buffer` should have an appropriate size; otherwise, when the packet is truncated, the tail beyond `buffer` will be discarded and the returned size is the number of bytes actually copied into `buffer`.
 
 Returns:
 
-- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - The sender's address and the size of the received packet (may be 0 or larger than the `buffer` size).
+- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - The sender's address and the number of bytes actually copied into `buffer` (possibly 0, never greater than the `buffer` size).
 
 Exceptions:
 
-- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the local buffer is too small to read the packet.
+- [SocketException](net_package_exceptions.md#class-socketexception) - Thrown when the instance is closed or the read fails.
 - [SocketTimeoutException](net_package_exceptions.md#class-sockettimeoutexception) - Thrown when the read operation times out.
 
 ### func sendTo(SocketAddress, Array\<Byte>)

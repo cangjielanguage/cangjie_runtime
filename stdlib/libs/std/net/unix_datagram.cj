@@ -189,12 +189,13 @@ public class UnixDatagramSocket <: DatagramSocket {
     /**
      * Receive the next datagram into the specified buffer waiting for data if needed.
      *
-     * Returns a pair of the datagram sender address and the actual size of received datagram, possibly zero
-     * or a value greater than the passed buffer size.
+     * Returns a pair of the datagram sender address and the number of bytes actually copied
+     * into the buffer (possibly zero, never greater than the buffer size).
      *
-     * Unlike read in streams, this function requires a buffer of proper size (big enough),
-     * otherwise a datagram that is bigger than the provided buffer will be
-     * truncated and the returned datagram size will be greater that the buffer size.
+     * Unlike read in streams, this function requires a buffer of proper size (big enough):
+     * a datagram that is bigger than the provided buffer will be truncated, its tail beyond
+     * the buffer is silently discarded, and the returned size equals the buffer size
+     * in that case.
      *
      * @throws SocketException if buffer is empty or if it is not possible to read the data.
      * @throws SocketTimeoutException if reading time has expired.
@@ -518,12 +519,12 @@ public class UnixDatagramSocket <: DatagramSocket {
     /**
      * Receive the next datagram into the specified buffer waiting for data if needed.
      *
-     * Returns a pair of the datagram sender address and the actual size of received datagram, possibly zero
-     * or a value greater than the passed buffer size.
+     * Returns a pair of the datagram sender address and the number of bytes actually copied
+     * into the buffer (possibly zero, never greater than the buffer size).
      *
-     * Unlike read in streams, this function requires a buffer of proper size (big enough),
-     * otherwise a datagram that is bigger than the provided buffer will be
-     * truncated and the returned datagram size will be greater that the buffer size.
+     * Unlike read in streams, this function requires a buffer of proper size (big enough):
+     * when the datagram is bigger than the provided buffer, the read fails and a
+     * SocketException is thrown.
      *
      * @throws SocketException if buffer is empty or if it is not possible to read the data.
      * @throws SocketTimeoutException if reading time has expired.

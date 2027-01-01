@@ -8717,7 +8717,10 @@ public func receive(buffer: Array<Byte>): Int64
 
 功能：从 `connect` 连接到的地址收取报文。
 
-注意：本接口按 `connect` 指定的对端过滤报文，且要求连接状态稳定；若其他线程并发调用 `connect`/`disconnect`/`close`，并发期间及之后该过滤不再保证。如需甄别报文来源，可改用 `receiveFrom`，并将返回的发送方地址与并发变更前本地记录的对端地址（即 `connect` 传入的地址）比对；不要在并发变更期间读取 `remoteAddress` 属性，其可能被清空或与变更存在竞争。
+> **注意：**
+>
+> - 本接口按 `connect` 指定的对端过滤报文，且要求连接状态稳定；若其他线程并发调用 `connect`/`disconnect`/`close`，并发期间及之后该过滤不再保证。如需甄别报文来源，可改用 `receiveFrom`，并将返回的发送方地址与并发变更前本地记录的对端地址（即 `connect` 传入的地址）比对；不要在并发变更期间读取 `remoteAddress` 属性，其可能被清空或与变更存在竞争。
+> - 当数据报大于 `buffer` 时，超出部分将被静默丢弃，返回值为实际拷入 `buffer` 的字节数（截断语义与 `receiveFrom` 相同）。
 
 参数：
 
@@ -8816,6 +8819,9 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 
 > **注意：**
 >
+> - 当数据报大于 `buffer` 时，超出 `buffer` 的尾部将被静默丢弃（Linux/macOS），此时返回值为实际拷入 `buffer` 的字节数（即 `buffer` 的大小），不会返回大于 `buffer` 大小的值。
+> - Windows 平台在 `buffer` 小于数据报时抛出 [SocketException](net_package_exceptions.md#class-socketexception)。
+> - 建议按协议最大报文长度分配接收缓冲区（UDP 单个数据报上限：IPv4 为 65507 字节，IPv6 为 65527 字节）。
 > - 同一实例上的读类操作（`read`、`receiveFrom`、`accept`）共用同一读会话，同一时刻至多允许一个进行：在上一个读类操作结束前，第二个并发调用会被立即拒绝并抛出 [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception)。
 
 参数：
@@ -8824,7 +8830,7 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 
 返回值：
 
-- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - 收取到的报文的发送端地址，及实际收取到的报文大小，可能为 0 或者大于参数 `buffer` 的大小。
+- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - 收取到的报文的发送端地址，及实际拷入 `buffer` 的字节数（可能为 0，不超过 `buffer` 的大小）。
 
 异常：
 
@@ -9286,7 +9292,7 @@ public class UnixDatagramSocket <: DatagramSocket {
 
 [UnixDatagramSocket](net_package_classes.md#class-unixdatagramsocket) 实例创建后，应当显式调用 `bind()` 接口绑定。`Unix` 数据包套接字不需要连接，不需要与远端握手多次。不过用户也可以通过 `connect/disconnect` 接口与远端建连和断连。
 不同于 UDP，UDS 没有数据包大小限制，限制来源于操作系统和接口实现。当前实现的内部发送缓冲为 65536 字节，单个数据包（一次 `send`/`sendTo` 调用）的载荷超过该限制时将抛出 `SocketException`。
-套接字资源需要用 `close` 接口显式回收。若未显式回收，实例在被垃圾回收后不保证立即释放底层套接字资源，可能造成资源泄漏。可参阅 [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) 获取更多信息。
+套接字资源需要用 `close` 接口显式回收。若未显式回收，实例在被垃圾回收后不保证立即释放底层套接字资源，可能造成资源泄漏。可参阅 [DatagramSocket](net_package_interfaces.md#interface-datagramsocket) 获取更多信息。需要注意，`close` 不会删除 `bind` 创建的套接字文件，应用需自行清理残留文件（如调用 std.fs 的 `remove`），否则可能导致下一次 `bind` 失败（地址已被占用）。
 
 > **注意：**
 >
@@ -10358,9 +10364,9 @@ public func receive(buffer: Array<Byte>): Int64
 
 > **注意：**
 >
-> 不支持平台：Windows。
->
-> 本接口按 `connect` 指定的对端过滤报文，且要求连接状态稳定；若其他线程并发调用 `connect`/`disconnect`/`close`，并发期间及之后该过滤不再保证。如需甄别报文来源，可改用 `receiveFrom`，并将返回的发送方地址与并发变更前本地记录的对端地址（即 `connect` 传入的地址）比对；不要在并发变更期间读取 `remoteAddress` 属性，其可能被清空或与变更存在竞争。
+> - 不支持平台：Windows。
+> - 本接口按 `connect` 指定的对端过滤报文，且要求连接状态稳定；若其他线程并发调用 `connect`/`disconnect`/`close`，并发期间及之后该过滤不再保证。如需甄别报文来源，可改用 `receiveFrom`，并将返回的发送方地址与并发变更前本地记录的对端地址（即 `connect` 传入的地址）比对；不要在并发变更期间读取 `remoteAddress` 属性，其可能被清空或与变更存在竞争。
+> - 当数据报大于 `buffer` 时，超出部分将被静默丢弃，返回值为实际拷入 `buffer` 的字节数（截断语义与 `receiveFrom` 相同）。
 
 参数：
 
@@ -10468,6 +10474,8 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 > **注意：**
 >
 > - 不支持平台：Windows。
+> - 当数据报大于 `buffer` 时，超出 `buffer` 的尾部将被静默丢弃，此时返回值为实际拷入 `buffer` 的字节数（即 `buffer` 的大小），不会返回大于 `buffer` 大小的值。
+> - 建议按应用协议最大报文长度分配接收缓冲区。
 > - 同一实例上的读类操作（`read`、`receiveFrom`、`accept`）共用同一读会话，同一时刻至多允许一个进行：在上一个读类操作结束前，第二个并发调用会被立即拒绝并抛出 [IllegalStateException](../../core/core_package_api/core_package_exceptions.md#class-illegalstateexception)。
 
 参数：
@@ -10476,7 +10484,7 @@ public override func receiveFrom(buffer: Array<Byte>): (SocketAddress, Int64)
 
 返回值：
 
-- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - 收取到的报文的发送端地址，及实际收取到的报文大小，可能为 0 或者大于参数 `buffer` 的大小。
+- ([SocketAddress](net_package_classes.md#class-socketaddress), [Int64](../../core/core_package_api/core_package_intrinsics.md#int64)) - 收取到的报文的发送端地址，及实际拷入 `buffer` 的字节数（可能为 0，不超过 `buffer` 的大小）。
 
 异常：
 
@@ -13524,7 +13532,10 @@ public init(path: Array<Byte>)
 
 > **说明：**
 >
-> 对于 `abstract` 地址（路径首字节为 `\0`），名称按 `unix(7)` 的约定以长度界定，允许名称内部包含 `\0` 字节；对于非 `abstract` 路径，路径中间不可包含 `\0`，否则抛出异常。
+> - 对于 `abstract` 地址（路径首字节为 `\0`），名称按 `unix(7)` 的约定以长度界定，允许名称内部包含 `\0` 字节；对于非 `abstract` 路径，路径中间不可包含 `\0`，否则抛出异常。
+> - 路径字节序列必须为有效 UTF-8 编码（含 `abstract` 地址）。
+> - 使用非 UTF-8 字节构造的地址不受支持：`toString()` 可能抛出 [IllegalArgumentException](../../core/core_package_api/core_package_exceptions.md#class-illegalargumentexception) 或返回空字符串，且该地址的 `bind`/`connect`/`sendTo` 行为未定义（可能抛异常或绑定到空路径）。
+> - 构造时不会校验字节有效性，应用侧需自行保证；如需传输任意字节名称，请使用 [RawSocket](net_package_classes.md#class-rawsocket) 低层接口。
 
 参数：
 
