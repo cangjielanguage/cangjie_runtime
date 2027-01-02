@@ -614,7 +614,7 @@ Type: [InputStream](../../io/io_package_api/io_package_interfaces.md#interface-i
 public func wait(timeout!: ?Duration = None): Int64
 ```
 
-Function: Blocks the current process to wait for the subprocess task to complete and returns the subprocess exit status code, with configurable timeout duration. For scenarios requiring standard stream operations (Pipe mode), users should prioritize handling standard streams to avoid deadlocks when the subprocess's stream buffer becomes full before calling this function.
+Function: Blocks the current process to wait for the subprocess task to complete and returns the subprocess exit status code, with configurable timeout duration. For scenarios requiring standard stream operations (Pipe mode), users should prioritize handling standard streams to avoid deadlocks when the subprocess's stream buffer becomes full before calling this function. After this function returns normally, the standard input, standard output, and standard error pipe streams created in Pipe mode for the subprocess will be closed. Therefore, all reads from these streams must be completed before calling this function; reading these streams after this function returns will not retrieve any unread data.
 
 > **Note:**
 >
@@ -641,7 +641,7 @@ Exceptions:
 public func waitOutput(): (Int64, Array<Byte>, Array<Byte>)
 ```
 
-Function: Blocks the current process to wait for the subprocess task to complete and returns the subprocess exit status code along with output results (including standard output and error streams). This function is not suitable for scenarios with large output volumes in standard/error streams. It's recommended to use the standard stream properties provided in [SubProcess](process_package_classes.md#class-subprocess) combined with the wait function for custom handling.
+Function: Blocks the current process to wait for the subprocess task to complete and returns the subprocess exit status code along with output results (including standard output and error streams). This function is not suitable for scenarios with large output volumes in standard/error streams. It's recommended to use the standard stream properties provided in [SubProcess](process_package_classes.md#class-subprocess) combined with the wait function for custom handling. After this function returns, the standard input, standard output, and standard error pipe streams created in Pipe mode for the subprocess will be closed. For the same subprocess, only one of this function and wait needs to be called. If this function is called repeatedly, or is called after wait, the output and error arrays in the return result will be empty because the standard streams are already closed.
 
 > **Note:**
 >
